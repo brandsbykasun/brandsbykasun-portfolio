@@ -57,7 +57,7 @@
     @media(max-width:620px){.footer{align-items:flex-start;flex-wrap:wrap;gap:12px 20px}.footer-links{width:100%;gap:18px}}
 
     .contact{background:var(--paper);color:var(--ink);margin:clamp(70px,10vw,140px) calc(var(--gutter)*-1) 0;padding:18px var(--gutter) 22px}
-    .contact-panel{border-bottom:1px solid var(--line);padding:0 0 18px;margin:0 0 14px}
+    .contact-panel{border:0;padding:0 0 18px;margin:0}
     .contact-panel summary{display:flex;align-items:center;justify-content:space-between;gap:20px;list-style:none;cursor:pointer;font:600 clamp(18px,2.2vw,30px)/1.1 "Suisse Intl Condensed",Arial,sans-serif;text-transform:uppercase}
     .contact-panel summary::-webkit-details-marker{display:none}
     .contact-panel summary::marker{content:""}
@@ -82,11 +82,11 @@
   <div class="shell" id="top">
     <header>
       <div class="header-left">
-        <a href="/#top">Studio</a><a href="/#projects">Works</a>
+        <a href="/">Studio</a><a href="/#projects">Works</a>
       </div>
       <a class="wordmark" href="/" aria-label="Kasun home">KASUN</a>
       <div class="header-right">
-        <a href="/#contact">Inquire</a>
+        <a href="/#contact-panel">Inquire</a>
       </div>
     </header>
     <a class="back" href="/#projects">← All projects</a>
@@ -100,7 +100,7 @@
       <nav class="project-navigation" aria-label="Other projects">{{PROJECT_NAVIGATION}}</nav>
     </main>
     <footer class="contact" id="contact">
-      <details class="contact-panel">
+      <details class="contact-panel" id="contact-panel">
         <summary><span>Have a project in mind?</span><span class="contact-toggle" aria-hidden="true">+</span></summary>
         <div class="contact-panel-content">
           <span class="contact-panel-label">General enquiries</span>
@@ -109,7 +109,7 @@
           <nav class="contact-socials" aria-label="Social profiles">{{SOCIAL_LINKS}}</nav>
         </div>
       </details>
-      <div class="footer"><span>© 2026 KASUN</span><span>INDEPENDENT DESIGNER</span><nav class="footer-links" aria-label="Footer navigation"><a href="/#top">STUDIO</a><a href="/#projects">WORKS</a><a href="mailto:{{EMAIL}}">INQUIRE</a></nav></div>
+      <div class="footer"><span>© 2026 KASUN</span><span>INDEPENDENT DESIGNER</span><nav class="footer-links" aria-label="Footer navigation"><a href="/">STUDIO</a><a href="/#projects">WORKS</a></nav></div>
     </footer>
   </div>
 </body>
