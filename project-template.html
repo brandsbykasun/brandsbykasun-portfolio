@@ -26,14 +26,14 @@
     *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:"Suisse Intl",Arial,sans-serif;font-size:14px;-webkit-font-smoothing:antialiased}a{color:inherit;text-decoration:none}
     .shell{padding:14px var(--gutter) 0}
     header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:30px;gap:20px}
-    .header-left,.header-right{display:flex;align-items:center;gap:clamp(14px,1.2vw,22px);font:600 clamp(13px,.8vw,16px)/1 "Suisse Intl",Arial,sans-serif;text-transform:uppercase;letter-spacing:.025em}
+    .header-left,.header-right{display:flex;align-items:center;gap:clamp(14px,1.2vw,22px);font:600 clamp(13px,.8vw,16px)/1 "Suisse Intl Condensed",Arial,sans-serif;text-transform:uppercase;letter-spacing:.025em}
     .header-right{justify-content:flex-end}
     .header-switch{border:0;background:none;padding:0;cursor:pointer;font:inherit;text-transform:inherit;letter-spacing:inherit}
     .header-right a{display:inline-flex;align-items:center;justify-content:center;background:transparent;color:#a3a39f;padding:0;border:0;border-radius:0;transition:color .2s ease}.header-right a:hover,.header-right a:focus-visible{background:transparent;color:#171815}
     .header-left a,.header-switch{transition:none}
 .wordmark{display:block;grid-column:2;grid-row:1;text-align:center;font:500 clamp(18px,1.25vw,26px)/1 "Suisse Intl",Arial,sans-serif;letter-spacing:.04em;margin:0;white-space:nowrap}
-    .nav{display:contents}.nav a{font:600 12px/1 "Suisse Intl",Arial,sans-serif;letter-spacing:.025em;text-transform:uppercase;white-space:nowrap}
-    .back{display:inline-block;font:400 11px/1.4 "ABC Repro Mono",monospace;text-transform:uppercase;margin-top:22px;margin:0 0 22px;border-bottom:1px solid var(--line);padding-bottom:4px}
+    .nav{display:contents}.nav a{font:600 12px/1 "Suisse Intl Condensed",Arial,sans-serif;letter-spacing:.025em;text-transform:uppercase;white-space:nowrap}
+    .back{display:inline-block;font:600 13px/1.2 "Suisse Intl Condensed",Arial,sans-serif;text-transform:uppercase;margin-top:22px;margin:0 0 22px;border-bottom:1px solid var(--line);padding-bottom:4px}
     .hero{width:100%}.hero img{width:100%;height:auto;display:block}
     .project-heading{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;padding:clamp(28px,4vw,58px) 0 clamp(46px,7vw,92px);border-bottom:1px solid var(--line)}
     .project-number{font:400 10px/1.4 "ABC Repro Mono",monospace;color:var(--muted);margin-bottom:10px}.project-heading h1{font-family:"Suisse Intl Condensed",Arial,sans-serif;font-size:clamp(42px,7vw,104px);line-height:.9;letter-spacing:-.005em;font-weight:600;text-transform:uppercase;margin:0;max-width:1000px}
@@ -42,7 +42,7 @@
     .gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,1vw,16px);padding:clamp(42px,6vw,78px) 0 clamp(80px,12vw,150px)}
     .gallery-item{min-width:0}.gallery-item.full{grid-column:1/-1}.gallery-media{width:100%}.gallery-media img,.gallery-media video{display:block;width:100%;height:auto}
     .caption{font:400 10px/1.4 "ABC Repro Mono",monospace;text-transform:uppercase;color:var(--muted);padding-top:7px}
-    .project-navigation{display:grid;grid-template-columns:1fr 1fr;gap:20px;border-top:1px solid var(--line);padding:12px 0 clamp(70px,10vw,130px)}.project-navigation a:last-child{text-align:right}.nav-label{font:400 10px/1.4 "ABC Repro Mono",monospace;text-transform:uppercase;color:var(--muted);margin-bottom:6px}.nav-title{font:400 24px/1.05 "Suisse Intl",Arial,sans-serif;text-transform:uppercase}
+    .project-navigation{display:grid;grid-template-columns:1fr 1fr;gap:20px;border-top:1px solid var(--line);padding:12px 0 clamp(70px,10vw,130px)}.project-navigation a:last-child{text-align:right}.nav-label{font:400 10px/1.4 "ABC Repro Mono",monospace;text-transform:uppercase;color:var(--muted);margin-bottom:6px}.nav-title{font:600 26px/1 "Suisse Intl Condensed",Arial,sans-serif;text-transform:uppercase}
     .contact{background:#171815;color:#fff;margin:0 calc(var(--gutter)*-1);padding:clamp(36px,6vw,80px) var(--gutter) 18px}.contact-top{display:grid;grid-template-columns:1fr 1fr;gap:30px}.contact h2{font-family:"Suisse Intl",Arial,sans-serif;font-size:clamp(48px,9vw,132px);line-height:.88;letter-spacing:-.005em;font-weight:400;margin:0;text-transform:uppercase}.contact-right{justify-self:end;max-width:360px;font:400 12px/1.6 "ABC Repro Mono",monospace}.contact-right p{margin:0 0 16px}.contact-right a{display:inline-block;border-bottom:1px solid rgba(255,255,255,.45);padding-bottom:3px}.contact-links{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:22px}.footer{display:flex;justify-content:space-between;gap:20px;border-top:1px solid rgba(255,255,255,.3);margin-top:clamp(70px,12vw,160px);padding:12px 0 4px;font:400 10px/1.4 "ABC Repro Mono",monospace;color:rgba(255,255,255,.65)}
     @media(max-width:620px){header{grid-template-columns:1fr auto;row-gap:12px}.header-left{grid-column:1;grid-row:1;gap:12px}.wordmark{grid-column:2;grid-row:1;font-size:26px}.header-right{grid-column:1/-1;grid-row:2;justify-content:flex-end;border-top:1px solid var(--line);padding-top:7px}}
     @media(max-width:760px){.project-heading{grid-template-columns:1fr;gap:22px}.project-intro{justify-self:start}.metadata{grid-template-columns:repeat(2,minmax(0,1fr))}.gallery{grid-template-columns:1fr}.gallery-item.full{grid-column:auto}.contact-top{grid-template-columns:1fr;gap:28px}.contact-right{justify-self:start}.footer{flex-wrap:wrap}}
@@ -55,6 +55,27 @@
     .header-right a{background:transparent!important;color:#aaa!important;padding:0!important;border:0!important;border-radius:0!important}
     .header-right a:hover,.header-right a:focus-visible{background:transparent!important;color:#171815!important}
     @media(max-width:620px){.footer{align-items:flex-start;flex-wrap:wrap;gap:12px 20px}.footer-links{width:100%;gap:18px}}
+
+    .contact{background:var(--paper);color:var(--ink);margin:clamp(70px,10vw,140px) calc(var(--gutter)*-1) 0;padding:18px var(--gutter) 22px}
+    .contact-panel{border-bottom:1px solid var(--line);padding:0 0 18px;margin:0 0 14px}
+    .contact-panel summary{display:flex;align-items:center;justify-content:space-between;gap:20px;list-style:none;cursor:pointer;font:600 clamp(18px,2.2vw,30px)/1.1 "Suisse Intl Condensed",Arial,sans-serif;text-transform:uppercase}
+    .contact-panel summary::-webkit-details-marker{display:none}
+    .contact-panel summary::marker{content:""}
+    .contact-panel .contact-toggle{font:600 24px/1 "Suisse Intl Condensed",Arial,sans-serif;transition:transform .18s ease}
+    .contact-panel[open] .contact-toggle{transform:rotate(45deg)}
+    .contact-panel-content{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:24px 0 4px;font:400 12px/1.5 "ABC Repro Mono",monospace}
+    .contact-panel-label{color:var(--muted);text-transform:uppercase}
+    .contact-panel-email{justify-self:end;text-align:right;overflow-wrap:anywhere}
+    .contact-panel-email a{border-bottom:1px solid var(--line);padding-bottom:3px}
+    .contact-social-label{grid-column:1}
+    .contact-socials{grid-column:2;justify-self:end;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px 18px}
+    .contact-socials a{border-bottom:1px solid var(--line);padding-bottom:3px;text-decoration:none;color:var(--ink);transition:color .18s ease,border-color .18s ease}
+    .contact-socials a:hover,.contact-socials a:focus-visible{color:var(--muted);border-color:var(--muted)}
+    .footer{display:flex;align-items:center;justify-content:space-between;gap:24px;border-top:1px solid var(--line);margin:0;padding:14px 0 0;font:600 13px/1.2 "Suisse Intl Condensed",Arial,sans-serif;color:var(--ink);letter-spacing:.01em}
+    .footer-links{display:flex;align-items:center;gap:22px}
+    .footer a{color:var(--ink);text-decoration:none;transition:color .2s ease}
+    .footer a:hover,.footer a:focus-visible{color:var(--muted)}
+    @media(max-width:620px){.contact-panel-content{grid-template-columns:1fr;gap:8px}.contact-panel-email{justify-self:start;text-align:left}.contact-social-label{grid-column:1}.contact-socials{grid-column:1;justify-self:start;justify-content:flex-start}.footer{align-items:flex-start;flex-wrap:wrap;gap:12px 20px}.footer-links{width:100%;gap:18px}}
       </style>
 </head>
 <body>
@@ -79,6 +100,15 @@
       <nav class="project-navigation" aria-label="Other projects">{{PROJECT_NAVIGATION}}</nav>
     </main>
     <footer class="contact" id="contact">
+      <details class="contact-panel">
+        <summary><span>Have a project in mind?</span><span class="contact-toggle" aria-hidden="true">+</span></summary>
+        <div class="contact-panel-content">
+          <span class="contact-panel-label">General enquiries</span>
+          <span class="contact-panel-email"><a href="mailto:{{EMAIL}}">{{EMAIL}}</a></span>
+          <span class="contact-panel-label contact-social-label">Follow</span>
+          <nav class="contact-socials" aria-label="Social profiles">{{SOCIAL_LINKS}}</nav>
+        </div>
+      </details>
       <div class="footer"><span>© 2026 KASUN</span><span>INDEPENDENT DESIGNER</span><nav class="footer-links" aria-label="Footer navigation"><a href="/#top">STUDIO</a><a href="/#projects">WORKS</a><a href="mailto:{{EMAIL}}">INQUIRE</a></nav></div>
     </footer>
   </div>
