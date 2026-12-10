@@ -161,6 +161,7 @@ function main() {
     .replace('{{PROJECT_CARDS}}', cards)
     .replace('{{ABOUT_STATEMENT}}', escapeHTML(site.statement || ''))
     .replace('{{ABOUT_COPY}}', escapeHTML(site.about || ''))
+    .replace('{{INTRO_COPY}}', escapeHTML(site.introCopy || ''))
     .replace('{{AVAILABILITY}}', escapeHTML(site.availability || ''))
     .replaceAll('{{EMAIL}}', escapeHTML(site.email || ''))
     .replace('{{SOCIAL_LINKS}}', socialLinks(site));
