@@ -1,0 +1,177 @@
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = __dirname;
+const OUT = path.join(ROOT, 'dist');
+const BASE_URL = 'https://brandsbykasun.com';
+const PAGE_SIZE = 4;
+
+const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
+const write = (file, content) => {
+  const target = path.join(OUT, file);
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.writeFileSync(target, content);
+};
+const escapeHTML = (value = '') => String(value).replace(/[&<>"']/g, (char) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[char]));
+const cleanPath = (value = '') => String(value).replace(/^\/+/, '').replace(/["'<>]/g, '');
+const publicPath = (value = '') => '/' + cleanPath(value);
+const absoluteURL = (value = '') => BASE_URL + publicPath(value);
+const responsiveSrcset = (value = '') => {
+  const filename = path.basename(cleanPath(value));
+  const stem = filename.replace(/\.[^.]+$/, '');
+  const small = path.join(ROOT, 'assets', 'responsive', `${stem}-480.webp`);
+  const large = path.join(ROOT, 'assets', 'responsive', `${stem}-960.webp`);
+  const entries = [];
+  if (fs.existsSync(small)) entries.push(`/assets/responsive/${stem}-480.webp 480w`);
+  if (fs.existsSync(large)) entries.push(`/assets/responsive/${stem}-960.webp 960w`);
+  return entries.join(', ');
+};
+const categoryLabel = (category = '') => ({
+  identity: 'Brand identity', architecture: 'Architecture', other: 'Other'
+}[category] || 'Visual design');
+const socialLinks = (site) => (site.socials || []).map((item) =>
+  `<a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(item.label)} ↗</a>`
+).join('');
+
+function assertAssetExists(value, context) {
+  const file = path.join(ROOT, cleanPath(value));
+  if (!fs.existsSync(file)) throw new Error(`Missing asset for ${context}: ${value}`);
+}
+
+function renderCard(project, index) {
+  const cover = publicPath(project.cover);
+  const srcset = responsiveSrcset(project.cover);
+  const imageSrcset = srcset ? ` srcset="${escapeHTML(srcset)}"` : '';
+  const year = project.year ? `<div class="project-year">${escapeHTML(project.year)}</div>` : '';
+  return `
+    <article class="project" data-category="${escapeHTML(project.category || 'other')}">
+      <a class="project-link" href="/projects/${escapeHTML(project.slug)}/" aria-label="View ${escapeHTML(project.title)} project">
+        <div class="project-image"><img src="${escapeHTML(cover)}"${imageSrcset} sizes="(max-width: 620px) 100vw, (max-width: 1000px) 50vw, 25vw" alt="${escapeHTML(project.coverAlt || project.title)}" width="720" height="626" ${index === 0 ? 'fetchpriority="high" loading="eager"' : 'loading="lazy"'} decoding="async"></div>
+        <div class="project-meta"><div><div class="project-title"><span class="project-index">${String(index + 1).padStart(2, '0')} / </span>${escapeHTML(project.title)}</div><div class="project-type">${escapeHTML(project.discipline || categoryLabel(project.category))}</div></div>${year}</div>
+      </a>
+    </article>`;
+}
+
+function renderMetadata(project) {
+  const fields = [
+    ['Client', project.client],
+    ['Year', project.year],
+    ['Discipline', project.discipline],
+    ['Scope', project.scope]
+  ].filter(([, value]) => value && String(value).trim());
+  return fields.map(([label, value]) => `
+    <div class="meta-item"><div class="meta-label">${escapeHTML(label)}</div><div class="meta-value">${escapeHTML(value)}</div></div>`).join('');
+}
+
+function renderGalleryItem(item, index, project) {
+  const src = publicPath(item.src);
+  const layout = ['wide', 'tall', 'full'].includes(item.layout) ? item.layout : 'wide';
+  const caption = item.caption ? `<div class="caption">${escapeHTML(item.caption)}</div>` : '';
+  if (item.type === 'video') {
+    const poster = item.poster ? ` poster="${escapeHTML(publicPath(item.poster))}"` : '';
+    return `<figure class="gallery-item ${layout}"><div class="gallery-media"><video src="${escapeHTML(src)}"${poster} controls playsinline preload="metadata" aria-label="${escapeHTML(item.alt || project.title)}"></video></div>${caption}</figure>`;
+  }
+  const srcset = responsiveSrcset(item.src);
+  const imageSrcset = srcset ? ` srcset="${escapeHTML(srcset)}"` : '';
+  return `<figure class="gallery-item ${layout}"><div class="gallery-media"><img src="${escapeHTML(src)}"${imageSrcset} sizes="(max-width: 760px) 100vw, 50vw" alt="${escapeHTML(item.alt || project.title)}" loading="lazy" decoding="async"></div>${caption}</figure>`;
+}
+
+function renderProjectNavigation(projects, index) {
+  const previous = index > 0 ? projects[index - 1] : null;
+  const next = index < projects.length - 1 ? projects[index + 1] : null;
+  const left = previous
+    ? `<a href="/projects/${escapeHTML(previous.slug)}/"><div class="nav-label">← Previous project</div><div class="nav-title">${escapeHTML(previous.title)}</div></a>`
+    : `<a href="/"><div class="nav-label">← Back to projects</div><div class="nav-title">All selected work</div></a>`;
+  const right = next
+    ? `<a href="/projects/${escapeHTML(next.slug)}/"><div class="nav-label">Next project →</div><div class="nav-title">${escapeHTML(next.title)}</div></a>`
+    : `<a href="/"><div class="nav-label">More work →</div><div class="nav-title">All selected work</div></a>`;
+  return left + right;
+}
+
+function buildProjectPage(project, index, projects, site, template) {
+  const title = project.seoTitle || `${project.title} | Brand Identity Project by Kasun`;
+  const description = project.seoDescription || project.summary || `${project.title} project by Kasun, independent brand identity and visual designer.`;
+  const overview = project.overview || project.summary || '';
+  const jsonLD = {
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name: project.title,
+    description,
+    url: `${BASE_URL}/projects/${project.slug}/`,
+    image: absoluteURL(project.cover),
+    creator: { '@type': 'Person', name: 'Kasun', url: `${BASE_URL}/` },
+    ...(project.client ? { about: project.client } : {}),
+    ...(project.year ? { dateCreated: String(project.year) } : {})
+  };
+  let html = template;
+  const replacements = {
+    SEO_TITLE: escapeHTML(title),
+    SEO_DESCRIPTION: escapeHTML(description),
+    CANONICAL: `${BASE_URL}/projects/${project.slug}/`,
+    ABSOLUTE_COVER: absoluteURL(project.cover),
+    JSON_LD: JSON.stringify(jsonLD).replace(/</g, '\\u003c'),
+    COVER: publicPath(project.cover),
+    COVER_SRCSET: escapeHTML(responsiveSrcset(project.cover)),
+    COVER_ALT: escapeHTML(project.coverAlt || project.title),
+    PROJECT_NUMBER: String(index + 1).padStart(2, '0'),
+    PROJECT_TITLE: escapeHTML(project.title),
+    OVERVIEW: escapeHTML(overview).replace(/\n/g, '<br>'),
+    METADATA: renderMetadata(project),
+    GALLERY: (project.gallery || []).map((item, i) => renderGalleryItem(item, i, project)).join('\n'),
+    PROJECT_NAVIGATION: renderProjectNavigation(projects, index),
+    AVAILABILITY: escapeHTML(site.availability || ''),
+    EMAIL: escapeHTML(site.email || ''),
+    SOCIAL_LINKS: socialLinks(site)
+  };
+  for (const [key, value] of Object.entries(replacements)) html = html.replaceAll(`{{${key}}}`, value);
+  write(`projects/${project.slug}/index.html`, html);
+}
+
+function main() {
+  const projects = JSON.parse(read('data/projects.json'));
+  const site = JSON.parse(read('data/site.json'));
+  const homeTemplate = read('index.html');
+  const projectTemplate = read('project-template.html');
+  if (!Array.isArray(projects) || projects.length === 0) throw new Error('data/projects.json must contain at least one project.');
+  const slugs = new Set();
+  projects.forEach((project) => {
+    if (!project.slug || !/^[a-z0-9-]+$/.test(project.slug)) throw new Error(`Invalid project slug: ${project.slug}`);
+    if (slugs.has(project.slug)) throw new Error(`Duplicate project slug: ${project.slug}`);
+    slugs.add(project.slug);
+    assertAssetExists(project.cover, `${project.title} cover`);
+    (project.gallery || []).forEach((item) => {
+      assertAssetExists(item.src, `${project.title} gallery`);
+      if (item.poster) assertAssetExists(item.poster, `${project.title} video poster`);
+    });
+  });
+
+  fs.rmSync(OUT, { recursive: true, force: true });
+  fs.mkdirSync(OUT, { recursive: true });
+  fs.cpSync(path.join(ROOT, 'assets'), path.join(OUT, 'assets'), { recursive: true });
+
+  const cards = projects.map(renderCard).join('\n');
+  let home = homeTemplate
+    .replaceAll('{{PROJECT_COUNT}}', String(projects.length).padStart(2, '0'))
+    .replace('{{PROJECT_CARDS}}', cards)
+    .replace('{{ABOUT_STATEMENT}}', escapeHTML(site.statement || ''))
+    .replace('{{ABOUT_COPY}}', escapeHTML(site.about || ''))
+    .replace('{{AVAILABILITY}}', escapeHTML(site.availability || ''))
+    .replaceAll('{{EMAIL}}', escapeHTML(site.email || ''))
+    .replace('{{SOCIAL_LINKS}}', socialLinks(site));
+  write('index.html', home);
+
+  projects.forEach((project, index) => buildProjectPage(project, index, projects, site, projectTemplate));
+
+  const urls = [
+    `${BASE_URL}/`,
+    ...projects.map((project) => `${BASE_URL}/projects/${project.slug}/`)
+  ];
+  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `  <url><loc>${url}</loc></url>`).join('\n')}\n</urlset>\n`;
+  write('sitemap.xml', sitemap);
+  write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${BASE_URL}/sitemap.xml\n`);
+  console.log(`Built homepage and ${projects.length} project pages into dist/`);
+}
+
+main();
