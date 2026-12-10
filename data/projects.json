@@ -86,13 +86,5 @@
         "caption": "Colour palette"
       }
     ]
-  },
-  {
-    "slug": "cms-test-project",
-    "title": "CMS Test Project",
-    "category": "other",
-    "cover": "/assets/uploads/6.jpg",
-    "coverAlt": "Temporary CMS test cover",
-    "summary": "Testing project creation and publishing through Pages CMS."
   }
 ]
