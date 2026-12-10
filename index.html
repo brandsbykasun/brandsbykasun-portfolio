@@ -77,6 +77,8 @@
     .filter.active:after{content:"";display:block;height:1px;background:currentColor;margin-top:3px}
     .projects{display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,1vw,16px)}
     .project{min-width:0;position:relative;transition:opacity .3s,transform .3s}
+    .project-placeholder{visibility:hidden;pointer-events:none}
+    .project-placeholder .project-meta{min-height:84px}
     .project.hidden{display:none}
     .project-link{display:block}
     .project-image{overflow:hidden;background:#ddd;position:relative;aspect-ratio:1.18/1}
@@ -120,6 +122,7 @@
       .filters{justify-content:flex-start;flex-wrap:wrap}
       .projects{grid-template-columns:1fr}
       .project-image{aspect-ratio:1.15/1!important}
+      .project-placeholder .project-meta{min-height:78px}
       .statement{grid-template-columns:1fr;gap:28px;margin:100px 0}
       .statement-side{justify-self:start}
       .detail-top{grid-template-columns:1fr;gap:15px}
@@ -162,7 +165,11 @@
         </div>
 
         <div class="micro" style="margin:2px 0 16px">Every decision has a reason. If it doesn’t strengthen the idea, it doesn’t belong.</div>
-        <div class="projects" id="project-list" aria-live="polite"></div>
+        <div class="projects" id="project-list" aria-live="polite">
+          <div class="project-placeholder" aria-hidden="true"><div class="project-image"></div><div class="project-meta"></div></div>
+          <div class="project-placeholder" aria-hidden="true"><div class="project-image"></div><div class="project-meta"></div></div>
+          <div class="project-placeholder" aria-hidden="true"><div class="project-image"></div><div class="project-meta"></div></div>
+        </div>
       </section>
 
       <section class="statement" id="about">
