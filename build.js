@@ -46,13 +46,11 @@ function assertAssetExists(value, context) {
 
 function renderCard(project, index) {
   const cover = publicPath(project.cover);
-  const srcset = responsiveSrcset(project.cover);
-  const imageSrcset = srcset ? ` srcset="${escapeHTML(srcset)}"` : '';
   const year = project.year ? `<div class="project-year">${escapeHTML(project.year)}</div>` : '';
   return `
     <article class="project" data-category="${escapeHTML(project.category || 'other')}">
       <a class="project-link" href="/projects/${escapeHTML(project.slug)}/" aria-label="View ${escapeHTML(project.title)} project">
-        <div class="project-image"><img src="${escapeHTML(cover)}"${imageSrcset} sizes="(max-width: 620px) 100vw, (max-width: 1000px) 50vw, 25vw" alt="${escapeHTML(project.coverAlt || project.title)}" width="720" height="626" ${index === 0 ? 'fetchpriority="high" loading="eager"' : 'loading="lazy"'} decoding="async"></div>
+        <div class="project-image"><img src="${escapeHTML(cover)}" alt="${escapeHTML(project.coverAlt || project.title)}" width="720" height="626" ${index === 0 ? 'fetchpriority="high" loading="eager"' : 'loading="lazy"'} decoding="async"></div>
         <div class="project-meta"><div><div class="project-title"><span class="project-index">${String(index + 1).padStart(2, '0')} / </span>${escapeHTML(project.title)}</div><div class="project-type">${escapeHTML(project.discipline || categoryLabel(project.category))}</div></div>${year}</div>
       </a>
     </article>`;
@@ -77,9 +75,7 @@ function renderGalleryItem(item, index, project) {
     const poster = item.poster ? ` poster="${escapeHTML(publicPath(item.poster))}"` : '';
     return `<figure class="gallery-item ${layout}"><div class="gallery-media"><video src="${escapeHTML(src)}"${poster} controls playsinline preload="metadata" aria-label="${escapeHTML(item.alt || project.title)}"></video></div>${caption}</figure>`;
   }
-  const srcset = responsiveSrcset(item.src);
-  const imageSrcset = srcset ? ` srcset="${escapeHTML(srcset)}"` : '';
-  return `<figure class="gallery-item ${layout}"><div class="gallery-media"><img src="${escapeHTML(src)}"${imageSrcset} sizes="(max-width: 760px) 100vw, 50vw" alt="${escapeHTML(item.alt || project.title)}" loading="lazy" decoding="async"></div>${caption}</figure>`;
+  return `<figure class="gallery-item ${layout}"><div class="gallery-media"><img src="${escapeHTML(src)}" alt="${escapeHTML(item.alt || project.title)}" loading="lazy" decoding="async"></div>${caption}</figure>`;
 }
 
 function renderProjectNavigation(projects, index) {
@@ -117,7 +113,6 @@ function buildProjectPage(project, index, projects, site, template) {
     ABSOLUTE_COVER: absoluteURL(project.cover),
     JSON_LD: JSON.stringify(jsonLD).replace(/</g, '\\u003c'),
     COVER: publicPath(project.cover),
-    COVER_SRCSET: escapeHTML(responsiveSrcset(project.cover)),
     COVER_ALT: escapeHTML(project.coverAlt || project.title),
     PROJECT_NUMBER: String(index + 1).padStart(2, '0'),
     PROJECT_TITLE: escapeHTML(project.title),

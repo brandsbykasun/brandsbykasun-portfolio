@@ -29,7 +29,7 @@
     .header-left,.header-right{display:flex;align-items:center;gap:clamp(14px,1.2vw,22px);font:600 clamp(13px,.8vw,16px)/1 "Suisse Intl",Arial,sans-serif;text-transform:uppercase;letter-spacing:.025em}
     .header-right{justify-content:flex-end}
     .header-switch{border:0;background:none;padding:0;cursor:pointer;font:inherit;text-transform:inherit;letter-spacing:inherit}
-    .header-right a{display:inline-flex;align-items:center;justify-content:center;background:#bdbdb9;color:#171815;padding:9px 15px;border-radius:2px;transition:background-color .2s ease,color .2s ease}.header-right a:hover,.header-right a:focus-visible{background:#171815;color:#fff}
+    .header-right a{display:inline-flex;align-items:center;justify-content:center;background:transparent;color:#77796f;padding:0;border:0;border-radius:0;transition:color .2s ease}.header-right a:hover,.header-right a:focus-visible{background:transparent;color:#171815}
     .header-left a,.header-switch{transition:none}
 .wordmark{display:block;grid-column:2;grid-row:1;text-align:center;font:500 clamp(18px,1.25vw,26px)/1 "Suisse Intl",Arial,sans-serif;letter-spacing:.04em;margin:0;white-space:nowrap}
     .nav{display:contents}.nav a{font:600 12px/1 "Suisse Intl",Arial,sans-serif;letter-spacing:.025em;text-transform:uppercase;white-space:nowrap}
@@ -52,7 +52,7 @@
   <div class="shell" id="top">
     <header>
       <div class="header-left">
-        <a href="/#about">Studio</a><a href="/#projects">Works</a>
+        <a href="/#top">Studio</a><a href="/#projects">Works</a>
       </div>
       <a class="wordmark" href="/" aria-label="Kasun home">KASUN</a>
       <div class="header-right">
@@ -61,7 +61,7 @@
     </header>
     <a class="back" href="/#projects">← All projects</a>
     <main>
-      <div class="hero"><img src="{{COVER}}" srcset="{{COVER_SRCSET}}" sizes="100vw" alt="{{COVER_ALT}}" fetchpriority="high" decoding="async"></div>
+      <div class="hero"><img src="{{COVER}}" alt="{{COVER_ALT}}" fetchpriority="high" decoding="async"></div>
       <section class="project-heading">
         <div><div class="project-number">{{PROJECT_NUMBER}} / SELECTED WORK</div><h1>{{PROJECT_TITLE}}</h1></div>
         <div class="project-intro"><p>{{OVERVIEW}}</p><div class="metadata">{{METADATA}}</div></div>
