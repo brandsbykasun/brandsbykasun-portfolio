@@ -26,23 +26,23 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root{--paper:#fff;--ink:#171815;--muted:#77796f;--line:rgba(23,24,21,.42);--gutter:clamp(14px,1.15vw,22px)}
     *{box-sizing:border-box}
-    html{scroll-behavior:auto}
-    body{margin:0;background:var(--paper);color:var(--ink);font-family:"Barlow Condensed",Arial,sans-serif;font-size:14px;-webkit-font-smoothing:antialiased}
+    html{scroll-behavior:smooth;scroll-padding-top:18px}
+    body{margin:0;background:var(--paper);color:var(--ink);font-family:"Roboto Condensed",Arial,sans-serif;font-size:14px;-webkit-font-smoothing:antialiased}
     a{color:inherit;text-decoration:none}button{font:inherit;color:inherit}
     .shell{padding:14px var(--gutter) 0}
     header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:30px;gap:20px}
-    .header-left,.header-right{display:flex;align-items:center;gap:.3em;font:600 clamp(13px,.8vw,16px)/1 "Barlow Condensed",Arial,sans-serif;text-transform:uppercase;letter-spacing:.025em}
-    .header-right{justify-content:flex-end}.header-left>*:not(:last-child):after,.header-right>*:not(:last-child):after{content:","}
+    .header-left,.header-right{display:flex;align-items:center;gap:clamp(14px,1.2vw,22px);font:600 clamp(13px,.8vw,16px)/1 "Roboto Condensed",Arial,sans-serif;text-transform:uppercase;letter-spacing:.025em}
+    .header-right{justify-content:flex-end}
     .header-switch{border:0;background:none;padding:0;cursor:pointer;font:inherit;text-transform:inherit;letter-spacing:inherit}
     .header-left a,.header-right a,.header-switch{transition:none}
 
-    .wordmark{display:block;grid-column:2;grid-row:1;text-align:center;font:500 clamp(18px,1.25vw,26px)/1 "Barlow Condensed",Arial,sans-serif;letter-spacing:.04em;margin:0;white-space:nowrap}
+    .wordmark{display:block;grid-column:2;grid-row:1;text-align:center;font:500 clamp(18px,1.25vw,26px)/1 "Roboto Condensed",Arial,sans-serif;letter-spacing:.04em;margin:0;white-space:nowrap}
     .nav{display:contents}
-    .nav a{font:600 12px/1 "Barlow Condensed",Arial,sans-serif;letter-spacing:.025em;text-transform:uppercase;white-space:nowrap}
+    .nav a{font:600 12px/1 "Roboto Condensed",Arial,sans-serif;letter-spacing:.025em;text-transform:uppercase;white-space:nowrap}
     
     .browse{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:clamp(34px,4vw,58px)}
     .browse-block{border-top:1px solid var(--line);padding-top:6px;min-width:0}
@@ -56,13 +56,13 @@
     .pager button{border:0;background:none;padding:0;cursor:pointer;font-size:18px;line-height:1}
     .pager button:disabled{opacity:.25;cursor:default}
     .pager-count{font:400 10px/1.4 "IBM Plex Mono",monospace;color:var(--muted);min-width:42px;text-align:center}
-    .projects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) !important;column-gap:clamp(8px,1vw,16px);row-gap:clamp(24px,3vw,42px)}
-    .projects.list-view{grid-template-columns:1fr !important}.projects.list-view .project-image img{width:100%;height:auto}.project[hidden]{display:none}
+    #projects{scroll-margin-top:18px}.projects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) !important;column-gap:clamp(8px,1vw,16px);row-gap:clamp(24px,3vw,42px)}
+    .project[hidden]{display:none}
     .project-link{display:block}
     .project-image{background:transparent;overflow:visible}
     .project-image img{display:block;width:100%;height:auto;aspect-ratio:auto;object-fit:contain}
     .project-meta{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding-top:8px;align-items:start}
-    .project-title{font:600 17px/1.1 "Barlow Condensed",Arial,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+    .project-title{font:600 17px/1.1 "Roboto Condensed",Arial,sans-serif;text-transform:uppercase;letter-spacing:.02em}
     .project-type,.project-year{font:400 10px/1.4 "IBM Plex Mono",monospace;color:var(--muted);margin-top:3px;text-transform:uppercase}
     .project-year{margin-top:0;text-align:right;white-space:nowrap}
     .about{margin:clamp(100px,16vw,220px) 0 clamp(90px,13vw,170px);display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
@@ -77,7 +77,8 @@
     .contact-right a{display:inline-block;border-bottom:1px solid rgba(255,255,255,.45);padding-bottom:3px}
     .contact-links{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:22px}
     .footer{display:flex;justify-content:space-between;gap:20px;border-top:1px solid rgba(255,255,255,.3);margin-top:clamp(70px,12vw,160px);padding:12px 0 4px;font:400 10px/1.4 "IBM Plex Mono",monospace;color:rgba(255,255,255,.65)}
-    .intro{padding:clamp(20px,2vw,40px) 0 clamp(56px,7vw,120px)}.intro h1{font:700 clamp(56px,8.9vw,200px)/.84 "Barlow Condensed",Arial,sans-serif;letter-spacing:-.01em;text-transform:uppercase;text-align:center;margin:0 auto;max-width:none;text-wrap:balance}.intro-copy{display:none}
+    .intro{padding:clamp(20px,2vw,40px) 0 clamp(56px,7vw,120px)}.intro h1{font:700 clamp(56px,8.9vw,200px)/.84 "Roboto Condensed",Arial,sans-serif;letter-spacing:-.01em;text-transform:uppercase;text-align:center;margin:0 auto;max-width:none;text-wrap:balance}.intro-copy{display:none}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
     @media(max-width:1000px){.projects{grid-template-columns:repeat(2,minmax(0,1fr)) !important}}
     @media(max-width:620px){header{grid-template-columns:1fr auto;row-gap:12px}.header-left{grid-column:1;grid-row:1;gap:12px}.wordmark{grid-column:2;grid-row:1;font-size:26px}.header-right{grid-column:1/-1;grid-row:2;justify-content:space-between;border-top:1px solid var(--line);padding-top:7px}.intro{padding:28px 0 44px}.intro h1{font-size:clamp(40px,12.4vw,78px);line-height:.9;letter-spacing:0}.intro-copy{margin-top:20px;margin-left:0}.nav{gap:8px;margin-bottom:56px}.nav a{font-size:12px}.browse{grid-template-columns:1fr;gap:22px}.projects{grid-template-columns:repeat(2,minmax(0,1fr)) !important}.about{grid-template-columns:1fr;gap:24px;margin:90px 0}.about-copy{justify-self:start}.contact-top{grid-template-columns:1fr;gap:28px}.contact-right{justify-self:start}.footer{flex-wrap:wrap}}
     @media(max-width:390px){.projects{grid-template-columns:1fr !important}}
@@ -87,11 +88,11 @@
   <div class="shell" id="top">
     <header>
       <div class="header-left">
-        <a href="#about">Studio</a><a href="#projects" aria-current="page">Works</a><a href="#projects">Archive</a>
+        <a href="#about">Studio</a><a href="#projects" aria-current="page">Works</a>
       </div>
       <a class="wordmark" href="/" aria-label="Kasun home">KASUN</a>
       <div class="header-right">
-        <a href="#projects">Gallery</a><button class="header-switch" type="button" id="view-switch" aria-label="Switch project layout">Switch</button><a href="#contact">Inquire</a>
+        <a href="#contact">Inquire</a>
       </div>
     </header>
     <main>
@@ -178,14 +179,6 @@
       next.addEventListener('click', () => { if((page + 1) * pageSize < visibleCards.length){page++;updateGrid();} });
       updateGrid();
 
-      const viewSwitch = document.getElementById('view-switch');
-      const projectGrid = document.getElementById('project-grid');
-      if (viewSwitch && projectGrid) {
-        viewSwitch.addEventListener('click', () => {
-          const listMode = projectGrid.classList.toggle('list-view');
-          viewSwitch.setAttribute('aria-pressed', String(listMode));
-        });
-      }
     })();
   </script>
 </body>
