@@ -4,7 +4,7 @@
     "title": "Aterra",
     "category": "identity",
     "discipline": "Furniture · Brand identity",
-    "cover": "assets/Aterra-01.webp",
+    "cover": "/assets/Aterra-01.webp",
     "coverAlt": "Aterra furniture brand campaign in a rust-coloured landscape",
     "summary": "A furniture identity shaped around material, landscape and a quiet, considered presentation.",
     "gallery": [
@@ -33,7 +33,7 @@
     "title": "Formwork Architects",
     "category": "architecture",
     "discipline": "Architecture · Studio identity",
-    "cover": "assets/Formwork-01.webp",
+    "cover": "/assets/Formwork-01.webp",
     "coverAlt": "Formwork Architects identity presentation on a deep green background",
     "summary": "A restrained studio identity and editorial system for an architecture practice. Built around quiet imagery, generous space and a muted green palette.",
     "gallery": [
@@ -62,7 +62,7 @@
     "title": "Gudfellas Studio",
     "category": "identity",
     "discipline": "Creative studio · Brand identity",
-    "cover": "assets/Studio-06.webp",
+    "cover": "/assets/Studio-06.webp",
     "coverAlt": "Gudfellas Studio brand identity website layout",
     "summary": "A visual identity for an independent creative studio in Amsterdam, working across brand identity, motion and campaigns.",
     "gallery": [
@@ -86,5 +86,13 @@
         "caption": "Colour palette"
       }
     ]
+  },
+  {
+    "slug": "cms-test-project",
+    "title": "CMS Test Project",
+    "category": "other",
+    "cover": "/assets/uploads/6.jpg",
+    "coverAlt": "Temporary CMS test cover",
+    "summary": "Testing project creation and publishing through Pages CMS."
   }
 ]
