@@ -4,8 +4,46 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f2f0e9">
-  <meta name="description" content="Kasun is a designer working across brand identity, visual design and art direction.">
-  <title>Kasun — Brand Identity & Visual Design</title>
+  <meta name="description" content="Independent brand identity and visual designer with 12+ years of experience, working across identity, art direction and considered visual systems.">
+  <title>Kasun | Brand Identity &amp; Visual Designer</title>
+  <link rel="canonical" href="https://brandsbykasun.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Kasun">
+  <meta property="og:title" content="Kasun | Brand Identity &amp; Visual Designer">
+  <meta property="og:description" content="Independent brand identity and visual designer with 12+ years of experience, working across identity, art direction and considered visual systems.">
+  <meta property="og:url" content="https://brandsbykasun.com/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Kasun | Brand Identity &amp; Visual Designer">
+  <meta name="twitter:description" content="Independent brand identity and visual designer with 12+ years of experience, working across identity, art direction and considered visual systems.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Person",
+        "@id": "https://brandsbykasun.com/#person",
+        "name": "Kasun",
+        "url": "https://brandsbykasun.com/",
+        "jobTitle": "Independent Brand Identity and Visual Designer",
+        "sameAs": [
+          "https://www.linkedin.com/in/brandsbykasun/",
+          "https://www.instagram.com/brandsby_kasun/",
+          "https://dribbble.com/brandsbykasun",
+          "https://www.upwork.com/freelancers/~01ab696ff3befb77c8"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://brandsbykasun.com/#website",
+        "url": "https://brandsbykasun.com/",
+        "name": "Kasun",
+        "publisher": {
+          "@id": "https://brandsbykasun.com/#person"
+        }
+      }
+    ]
+  }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600&display=swap" rel="stylesheet">
@@ -110,7 +148,6 @@
         <h1 id="intro-headline">Clear ideas.<br>Considered identities.<br>Thoughtful visual work.</h1>
         <div class="intro-copy">
           <p id="intro-copy">I’m Kasun, an independent designer working across brand identity and visual design. I believe good work comes from clear thinking, considered decisions and knowing what to leave out.</p>
-          <div class="micro" id="site-location">BASED IN SRI LANKA · WORKING WORLDWIDE</div>
         </div>
       </section>
 
@@ -155,7 +192,7 @@
       </div>
       <div class="footer">
         <span>© Kasun</span>
-        <span>Independent designer · Sri Lanka</span>
+        <span>Independent designer</span>
         <a class="backtop" href="#top">Back to top ↑</a>
       </div>
     </footer>
@@ -228,7 +265,6 @@
         setText("intro-headline", site.introHeadline || "");
         document.getElementById("intro-headline").innerHTML = escapeHTML(site.introHeadline || "").replace(/\n/g,"<br>");
         setText("intro-copy", site.introCopy);
-        setText("site-location", site.location);
         setText("site-statement", site.statement);
         setText("site-about", site.about);
         setText("site-availability", site.availability);
