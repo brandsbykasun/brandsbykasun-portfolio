@@ -130,6 +130,9 @@ function buildProjectPage(project, index, projects, site, template) {
     SOCIAL_LINKS: socialLinks(site)
   };
   for (const [key, value] of Object.entries(replacements)) html = html.replaceAll(`{{${key}}}`, value);
+  if (/\\{\\{[A-Z0-9_]+\\}\\}/.test(html)) {
+    throw new Error(`Unresolved project template placeholder detected for ${project.slug}.`);
+  }
   write(`projects/${project.slug}/index.html`, html);
 }
 
@@ -161,10 +164,12 @@ function main() {
     .replace('{{PROJECT_CARDS}}', cards)
     .replace('{{ABOUT_STATEMENT}}', escapeHTML(site.statement || ''))
     .replace('{{ABOUT_COPY}}', escapeHTML(site.about || ''))
-    .replace('{{INTRO_COPY}}', escapeHTML(site.introCopy || ''))
     .replace('{{AVAILABILITY}}', escapeHTML(site.availability || ''))
     .replaceAll('{{EMAIL}}', escapeHTML(site.email || ''))
     .replace('{{SOCIAL_LINKS}}', socialLinks(site));
+  if (/\\{\\{[A-Z0-9_]+\\}\\}/.test(home)) {
+    throw new Error('Unresolved homepage template placeholder detected.');
+  }
   write('index.html', home);
 
   projects.forEach((project, index) => buildProjectPage(project, index, projects, site, projectTemplate));
