@@ -5,7 +5,7 @@
     "category": "identity",
     "discipline": "Furniture · Brand identity",
     "client": "",
-    "year": "",
+    "year": "2026",
     "scope": "Brand identity · Art direction · Digital and editorial applications",
     "cover": "/assets/Aterra-01.webp",
     "coverAlt": "Aterra furniture brand campaign showing a lounge chair in a rust-coloured landscape",
@@ -14,13 +14,55 @@
     "seoTitle": "Aterra Furniture Brand Identity | Kasun",
     "seoDescription": "Aterra furniture brand identity by Kasun, bringing together product imagery, editorial design, colour and digital applications.",
     "gallery": [
-      {"type":"image","src":"/assets/Aterra-02.webp","alt":"Aterra editorial brand book held open, showing the furniture identity in use","caption":"Editorial brand book","layout":"wide"},
-      {"type":"image","src":"/assets/Aterra-03.webp","alt":"Aterra upholstered lounge chair presented in a minimal product photograph","caption":"Product presentation","layout":"wide"},
-      {"type":"image","src":"/assets/Aterra-04.webp","alt":"Aterra furniture catalogue layout with product imagery and editorial details","caption":"Catalogue and product layouts","layout":"full"},
-      {"type":"image","src":"/assets/Aterra-05.webp","alt":"A line drawing of an Aterra chair on a deep burgundy background","caption":"Graphic language","layout":"wide"},
-      {"type":"image","src":"/assets/Aterra-06.webp","alt":"Aterra digital product presentation with furniture imagery and colour-led interface","caption":"Digital application","layout":"full"},
-      {"type":"image","src":"/assets/Aterra-07.webp","alt":"A person standing beside an Aterra chair in a pale open landscape","caption":"Campaign imagery","layout":"wide"},
-      {"type":"image","src":"/assets/Aterra-08.webp","alt":"Aterra brand colour palette with burgundy, cream, pale blue and black swatches","caption":"Colour palette","layout":"wide"}
+      {
+        "type": "image",
+        "src": "/assets/Aterra-02.webp",
+        "alt": "Aterra editorial brand book held open, showing the furniture identity in use",
+        "caption": "Editorial brand book",
+        "layout": "wide"
+      },
+      {
+        "type": "image",
+        "src": "/assets/Aterra-03.webp",
+        "alt": "Aterra upholstered lounge chair presented in a minimal product photograph",
+        "caption": "Product presentation",
+        "layout": "wide"
+      },
+      {
+        "type": "image",
+        "src": "/assets/Aterra-04.webp",
+        "alt": "Aterra furniture catalogue layout with product imagery and editorial details",
+        "caption": "Catalogue and product layouts",
+        "layout": "full"
+      },
+      {
+        "type": "image",
+        "src": "/assets/Aterra-05.webp",
+        "alt": "A line drawing of an Aterra chair on a deep burgundy background",
+        "caption": "Graphic language",
+        "layout": "wide"
+      },
+      {
+        "type": "image",
+        "src": "/assets/Aterra-06.webp",
+        "alt": "Aterra digital product presentation with furniture imagery and colour-led interface",
+        "caption": "Digital application",
+        "layout": "full"
+      },
+      {
+        "type": "image",
+        "src": "/assets/Aterra-07.webp",
+        "alt": "A person standing beside an Aterra chair in a pale open landscape",
+        "caption": "Campaign imagery",
+        "layout": "wide"
+      },
+      {
+        "type": "image",
+        "src": "/assets/Aterra-08.webp",
+        "alt": "Aterra brand colour palette with burgundy, cream, pale blue and black swatches",
+        "caption": "Colour palette",
+        "layout": "wide"
+      }
     ]
   },
   {
@@ -29,7 +71,7 @@
     "category": "architecture",
     "discipline": "Architecture · Studio identity",
     "client": "",
-    "year": "",
+    "year": "2025",
     "scope": "Studio identity · Art direction · Digital and editorial applications",
     "cover": "/assets/Formwork-01.webp",
     "coverAlt": "Formwork Architects identity presentation on a deep green background with an architectural photograph",
@@ -38,13 +80,56 @@
     "seoTitle": "Formwork Architects Brand Identity | Kasun",
     "seoDescription": "A visual identity for Formwork Architects by Kasun, spanning studio presentation, editorial layouts, digital applications and art direction.",
     "gallery": [
-      {"type":"video","src":"/assets/Formwork-02.mp4","poster":"/assets/Formwork-01.webp","alt":"Formwork Architects identity motion presentation","caption":"Identity motion","layout":"full"},
-      {"type":"image","src":"/assets/Formwork-03.webp","alt":"A person working in a quiet architecture studio with a framed architectural drawing","caption":"Studio context","layout":"wide"},
-      {"type":"image","src":"/assets/Formwork-04.webp","alt":"Formwork Architects editorial spread with architectural photography and restrained typography","caption":"Editorial application","layout":"wide"},
-      {"type":"image","src":"/assets/Formwork-05.webp","alt":"Formwork Architects project presentation showing residential architecture and editorial text","caption":"Project presentation","layout":"full"},
-      {"type":"image","src":"/assets/Formwork-06.webp","alt":"Formwork Architects identity applied to a presentation board in an architectural setting","caption":"Identity in context","layout":"wide"},
-      {"type":"image","src":"/assets/Formwork-07.webp","alt":"Formwork Architects website layout showing selected architecture projects","caption":"Digital presence","layout":"full"},
-      {"type":"image","src":"/assets/Formwork-08.webp","alt":"Formwork Architects colour palette shown with a photograph of a timber-clad building","caption":"Colour palette","layout":"wide"}
+      {
+        "type": "video",
+        "src": "/assets/Formwork-02.mp4",
+        "poster": "/assets/Formwork-01.webp",
+        "alt": "Formwork Architects identity motion presentation",
+        "caption": "Identity motion",
+        "layout": "full"
+      },
+      {
+        "type": "image",
+        "src": "/assets/Formwork-03.webp",
+        "alt": "A person working in a quiet architecture studio with a framed architectural drawing",
+        "caption": "Studio context",
+        "layout": "wide"
+      },
+      {
+        "type": "image",
+        "src": "/assets/Formwork-04.webp",
+        "alt": "Formwork Architects editorial spread with architectural photography and restrained typography",
+        "caption": "Editorial application",
+        "layout": "wide"
+      },
+      {
+        "type": "image",
+        "src": "/assets/Formwork-05.webp",
+        "alt": "Formwork Architects project presentation showing residential architecture and editorial text",
+        "caption": "Project presentation",
+        "layout": "full"
+      },
+      {
+        "type": "image",
+        "src": "/assets/Formwork-06.webp",
+        "alt": "Formwork Architects identity applied to a presentation board in an architectural setting",
+        "caption": "Identity in context",
+        "layout": "wide"
+      },
+      {
+        "type": "image",
+        "src": "/assets/Formwork-07.webp",
+        "alt": "Formwork Architects website layout showing selected architecture projects",
+        "caption": "Digital presence",
+        "layout": "full"
+      },
+      {
+        "type": "image",
+        "src": "/assets/Formwork-08.webp",
+        "alt": "Formwork Architects colour palette shown with a photograph of a timber-clad building",
+        "caption": "Colour palette",
+        "layout": "wide"
+      }
     ]
   },
   {
@@ -53,7 +138,7 @@
     "category": "identity",
     "discipline": "Creative studio · Brand identity",
     "client": "",
-    "year": "",
+    "year": "2026",
     "scope": "Brand identity · Art direction · Motion and digital applications",
     "cover": "/assets/Studio-06.webp",
     "coverAlt": "Gudfellas Studio brand identity website layout with selected creative work",
@@ -62,14 +147,63 @@
     "seoTitle": "Gudfellas Studio Brand Identity | Kasun",
     "seoDescription": "Gudfellas Studio visual identity by Kasun, including the studio wordmark, motion, digital presentation and communication applications.",
     "gallery": [
-      {"type":"video","src":"/assets/Stduio-00.mp4","poster":"/assets/Studio-01.webp","alt":"Gudfellas Studio brand identity motion film","caption":"Identity motion","layout":"full"},
-      {"type":"image","src":"/assets/Studio-01.webp","alt":"Gudfellas Studio wordmark on a warm neutral background","caption":"Studio wordmark","layout":"wide"},
-      {"type":"image","src":"/assets/Studio-02.webp","alt":"Gudfellas Studio founders layout combining portraits and editorial typography","caption":"Founders and studio identity","layout":"wide"},
-      {"type":"image","src":"/assets/Studio-03.webp","alt":"Gudfellas branded pencils arranged on a concrete surface","caption":"Identity application","layout":"wide"},
-      {"type":"image","src":"/assets/Studio-04.webp","alt":"Gudfellas Studio team gathered around a table reviewing creative work","caption":"Studio culture","layout":"wide"},
-      {"type":"image","src":"/assets/Studio-05.webp","alt":"Gudfellas Studio typographic brand layout on a pale background","caption":"Typography and layout","layout":"wide"},
-      {"type":"image","src":"/assets/Studio-07.webp","alt":"Gudfellas Studio portrait-led social media identity layout","caption":"Social application","layout":"wide"},
-      {"type":"image","src":"/assets/Studio-08.webp","alt":"Gudfellas Studio colour palette with neutral, black and orange swatches","caption":"Colour palette","layout":"wide"}
+      {
+        "type": "video",
+        "src": "/assets/Stduio-00.mp4",
+        "poster": "/assets/Studio-01.webp",
+        "alt": "Gudfellas Studio brand identity motion film",
+        "caption": "Identity motion",
+        "layout": "full"
+      },
+      {
+        "type": "image",
+        "src": "/assets/Studio-01.webp",
+        "alt": "Gudfellas Studio wordmark on a warm neutral background",
+        "caption": "Studio wordmark",
+        "layout": "wide"
+      },
+      {
+        "type": "image",
+        "src": "/assets/Studio-02.webp",
+        "alt": "Gudfellas Studio founders layout combining portraits and editorial typography",
+        "caption": "Founders and studio identity",
+        "layout": "wide"
+      },
+      {
+        "type": "image",
+        "src": "/assets/Studio-03.webp",
+        "alt": "Gudfellas branded pencils arranged on a concrete surface",
+        "caption": "Identity application",
+        "layout": "wide"
+      },
+      {
+        "type": "image",
+        "src": "/assets/Studio-04.webp",
+        "alt": "Gudfellas Studio team gathered around a table reviewing creative work",
+        "caption": "Studio culture",
+        "layout": "wide"
+      },
+      {
+        "type": "image",
+        "src": "/assets/Studio-05.webp",
+        "alt": "Gudfellas Studio typographic brand layout on a pale background",
+        "caption": "Typography and layout",
+        "layout": "wide"
+      },
+      {
+        "type": "image",
+        "src": "/assets/Studio-07.webp",
+        "alt": "Gudfellas Studio portrait-led social media identity layout",
+        "caption": "Social application",
+        "layout": "wide"
+      },
+      {
+        "type": "image",
+        "src": "/assets/Studio-08.webp",
+        "alt": "Gudfellas Studio colour palette with neutral, black and orange swatches",
+        "caption": "Colour palette",
+        "layout": "wide"
+      }
     ]
   }
 ]
