@@ -228,18 +228,33 @@
   <script>
     (() => {
       const contactPanel = document.getElementById('contact-panel');
-      const contactTrigger = document.querySelector('.header-right a[href="#contact-panel"]');
-      if (contactTrigger && contactPanel) {
-        contactTrigger.addEventListener('click', event => {
+      const projectsSection = document.getElementById('projects');
+
+      // Keep section navigation smooth without adding hash fragments to the URL.
+      const scrollToSection = target => {
+        if (!target) return;
+        if (target === 'contact-panel' && contactPanel) contactPanel.open = true;
+        const element = target === 'contact-panel' ? contactPanel : projectsSection;
+        if (element) element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+
+      document.querySelectorAll('a[href="#projects"], a[href="#contact-panel"]').forEach(link => {
+        link.addEventListener('click', event => {
           event.preventDefault();
-          contactPanel.open = true;
-          contactPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          history.replaceState(null, '', '#contact-panel');
+          scrollToSection(link.getAttribute('href').slice(1));
         });
+      });
+
+      // Complete a section request arriving from an individual project page.
+      const pendingSection = sessionStorage.getItem('kasun-scroll-target');
+      if (pendingSection) {
+        sessionStorage.removeItem('kasun-scroll-target');
+        requestAnimationFrame(() => scrollToSection(pendingSection));
       }
-      if (location.hash === '#contact-panel' && contactPanel) {
-        contactPanel.open = true;
-        requestAnimationFrame(() => contactPanel.scrollIntoView({ block: 'start' }));
+
+      // Clean up old bookmarked hash URLs without changing the current view.
+      if (location.hash === '#contact-panel' || location.hash === '#projects') {
+        history.replaceState(null, '', location.pathname + location.search);
       }
       const cards = Array.from(document.querySelectorAll('.project'));
       const filters = Array.from(document.querySelectorAll('.filter'));
