@@ -23,9 +23,13 @@ const responsiveSrcset = (value = '') => {
   const stem = filename.replace(/\.[^.]+$/, '');
   const small = path.join(ROOT, 'assets', 'responsive', `${stem}-480.webp`);
   const large = path.join(ROOT, 'assets', 'responsive', `${stem}-960.webp`);
+  const xlarge = path.join(ROOT, 'assets', 'responsive', `${stem}-1440.webp`);
+  const xxlarge = path.join(ROOT, 'assets', 'responsive', `${stem}-1920.webp`);
   const entries = [];
   if (fs.existsSync(small)) entries.push(`/assets/responsive/${stem}-480.webp 480w`);
   if (fs.existsSync(large)) entries.push(`/assets/responsive/${stem}-960.webp 960w`);
+  if (fs.existsSync(xlarge)) entries.push(`/assets/responsive/${stem}-1440.webp 1440w`);
+  if (fs.existsSync(xxlarge)) entries.push(`/assets/responsive/${stem}-1920.webp 1920w`);
   return entries.join(', ');
 };
 const categoryLabel = (category = '') => ({
