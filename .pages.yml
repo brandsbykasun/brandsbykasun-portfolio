@@ -1,6 +1,6 @@
 media:
-  input: assets/uploads
-  output: /assets/uploads
+  input: assets
+  output: /assets
 
 content:
   - name: projects
