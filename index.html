@@ -107,10 +107,10 @@
 
     <main id="top">
       <section class="intro">
-        <h1>Clear ideas.<br>Considered identities.<br>Thoughtful visual work.</h1>
+        <h1 id="intro-headline">Clear ideas.<br>Considered identities.<br>Thoughtful visual work.</h1>
         <div class="intro-copy">
-          <p>I’m Kasun, an independent designer working across brand identity and visual design. I believe good work comes from clear thinking, considered decisions and knowing what to leave out.</p>
-          <div class="micro">BASED IN SRI LANKA · WORKING WORLDWIDE</div>
+          <p id="intro-copy">I’m Kasun, an independent designer working across brand identity and visual design. I believe good work comes from clear thinking, considered decisions and knowing what to leave out.</p>
+          <div class="micro" id="site-location">BASED IN SRI LANKA · WORKING WORLDWIDE</div>
         </div>
       </section>
 
@@ -124,98 +124,28 @@
           </div></div>
         </div>
 
-        <div class="micro" style="margin:2px 0 16px">Every decision has a reason. If it doesn’t strengthen the idea, it doesn’t belong.</div>\n        <div class="projects">
-          <article class="project" data-category="identity">
-            <a class="project-link" href="#aterra">
-              <div class="project-image"><img src="assets/Aterra-01.webp" alt="Aterra furniture brand campaign in a rust-coloured landscape" loading="eager"></div>
-              <div class="project-meta">
-                <div><div class="project-title"><span class="project-index">01</span>Aterra</div><div class="project-type">Furniture · Brand identity</div></div>
-                <div class="project-year">Selected</div>
-              </div>
-            </a>
-          </article>
-          <article class="project" data-category="architecture">
-            <a class="project-link" href="#formwork">
-              <div class="project-image"><img src="assets/Formwork-01.webp" alt="Formwork Architects identity presentation on a deep green background" loading="lazy"></div>
-              <div class="project-meta">
-                <div><div class="project-title"><span class="project-index">02</span>Formwork Architects</div><div class="project-type">Architecture · Studio identity</div></div>
-                <div class="project-year">Selected</div>
-              </div>
-            </a>
-          </article>
-          <article class="project" data-category="identity">
-            <a class="project-link" href="#gudfellas">
-              <div class="project-image"><img src="assets/Studio-06.webp" alt="Gudfellas Studio brand identity website layout" loading="lazy"></div>
-              <div class="project-meta">
-                <div><div class="project-title"><span class="project-index">03</span>Gudfellas Studio</div><div class="project-type">Creative studio · Brand identity</div></div>
-                <div class="project-year">Selected</div>
-              </div>
-            </a>
-          </article>
-        </div>
+        <div class="micro" style="margin:2px 0 16px">Every decision has a reason. If it doesn’t strengthen the idea, it doesn’t belong.</div>
+        <div class="projects" id="project-list" aria-live="polite"></div>
       </section>
 
       <section class="statement" id="about">
-        <h2>Clarity comes from knowing what matters, and what can be left out.</h2>
+        <h2 id="site-statement">Clarity comes from knowing what matters, and what can be left out.</h2>
         <div class="statement-side">
-          <p>I’m a self-taught designer with more than 12 years of experience, including five years as an Art Director at Ogilvy. I approach each project by asking what deserves attention, what should be remembered and what can be removed. The aim is always a clear idea, expressed with purpose.</p>
+          <p id="site-about">I’m a self-taught designer with more than 12 years of experience, including five years as an Art Director at Ogilvy. I approach each project by asking what deserves attention, what should be remembered and what can be removed. The aim is always a clear idea, expressed with purpose.</p>
           <a class="about-link" href="#contact">Have a project in mind? ↗</a>
         </div>
       </section>
 
-      <section class="project-detail" id="aterra">
-        <div class="detail-top">
-          <h2>01 / Aterra</h2>
-          <p>A furniture identity shaped around material, landscape and a quiet, considered presentation.</p>
-        </div>
-        <div class="detail-grid">
-          <div><img class="wide" src="assets/Aterra-06.webp" alt="Aterra product identity and furniture imagery"><div class="detail-caption">Identity in use · Product and digital applications</div></div>
-          <div class="detail-aside">
-            <img class="tall" src="assets/Aterra-02.webp" alt="Aterra editorial brand book held open">
-            <img class="wide" src="assets/Aterra-08.webp" alt="Aterra brand colour palette">
-          </div>
-        </div>
-      </section>
-
-      <section class="project-detail" id="formwork">
-        <div class="detail-top">
-          <h2>02 / Formwork Architects</h2>
-          <p>A restrained studio identity and editorial system for an architecture practice. Built around quiet imagery, generous space and a muted green palette.</p>
-        </div>
-        <div class="detail-grid">
-          <div><img class="wide" src="assets/Formwork-07.webp" alt="Formwork Architects website and project grid"><div class="detail-caption">Digital presence · Selected work</div></div>
-          <div class="detail-aside">
-            <img class="tall" src="assets/Formwork-04.webp" alt="Formwork Architects editorial project spread">
-            <img class="wide" src="assets/Formwork-08.webp" alt="Formwork Architects colour palette presentation">
-          </div>
-        </div>
-      </section>
-
-      <section class="project-detail" id="gudfellas">
-        <div class="detail-top">
-          <h2>03 / Gudfellas Studio</h2>
-          <p>A visual identity for an independent creative studio in Amsterdam, working across brand identity, motion and campaigns.</p>
-        </div>
-        <div class="detail-grid">
-          <div>
-            <video class="wide" src="assets/Stduio-00.mp4" autoplay muted loop playsinline poster="assets/Studio-01.webp" aria-label="Gudfellas Studio identity motion"></video>
-            <div class="detail-caption">Identity motion · Studio film</div>
-          </div>
-          <div class="detail-aside">
-            <img class="tall" src="assets/Studio-02.webp" alt="Gudfellas founders identity layout">
-            <img class="wide" src="assets/Studio-08.webp" alt="Gudfellas Studio colour palette">
-          </div>
-        </div>
-      </section>
+      <div id="project-details"></div>
     </main>
 
     <footer class="contact" id="contact">
       <div class="contact-top">
         <h2>Have something<br>good in mind?</h2>
         <div class="contact-right">
-          <p>Available for selected freelance projects, contract work and full-time opportunities.</p>
-          <a href="mailto:brandsbykasun@gmail.com">brandsbykasun@gmail.com ↗</a>
-          <div class="contact-links" aria-label="Social and professional profiles">
+          <p id="site-availability">Available for selected freelance projects, contract work and full-time opportunities.</p>
+          <a id="site-email" href="mailto:brandsbykasun@gmail.com">brandsbykasun@gmail.com ↗</a>
+          <div class="contact-links" id="site-socials" aria-label="Social and professional profiles">
             <a href="https://www.linkedin.com/in/brandsbykasun/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
             <a href="https://www.instagram.com/brandsby_kasun/" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
             <a href="https://dribbble.com/brandsbykasun" target="_blank" rel="noopener noreferrer">Dribbble ↗</a>
@@ -231,16 +161,86 @@
     </footer>
   </div>
   <script>
-    const filters = document.querySelectorAll(".filter");
-    const projects = document.querySelectorAll(".project");
-    filters.forEach(button => button.addEventListener("click", () => {
-      filters.forEach(item => item.classList.remove("active"));
-      button.classList.add("active");
-      const filter = button.dataset.filter;
-      projects.forEach(project => {
-        project.classList.toggle("hidden", filter !== "all" && project.dataset.category !== filter);
-      });
-    }));
+    const escapeHTML = (value = "") => String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+    const safeURL = value => String(value || "").replace(/["'<>]/g, "");
+    const projectList = document.getElementById("project-list");
+    const projectDetails = document.getElementById("project-details");
+    let projects = [];
+
+    function renderProjects(items) {
+      projectList.innerHTML = items.map((project, index) => `
+        <article class="project" data-category="${escapeHTML(project.category)}">
+          <a class="project-link" href="#${escapeHTML(project.slug)}">
+            <div class="project-image"><img src="${safeURL(project.cover)}" alt="${escapeHTML(project.coverAlt || project.title)}" ${index === 0 ? 'loading="eager"' : 'loading="lazy"'}></div>
+            <div class="project-meta">
+              <div><div class="project-title"><span class="project-index">${String(index + 1).padStart(2,"0")}</span>${escapeHTML(project.title)}</div><div class="project-type">${escapeHTML(project.discipline)}</div></div>
+              <div class="project-year">Selected</div>
+            </div>
+          </a>
+        </article>`).join("");
+
+      projectDetails.innerHTML = items.map((project, index) => {
+        const gallery = (project.gallery || []).map((item, i) => {
+          const media = item.type === "video"
+            ? `<video class="${i === 0 ? 'wide' : 'tall'}" src="${safeURL(item.src)}" ${item.poster ? `poster="${safeURL(item.poster)}"` : ""} autoplay muted loop playsinline aria-label="${escapeHTML(item.alt || project.title)}"></video>`
+            : `<img class="${i === 0 ? 'wide' : (i === 1 ? 'tall' : 'wide')}" src="${safeURL(item.src)}" alt="${escapeHTML(item.alt || project.title)}" loading="lazy">`;
+          return `<div>${media}<div class="detail-caption">${escapeHTML(item.caption || "")}</div></div>`;
+        }).join("");
+        const galleryItems = project.gallery || [];
+        const first = galleryItems.slice(0,1).map((item, i) => {
+          const media = item.type === "video"
+            ? `<video class="wide" src="${safeURL(item.src)}" ${item.poster ? `poster="${safeURL(item.poster)}"` : ""} autoplay muted loop playsinline aria-label="${escapeHTML(item.alt || project.title)}"></video>`
+            : `<img class="wide" src="${safeURL(item.src)}" alt="${escapeHTML(item.alt || project.title)}" loading="lazy">`;
+          return `<div>${media}<div class="detail-caption">${escapeHTML(item.caption || "")}</div></div>`;
+        }).join("");
+        const rest = galleryItems.slice(1).map(item => {
+          const media = item.type === "video"
+            ? `<video class="wide" src="${safeURL(item.src)}" ${item.poster ? `poster="${safeURL(item.poster)}"` : ""} autoplay muted loop playsinline aria-label="${escapeHTML(item.alt || project.title)}"></video>`
+            : `<img class="${item.layout === 'tall' ? 'tall' : 'wide'}" src="${safeURL(item.src)}" alt="${escapeHTML(item.alt || project.title)}" loading="lazy">`;
+          return `<div>${media}<div class="detail-caption">${escapeHTML(item.caption || "")}</div></div>`;
+        }).join("");
+        return `<section class="project-detail" id="${escapeHTML(project.slug)}">
+          <div class="detail-top"><h2>${String(index + 1).padStart(2,"0")} / ${escapeHTML(project.title)}</h2><p>${escapeHTML(project.summary)}</p></div>
+          <div class="detail-grid">${first}<div class="detail-aside">${rest}</div></div>
+        </section>`;
+      }).join("");
+      applyFilter(document.querySelector(".filter.active")?.dataset.filter || "all");
+      document.querySelectorAll('.nav a[href="#work"] span').forEach(el => el.textContent = String(items.length).padStart(2,"0"));
+      const count = document.querySelector('#work .rule-label .micro');
+      if (count) count.textContent = `01 — ${String(items.length).padStart(2,"0")}`;
+    }
+
+    function applyFilter(filter) {
+      document.querySelectorAll(".filter").forEach(button => button.classList.toggle("active", button.dataset.filter === filter));
+      document.querySelectorAll(".project").forEach(project => project.classList.toggle("hidden", filter !== "all" && project.dataset.category !== filter));
+    }
+
+    document.querySelectorAll(".filter").forEach(button => button.addEventListener("click", () => applyFilter(button.dataset.filter)));
+
+    async function loadContent() {
+      try {
+        const [projectResponse, siteResponse] = await Promise.all([fetch("data/projects.json"), fetch("data/site.json")]);
+        if (!projectResponse.ok || !siteResponse.ok) throw new Error("Content files could not be loaded");
+        projects = await projectResponse.json();
+        const site = await siteResponse.json();
+        renderProjects(projects);
+        const setText = (id, value) => { const el = document.getElementById(id); if (el && value !== undefined) el.textContent = value; };
+        setText("intro-headline", site.introHeadline || "");
+        document.getElementById("intro-headline").innerHTML = escapeHTML(site.introHeadline || "").replace(/\n/g,"<br>");
+        setText("intro-copy", site.introCopy);
+        setText("site-location", site.location);
+        setText("site-statement", site.statement);
+        setText("site-about", site.about);
+        setText("site-availability", site.availability);
+        const email = document.getElementById("site-email");
+        if (email && site.email) { email.href = `mailto:${site.email}`; email.textContent = `${site.email} ↗`; }
+        const socials = document.getElementById("site-socials");
+        if (socials && Array.isArray(site.socials)) socials.innerHTML = site.socials.map(item => `<a href="${safeURL(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(item.label)} ↗</a>`).join("");
+      } catch (error) {
+        console.error("Portfolio content could not be loaded:", error);
+      }
+    }
+    loadContent();
   </script>
 </body>
 </html>

@@ -1,0 +1,96 @@
+media:
+  input: assets/uploads
+  output: /assets/uploads
+
+content:
+  - name: projects
+    label: Projects
+    type: file
+    path: data/projects.json
+    format: json
+    list: true
+    fields:
+      - name: slug
+        type: string
+        required: true
+        description: Lowercase URL-safe ID, for example new-project.
+      - name: title
+        type: string
+        required: true
+      - name: category
+        type: select
+        options:
+          values:
+            - label: Identity
+              value: identity
+            - label: Architecture
+              value: architecture
+            - label: Other
+              value: other
+      - name: discipline
+        type: string
+      - name: cover
+        type: image
+      - name: coverAlt
+        label: Cover image description
+        type: text
+      - name: summary
+        type: text
+      - name: gallery
+        type: object
+        list: true
+        fields:
+          - name: type
+            type: select
+            options:
+              values: [image, video]
+          - name: src
+            label: Image or video path
+            type: string
+            description: Choose an uploaded path such as /assets/uploads/photo.webp, or an existing path such as assets/Aterra-01.webp.
+          - name: poster
+            type: string
+          - name: alt
+            type: text
+          - name: caption
+            type: string
+          - name: layout
+            type: select
+            options:
+              values: [wide, tall]
+
+  - name: site
+    label: Site information
+    type: file
+    path: data/site.json
+    format: json
+    fields:
+      - name: introHeadline
+        label: Homepage headline
+        type: text
+      - name: introCopy
+        label: Introductory paragraph
+        type: text
+      - name: location
+        type: string
+      - name: statement
+        label: About statement
+        type: text
+      - name: about
+        type: rich-text
+      - name: availability
+        type: text
+      - name: email
+        type: string
+      - name: socials
+        type: object
+        list: true
+        fields:
+          - name: label
+            type: string
+          - name: url
+            type: string
+
+settings:
+  content:
+    merge: true

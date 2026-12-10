@@ -1,0 +1,90 @@
+[
+  {
+    "slug": "aterra",
+    "title": "Aterra",
+    "category": "identity",
+    "discipline": "Furniture · Brand identity",
+    "cover": "assets/Aterra-01.webp",
+    "coverAlt": "Aterra furniture brand campaign in a rust-coloured landscape",
+    "summary": "A furniture identity shaped around material, landscape and a quiet, considered presentation.",
+    "gallery": [
+      {
+        "type": "image",
+        "src": "assets/Aterra-06.webp",
+        "alt": "Aterra product identity and furniture imagery",
+        "caption": "Identity in use · Product and digital applications"
+      },
+      {
+        "type": "image",
+        "src": "assets/Aterra-02.webp",
+        "alt": "Aterra editorial brand book held open",
+        "caption": "Editorial identity"
+      },
+      {
+        "type": "image",
+        "src": "assets/Aterra-08.webp",
+        "alt": "Aterra brand colour palette",
+        "caption": "Colour palette"
+      }
+    ]
+  },
+  {
+    "slug": "formwork",
+    "title": "Formwork Architects",
+    "category": "architecture",
+    "discipline": "Architecture · Studio identity",
+    "cover": "assets/Formwork-01.webp",
+    "coverAlt": "Formwork Architects identity presentation on a deep green background",
+    "summary": "A restrained studio identity and editorial system for an architecture practice. Built around quiet imagery, generous space and a muted green palette.",
+    "gallery": [
+      {
+        "type": "image",
+        "src": "assets/Formwork-07.webp",
+        "alt": "Formwork Architects website and project grid",
+        "caption": "Digital presence · Selected work"
+      },
+      {
+        "type": "image",
+        "src": "assets/Formwork-04.webp",
+        "alt": "Formwork Architects editorial project spread",
+        "caption": "Editorial application"
+      },
+      {
+        "type": "image",
+        "src": "assets/Formwork-08.webp",
+        "alt": "Formwork Architects colour palette presentation",
+        "caption": "Colour palette"
+      }
+    ]
+  },
+  {
+    "slug": "gudfellas",
+    "title": "Gudfellas Studio",
+    "category": "identity",
+    "discipline": "Creative studio · Brand identity",
+    "cover": "assets/Studio-06.webp",
+    "coverAlt": "Gudfellas Studio brand identity website layout",
+    "summary": "A visual identity for an independent creative studio in Amsterdam, working across brand identity, motion and campaigns.",
+    "gallery": [
+      {
+        "type": "video",
+        "src": "assets/Stduio-00.mp4",
+        "poster": "assets/Studio-01.webp",
+        "alt": "Gudfellas Studio identity motion",
+        "caption": "Identity motion · Studio film"
+      },
+      {
+        "type": "image",
+        "src": "assets/Studio-02.webp",
+        "alt": "Gudfellas founders identity layout",
+        "caption": "Studio identity"
+      },
+      {
+        "type": "image",
+        "src": "assets/Studio-08.webp",
+        "alt": "Gudfellas Studio colour palette",
+        "caption": "Colour palette"
+      }
+    ]
+  }
+]

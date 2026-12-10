@@ -1,16 +1,16 @@
 # Kasun — Personal portfolio
 
-A responsive portfolio for Kasun, using the three selected projects: Aterra, Formwork Architects and Gudfellas Studio.
+Static portfolio site with content managed through Pages CMS.
 
-The positioning documents are treated as reference material, not fixed rules. The site keeps the useful ideas: clarity, considered decisions, purposeful imagery, editorial typography, restrained colour and whitespace. It removes studio-specific language, rigid industry exclusions and claims that do not help the portfolio.
+## Content editing
 
-The public identity is simply **Kasun**. The domain remains brandsbykasun.com.
+- `data/projects.json` contains project cards and case-study galleries.
+- `data/site.json` contains homepage, about, contact and social information.
+- `.pages.yml` configures Pages CMS forms and image uploads.
+- New CMS media uploads are stored in `assets/uploads/` and served from `/assets/uploads/`.
 
-## Preview
-Open `index.html` in a browser with the `assets` folder beside it.
+The site reads the JSON files at runtime. Cloudflare Pages deploys the committed changes from GitHub.
 
-## Publish
-Upload the contents of this folder to Cloudflare Pages.
+## Important
 
-## Confirm before launch
-Final case-study copy and project dates. Contact email and profile links have been added.
+Keep `index.html`, `data/` and `assets/` at the repository root. Do not put them inside an extra enclosing folder.
