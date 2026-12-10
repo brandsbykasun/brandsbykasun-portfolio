@@ -103,7 +103,17 @@
       }
     }
     
-  </style>
+  
+    /* Match the Studio homepage wordmark on every project page. */
+    .wordmark{
+      font:600 clamp(18px,1.25vw,26px)/1 "Suisse Intl Condensed",Arial,sans-serif;
+      letter-spacing:.015em;
+      text-transform:uppercase;
+    }
+    @media(max-width:620px){
+      .wordmark{font-size:24px}
+    }
+\n</style>
 </head>
 <body>
   <div class="shell" id="top">
