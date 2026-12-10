@@ -204,11 +204,18 @@
     const projectDetails = document.getElementById("project-details");
     let projects = [];
 
+    function responsiveSrcset(value) {
+      const clean = safeURL(value);
+      const filename = clean.split("/").pop();
+      const stem = filename.replace(/\.[^.]+$/, "");
+      return `/assets/responsive/${stem}-480.webp 480w, /assets/responsive/${stem}-960.webp 960w`;
+    }
+
     function renderProjects(items) {
       projectList.innerHTML = items.map((project, index) => `
         <article class="project" data-category="${escapeHTML(project.category)}">
           <a class="project-link" href="#${escapeHTML(project.slug)}">
-            <div class="project-image"><img src="${safeURL(project.cover)}" alt="${escapeHTML(project.coverAlt || project.title)}" ${index === 0 ? 'loading="eager"' : 'loading="lazy"'}></div>
+            <div class="project-image"><img src="${safeURL(project.cover)}" srcset="${responsiveSrcset(project.cover)}" sizes="(max-width: 760px) 100vw, 50vw" alt="${escapeHTML(project.coverAlt || project.title)}" ${index === 0 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div>
             <div class="project-meta">
               <div><div class="project-title"><span class="project-index">${String(index + 1).padStart(2,"0")}</span>${escapeHTML(project.title)}</div><div class="project-type">${escapeHTML(project.discipline)}</div></div>
               <div class="project-year">Selected</div>
@@ -220,20 +227,20 @@
         const gallery = (project.gallery || []).map((item, i) => {
           const media = item.type === "video"
             ? `<video class="${i === 0 ? 'wide' : 'tall'}" src="${safeURL(item.src)}" ${item.poster ? `poster="${safeURL(item.poster)}"` : ""} autoplay muted loop playsinline aria-label="${escapeHTML(item.alt || project.title)}"></video>`
-            : `<img class="${i === 0 ? 'wide' : (i === 1 ? 'tall' : 'wide')}" src="${safeURL(item.src)}" alt="${escapeHTML(item.alt || project.title)}" loading="lazy">`;
+            : `<img class="${i === 0 ? 'wide' : (i === 1 ? 'tall' : 'wide')}" src="${safeURL(item.src)}" srcset="${responsiveSrcset(item.src)}" sizes="(max-width: 760px) 100vw, 55vw" alt="${escapeHTML(item.alt || project.title)}" loading="lazy" decoding="async">`;
           return `<div>${media}<div class="detail-caption">${escapeHTML(item.caption || "")}</div></div>`;
         }).join("");
         const galleryItems = project.gallery || [];
         const first = galleryItems.slice(0,1).map((item, i) => {
           const media = item.type === "video"
             ? `<video class="wide" src="${safeURL(item.src)}" ${item.poster ? `poster="${safeURL(item.poster)}"` : ""} autoplay muted loop playsinline aria-label="${escapeHTML(item.alt || project.title)}"></video>`
-            : `<img class="wide" src="${safeURL(item.src)}" alt="${escapeHTML(item.alt || project.title)}" loading="lazy">`;
+            : `<img class="wide" src="${safeURL(item.src)}" srcset="${responsiveSrcset(item.src)}" sizes="(max-width: 760px) 100vw, 55vw" alt="${escapeHTML(item.alt || project.title)}" loading="lazy" decoding="async">`;
           return `<div>${media}<div class="detail-caption">${escapeHTML(item.caption || "")}</div></div>`;
         }).join("");
         const rest = galleryItems.slice(1).map(item => {
           const media = item.type === "video"
             ? `<video class="wide" src="${safeURL(item.src)}" ${item.poster ? `poster="${safeURL(item.poster)}"` : ""} autoplay muted loop playsinline aria-label="${escapeHTML(item.alt || project.title)}"></video>`
-            : `<img class="${item.layout === 'tall' ? 'tall' : 'wide'}" src="${safeURL(item.src)}" alt="${escapeHTML(item.alt || project.title)}" loading="lazy">`;
+            : `<img class="${item.layout === 'tall' ? 'tall' : 'wide'}" src="${safeURL(item.src)}" srcset="${responsiveSrcset(item.src)}" sizes="(max-width: 760px) 100vw, 55vw" alt="${escapeHTML(item.alt || project.title)}" loading="lazy" decoding="async">`;
           return `<div>${media}<div class="detail-caption">${escapeHTML(item.caption || "")}</div></div>`;
         }).join("");
         return `<section class="project-detail" id="${escapeHTML(project.slug)}">
