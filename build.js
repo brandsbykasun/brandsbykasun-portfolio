@@ -158,7 +158,7 @@ function main() {
     .replaceAll('{{PROJECT_COUNT}}', String(projects.length).padStart(2, '0'))
     .replace('{{PROJECT_CARDS}}', cards)
     .replace('{{ABOUT_STATEMENT}}', escapeHTML(site.statement || ''))
-    .replace('{{ABOUT_COPY}}', escapeHTML(site.about || '').replace(/^I’m Kasun/, 'I’m <span class="about-name">Kasun</span>'))
+    .replace('{{ABOUT_COPY}}', escapeHTML(site.about || ''))
     .replace('{{AVAILABILITY}}', escapeHTML(site.availability || ''))
     .replaceAll('{{EMAIL}}', escapeHTML(site.email || ''))
     .replace('{{SOCIAL_LINKS}}', socialLinks(site));
