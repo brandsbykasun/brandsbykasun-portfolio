@@ -565,7 +565,7 @@
         for (let i = 0; i < count; i++) {
           const angle = random() * Math.PI * 2;
           const distance = Math.sqrt(random()) * radius;
-          const size = 4 + Math.round(random() * 8);
+          const size = 8 + Math.round(random() * 12);
           const px = pointerX + Math.cos(angle) * distance - size / 2;
           const py = pointerY + Math.sin(angle) * distance - size / 2;
           const shade = shades[Math.floor(random() * shades.length)];
