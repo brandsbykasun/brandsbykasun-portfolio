@@ -587,10 +587,14 @@
         ctx.globalCompositeOperation = 'source-over';
         canvas.style.opacity = '1';
 
-        // Slightly larger local zoom, still clipped to the exact glyph shapes.
-        const patch = 88;
-        const left = Math.max(0, Math.min(box.width - patch, x - patch / 2));
-        const top = Math.max(0, Math.min(box.height - patch, y - patch / 2));
+        // Letter-height local zoom, still clipped to the exact glyph shapes.
+        // Derive the patch from the headline font size so it scales across breakpoints.
+        const headlineStyle = getComputedStyle(headline);
+        const letterHeight = parseFloat(headlineStyle.fontSize) || 88;
+        const patchWidth = Math.min(box.width, letterHeight);
+        const patchHeight = Math.min(box.height, letterHeight);
+        const left = Math.max(0, Math.min(box.width - patchWidth, x - patchWidth / 2));
+        const top = Math.max(0, Math.min(box.height - patchHeight, y - patchHeight / 2));
         zoomLayer.style.left = `${box.left}px`;
         zoomLayer.style.top = `${box.top}px`;
         zoomLayer.style.width = `${box.width}px`;
@@ -607,7 +611,7 @@
         zoomLayer.style.whiteSpace = getComputedStyle(headline).whiteSpace;
         zoomLayer.style.transformOrigin = `${x}px ${y}px`;
         zoomLayer.style.transform = 'scale(1.055)';
-        zoomLayer.style.clipPath = `inset(${top}px ${Math.max(0, box.width - left - patch)}px ${Math.max(0, box.height - top - patch)}px ${left}px)`;
+        zoomLayer.style.clipPath = `inset(${top}px ${Math.max(0, box.width - left - patchWidth)}px ${Math.max(0, box.height - top - patchHeight)}px ${left}px)`;
         zoomLayer.style.opacity = '1';
       }
 
