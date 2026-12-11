@@ -451,11 +451,11 @@
   <script>
     (() => {
       const headline = document.querySelector('.intro h1');
-      if (!headline || window.matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+      if (!headline || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
       const coarse = window.matchMedia('(pointer:coarse)').matches;
-      const radius = 78;
-      const pixelSize = 5;
+      const tile = 6;
+      const influence = 132;
       const canvas = document.createElement('canvas');
       canvas.className = 'headline-glitch-canvas';
       canvas.setAttribute('aria-hidden', 'true');
@@ -467,23 +467,20 @@
 
       const ctx = canvas.getContext('2d');
       const source = document.createElement('canvas');
-      const sourceCtx = source.getContext('2d');
-      const pixel = document.createElement('canvas');
-      const pixelCtx = pixel.getContext('2d');
-      const gridSize = Math.ceil((radius * 2) / pixelSize);
-      pixel.width = pixel.height = gridSize;
+      const sourceCtx = source.getContext('2d', { willReadFrequently: true });
+      const mask = document.createElement('canvas');
+      const maskCtx = mask.getContext('2d');
+      let active = false, px = 0, py = 0, raf = 0, fragments = [];
 
-      let active = false, px = 0, py = 0, raf = 0;
       const resize = () => {
         const w = Math.max(1, window.innerWidth);
         const h = Math.max(1, window.innerHeight);
-        canvas.width = source.width = w;
-        canvas.height = source.height = h;
+        canvas.width = source.width = mask.width = w;
+        canvas.height = source.height = mask.height = h;
         renderSourceText();
       };
 
       function renderSourceText() {
-        if (!sourceCtx) return;
         sourceCtx.clearRect(0, 0, source.width, source.height);
         const style = getComputedStyle(headline);
         const fontSize = parseFloat(style.fontSize) || 100;
@@ -514,81 +511,121 @@
         }
       }
 
-      const clearMask = () => {
-        headline.style.removeProperty('-webkit-mask-image');
-        headline.style.removeProperty('mask-image');
+      const hash = (x, y) => {
+        const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+        return n - Math.floor(n);
       };
 
-      const draw = () => {
+      function buildFragments() {
+        fragments = [];
+        const bounds = headline.getBoundingClientRect();
+        if (px < bounds.left - influence || px > bounds.right + influence ||
+            py < bounds.top - influence || py > bounds.bottom + influence) return;
+        const left = Math.max(0, Math.floor((px - influence) / tile) * tile);
+        const top = Math.max(0, Math.floor((py - influence) / tile) * tile);
+        const right = Math.min(source.width, px + influence);
+        const bottom = Math.min(source.height, py + influence);
+        const data = sourceCtx.getImageData(left, top, Math.max(1, right-left), Math.max(1, bottom-top)).data;
+        for (let y = top; y < bottom; y += tile) {
+          for (let x = left; x < right; x += tile) {
+            const cx = Math.min(right-left-1, x-left+Math.floor(tile/2));
+            const cy = Math.min(bottom-top-1, y-top+Math.floor(tile/2));
+            const alpha = data[(cy * (right-left) + cx) * 4 + 3];
+            if (alpha < 70) continue;
+            const dx = x + tile/2 - px, dy = y + tile/2 - py;
+            const distance = Math.hypot(dx, dy);
+            const falloff = Math.max(0, 1 - distance / influence);
+            const seed = hash(x, y);
+            if (seed > .80 - falloff * .12) continue;
+            const scatter = 4 + falloff * 23;
+            const angle = Math.atan2(dy, dx) + (seed - .5) * 1.1;
+            const zoom = 1.035 + falloff * .055;
+            const tileCanvas = document.createElement('canvas');
+            tileCanvas.width = tileCanvas.height = tile;
+            tileCanvas.getContext('2d').putImageData(sourceCtx.getImageData(x, y, tile, tile), 0, 0);
+            fragments.push({
+              canvas: tileCanvas,
+              x, y, dx: x + tile/2 - px, dy: y + tile/2 - py,
+              tx: px + (dx * zoom) + Math.cos(angle) * scatter * (.35 + seed),
+              ty: py + (dy * zoom) + Math.sin(angle) * scatter * (.35 + seed),
+              alpha: .55 + hash(y, x) * .4,
+              size: tile * (1 + falloff * .12),
+              shade: seed
+            });
+          }
+        }
+      }
+
+      function draw() {
         raf = 0;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        if (!active) {
+        if (!active || !fragments.length) {
           canvas.style.opacity = '0';
-          clearMask();
+          headline.style.removeProperty('-webkit-mask-image');
+          headline.style.removeProperty('mask-image');
           return;
         }
 
+        // Punch irregular square gaps out of the original letterforms.
         const bounds = headline.getBoundingClientRect();
-        if (px < bounds.left - radius || px > bounds.right + radius ||
-            py < bounds.top - radius || py > bounds.bottom + radius) {
-          canvas.style.opacity = '0';
-          clearMask();
-          return;
-        }
+        const maskW = Math.max(1, Math.ceil(bounds.width));
+        const maskH = Math.max(1, Math.ceil(bounds.height));
+        if (mask.width !== maskW || mask.height !== maskH) { mask.width = maskW; mask.height = maskH; }
+        maskCtx.clearRect(0, 0, mask.width, mask.height);
+        maskCtx.fillStyle = '#fff';
+        maskCtx.fillRect(0, 0, mask.width, mask.height);
+        maskCtx.globalCompositeOperation = 'destination-out';
+        fragments.forEach(f => {
+          maskCtx.fillRect(f.x - bounds.left, f.y - bounds.top, tile + 1, tile + 1);
+        });
+        maskCtx.globalCompositeOperation = 'source-over';
+        const maskUrl = mask.toDataURL('image/png');
+        headline.style.webkitMaskImage = `url(${maskUrl})`;
+        headline.style.maskImage = `url(${maskUrl})`;
+        headline.style.webkitMaskSize = `${mask.width}px ${mask.height}px`;
+        headline.style.maskSize = `${mask.width}px ${mask.height}px`;
+        headline.style.webkitMaskPosition = '0 0';
+        headline.style.maskPosition = '0 0';
+        headline.style.webkitMaskRepeat = 'no-repeat';
+        headline.style.maskRepeat = 'no-repeat';
 
-        // Hide the sharp headline only inside the active circle. The canvas
-        // redraws the same letterforms there at a deliberately coarse pixel grid.
-        const localX = px - bounds.left;
-        const localY = py - bounds.top;
-        const mask = `radial-gradient(circle ${radius}px at ${localX}px ${localY}px, transparent 0 ${radius - 1}px, #000 ${radius}px)`;
-        headline.style.webkitMaskImage = mask;
-        headline.style.maskImage = mask;
-
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(px, py, radius, 0, Math.PI * 2);
-        ctx.clip();
-        pixelCtx.clearRect(0, 0, gridSize, gridSize);
-        pixelCtx.imageSmoothingEnabled = true;
-        pixelCtx.drawImage(source, px - radius, py - radius, radius * 2, radius * 2,
-          0, 0, gridSize, gridSize);
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(pixel, px - radius, py - radius, radius * 2, radius * 2);
-        ctx.restore();
+        // Rebuild each fragment as a crisp square. The scatter is irregular,
+        // with a restrained outward drift and slight enlargement around the pointer.
+        fragments.forEach(f => {
+          const sourceX = f.x, sourceY = f.y;
+          ctx.globalAlpha = f.alpha;
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(f.canvas, f.tx - f.size/2, f.ty - f.size/2, f.size, f.size);
+          if (f.shade > .76) {
+            ctx.fillStyle = f.shade > .9 ? 'rgba(0,0,0,.18)' : 'rgba(120,120,120,.18)';
+            ctx.fillRect(f.tx - f.size/2, f.ty - f.size/2, f.size, f.size);
+          }
+        });
+        ctx.globalAlpha = 1;
         canvas.style.opacity = '1';
-      };
+      }
 
       const schedule = () => { if (!raf) raf = requestAnimationFrame(draw); };
-      const move = (x, y) => { active = true; px = x; py = y; schedule(); };
-      const stop = () => { active = false; schedule(); };
+      const move = (x, y) => { active = true; px = x; py = y; buildFragments(); schedule(); };
+      const stop = () => {
+        active = false;
+        fragments = [];
+        headline.style.removeProperty('-webkit-mask-image');
+        headline.style.removeProperty('mask-image');
+        schedule();
+      };
 
-      headline.addEventListener('pointerenter', e => {
-        if (!coarse) move(e.clientX, e.clientY);
-      });
+      headline.addEventListener('pointerenter', e => { if (!coarse) move(e.clientX, e.clientY); });
       headline.addEventListener('pointermove', e => {
-        if (!coarse) move(e.clientX, e.clientY);
-        else if (e.pointerType === 'touch') move(e.clientX, e.clientY);
+        if (!coarse || e.pointerType === 'touch') move(e.clientX, e.clientY);
       }, { passive: true });
-      headline.addEventListener('pointerdown', e => {
-        if (e.pointerType === 'touch') move(e.clientX, e.clientY);
-      }, { passive: true });
+      headline.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') move(e.clientX, e.clientY); }, { passive: true });
       headline.addEventListener('pointerleave', () => { if (!coarse) stop(); });
       headline.addEventListener('pointerup', () => { if (coarse) stop(); });
       headline.addEventListener('pointercancel', stop);
-      if (coarse) {
-        headline.addEventListener('touchstart', e => {
-          const t = e.touches[0]; if (t) move(t.clientX, t.clientY);
-        }, { passive: true });
-        headline.addEventListener('touchmove', e => {
-          const t = e.touches[0]; if (t) move(t.clientX, t.clientY);
-        }, { passive: true });
-        headline.addEventListener('touchend', stop, { passive: true });
-        headline.addEventListener('touchcancel', stop, { passive: true });
-      }
-
-      window.addEventListener('resize', () => { resize(); schedule(); }, { passive: true });
-      if (window.ResizeObserver) new ResizeObserver(() => { renderSourceText(); schedule(); }).observe(headline);
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { renderSourceText(); schedule(); });
+      window.addEventListener('resize', () => { resize(); if (active) move(px, py); }, { passive: true });
+      if (window.ResizeObserver) new ResizeObserver(() => { renderSourceText(); if (active) move(px, py); }).observe(headline);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { renderSourceText(); if (active) move(px, py); });
       resize();
     })();
   </script>
