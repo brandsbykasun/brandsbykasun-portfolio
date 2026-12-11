@@ -235,6 +235,8 @@
       .custom-cursor.is-hovering { transform:translate(-50%,-50%) scale(1.28); opacity:.82; }
     }
     @media (hover:none), (pointer:coarse) { .custom-cursor { display:none; } }
+    body.lens-on .custom-cursor { opacity:0 !important; }
+    body.lens-on, body.lens-on * { cursor:none !important; }
     @media (prefers-reduced-motion:reduce) { .custom-cursor { transition:none; } }
     .intro h1{position:relative;z-index:1}
     @media (pointer:coarse){.intro h1{touch-action:none; -webkit-user-select:none; user-select:none}}
@@ -551,6 +553,7 @@
         if (!active || !box) {
           zoomLayer.style.opacity = '0';
           lensBacking.style.opacity = '0';
+          document.body.classList.remove('lens-on');
           return;
         }
 
@@ -565,44 +568,15 @@
         lensBacking.style.height = `${radius * 2}px`;
         lensBacking.style.background = getComputedStyle(document.body).backgroundColor;
         lensBacking.style.border = '1px solid rgba(128,128,128,.20)';
-        lensBacking.style.boxShadow = 'inset 0 1px 3px rgba(255,255,255,.28), 0 2px 8px rgba(0,0,0,.07)';
+        lensBacking.style.boxShadow = 'none';
         lensBacking.style.opacity = '1';
 
         zoomLayer.style.transformOrigin = `${x}px ${y}px`;
-        zoomLayer.style.transform = 'scale(1.13)';
+        zoomLayer.style.transform = 'scale(1.18)';
         zoomLayer.style.clipPath = `circle(${radius}px at ${x}px ${y}px)`;
 
-        // Build a radial displacement map centred on the cursor. Values
-        // increase towards the rim, producing a restrained barrel distortion
-        // of the letters only. The lens circle itself stays perfectly round.
-        const mapWidth = Math.max(1, Math.ceil(box.width));
-        const mapHeight = Math.max(1, Math.ceil(box.height));
-        if (mapCanvas.width !== mapWidth || mapCanvas.height !== mapHeight) {
-          mapCanvas.width = mapWidth;
-          mapCanvas.height = mapHeight;
-        }
-        const imageData = mapContext.createImageData(mapWidth, mapHeight);
-        const data = imageData.data;
-        const maxRadius = Math.max(1, radius);
-        for (let py = 0; py < mapHeight; py++) {
-          for (let px = 0; px < mapWidth; px++) {
-            const dx = px - x;
-            const dy = py - y;
-            const distance = Math.sqrt(dx * dx + dy * dy);
-            const normalized = Math.min(1, distance / maxRadius);
-            const strength = normalized * normalized * 0.72;
-            const offsetX = distance ? (dx / distance) * strength : 0;
-            const offsetY = distance ? (dy / distance) * strength : 0;
-            const index = (py * mapWidth + px) * 4;
-            data[index] = Math.max(0, Math.min(255, Math.round(128 + offsetX * 127)));
-            data[index + 1] = Math.max(0, Math.min(255, Math.round(128 + offsetY * 127)));
-            data[index + 2] = 128;
-            data[index + 3] = 255;
-          }
-        }
-        mapContext.putImageData(imageData, 0, 0);
-        lensMap.setAttribute('href', mapCanvas.toDataURL('image/png'));
-        zoomLayer.style.filter = 'url(#kasun-lens-barrel)';
+        zoomLayer.style.filter = 'none';
+        document.body.classList.add('lens-on');
         zoomLayer.style.opacity = '1';
       }
 
