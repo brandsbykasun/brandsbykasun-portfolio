@@ -391,11 +391,11 @@
       .contact-panel summary {
         display: block;
         width: 100%;
-        text-align: center;
+        text-align: left;
         pointer-events: none;
         cursor: default;
-        font-size: clamp(48px, 13vw, 68px) !important;
-        line-height: .88 !important;
+        font-size: clamp(68px, 17vw, 94px) !important;
+        line-height: .96 !important;
         letter-spacing: -.015em;
         padding: 0;
         margin: 0 auto;
@@ -430,7 +430,15 @@
       }
     }
 
-  </style>
+  
+/* Keep the desktop paper colour consistent across the full mobile canvas too. */
+@media (max-width: 620px) {
+  html, body { background-color: var(--paper) !important; }
+  body, .shell, header, main, .intro, .browse, #projects, .about, .contact {
+    background-color: var(--paper) !important;
+  }
+}
+</style>
 </head>
 <body>
   <div class="shell" id="top">
