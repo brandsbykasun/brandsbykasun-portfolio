@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ffffff" id="theme-color-meta">
+  <meta name="theme-color" content="#f0f0f0" id="theme-color-meta">
   <meta name="description" content="Independent brand identity and visual designer with 12+ years of experience, working across identity, art direction and considered visual systems.">
   <title>Kasun | Brand Identity &amp; Visual Designer</title>
   <link rel="canonical" href="https://brandsbykasun.com/">
@@ -36,7 +36,7 @@
     })();
   </script>
   <style>
-    :root{color-scheme:light;--paper:#fff;--ink:#171815;--muted:#77796f;--line:rgba(23,24,21,.42);--gutter:clamp(14px,1.15vw,22px)}
+    :root{color-scheme:light;--paper:#f0f0f0;--ink:#171815;--muted:#77796f;--line:rgba(23,24,21,.42);--gutter:clamp(14px,1.15vw,22px)}
     :root[data-theme="dark"]{color-scheme:dark;--paper:#171815;--ink:#e9e8e2;--muted:#a3a39a;--line:rgba(233,232,226,.30)}
     *{box-sizing:border-box}
     /* Hide any text insertion caret; the site uses a custom pointer instead. */
@@ -263,7 +263,7 @@
       max-width:520px;
       margin:0;
       color:var(--muted);
-      font:400 clamp(17px,1.3vw,20px)/1.55 "Inter",Arial,sans-serif;
+      font:400 clamp(19px,1.45vw,22px)/1.55 "Inter",Arial,sans-serif;
     }
     .studio-principles{
       display:grid;
@@ -274,7 +274,7 @@
     .studio-principles article{border-top:1px solid var(--line);padding-top:12px}
     .studio-principles h3{
       margin:0 0 9px;
-      font:400 clamp(28px,2.45vw,38px)/.98 "Special Gothic Condensed One",Arial,sans-serif;
+      font:400 clamp(32px,2.75vw,42px)/.98 "Special Gothic Condensed One",Arial,sans-serif;
       letter-spacing:0;
       text-transform:uppercase;
     }
@@ -282,7 +282,7 @@
       margin:0;
       max-width:300px;
       color:var(--muted);
-      font:400 clamp(18px,1.25vw,19px)/1.58 "Inter",Arial,sans-serif;
+      font:400 clamp(19px,1.4vw,21px)/1.58 "Inter",Arial,sans-serif;
     }
     .studio-services{
       padding:clamp(58px,8vw,108px) 0 clamp(76px,10vw,140px);
@@ -291,13 +291,13 @@
     .services-heading{text-align:center;margin:0 auto clamp(42px,6vw,78px);max-width:720px}
     .services-heading h2{
       margin:0 0 12px;
-      font:400 clamp(40px,4.8vw,70px)/.94 "Special Gothic Condensed One",Arial,sans-serif;
+      font:400 clamp(44px,5.1vw,76px)/.94 "Special Gothic Condensed One",Arial,sans-serif;
       letter-spacing:0;
       text-transform:uppercase;
     }
     .services-heading p{
       margin:0;color:var(--muted);
-      font:400 clamp(18px,1.25vw,19px)/1.58 "Inter",Arial,sans-serif;
+      font:400 clamp(19px,1.4vw,21px)/1.58 "Inter",Arial,sans-serif;
     }
     .service-row{
       display:grid;
@@ -310,13 +310,13 @@
     .service-row:first-child{border-top:1px solid var(--line)}
     .service-row h3{
       margin:0;
-      font:400 clamp(34px,3.7vw,52px)/.98 "Special Gothic Condensed One",Arial,sans-serif;
+      font:400 clamp(38px,4vw,58px)/.98 "Special Gothic Condensed One",Arial,sans-serif;
       letter-spacing:0;
       text-transform:uppercase;
     }
     .service-row p{
       max-width:420px;margin:0;color:var(--muted);
-      font:400 17px/1.6 "Inter",Arial,sans-serif;
+      font:400 clamp(19px,1.4vw,21px)/1.6 "Inter",Arial,sans-serif;
     }
     .service-row span{justify-self:end;font:400 30px/1 "Inter",Arial,sans-serif}
     @media(max-width:760px){
@@ -330,7 +330,7 @@
     }
     @media(max-width:480px){
       .studio-principles{grid-template-columns:1fr 1fr}
-      .studio-principles p{font-size:16px;line-height:1.55}
+      .studio-principles p{font-size:17px;line-height:1.55}
     }
 
 
@@ -529,7 +529,7 @@
       const update = () => {
         const dark = root.dataset.theme === 'dark';
         if (button) button.setAttribute('aria-pressed', String(dark));
-        if (meta) meta.setAttribute('content', dark ? '#171815' : '#ffffff');
+        if (meta) meta.setAttribute('content', dark ? '#171815' : '#f0f0f0');
       };
       update();
       if (button) button.addEventListener('click', () => {
@@ -627,7 +627,7 @@
         pointerEvents: 'none',
         zIndex: '28',
         opacity: '0',
-        background: '#fff',
+        background: '#f0f0f0',
         willChange: 'left, top, width, height, opacity'
       });
 
@@ -662,7 +662,7 @@
       function refreshTheme() {
         const rootStyle = getComputedStyle(root);
         const headingStyle = getComputedStyle(headline);
-        const paper = rootStyle.getPropertyValue('--paper').trim() || '#fff';
+        const paper = rootStyle.getPropertyValue('--paper').trim() || '#f0f0f0';
 
         lensWindow.style.backgroundColor = paper;
         zoomLayer.style.color = headingStyle.color;
