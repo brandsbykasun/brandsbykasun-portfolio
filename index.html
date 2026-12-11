@@ -180,7 +180,7 @@
 
     /* Layout refinements: retain headline size, add breathing room and align filters. */
     .intro{padding-top:clamp(30px,2.8vw,50px);padding-bottom:clamp(16px,1.5vw,24px)}
-    .intro h1{line-height:.94}
+    .intro h1{line-height:.99}
     .about{margin-bottom:clamp(46px,5.8vw,82px)}
     .about-copy{width:100%;max-width:none;margin-inline:auto}
     .browse{margin-bottom:clamp(30px,3.4vw,48px)}
@@ -189,7 +189,7 @@
     .category-options .filter{justify-self:start}
     @media(max-width:620px){
       .intro{padding-top:28px;padding-bottom:12px}
-      .intro h1{line-height:.94}
+      .intro h1{line-height:.99}
       .about{margin-bottom:46px}
       .browse{grid-template-columns:1fr;row-gap:22px}
     }
@@ -280,7 +280,7 @@
       margin:0;
       max-width:300px;
       color:var(--muted);
-      font:400 15px/1.6 "Inter",Arial,sans-serif;
+      font:400 17px/1.6 "Inter",Arial,sans-serif;
     }
     .studio-services{
       padding:clamp(58px,8vw,108px) 0 clamp(76px,10vw,140px);
@@ -295,7 +295,7 @@
     }
     .services-heading p{
       margin:0;color:var(--muted);
-      font:400 16px/1.6 "Inter",Arial,sans-serif;
+      font:400 17px/1.6 "Inter",Arial,sans-serif;
     }
     .service-row{
       display:grid;
@@ -314,7 +314,7 @@
     }
     .service-row p{
       max-width:420px;margin:0;color:var(--muted);
-      font:400 15px/1.6 "Inter",Arial,sans-serif;
+      font:400 17px/1.6 "Inter",Arial,sans-serif;
     }
     .service-row span{justify-self:end;font:400 30px/1 "Inter",Arial,sans-serif}
     @media(max-width:760px){
@@ -328,7 +328,7 @@
     }
     @media(max-width:480px){
       .studio-principles{grid-template-columns:1fr 1fr}
-      .studio-principles p{font-size:12px}
+      .studio-principles p{font-size:14px}
     }
 
   </style>
@@ -706,7 +706,9 @@
         lensBacking.style.top = `${pointerY - radius}px`;
         lensBacking.style.width = `${radius * 2}px`;
         lensBacking.style.height = `${radius * 2}px`;
-        lensBacking.style.background = getComputedStyle(document.body).backgroundColor;
+        lensBacking.style.background = getComputedStyle(document.documentElement).getPropertyValue('--paper').trim() || getComputedStyle(document.body).backgroundColor;
+        zoomLayer.style.color = getComputedStyle(headline).color;
+        zoomLayer.style.background = 'transparent';
         lensBacking.style.border = 'none';
         lensBacking.style.boxShadow = 'none';
         lensBacking.style.opacity = '1';
@@ -728,11 +730,10 @@
         if (!box) sync();
         pointerX = event.clientX;
         pointerY = event.clientY;
-        const overLetter = glyphRects.some(rect =>
-          pointerX >= rect.left && pointerX <= rect.right &&
-          pointerY >= rect.top && pointerY <= rect.bottom
-        );
-        active = overLetter;
+        // The listener is attached only to the heading. Use its full box
+        // so spaces between letters and words never interrupt the lens.
+        active = pointerX >= box.left && pointerX <= box.right &&
+          pointerY >= box.top && pointerY <= box.bottom;
         schedule();
       }
 
@@ -761,6 +762,16 @@
         sync();
         if (active) schedule();
       }, { passive: true });
+
+      // Refresh the cloned headline whenever the light/dark theme changes.
+      const themeObserver = new MutationObserver(() => {
+        sync();
+        if (active) schedule();
+      });
+      themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme']
+      });
       window.addEventListener('scroll', () => {
         if (active) {
           sync();
