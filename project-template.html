@@ -181,6 +181,14 @@
   justify-content:flex-start !important;
 }
 
+
+/* Project page contact details must remain visible without clicking Inquire. */
+.contact-panel { display:block !important; }
+.contact-panel .contact-panel-content { display:grid !important; }
+.contact-panel > summary { pointer-events:none !important; cursor:default !important; }
+.contact-panel .contact-toggle,
+.contact-panel summary .typing-cursor { display:none !important; }
+
 </style>
 </head>
 <body>
@@ -277,20 +285,6 @@
         }
       }, { threshold: 0.35 });
       observer.observe(summary);
-    })();
-  </script>
-
-  <script>
-    (() => {
-      const panel = document.getElementById('contact-panel');
-      if (!panel) return;
-      const mobile = window.matchMedia('(max-width: 620px)');
-      const sync = () => {
-        if (mobile.matches) panel.open = true;
-        else panel.open = false;
-      };
-      sync();
-      mobile.addEventListener?.('change', sync);
     })();
   </script>
 
