@@ -241,7 +241,7 @@
     body.lens-on, body.lens-on * { cursor:none !important; }
     @media (prefers-reduced-motion:reduce) { .custom-cursor { transition:none; } }
     .intro h1{position:relative;z-index:1}
-    @media (pointer:coarse){.intro h1{touch-action:none; -webkit-user-select:none; user-select:none}}
+    @media (pointer:coarse){.intro h1{touch-action:pan-y; -webkit-user-select:none; user-select:none}}
 
     /* Minimal studio information, placed directly after the selected work. */
     .studio-notes{
@@ -342,17 +342,33 @@
 
   
 
-/* Mobile-only typography adjustment. Desktop and tablet layouts remain unchanged. */
+/* Mobile-only layout and typography refinements. Desktop and tablet remain unchanged. */
 @media (max-width: 620px) {
+  /* Allow vertical page scrolling when a touch starts on the headline. */
   .intro h1 {
     font-size: clamp(72px, 21.33vw, 93px) !important;
-    line-height: .84 !important;
+    line-height: .93 !important;
     letter-spacing: -.02em !important;
+    touch-action: pan-y !important;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* Keep the supporting studio paragraph compact and readable. */
+  .studio-intro p {
+    font-size: 16px !important;
+    line-height: 1.35 !important;
+    max-width: 100% !important;
+  }
+
+  /* One project per row so each cover has more room on mobile. */
+  #project-grid.projects {
+    grid-template-columns: minmax(0, 1fr) !important;
   }
 
   .about-copy {
-    font-size: clamp(16px, 4.6vw, 18px) !important;
-    line-height: 1.18 !important;
+    font-size: clamp(14px, 3.8vw, 16px) !important;
+    line-height: 1.16 !important;
   }
 }
 
