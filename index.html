@@ -39,6 +39,8 @@
     :root{color-scheme:light;--paper:#fff;--ink:#171815;--muted:#77796f;--line:rgba(23,24,21,.42);--gutter:clamp(14px,1.15vw,22px)}
     :root[data-theme="dark"]{color-scheme:dark;--paper:#171815;--ink:#e9e8e2;--muted:#a3a39a;--line:rgba(233,232,226,.30)}
     *{box-sizing:border-box}
+    /* Hide any text insertion caret; the site uses a custom pointer instead. */
+    html, body, body * { caret-color: transparent !important; }
     html{scroll-behavior:smooth;scroll-padding-top:18px}
     body{margin:0;background:var(--paper);color:var(--ink);font-family:"Inter",Arial,sans-serif;font-size:14px;-webkit-font-smoothing:antialiased}
     a{color:inherit;text-decoration:none}button{font:inherit;color:inherit}
