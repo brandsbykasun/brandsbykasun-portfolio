@@ -649,7 +649,7 @@
       if (!headline || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
       const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-      if (!finePointer) return;
+      const touchCapable = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
 
       const root = document.documentElement;
 
@@ -790,9 +790,25 @@
 
       syncLayout();
 
-      headline.addEventListener('pointerenter', updatePointer, { passive: true });
-      headline.addEventListener('pointermove', updatePointer, { passive: true });
-      headline.addEventListener('pointerleave', stop, { passive: true });
+      // Desktop: follow the mouse. Touch devices: show the same square lens
+      // while a finger is on the headline, without preventing page scrolling.
+      if (finePointer) {
+        headline.addEventListener('pointerenter', updatePointer, { passive: true });
+        headline.addEventListener('pointermove', updatePointer, { passive: true });
+        headline.addEventListener('pointerleave', stop, { passive: true });
+      }
+
+      if (touchCapable) {
+        const updateTouch = event => {
+          const touch = event.touches && event.touches[0];
+          if (!touch) return;
+          updatePointer({ clientX: touch.clientX, clientY: touch.clientY });
+        };
+        headline.addEventListener('touchstart', updateTouch, { passive: true });
+        headline.addEventListener('touchmove', updateTouch, { passive: true });
+        headline.addEventListener('touchend', stop, { passive: true });
+        headline.addEventListener('touchcancel', stop, { passive: true });
+      }
 
       if ('ResizeObserver' in window) {
         const resizeObserver = new ResizeObserver(refreshLayout);
