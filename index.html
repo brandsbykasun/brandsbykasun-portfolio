@@ -203,6 +203,19 @@
     .header-left,.header-right{font-size:16px;}
     .pager button{font-size:22px;padding:4px 6px;}
     @media(max-width:620px){.filter{font-size:16px;padding:6px 0}.header-left,.header-right{font-size:16px}.pager button{font-size:23px;padding:5px 7px}}
+
+    /* Editorial project labels and restrained homepage motion. */
+    .project-indexline{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 6px;font:400 9px/1.4 "JetBrains Mono",monospace;letter-spacing:.035em;text-transform:uppercase;color:var(--muted)}
+    .project-title{display:block}
+    .project-image{overflow:hidden}
+    .project-image img{transform:scale(1);transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+    @media(hover:hover){.project-link:hover .project-image img{transform:scale(1.008)}}
+    .has-home-reveal .project{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+    .has-home-reveal .project.is-visible{opacity:1;transform:translateY(0)}
+    .has-home-reveal .project:nth-child(4n+2){transition-delay:70ms}
+    .has-home-reveal .project:nth-child(4n+3){transition-delay:140ms}
+    .has-home-reveal .project:nth-child(4n+4){transition-delay:210ms}
+    @media(prefers-reduced-motion:reduce){.project-image img,.has-home-reveal .project{transition:none}.has-home-reveal .project{opacity:1;transform:none}}
   </style>
 </head>
 <body>
@@ -374,6 +387,24 @@
         }
       }, { threshold: 0.35 });
       observer.observe(summary);
+    })();
+  </script>
+
+  <script>
+    (() => {
+      const cards = Array.from(document.querySelectorAll('.project'));
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!cards.length || reduceMotion || !('IntersectionObserver' in window)) return;
+      document.documentElement.classList.add('has-home-reveal');
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08, rootMargin: '0px 0px -4% 0px' });
+      cards.forEach(card => observer.observe(card));
     })();
   </script>
 
