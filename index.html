@@ -535,11 +535,13 @@
         lensBacking.style.width = `${radius * 2}px`;
         lensBacking.style.height = `${radius * 2}px`;
         lensBacking.style.background = getComputedStyle(document.body).backgroundColor;
+        lensBacking.style.border = '1px solid rgba(128,128,128,.22)';
+        lensBacking.style.boxShadow = 'inset 0 1px 2px rgba(255,255,255,.35), 0 2px 10px rgba(0,0,0,.08)';
         lensBacking.style.opacity = '1';
 
         zoomLayer.style.transformOrigin = `${x}px ${y}px`;
-        zoomLayer.style.transform = 'rotate(180deg) scale(1.13)';
-        zoomLayer.style.filter = 'blur(1.2px)';
+        zoomLayer.style.transform = 'scale(1.13)';
+        zoomLayer.style.filter = 'blur(0.45px)';
         zoomLayer.style.clipPath = `circle(${radius}px at ${x}px ${y}px)`;
         zoomLayer.style.opacity = '1';
 
