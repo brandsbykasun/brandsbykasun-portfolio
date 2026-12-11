@@ -131,78 +131,14 @@
     .back{font-size:18px;padding:5px 0;}
     @media(max-width:620px){.header-left,.header-right{font-size:17px}.nav a{font-size:17px}.back{font-size:17px}}
 
-
-    /* Keep the original project-page prompt on desktop; use the shared Studio prompt on mobile. */
-    .mobile-footer-prompt { display: none; }
+    /* On mobile, keep contact details visible without opening the Inquire panel. */
     @media (max-width: 620px) {
-      .desktop-footer-prompt { display: none !important; }
-      .mobile-footer-prompt { display: block !important; width: 100%; }
-      .header-right {
-        justify-content: space-between !important;
-        border-top: 1px solid var(--line);
-        padding-top: 7px;
-      }
-      .contact-panel {
-        display: block !important;
-        padding: 0 0 18px !important;
-      }
-      .contact-panel summary {
-        display: block !important;
-        width: 100%;
-        text-align: left !important;
-        pointer-events: none;
-        cursor: default;
-        font-size: clamp(68px, 17vw, 94px) !important;
-        line-height: .96 !important;
-        letter-spacing: -.015em;
-        padding: 0;
-        margin: 0;
-      }
-      .contact-panel summary .typing-text {
-        display: block;
-        width: 100%;
-      }
+      .contact-panel summary { pointer-events: none; cursor: default; }
       .contact-panel .contact-toggle,
-      .contact-panel summary .typing-cursor {
-        display: none !important;
-      }
-      .contact-panel-content {
-        display: grid !important;
-        grid-template-columns: 1fr !important;
-        gap: 8px !important;
-        padding: 28px 0 4px !important;
-        font-size: 18px !important;
-      }
-      .contact-panel-label,
-      .contact-panel-email,
-      .contact-socials,
-      .contact-socials a {
-        font-size: 18px !important;
-      }
-      .contact-panel-email,
-      .contact-socials {
-        justify-self: start !important;
-        text-align: left !important;
-        grid-column: 1 !important;
-      }
-      .contact-social-label {
-        grid-column: 1 !important;
-        margin-top: 12px;
-      }
-      .contact-socials {
-        justify-content: flex-start !important;
-        gap: 8px 18px;
-      }
-      html, body {
-        background-color: var(--paper) !important;
-      }
-      body, .shell, header, main, .hero, .project-heading, .gallery,
-      .project-navigation, .contact, .footer {
-        background-color: var(--paper) !important;
-      }
+      .contact-panel summary .typing-cursor { display: none !important; }
+      .contact-panel-content { display: grid !important; }
     }
-
-</style>
+  </style>
 </head>
 <body>
   <div class="shell" id="top">
@@ -228,7 +164,7 @@
     </main>
     <footer class="contact" id="contact">
       <details class="contact-panel" id="contact-panel">
-        <summary><span class="typing-text desktop-footer-prompt">Have a project in mind?</span><span class="mobile-footer-prompt">Building<br>something<br>meant to last?</span><span class="typing-cursor" aria-hidden="true"></span><span class="contact-toggle" aria-hidden="true">+</span></summary>
+        <summary><span class="typing-text">Have a project in mind?</span><span class="typing-cursor" aria-hidden="true"></span><span class="contact-toggle" aria-hidden="true">+</span></summary>
         <div class="contact-panel-content">
           <span class="contact-panel-label">General enquiries</span>
           <span class="contact-panel-email"><a href="mailto:{{EMAIL}}">{{EMAIL}}</a></span>
@@ -298,6 +234,20 @@
         }
       }, { threshold: 0.35 });
       observer.observe(summary);
+    })();
+  </script>
+
+  <script>
+    (() => {
+      const panel = document.getElementById('contact-panel');
+      if (!panel) return;
+      const mobile = window.matchMedia('(max-width: 620px)');
+      const sync = () => {
+        if (mobile.matches) panel.open = true;
+        else panel.open = false;
+      };
+      sync();
+      mobile.addEventListener?.('change', sync);
     })();
   </script>
 
