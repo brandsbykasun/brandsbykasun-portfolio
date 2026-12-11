@@ -438,6 +438,49 @@
     background-color: var(--paper) !important;
   }
 }
+
+/* Contact footer: permanently visible on desktop and mobile. */
+.contact-panel { display:block; }
+.contact-panel > summary {
+  display:block !important;
+  width:100%;
+  text-align:right !important;
+  pointer-events:none;
+  cursor:default;
+  font:400 clamp(54px,6vw,92px)/.96 "Special Gothic Condensed One",Arial,sans-serif !important;
+  letter-spacing:-.015em;
+  text-transform:uppercase;
+  padding:0;
+  margin:0;
+}
+.contact-panel > summary .typing-text { display:block; }
+.contact-panel > summary::-webkit-details-marker { display:none; }
+.contact-panel > summary::marker { content:""; }
+.contact-panel .contact-toggle,
+.contact-panel summary .typing-cursor { display:none !important; }
+.contact-panel .contact-panel-content { display:grid !important; }
+@media (max-width:620px) {
+  .contact-panel > summary {
+    text-align:left !important;
+    font-size:clamp(68px,17vw,94px) !important;
+    line-height:.96 !important;
+  }
+}
+
+
+/* Align the full contact footer to the left on desktop and mobile. */
+.contact-panel > summary {
+  text-align:left !important;
+}
+.contact-panel .contact-panel-email {
+  justify-self:start !important;
+  text-align:left !important;
+}
+.contact-panel .contact-socials {
+  justify-self:start !important;
+  justify-content:flex-start !important;
+}
+
 </style>
 </head>
 <body>
@@ -538,8 +581,8 @@
       </section>
 </main>
     <footer class="contact" id="contact">
-      <details class="contact-panel" id="contact-panel">
-        <summary><span class="typing-text">Building<br>something<br>meant to last?</span><span class="typing-cursor" aria-hidden="true"></span><span class="contact-toggle" aria-hidden="true">+</span></summary>
+      <details class="contact-panel" id="contact-panel" open>
+        <summary><span class="typing-text">Building<br>something<br>meant to last?</span></summary>
         <div class="contact-panel-content">
           <span class="contact-panel-label">INQUIRE</span>
           <span class="contact-panel-email"><a href="mailto:{{EMAIL}}">{{EMAIL}}</a></span>
