@@ -222,7 +222,7 @@
 
     /* Solid custom cursor shared across desktop pages. */
     @media (hover:hover) and (pointer:fine) {
-      body, body * { cursor:none !important; }
+      html, body, body * { cursor:none !important; }
       .custom-cursor {
         position:fixed; left:0; top:0; width:25px; height:25px;
         border:0; border-radius:50%; background:var(--ink);
@@ -606,7 +606,7 @@
       Object.assign(lensBacking.style, {
         position: 'fixed', left: '0', top: '0', width: '0', height: '0',
         borderRadius: '50%', pointerEvents: 'none', zIndex: '27',
-        opacity: '0', background: 'var(--paper)'
+        opacity: '0', backgroundColor: getComputedStyle(root).getPropertyValue('--paper').trim() || '#fff'
       });
       document.body.appendChild(lensBacking);
 
@@ -622,20 +622,29 @@
       });
       document.body.appendChild(zoomLayer);
 
-      let box;
+      let box = null;
       let active = false;
       let pointerX = 0;
       let pointerY = 0;
       let raf = 0;
       let lensRadius = 0;
-      let ink = getComputedStyle(headline).color;
+
+      function refreshTheme() {
+        const rootStyle = getComputedStyle(root);
+        const headingStyle = getComputedStyle(headline);
+        const paper = rootStyle.getPropertyValue('--paper').trim() || rootStyle.backgroundColor || '#fff';
+
+        // Set solid colours, not inherited variables, so the lens mask and
+        // magnified duplicate always switch together with the page theme.
+        lensBacking.style.backgroundColor = paper;
+        zoomLayer.style.color = headingStyle.color;
+        zoomLayer.style.webkitTextFillColor = headingStyle.webkitTextFillColor || headingStyle.color;
+        zoomLayer.style.opacity = active ? '1' : '0';
+      }
 
       function syncLayout() {
         box = headline.getBoundingClientRect();
         const style = getComputedStyle(headline);
-
-        // Copy only the typography and layout properties the duplicate needs.
-        // Avoid walking every computed CSS property on every refresh.
         const properties = [
           'font', 'font-family', 'font-size', 'font-style', 'font-weight',
           'font-stretch', 'line-height', 'letter-spacing', 'text-transform',
@@ -651,13 +660,11 @@
           top: `${box.top}px`,
           width: `${box.width}px`,
           height: `${box.height}px`,
-          color: style.color,
-          background: 'transparent',
-          opacity: active ? '1' : '0'
+          background: 'transparent'
         });
 
-        ink = style.color;
         lensRadius = (parseFloat(style.fontSize) || 100) * 0.48;
+        refreshTheme();
       }
 
       function render() {
@@ -673,17 +680,17 @@
         const y = pointerY - box.top;
         const diameter = lensRadius * 2;
 
-        lensBacking.style.transform = `translate3d(${pointerX - lensRadius}px, ${pointerY - lensRadius}px, 0)`;
+        lensBacking.style.left = `${pointerX - lensRadius}px`;
+        lensBacking.style.top = `${pointerY - lensRadius}px`;
         lensBacking.style.width = `${diameter}px`;
         lensBacking.style.height = `${diameter}px`;
+        refreshTheme();
         lensBacking.style.opacity = '1';
 
-        zoomLayer.style.color = ink;
         zoomLayer.style.transformOrigin = `${x}px ${y}px`;
         zoomLayer.style.transform = 'scale(1.18) translateZ(0)';
         zoomLayer.style.clipPath = `circle(${lensRadius}px at ${x}px ${y}px)`;
         zoomLayer.style.opacity = '1';
-
         document.body.classList.add('lens-on');
       }
 
@@ -695,8 +702,6 @@
         pointerX = event.clientX;
         pointerY = event.clientY;
         if (!box) syncLayout();
-
-        // Keep the lens alive across spaces between words and glyphs.
         active = pointerX >= box.left && pointerX <= box.right &&
           pointerY >= box.top && pointerY <= box.bottom;
         schedule();
@@ -707,8 +712,6 @@
         schedule();
       }
 
-      // Prepare geometry immediately, then keep it current if fonts, viewport,
-      // or responsive layout changes after the initial page paint.
       syncLayout();
 
       if (!coarsePointer) {
@@ -740,16 +743,31 @@
         }
       }, { passive: true });
 
-      // Theme colours are read from the actual heading and CSS variable, so
-      // the lens updates immediately when the existing theme switch is used.
+      // Re-read computed colours after the theme CSS has been applied.
+      // The second animation frame avoids capturing the previous theme during
+      // the same frame as the data-theme attribute mutation.
       const themeObserver = new MutationObserver(() => {
-        syncLayout();
-        if (active) schedule();
+        requestAnimationFrame(() => {
+          syncLayout();
+          refreshTheme();
+          if (active) schedule();
+        });
       });
       themeObserver.observe(root, {
         attributes: true,
         attributeFilter: ['data-theme']
       });
+
+      const themeButton = document.querySelector('[data-theme-toggle]');
+      if (themeButton) {
+        themeButton.addEventListener('click', () => {
+          requestAnimationFrame(() => {
+            syncLayout();
+            refreshTheme();
+            if (active) schedule();
+          });
+        });
+      }
 
       if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(() => {
