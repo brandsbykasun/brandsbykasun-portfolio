@@ -133,18 +133,12 @@ content:
       - name: introHeadline
         label: Homepage headline
         type: text
-      - name: introCopy
-        label: Introductory paragraph
-        type: text
-      - name: location
-        label: Location
-        type: string
       - name: statement
         label: About statement
         type: text
       - name: about
         label: About copy
-        type: rich-text
+        type: text
       - name: availability
         label: Availability
         type: text

@@ -46,6 +46,30 @@ function assertAssetExists(value, context) {
   if (!fs.existsSync(file)) throw new Error(`Missing asset for ${context}: ${value}`);
 }
 
+// Reads real pixel size from webp, png or jpeg so the browser reserves the right space (no layout jump)
+function imageSize(value) {
+  try {
+    const buf = fs.readFileSync(path.join(ROOT, cleanPath(value)));
+    if (buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP') {
+      const chunk = buf.toString('ascii', 12, 16);
+      if (chunk === 'VP8 ') return { w: buf.readUInt16LE(26) & 0x3fff, h: buf.readUInt16LE(28) & 0x3fff };
+      if (chunk === 'VP8L') { const n = buf.readUInt32LE(21); return { w: (n & 0x3fff) + 1, h: ((n >> 14) & 0x3fff) + 1 }; }
+      if (chunk === 'VP8X') return { w: buf.readUIntLE(24, 3) + 1, h: buf.readUIntLE(27, 3) + 1 };
+    }
+    if (buf.readUInt32BE(0) === 0x89504e47) return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
+    if (buf[0] === 0xff && buf[1] === 0xd8) {
+      let i = 2;
+      while (i < buf.length) {
+        if (buf[i] !== 0xff) { i++; continue; }
+        const marker = buf[i + 1];
+        if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) return { w: buf.readUInt16BE(i + 7), h: buf.readUInt16BE(i + 5) };
+        i += 2 + buf.readUInt16BE(i + 2);
+      }
+    }
+  } catch (error) { /* fall back below */ }
+  return { w: 2048, h: 1536 };
+}
+
 function renderCard(project, index, total) {
   const cover = publicPath(project.cover);
   const srcset = responsiveSrcset(project.cover);
@@ -58,7 +82,7 @@ function renderCard(project, index, total) {
     <article class="project" data-category="${escapeHTML(project.category || 'other')}">
       <a class="project-link" href="/projects/${escapeHTML(project.slug)}/" aria-label="View ${escapeHTML(project.title)} project">
         <div class="project-indexline"><span>${number} / ${count}</span><span>Selected work</span></div>
-        <div class="project-image"><img src="${escapeHTML(cover)}"${imageSrcset} sizes="50vw" alt="${escapeHTML(project.coverAlt || project.title)}" width="720" height="626" ${index === 0 ? 'fetchpriority="high" loading="eager"' : 'loading="lazy"'} decoding="async"></div>
+        <div class="project-image"><img src="${escapeHTML(cover)}"${imageSrcset} sizes="(max-width: 390px) 100vw, 50vw" alt="${escapeHTML(project.coverAlt || project.title)}" width="${imageSize(project.cover).w}" height="${imageSize(project.cover).h}" ${index === 0 ? 'fetchpriority="high" loading="eager"' : 'loading="lazy"'} decoding="async"></div>
         <div class="project-meta"><div><div class="project-title">${escapeHTML(project.title)}</div><div class="project-type">${escapeHTML(categoryLabel(project.category))}</div></div>${year}</div>
       </a>
     </article>`;
@@ -146,7 +170,13 @@ function buildProjectPage(project, index, projects, site, template) {
     SOCIAL_LINKS: socialLinks(site)
   };
   for (const [key, value] of Object.entries(replacements)) html = html.replaceAll(`{{${key}}}`, value);
+  assertNoPlaceholders(html, `projects/${project.slug}`);
   write(`projects/${project.slug}/index.html`, html);
+}
+
+function assertNoPlaceholders(html, page) {
+  const left = html.match(/\{\{[A-Z0-9_]+\}\}/g);
+  if (left) throw new Error(`Unresolved placeholder(s) in ${page}: ${[...new Set(left)].join(', ')}`);
 }
 
 function main() {
@@ -182,9 +212,19 @@ function main() {
     .replace('{{ABOUT_COPY}}', escapeHTML(site.about || ''))
     .replace('{{AVAILABILITY}}', escapeHTML(site.availability || ''))
     .replaceAll('{{EMAIL}}', escapeHTML(site.email || ''))
-    .replace('{{SOCIAL_LINKS}}', socialLinks(site));
+    .replace('{{SOCIAL_LINKS}}', socialLinks(site))
+    .replace('{{INTRO_HEADLINE}}', escapeHTML(site.introHeadline || 'Clarity comes from knowing what matters, and what can be left out.'))
+    .replaceAll('{{OG_IMAGE}}', absoluteURL(projects[0].cover));
+  assertNoPlaceholders(home, 'index.html');
   write('index.html', home);
   write('approach/index.html', approachPage);
+
+  // 404 page, reusing the Approach page layout and styles
+  const notFound = approachPage
+    .replace(/<title>[\s\S]*?<\/title>/, '<title>Page not found | Kasun</title>')
+    .replace(/<link rel="canonical"[^>]*>/, '<meta name="robots" content="noindex">')
+    .replace(/<main>[\s\S]*<\/main>/, '<main>\n      <section style="padding:clamp(60px,10vw,160px) 0">\n        <h1>Page not found.</h1>\n        <p style="margin-top:24px"><a href="/" style="border-bottom:1px solid currentColor;padding-bottom:3px">Back to the homepage</a></p>\n      </section>\n    </main>');
+  write('404.html', notFound);
 
   projects.forEach((project, index) => buildProjectPage(project, index, projects, site, projectTemplate));
 
