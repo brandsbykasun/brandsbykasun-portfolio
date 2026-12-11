@@ -466,6 +466,18 @@
       });
       document.body.appendChild(canvas);
 
+      // A clipped duplicate creates a local magnified patch without transforming the original headline.
+      const zoomLayer = headline.cloneNode(true);
+      zoomLayer.setAttribute('aria-hidden', 'true');
+      Object.assign(zoomLayer.style, {
+        position: 'fixed', margin: '0', pointerEvents: 'none', zIndex: '28',
+        left: '0', top: '0', width: '0', height: '0', opacity: '0',
+        transform: 'none', transformOrigin: '0 0', clipPath: 'inset(0 100% 100% 0)',
+        willChange: 'transform, clip-path',
+        color: getComputedStyle(headline).color
+      });
+      document.body.appendChild(zoomLayer);
+
       const ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });
       let raf = 0;
       let active = false;
@@ -498,7 +510,7 @@
         if (!active || !box) {
           ctx.clearRect(0, 0, canvas.width, canvas.height);
           canvas.style.opacity = '0';
-          headline.style.transform = '';
+          zoomLayer.style.opacity = '0';
           return;
         }
 
@@ -530,8 +542,25 @@
         }
         ctx.globalAlpha = 1;
         canvas.style.opacity = '1';
-        headline.style.transformOrigin = `${x}px ${y}px`;
-        headline.style.transform = 'scale(1.008)';
+
+        // Magnify only a compact rectangular patch beneath the pointer. The source heading never moves.
+        const patch = 76;
+        const left = Math.max(0, Math.min(box.width - patch, x - patch / 2));
+        const top = Math.max(0, Math.min(box.height - patch, y - patch / 2));
+        zoomLayer.style.left = `${box.left}px`;
+        zoomLayer.style.top = `${box.top}px`;
+        zoomLayer.style.width = `${box.width}px`;
+        zoomLayer.style.height = `${box.height}px`;
+        zoomLayer.style.font = getComputedStyle(headline).font;
+        zoomLayer.style.letterSpacing = getComputedStyle(headline).letterSpacing;
+        zoomLayer.style.lineHeight = getComputedStyle(headline).lineHeight;
+        zoomLayer.style.textAlign = getComputedStyle(headline).textAlign;
+        zoomLayer.style.textTransform = getComputedStyle(headline).textTransform;
+        zoomLayer.style.maxWidth = getComputedStyle(headline).maxWidth;
+        zoomLayer.style.transformOrigin = `${x}px ${y}px`;
+        zoomLayer.style.transform = 'scale(1.055)';
+        zoomLayer.style.clipPath = `inset(${top}px ${Math.max(0, box.width - left - patch)}px ${Math.max(0, box.height - top - patch)}px ${left}px)`;
+        zoomLayer.style.opacity = '1';
       }
 
       function schedule() {
