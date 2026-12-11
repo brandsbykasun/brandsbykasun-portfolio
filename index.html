@@ -453,180 +453,122 @@
       const headline = document.querySelector('.intro h1');
       if (!headline || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-      const coarse = window.matchMedia('(pointer:coarse)').matches;
-      const tile = 6;
-      const influence = 132;
+      const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
+      const pixelCount = 12;
+      const spread = 28;
       const canvas = document.createElement('canvas');
-      canvas.className = 'headline-glitch-canvas';
       canvas.setAttribute('aria-hidden', 'true');
       Object.assign(canvas.style, {
-        position: 'fixed', inset: '0', width: '100vw', height: '100vh',
-        pointerEvents: 'none', zIndex: '30', opacity: '0'
+        position: 'fixed', left: '0', top: '0', width: '0', height: '0',
+        pointerEvents: 'none', zIndex: '29', opacity: '0'
       });
       document.body.appendChild(canvas);
 
-      const ctx = canvas.getContext('2d');
-      const source = document.createElement('canvas');
-      const sourceCtx = source.getContext('2d', { willReadFrequently: true });
-      const mask = document.createElement('canvas');
-      const maskCtx = mask.getContext('2d');
-      let active = false, px = 0, py = 0, raf = 0, fragments = [];
+      const ctx = canvas.getContext('2d', { alpha: true });
+      let frame = 0;
+      let active = false;
+      let pointerX = 0;
+      let pointerY = 0;
+      let lastX = -1000;
+      let lastY = -1000;
+      let width = 0;
+      let height = 0;
+      let dpr = 1;
 
-      const resize = () => {
-        const w = Math.max(1, window.innerWidth);
-        const h = Math.max(1, window.innerHeight);
-        canvas.width = source.width = mask.width = w;
-        canvas.height = source.height = mask.height = h;
-        renderSourceText();
-      };
-
-      function renderSourceText() {
-        sourceCtx.clearRect(0, 0, source.width, source.height);
-        const style = getComputedStyle(headline);
-        const fontSize = parseFloat(style.fontSize) || 100;
-        sourceCtx.font = `${style.fontStyle} ${style.fontWeight} ${fontSize}px ${style.fontFamily}`;
-        sourceCtx.textAlign = 'left';
-        sourceCtx.textBaseline = 'alphabetic';
-        sourceCtx.fillStyle = style.color;
-        if ('letterSpacing' in sourceCtx) sourceCtx.letterSpacing = style.letterSpacing;
-
-        const walker = document.createTreeWalker(headline, NodeFilter.SHOW_TEXT);
-        let node;
-        while ((node = walker.nextNode())) {
-          const text = node.textContent || '';
-          const re = /\S+/g;
-          let match;
-          while ((match = re.exec(text))) {
-            const range = document.createRange();
-            range.setStart(node, match.index);
-            range.setEnd(node, match.index + match[0].length);
-            const rect = range.getBoundingClientRect();
-            if (!rect.width || !rect.height) continue;
-            const metrics = sourceCtx.measureText(match[0]);
-            const ascent = metrics.actualBoundingBoxAscent || fontSize * .75;
-            const descent = metrics.actualBoundingBoxDescent || fontSize * .2;
-            const baseline = rect.top + (rect.height + ascent - descent) / 2;
-            sourceCtx.fillText(match[0], rect.left, baseline);
-          }
+      function syncCanvas() {
+        const rect = headline.getBoundingClientRect();
+        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        width = Math.max(1, Math.ceil(rect.width));
+        height = Math.max(1, Math.ceil(rect.height));
+        canvas.style.left = `${rect.left}px`;
+        canvas.style.top = `${rect.top}px`;
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${height}px`;
+        const pixelWidth = Math.round(width * dpr);
+        const pixelHeight = Math.round(height * dpr);
+        if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+          canvas.width = pixelWidth;
+          canvas.height = pixelHeight;
         }
-      }
-
-      const hash = (x, y) => {
-        const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
-        return n - Math.floor(n);
-      };
-
-      function buildFragments() {
-        fragments = [];
-        const bounds = headline.getBoundingClientRect();
-        if (px < bounds.left - influence || px > bounds.right + influence ||
-            py < bounds.top - influence || py > bounds.bottom + influence) return;
-        const left = Math.max(0, Math.floor((px - influence) / tile) * tile);
-        const top = Math.max(0, Math.floor((py - influence) / tile) * tile);
-        const right = Math.min(source.width, px + influence);
-        const bottom = Math.min(source.height, py + influence);
-        const data = sourceCtx.getImageData(left, top, Math.max(1, right-left), Math.max(1, bottom-top)).data;
-        for (let y = top; y < bottom; y += tile) {
-          for (let x = left; x < right; x += tile) {
-            const cx = Math.min(right-left-1, x-left+Math.floor(tile/2));
-            const cy = Math.min(bottom-top-1, y-top+Math.floor(tile/2));
-            const alpha = data[(cy * (right-left) + cx) * 4 + 3];
-            if (alpha < 70) continue;
-            const dx = x + tile/2 - px, dy = y + tile/2 - py;
-            const distance = Math.hypot(dx, dy);
-            const falloff = Math.max(0, 1 - distance / influence);
-            const seed = hash(x, y);
-            if (seed > .80 - falloff * .12) continue;
-            const scatter = 4 + falloff * 23;
-            const angle = Math.atan2(dy, dx) + (seed - .5) * 1.1;
-            const zoom = 1.035 + falloff * .055;
-            const tileCanvas = document.createElement('canvas');
-            tileCanvas.width = tileCanvas.height = tile;
-            tileCanvas.getContext('2d').putImageData(sourceCtx.getImageData(x, y, tile, tile), 0, 0);
-            fragments.push({
-              canvas: tileCanvas,
-              x, y, dx: x + tile/2 - px, dy: y + tile/2 - py,
-              tx: px + (dx * zoom) + Math.cos(angle) * scatter * (.35 + seed),
-              ty: py + (dy * zoom) + Math.sin(angle) * scatter * (.35 + seed),
-              alpha: .55 + hash(y, x) * .4,
-              size: tile * (1 + falloff * .12),
-              shade: seed
-            });
-          }
-        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
 
       function draw() {
-        raf = 0;
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        if (!active || !fragments.length) {
+        frame = 0;
+        ctx.clearRect(0, 0, width, height);
+        if (!active) {
           canvas.style.opacity = '0';
-          headline.style.removeProperty('-webkit-mask-image');
-          headline.style.removeProperty('mask-image');
           return;
         }
 
-        // Punch irregular square gaps out of the original letterforms.
-        const bounds = headline.getBoundingClientRect();
-        const maskW = Math.max(1, Math.ceil(bounds.width));
-        const maskH = Math.max(1, Math.ceil(bounds.height));
-        if (mask.width !== maskW || mask.height !== maskH) { mask.width = maskW; mask.height = maskH; }
-        maskCtx.clearRect(0, 0, mask.width, mask.height);
-        maskCtx.fillStyle = '#fff';
-        maskCtx.fillRect(0, 0, mask.width, mask.height);
-        maskCtx.globalCompositeOperation = 'destination-out';
-        fragments.forEach(f => {
-          maskCtx.fillRect(f.x - bounds.left, f.y - bounds.top, tile + 1, tile + 1);
-        });
-        maskCtx.globalCompositeOperation = 'source-over';
-        const maskUrl = mask.toDataURL('image/png');
-        headline.style.webkitMaskImage = `url(${maskUrl})`;
-        headline.style.maskImage = `url(${maskUrl})`;
-        headline.style.webkitMaskSize = `${mask.width}px ${mask.height}px`;
-        headline.style.maskSize = `${mask.width}px ${mask.height}px`;
-        headline.style.webkitMaskPosition = '0 0';
-        headline.style.maskPosition = '0 0';
-        headline.style.webkitMaskRepeat = 'no-repeat';
-        headline.style.maskRepeat = 'no-repeat';
+        const rect = headline.getBoundingClientRect();
+        const x = pointerX - rect.left;
+        const y = pointerY - rect.top;
+        // Stable positions while the pointer is nearly still; refresh only after meaningful movement.
+        let seed = Math.floor(pointerX / 5) * 92821 + Math.floor(pointerY / 5) * 68917;
+        const random = () => {
+          seed = (seed * 1664525 + 1013904223) >>> 0;
+          return seed / 4294967296;
+        };
 
-        // Rebuild each fragment as a crisp square. The scatter is irregular,
-        // with a restrained outward drift and slight enlargement around the pointer.
-        fragments.forEach(f => {
-          const sourceX = f.x, sourceY = f.y;
-          ctx.globalAlpha = f.alpha;
-          ctx.imageSmoothingEnabled = false;
-          ctx.drawImage(f.canvas, f.tx - f.size/2, f.ty - f.size/2, f.size, f.size);
-          if (f.shade > .76) {
-            ctx.fillStyle = f.shade > .9 ? 'rgba(0,0,0,.18)' : 'rgba(120,120,120,.18)';
-            ctx.fillRect(f.tx - f.size/2, f.ty - f.size/2, f.size, f.size);
-          }
-        });
+        for (let i = 0; i < pixelCount; i++) {
+          const angle = random() * Math.PI * 2;
+          const radius = 5 + random() * spread;
+          const size = 5 + Math.round(random() * 4);
+          const px = Math.round(x + Math.cos(angle) * radius - size / 2);
+          const py = Math.round(y + Math.sin(angle) * radius - size / 2);
+          const shade = Math.round(24 + random() * 125);
+          const alpha = 0.48 + random() * 0.34;
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = `rgb(${shade},${shade},${shade})`;
+          ctx.fillRect(px, py, size, size);
+        }
         ctx.globalAlpha = 1;
         canvas.style.opacity = '1';
       }
 
-      const schedule = () => { if (!raf) raf = requestAnimationFrame(draw); };
-      const move = (x, y) => { active = true; px = x; py = y; buildFragments(); schedule(); };
-      const stop = () => {
-        active = false;
-        fragments = [];
-        headline.style.removeProperty('-webkit-mask-image');
-        headline.style.removeProperty('mask-image');
-        schedule();
-      };
+      function schedule() {
+        if (!frame) frame = requestAnimationFrame(draw);
+      }
 
-      headline.addEventListener('pointerenter', e => { if (!coarse) move(e.clientX, e.clientY); });
-      headline.addEventListener('pointermove', e => {
-        if (!coarse || e.pointerType === 'touch') move(e.clientX, e.clientY);
+      function move(event) {
+        pointerX = event.clientX;
+        pointerY = event.clientY;
+        if (Math.abs(pointerX - lastX) + Math.abs(pointerY - lastY) < 2) return;
+        lastX = pointerX;
+        lastY = pointerY;
+        syncCanvas();
+        active = true;
+        schedule();
+      }
+
+      function stop() {
+        active = false;
+        schedule();
+      }
+
+      headline.addEventListener('pointerenter', event => {
+        if (!coarsePointer) move(event);
       }, { passive: true });
-      headline.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') move(e.clientX, e.clientY); }, { passive: true });
-      headline.addEventListener('pointerleave', () => { if (!coarse) stop(); });
-      headline.addEventListener('pointerup', () => { if (coarse) stop(); });
-      headline.addEventListener('pointercancel', stop);
-      window.addEventListener('resize', () => { resize(); if (active) move(px, py); }, { passive: true });
-      if (window.ResizeObserver) new ResizeObserver(() => { renderSourceText(); if (active) move(px, py); }).observe(headline);
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { renderSourceText(); if (active) move(px, py); });
-      resize();
+      headline.addEventListener('pointermove', event => {
+        if (!coarsePointer || event.pointerType === 'touch') move(event);
+      }, { passive: true });
+      headline.addEventListener('pointerdown', event => {
+        if (event.pointerType === 'touch') move(event);
+      }, { passive: true });
+      headline.addEventListener('pointerleave', () => {
+        if (!coarsePointer) stop();
+      }, { passive: true });
+      headline.addEventListener('pointerup', () => {
+        if (coarsePointer) stop();
+      }, { passive: true });
+      headline.addEventListener('pointercancel', stop, { passive: true });
+      window.addEventListener('resize', () => {
+        if (active) { syncCanvas(); schedule(); }
+      }, { passive: true });
+      window.addEventListener('scroll', () => {
+        if (active) { syncCanvas(); schedule(); }
+      }, { passive: true });
     })();
   </script>
 
