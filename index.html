@@ -175,6 +175,28 @@
       }
     }
     
+
+    /* Layout refinements: retain headline size, add breathing room and align filters. */
+    .intro{padding-top:clamp(30px,2.8vw,50px);padding-bottom:clamp(16px,1.5vw,24px)}
+    .intro h1{line-height:1.02}
+    .about{margin-bottom:clamp(46px,5.8vw,82px)}
+    .about-copy{width:100%;max-width:none;margin-inline:auto}
+    .browse{margin-bottom:clamp(30px,3.4vw,48px)}
+    .browse{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(18px,2vw,30px)}
+    .category-options{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(24px,4vw,64px);row-gap:4px;align-items:start}
+    .category-options .filter{justify-self:start}
+    @media(max-width:620px){
+      .intro{padding-top:28px;padding-bottom:12px}
+      .intro h1{line-height:1.02}
+      .about{margin-bottom:46px}
+      .browse{grid-template-columns:1fr;row-gap:22px}
+    }
+
+    /* One-time typewriter reveal for the contact prompt. */
+    .contact-panel summary .typing-cursor{display:inline-block;width:1px;height:.9em;background:currentColor;vertical-align:-.08em;margin-left:.12em;opacity:0}
+    .contact-panel summary.is-typing .typing-cursor{opacity:1;animation:contact-caret .8s steps(1,end) infinite}
+    @keyframes contact-caret{50%{opacity:0}}
+    @media(prefers-reduced-motion:reduce){.contact-panel summary.is-typing .typing-cursor{animation:none;opacity:0}}
   </style>
 </head>
 <body>
@@ -226,7 +248,7 @@
 </main>
     <footer class="contact" id="contact">
       <details class="contact-panel" id="contact-panel">
-        <summary><span>Have a project in mind?</span><span class="contact-toggle" aria-hidden="true">+</span></summary>
+        <summary><span class="typing-text">Have a project in mind?</span><span class="typing-cursor" aria-hidden="true"></span><span class="contact-toggle" aria-hidden="true">+</span></summary>
         <div class="contact-panel-content">
           <span class="contact-panel-label">General enquiries</span>
           <span class="contact-panel-email"><a href="mailto:{{EMAIL}}">{{EMAIL}}</a></span>
@@ -307,5 +329,46 @@
       });
     })();
   </script>
+
+  <script>
+    (() => {
+      const summary = document.querySelector('.contact-panel summary');
+      const text = summary && summary.querySelector('.typing-text');
+      const cursor = summary && summary.querySelector('.typing-cursor');
+      if (!summary || !text || !cursor) return;
+
+      const phrase = text.textContent.trim();
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reducedMotion || !('IntersectionObserver' in window)) return;
+
+      let started = false;
+      const reveal = () => {
+        if (started) return;
+        started = true;
+        text.textContent = '';
+        summary.classList.add('is-typing');
+        let index = 0;
+        const typeNext = () => {
+          if (index < phrase.length) {
+            text.textContent += phrase.charAt(index++);
+            window.setTimeout(typeNext, 48);
+          } else {
+            summary.classList.remove('is-typing');
+            cursor.remove();
+          }
+        };
+        typeNext();
+      };
+
+      const observer = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) {
+          reveal();
+          observer.disconnect();
+        }
+      }, { threshold: 0.35 });
+      observer.observe(summary);
+    })();
+  </script>
+
 </body>
 </html>

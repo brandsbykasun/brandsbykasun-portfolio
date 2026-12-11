@@ -150,7 +150,7 @@
     </main>
     <footer class="contact" id="contact">
       <details class="contact-panel" id="contact-panel">
-        <summary><span>Have a project in mind?</span><span class="contact-toggle" aria-hidden="true">+</span></summary>
+        <summary><span class="typing-text">Have a project in mind?</span><span class="typing-cursor" aria-hidden="true"></span><span class="contact-toggle" aria-hidden="true">+</span></summary>
         <div class="contact-panel-content">
           <span class="contact-panel-label">General enquiries</span>
           <span class="contact-panel-email"><a href="mailto:{{EMAIL}}">{{EMAIL}}</a></span>
@@ -182,5 +182,46 @@
       });
     })();
   </script>
+
+  <script>
+    (() => {
+      const summary = document.querySelector('.contact-panel summary');
+      const text = summary && summary.querySelector('.typing-text');
+      const cursor = summary && summary.querySelector('.typing-cursor');
+      if (!summary || !text || !cursor) return;
+
+      const phrase = text.textContent.trim();
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reducedMotion || !('IntersectionObserver' in window)) return;
+
+      let started = false;
+      const reveal = () => {
+        if (started) return;
+        started = true;
+        text.textContent = '';
+        summary.classList.add('is-typing');
+        let index = 0;
+        const typeNext = () => {
+          if (index < phrase.length) {
+            text.textContent += phrase.charAt(index++);
+            window.setTimeout(typeNext, 48);
+          } else {
+            summary.classList.remove('is-typing');
+            cursor.remove();
+          }
+        };
+        typeNext();
+      };
+
+      const observer = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) {
+          reveal();
+          observer.disconnect();
+        }
+      }, { threshold: 0.35 });
+      observer.observe(summary);
+    })();
+  </script>
+
 </body>
 </html>
