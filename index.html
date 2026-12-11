@@ -455,31 +455,20 @@
       if (!headline || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
       const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
-      const fragmentCount = 20;
-      const spread = 42;
-      const palette = ['#00e5e5', '#073bff', '#f20d18', '#ffe600', '#090909', '#f5f5f5'];
+      const palette = ['#00e5e5', '#073bff', '#f20d18', '#ffe600'];
       const canvas = document.createElement('canvas');
       canvas.setAttribute('aria-hidden', 'true');
       Object.assign(canvas.style, {
         position: 'fixed', left: '0', top: '0', width: '0', height: '0',
-        pointerEvents: 'none', zIndex: '29', opacity: '0',
-        contain: 'strict'
+        pointerEvents: 'none', zIndex: '29', opacity: '0', contain: 'strict'
       });
       document.body.appendChild(canvas);
 
-      // A clipped duplicate creates a local magnified patch without transforming the original headline.
-      const zoomLayer = headline.cloneNode(true);
-      zoomLayer.setAttribute('aria-hidden', 'true');
-      Object.assign(zoomLayer.style, {
-        position: 'fixed', margin: '0', pointerEvents: 'none', zIndex: '28',
-        left: '0', top: '0', width: '0', height: '0', opacity: '0',
-        transform: 'none', transformOrigin: '0 0', clipPath: 'inset(0 100% 100% 0)',
-        willChange: 'transform, clip-path',
-        color: getComputedStyle(headline).color
-      });
-      document.body.appendChild(zoomLayer);
-
       const ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });
+      const maskCanvas = document.createElement('canvas');
+      const maskCtx = maskCanvas.getContext('2d', { alpha: true });
+      const stripCanvas = document.createElement('canvas');
+      const stripCtx = stripCanvas.getContext('2d', { alpha: true });
       let raf = 0;
       let active = false;
       let pointerX = 0;
@@ -487,20 +476,37 @@
       let box = null;
       let seed = 1;
 
-      function syncCanvas() {
+      function buildGlyphMask() {
         box = headline.getBoundingClientRect();
-        // Keep the glitch canvas viewport-sized so fragments can extend beyond
-        // the letterforms and even beyond the headline's bounding rectangle.
-        const w = Math.max(1, window.innerWidth);
-        const h = Math.max(1, window.innerHeight);
-        canvas.style.left = '0px';
-        canvas.style.top = '0px';
-        canvas.style.width = `${w}px`;
-        canvas.style.height = `${h}px`;
-        if (canvas.width !== w || canvas.height !== h) {
-          canvas.width = w;
-          canvas.height = h;
+        const w = Math.max(1, Math.ceil(box.width));
+        const h = Math.max(1, Math.ceil(box.height));
+        maskCanvas.width = w;
+        maskCanvas.height = h;
+        maskCtx.clearRect(0, 0, w, h);
+        const style = getComputedStyle(headline);
+        maskCtx.font = style.font;
+        maskCtx.fillStyle = '#fff';
+        maskCtx.textBaseline = 'alphabetic';
+        const node = headline.firstChild;
+        if (node && node.nodeType === Node.TEXT_NODE) {
+          const text = node.textContent || '';
+          const range = document.createRange();
+          const fontSize = parseFloat(style.fontSize) || 100;
+          for (let i = 0; i < text.length; i++) {
+            if (/\s/.test(text[i])) continue;
+            range.setStart(node, i);
+            range.setEnd(node, i + 1);
+            const rect = range.getBoundingClientRect();
+            if (!rect.width || !rect.height) continue;
+            maskCtx.fillText(text[i], rect.left - box.left, rect.bottom - box.top - fontSize * 0.13);
+          }
         }
+        stripCanvas.width = w;
+        stripCanvas.height = Math.max(12, Math.ceil((parseFloat(style.fontSize) || 100) * 0.12));
+        canvas.width = Math.max(1, window.innerWidth);
+        canvas.height = Math.max(1, window.innerHeight);
+        canvas.style.width = `${canvas.width}px`;
+        canvas.style.height = `${canvas.height}px`;
       }
 
       function random() {
@@ -513,87 +519,72 @@
         if (!active || !box) {
           ctx.clearRect(0, 0, canvas.width, canvas.height);
           canvas.style.opacity = '0';
-          zoomLayer.style.opacity = '0';
           return;
         }
-
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        // Draw in viewport coordinates, not inside a text-shaped mask.
-        const x = pointerX;
-        const y = pointerY;
-        seed = (Math.floor(pointerX / 4) * 92821 + Math.floor(pointerY / 4) * 68917) >>> 0;
-
-        // Larger chromatic squares, scaled to the visible height of the headline letters.
-        const letterSize = parseFloat(getComputedStyle(headline).fontSize) || 100;
-        const squareSize = Math.max(12, Math.round(letterSize * 0.72));
-        for (let i = 0; i < fragmentCount; i++) {
-          const angle = random() * Math.PI * 2;
-          const radius = 4 + random() * Math.max(spread, squareSize * 0.55);
-          const w = squareSize;
-          const h = squareSize;
-          const px = Math.round(x + Math.cos(angle) * radius - w / 2);
-          const py = Math.round(y + Math.sin(angle) * radius - h / 2);
-          ctx.globalAlpha = 0.72 + random() * 0.25;
-          ctx.fillStyle = palette[Math.floor(random() * palette.length)];
-          ctx.fillRect(px, py, w, h);
-        }
-
-        // A few short scan-line cuts give the fragments a cinematic signal glitch.
-        ctx.globalAlpha = 0.82;
-        for (let i = 0; i < 3; i++) {
-          const yy = Math.round(y + (random() - 0.5) * 30);
-          const ww = 12 + Math.round(random() * 28);
-          ctx.fillStyle = palette[i];
-          ctx.fillRect(Math.round(x + (random() - 0.5) * 34 - ww / 2), yy, ww, 2 + Math.round(random() * 3));
-        }
-        // Leave fragments unmasked: the coloured blocks should cut across
-        // the letters as visible glitch artifacts, not become letter-shaped fills.
-        ctx.globalAlpha = 1;
-        canvas.style.opacity = '1';
-
-        // Slightly larger local zoom, still clipped to the exact glyph shapes.
+        seed = (Math.floor(pointerX / 3) * 92821 + Math.floor(pointerY / 3) * 68917) >>> 0;
+        const fontSize = parseFloat(getComputedStyle(headline).fontSize) || 100;
         const localX = pointerX - box.left;
         const localY = pointerY - box.top;
-        const patch = 88;
-        const left = Math.max(0, Math.min(box.width - patch, localX - patch / 2));
-        const top = Math.max(0, Math.min(box.height - patch, localY - patch / 2));
-        zoomLayer.style.left = `${box.left}px`;
-        zoomLayer.style.top = `${box.top}px`;
-        zoomLayer.style.width = `${box.width}px`;
-        zoomLayer.style.height = `${box.height}px`;
-        zoomLayer.style.font = getComputedStyle(headline).font;
-        zoomLayer.style.letterSpacing = getComputedStyle(headline).letterSpacing;
-        zoomLayer.style.lineHeight = getComputedStyle(headline).lineHeight;
-        zoomLayer.style.textAlign = getComputedStyle(headline).textAlign;
-        zoomLayer.style.textTransform = getComputedStyle(headline).textTransform;
-        zoomLayer.style.maxWidth = getComputedStyle(headline).maxWidth;
-        zoomLayer.style.display = 'block';
-        zoomLayer.style.boxSizing = 'border-box';
-        zoomLayer.style.padding = '0';
-        zoomLayer.style.whiteSpace = getComputedStyle(headline).whiteSpace;
-        zoomLayer.style.transformOrigin = `${localX}px ${localY}px`;
-        zoomLayer.style.transform = 'scale(1.055)';
-        zoomLayer.style.clipPath = `inset(${top}px ${Math.max(0, box.width - left - patch)}px ${Math.max(0, box.height - top - patch)}px ${left}px)`;
-        zoomLayer.style.opacity = '1';
+        const radius = fontSize * 0.58;
+        const left = Math.max(0, localX - radius);
+        const right = Math.min(box.width, localX + radius);
+        const top = Math.max(0, localY - radius);
+        const bottom = Math.min(box.height, localY + radius);
+        const regionLeft = Math.floor(left);
+        const regionWidth = Math.max(1, Math.ceil(right - left));
+        stripCanvas.width = regionWidth;
+        const sliceHeight = Math.max(3, Math.round(fontSize * 0.045));
+        const bands = 9;
+
+        // Repaint short horizontal slices of the real glyph mask in shifted colours.
+        // The colour is confined to the letterforms, so no square overlays or blocks appear.
+        for (let i = 0; i < bands; i++) {
+          const sy = Math.round(top + random() * Math.max(1, bottom - top - sliceHeight));
+          const sh = Math.min(sliceHeight + Math.round(random() * 4), maskCanvas.height - sy);
+          if (sh <= 0) continue;
+          stripCtx.clearRect(0, 0, stripCanvas.width, stripCanvas.height);
+          stripCtx.drawImage(maskCanvas, regionLeft, sy, regionWidth, sh, 0, 0, regionWidth, sh);
+          stripCtx.globalCompositeOperation = 'source-in';
+          stripCtx.fillStyle = palette[i % palette.length];
+          stripCtx.fillRect(0, 0, stripCanvas.width, sh);
+          stripCtx.globalCompositeOperation = 'source-over';
+          const shift = Math.round((random() - 0.5) * fontSize * 0.22);
+          ctx.globalAlpha = 0.68 + random() * 0.28;
+          ctx.drawImage(stripCanvas, 0, 0, stripCanvas.width, sh,
+            box.left + regionLeft + shift, box.top + sy, stripCanvas.width, sh);
+        }
+
+        // A few displaced black slices make the letter edges themselves break apart.
+        for (let i = 0; i < 3; i++) {
+          const sy = Math.round(top + random() * Math.max(1, bottom - top - sliceHeight));
+          const sh = Math.min(2 + Math.round(random() * 4), maskCanvas.height - sy);
+          if (sh <= 0) continue;
+          ctx.globalAlpha = 0.78;
+          ctx.drawImage(maskCanvas, regionLeft, sy, regionWidth, sh,
+            box.left + regionLeft + Math.round((random() - 0.5) * fontSize * 0.16), box.top + sy,
+            regionWidth, sh);
+        }
+        ctx.globalAlpha = 1;
+        canvas.style.opacity = '1';
       }
 
       function schedule() {
         if (!raf) raf = requestAnimationFrame(draw);
       }
-
       function move(event) {
         pointerX = event.clientX;
         pointerY = event.clientY;
-        if (!box) syncCanvas();
+        if (!box) buildGlyphMask();
         active = true;
         schedule();
       }
-
       function stop() {
         active = false;
         schedule();
       }
 
+      buildGlyphMask();
       headline.addEventListener('pointerenter', event => {
         if (!coarsePointer) move(event);
       }, { passive: true });
@@ -603,26 +594,25 @@
       headline.addEventListener('pointerdown', event => {
         if (event.pointerType === 'touch') move(event);
       }, { passive: true });
-      headline.addEventListener('pointerleave', () => {
-        // End the touch effect as soon as the finger leaves the headline.
-        // The next gesture outside the headline uses normal browser scrolling.
-        stop();
-      }, { passive: true });
+      headline.addEventListener('pointerleave', stop, { passive: true });
       headline.addEventListener('pointerup', () => {
         if (coarsePointer) stop();
       }, { passive: true });
       headline.addEventListener('pointercancel', stop, { passive: true });
-
       window.addEventListener('resize', () => {
-        syncCanvas();
+        buildGlyphMask();
         if (active) schedule();
       }, { passive: true });
       window.addEventListener('scroll', () => {
         if (active) {
-          syncCanvas();
+          buildGlyphMask();
           schedule();
         }
       }, { passive: true });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => {
+        buildGlyphMask();
+        if (active) schedule();
+      });
     })();
   </script>
 
