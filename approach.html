@@ -16,7 +16,7 @@
     :root[data-theme="dark"]{color-scheme:dark;--paper:#171815;--ink:#e9e8e2;--muted:#a3a39a;--line:rgba(233,232,226,.30)}
     *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:"Inter",Arial,sans-serif;-webkit-font-smoothing:antialiased;transition:background-color .22s ease,color .22s ease}a{color:inherit;text-decoration:none}.shell{padding:14px var(--gutter) 0}
     header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:30px;gap:20px}.header-left,.header-right{display:flex;align-items:center;gap:clamp(14px,1.2vw,22px);font:400 18px/1 "Special Gothic Condensed One",Arial,sans-serif;text-transform:uppercase;letter-spacing:.025em}.header-right{justify-content:flex-end}.wordmark{display:block;grid-column:2;grid-row:1;text-align:center;font:400 clamp(18px,1.25vw,26px)/1 "Special Gothic Condensed One",Arial,sans-serif;letter-spacing:.015em;text-transform:uppercase;white-space:nowrap}.header-switch{border:0;background:none;padding:0;cursor:pointer;font:inherit;text-transform:inherit;letter-spacing:inherit;color:inherit;opacity:.72}.header-switch:hover,.header-switch:focus-visible{opacity:1}.header-right a{color:var(--muted)}.header-right a:hover,.header-right a:focus-visible{color:var(--ink)}
-    main{padding:clamp(30px,2.8vw,50px) 0 clamp(90px,12vw,165px)}.eyebrow,.section-label{font:400 10px/1.5 "JetBrains Mono",monospace;text-transform:uppercase;color:var(--muted);margin:0 0 22px;letter-spacing:.025em}
+    main{padding:clamp(20px,2vw,40px) 0 clamp(90px,12vw,165px)}.eyebrow,.section-label{font:400 10px/1.5 "JetBrains Mono",monospace;text-transform:uppercase;color:var(--muted);margin:0 0 22px;letter-spacing:.025em}
     h1{font:400 clamp(56px,8.9vw,200px)/1.02 "Special Gothic Condensed One",Arial,sans-serif;text-transform:uppercase;letter-spacing:-.01em;margin:0 auto;max-width:none;text-align:center;text-wrap:balance}
     .intro{font:400 clamp(20px,2.1vw,30px)/1.35 "Inter",Arial,sans-serif;max-width:980px;margin:clamp(34px,5vw,66px) 0 clamp(80px,11vw,145px)}
     .capabilities{border-top:1px solid var(--line);padding-top:12px;margin-bottom:clamp(90px,13vw,170px)}.capability-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}.capability{padding-top:10px}.capability strong{display:block;font:400 clamp(22px,2.7vw,38px)/1.05 "Special Gothic Condensed One",Arial,sans-serif;text-transform:uppercase;font-weight:400}.capability span{display:block;font:400 10px/1.5 "JetBrains Mono",monospace;color:var(--muted);margin-top:10px;text-transform:uppercase}
@@ -98,6 +98,36 @@
       .contact-note{grid-column:1}
     }
     @media(prefers-reduced-motion:reduce){.contact-panel summary.is-typing .typing-cursor{animation:none;opacity:0}}
+  
+    /* Intro copy spans the same full content width as the headline. */
+    main>.intro{
+      width:100%;
+      max-width:none;
+      margin-left:0;
+      margin-right:0;
+      text-align:center;
+      text-wrap:initial;
+    }
+    @media(max-width:760px){
+      main>.intro .intro-break{display:none}
+    }
+
+
+    .project-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 0 20px;margin:clamp(58px,8vw,110px) 0}
+    .fact span,.section-heading span{display:block;font:400 11px/1.5 "JetBrains Mono",monospace;text-transform:uppercase;color:var(--muted);margin-bottom:9px}
+    .fact strong{display:block;max-width:340px;font:400 clamp(21px,2.2vw,32px)/1.08 "Special Gothic Condensed One",Arial,sans-serif;text-transform:uppercase}
+    .project-scope{margin:0 0 clamp(80px,11vw,140px)}
+    .section-heading{display:flex;justify-content:space-between;align-items:baseline;gap:20px;border-top:1px solid var(--line);padding:12px 0 24px}
+    .section-heading h2{font:400 clamp(38px,6vw,76px)/.95 "Special Gothic Condensed One",Arial,sans-serif;text-transform:uppercase;margin:0}
+    .scope-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+    .scope-grid article{border-top:1px solid var(--line);padding-top:12px}
+    .scope-grid h3{font:400 clamp(25px,2.6vw,36px)/1 "Special Gothic Condensed One",Arial,sans-serif;text-transform:uppercase;margin:0 0 12px}
+    .scope-grid p,.working-together>p{font:400 15px/1.65 "Inter",Arial,sans-serif;margin:0;max-width:540px}
+    .working-together{margin:clamp(80px,11vw,140px) 0}
+    .working-together>p{max-width:850px;font-size:clamp(17px,1.5vw,21px);line-height:1.5}
+    @media(max-width:760px){.project-facts{grid-template-columns:1fr;gap:20px}.scope-grid{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:28px}.section-heading{align-items:flex-start}.section-heading span{text-align:right}}
+    @media(max-width:520px){.scope-grid{grid-template-columns:1fr}.section-heading{display:block}.section-heading span{margin-top:8px;text-align:left}}
+
   </style>
 </head>
 <body>
@@ -108,18 +138,38 @@
       <div class="header-right"><a href="/approach/" aria-current="page">Approach</a><button class="header-switch" type="button" data-theme-toggle aria-label="Toggle colour theme" aria-pressed="false">Switch</button><a href="/#contact-panel">Inquire</a></div>
     </header>
     <main>
-      <p class="eyebrow">Approach</p>
       <h1>I spend more time removing<br>than adding.</h1>
-      <p class="intro">A logo is never really the goal. Recognition is. That comes from a clear idea used the same way, again and again, until people know it’s you without reading the name. My job is to find that idea and build everything around it.</p>
-      <section class="process" aria-label="How a project works">
-        <div class="process-heading"><h2>How a project works</h2><span>01 / From first call to final files</span></div>
-        <div class="steps">
-          <article class="step"><div class="step-number">01 / Day 1</div><div><h3>A short call</h3><p>About 30 minutes. What you’re building, who it’s for and your timeline. After that you get a written scope and a fixed price, so there are no surprises.</p></div></article>
-          <article class="step"><div class="step-number">02 / Week 1</div><div><h3>Logo directions</h3><p>I usually show 5 to 6 directions, each with a short note on the idea behind it. You pick one to develop, or we mix parts of a few.</p></div></article>
-          <article class="step"><div class="step-number">03 / Week 2</div><div><h3>Refine it together</h3><p>We work on the chosen direction until it’s right. Two rounds of revisions are included.</p></div></article>
-          <article class="step"><div class="step-number">04 / Weeks 2 to 4</div><div><h3>Build the system</h3><p>Type, colour, layouts and real examples of the identity in use, plus a simple guide so anyone on your team can use it correctly.</p></div></article>
-          <article class="step"><div class="step-number">05 / Weeks 3 to 5</div><div><h3>Final files</h3><p>Everything organised and named properly, in SVG, PNG, PDF and anything else we agreed.</p></div></article>
+      <p class="intro">A logo is never really the goal. Recognition is. That comes from a clear idea<br class="intro-break">used the same way, again and again, until people know it’s you without<br class="intro-break">reading the name. My job is to find that idea and build everything around it.</p>
+      <section class="project-facts" aria-label="Project overview">
+        <div class="fact"><span>Good fit for</span><strong>Hotels, restaurants, studios and considered spaces</strong></div>
+        <div class="fact"><span>Typical timeline</span><strong>3 to 5 weeks for a full identity</strong></div>
+        <div class="fact"><span>How we start</span><strong>A 30-minute conversation</strong></div>
+      </section>
+
+      <section class="project-scope" aria-label="What the project includes">
+        <div class="section-heading"><h2>What you get</h2><span>01 / The identity</span></div>
+        <div class="scope-grid">
+          <article><h3>A clear direction</h3><p>5 to 6 initial logo directions, each with a short explanation of the thinking behind it.</p></article>
+          <article><h3>A working identity</h3><p>The approved logo, typography, colour palette and supporting visual elements, brought together as one consistent system.</p></article>
+          <article><h3>Useful applications</h3><p>Real examples of how the identity works across the agreed touchpoints, so it is ready to use beyond the presentation.</p></article>
+          <article><h3>Files and guidance</h3><p>Organised final files in SVG, PNG and PDF, plus a simple guide to help your team use the identity consistently.</p></article>
         </div>
+      </section>
+
+      <section class="process" aria-label="How a project works">
+        <div class="process-heading"><h2>How a project works</h2><span>02 / From first call to final files</span></div>
+        <div class="steps">
+          <article class="step"><div class="step-number">01 / Day 1</div><div><h3>A short call</h3><p>About 30 minutes. We discuss what you’re building, who it’s for and your timeline. After that, you receive a written scope and fixed price before any work begins.</p></div></article>
+          <article class="step"><div class="step-number">02 / Week 1</div><div><h3>Explore directions</h3><p>I present 5 to 6 directions with a short note on each idea. You choose one to develop, or we combine the strongest parts.</p></div></article>
+          <article class="step"><div class="step-number">03 / Week 2</div><div><h3>Refine together</h3><p>We develop the selected direction. Two rounds of revisions are included in the project.</p></div></article>
+          <article class="step"><div class="step-number">04 / Weeks 2 to 4</div><div><h3>Build the system</h3><p>We develop the typography, colour, layouts and agreed brand applications, then bring everything into a simple usage guide.</p></div></article>
+          <article class="step"><div class="step-number">05 / Weeks 3 to 5</div><div><h3>Final files</h3><p>You receive clearly named, organised files in the formats agreed in the scope, ready for your team to use.</p></div></article>
+        </div>
+      </section>
+
+      <section class="working-together" aria-label="Working together">
+        <div class="section-heading"><h2>A good place to start</h2><span>03 / Before we begin</span></div>
+        <p>You don’t need a finished brief. A little about the business, who you want to reach, what you need the identity to do and when you’re hoping to launch is enough to start the conversation. I work remotely, so we can keep the project moving through clear updates and feedback.</p>
       </section>
     </main>
     <footer class="contact" id="contact">
