@@ -222,7 +222,7 @@
 
     /* Solid custom cursor shared across desktop pages. */
     @media (hover:hover) and (pointer:fine) {
-      body, body a, body button, body summary { cursor:none !important; }
+      body, body * { cursor:none !important; }
       .custom-cursor {
         position:fixed; left:0; top:0; width:25px; height:25px;
         border:0; border-radius:50%; background:var(--ink);
@@ -599,16 +599,14 @@
       if (!headline || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
       const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
+      const root = document.documentElement;
 
-      // The backing hides the original letters. The duplicate uses the exact
-      // computed typography and layout of the original, so the lens shows the
-      // same letters that are physically underneath the pointer.
       const lensBacking = document.createElement('div');
       lensBacking.setAttribute('aria-hidden', 'true');
       Object.assign(lensBacking.style, {
         position: 'fixed', left: '0', top: '0', width: '0', height: '0',
         borderRadius: '50%', pointerEvents: 'none', zIndex: '27',
-        opacity: '0', background: getComputedStyle(document.body).backgroundColor
+        opacity: '0', background: 'var(--paper)'
       });
       document.body.appendChild(lensBacking);
 
@@ -616,79 +614,53 @@
       zoomLayer.setAttribute('aria-hidden', 'true');
       zoomLayer.removeAttribute('id');
       Object.assign(zoomLayer.style, {
-        position: 'fixed', left: '0', top: '0', width: '0', height: '0',
-        margin: '0', pointerEvents: 'none', zIndex: '28',
-        opacity: '0', transform: 'none', transformOrigin: '0 0',
-        clipPath: 'circle(0px at 0 0)', willChange: 'transform, clip-path'
+        position: 'fixed', left: '0', top: '0', margin: '0',
+        pointerEvents: 'none', zIndex: '28', opacity: '0',
+        transform: 'none', transformOrigin: '0 0',
+        clipPath: 'circle(0px at 0 0)', willChange: 'transform, clip-path',
+        transition: 'none'
       });
       document.body.appendChild(zoomLayer);
 
-      // Radial displacement map for a subtle barrel-lens bulge.
-      // The map bends the letterforms outward from the centre of the lens;
-      // it does not warp the circular edge or the lens backing.
-      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      svg.setAttribute('aria-hidden', 'true');
-      svg.setAttribute('width', '0');
-      svg.setAttribute('height', '0');
-      svg.style.position = 'absolute';
-      svg.innerHTML = '<filter id="kasun-lens-barrel" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage id="kasun-lens-map" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="lensMap"/><feDisplacementMap in="SourceGraphic" in2="lensMap" scale="18" xChannelSelector="R" yChannelSelector="G"/></filter>';
-      document.body.appendChild(svg);
-      const lensMap = svg.querySelector('#kasun-lens-map');
-      const mapCanvas = document.createElement('canvas');
-      const mapContext = mapCanvas.getContext('2d', { willReadFrequently: true });
-
-      let box = null;
+      let box;
       let active = false;
       let pointerX = 0;
       let pointerY = 0;
       let raf = 0;
-      let glyphRects = [];
+      let lensRadius = 0;
+      let ink = getComputedStyle(headline).color;
 
-      function sync() {
+      function syncLayout() {
         box = headline.getBoundingClientRect();
-        const computed = getComputedStyle(headline);
+        const style = getComputedStyle(headline);
 
-        // Copy the full computed style rather than a handful of font values.
-        // This preserves text-wrap, font metrics, spacing and line layout.
-        for (let i = 0; i < computed.length; i++) {
-          const property = computed[i];
-          zoomLayer.style.setProperty(property, computed.getPropertyValue(property));
+        // Copy only the typography and layout properties the duplicate needs.
+        // Avoid walking every computed CSS property on every refresh.
+        const properties = [
+          'font', 'font-family', 'font-size', 'font-style', 'font-weight',
+          'font-stretch', 'line-height', 'letter-spacing', 'text-transform',
+          'text-align', 'text-wrap', 'white-space', 'word-spacing',
+          'padding', 'box-sizing', 'display', 'max-width'
+        ];
+        for (const property of properties) {
+          zoomLayer.style.setProperty(property, style.getPropertyValue(property));
         }
 
         Object.assign(zoomLayer.style, {
-          position: 'fixed',
           left: `${box.left}px`,
           top: `${box.top}px`,
           width: `${box.width}px`,
           height: `${box.height}px`,
-          margin: '0',
-          padding: computed.padding,
-          boxSizing: computed.boxSizing,
-          display: computed.display,
-          pointerEvents: 'none',
-          zIndex: '28',
-          opacity: active ? '1' : '0',
-          transformOrigin: '0 0',
-          willChange: 'transform, clip-path'
+          color: style.color,
+          background: 'transparent',
+          opacity: active ? '1' : '0'
         });
 
-        glyphRects = [];
-        const node = headline.firstChild;
-        if (node && node.nodeType === Node.TEXT_NODE) {
-          const range = document.createRange();
-          const content = node.textContent || '';
-          for (let i = 0; i < content.length; i++) {
-            if (/\s/.test(content[i])) continue;
-            range.setStart(node, i);
-            range.setEnd(node, i + 1);
-            glyphRects.push(...Array.from(range.getClientRects()).map(rect => ({
-              left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom
-            })));
-          }
-        }
+        ink = style.color;
+        lensRadius = (parseFloat(style.fontSize) || 100) * 0.48;
       }
 
-      function draw() {
+      function render() {
         raf = 0;
         if (!active || !box) {
           zoomLayer.style.opacity = '0';
@@ -697,41 +669,34 @@
           return;
         }
 
-        const fontSize = parseFloat(getComputedStyle(headline).fontSize) || 100;
-        const radius = fontSize * 0.48;
         const x = pointerX - box.left;
         const y = pointerY - box.top;
+        const diameter = lensRadius * 2;
 
-        lensBacking.style.left = `${pointerX - radius}px`;
-        lensBacking.style.top = `${pointerY - radius}px`;
-        lensBacking.style.width = `${radius * 2}px`;
-        lensBacking.style.height = `${radius * 2}px`;
-        lensBacking.style.background = getComputedStyle(document.documentElement).getPropertyValue('--paper').trim() || getComputedStyle(document.body).backgroundColor;
-        zoomLayer.style.color = getComputedStyle(headline).color;
-        zoomLayer.style.background = 'transparent';
-        lensBacking.style.border = 'none';
-        lensBacking.style.boxShadow = 'none';
+        lensBacking.style.transform = `translate3d(${pointerX - lensRadius}px, ${pointerY - lensRadius}px, 0)`;
+        lensBacking.style.width = `${diameter}px`;
+        lensBacking.style.height = `${diameter}px`;
         lensBacking.style.opacity = '1';
 
+        zoomLayer.style.color = ink;
         zoomLayer.style.transformOrigin = `${x}px ${y}px`;
-        zoomLayer.style.transform = 'scale(1.18)';
-        zoomLayer.style.clipPath = `circle(${radius}px at ${x}px ${y}px)`;
-
-        zoomLayer.style.filter = 'none';
-        document.body.classList.add('lens-on');
+        zoomLayer.style.transform = 'scale(1.18) translateZ(0)';
+        zoomLayer.style.clipPath = `circle(${lensRadius}px at ${x}px ${y}px)`;
         zoomLayer.style.opacity = '1';
+
+        document.body.classList.add('lens-on');
       }
 
       function schedule() {
-        if (!raf) raf = requestAnimationFrame(draw);
+        if (!raf) raf = requestAnimationFrame(render);
       }
 
-      function move(event) {
-        if (!box) sync();
+      function updatePointer(event) {
         pointerX = event.clientX;
         pointerY = event.clientY;
-        // The listener is attached only to the heading. Use its full box
-        // so spaces between letters and words never interrupt the lens.
+        if (!box) syncLayout();
+
+        // Keep the lens alive across spaces between words and glyphs.
         active = pointerX >= box.left && pointerX <= box.right &&
           pointerY >= box.top && pointerY <= box.bottom;
         schedule();
@@ -742,50 +707,65 @@
         schedule();
       }
 
-      sync();
-      headline.addEventListener('pointerenter', event => {
-        if (!coarsePointer) move(event);
-      }, { passive: true });
-      headline.addEventListener('pointermove', event => {
-        if (!coarsePointer || event.pointerType === 'touch') move(event);
-      }, { passive: true });
-      headline.addEventListener('pointerdown', event => {
-        if (event.pointerType === 'touch') move(event);
-      }, { passive: true });
-      headline.addEventListener('pointerleave', stop, { passive: true });
-      headline.addEventListener('pointerup', () => {
-        if (coarsePointer) stop();
-      }, { passive: true });
-      headline.addEventListener('pointercancel', stop, { passive: true });
+      // Prepare geometry immediately, then keep it current if fonts, viewport,
+      // or responsive layout changes after the initial page paint.
+      syncLayout();
+
+      if (!coarsePointer) {
+        headline.addEventListener('pointerenter', updatePointer, { passive: true });
+        headline.addEventListener('pointermove', updatePointer, { passive: true });
+        headline.addEventListener('pointerleave', stop, { passive: true });
+      } else {
+        headline.addEventListener('pointerdown', updatePointer, { passive: true });
+        headline.addEventListener('pointermove', updatePointer, { passive: true });
+        headline.addEventListener('pointerup', stop, { passive: true });
+        headline.addEventListener('pointercancel', stop, { passive: true });
+      }
+
+      const resizeObserver = new ResizeObserver(() => {
+        syncLayout();
+        if (active) schedule();
+      });
+      resizeObserver.observe(headline);
 
       window.addEventListener('resize', () => {
-        sync();
+        syncLayout();
         if (active) schedule();
       }, { passive: true });
 
-      // Refresh the cloned headline whenever the light/dark theme changes.
-      const themeObserver = new MutationObserver(() => {
-        sync();
-        if (active) schedule();
-      });
-      themeObserver.observe(document.documentElement, {
-        attributes: true,
-        attributeFilter: ['data-theme']
-      });
       window.addEventListener('scroll', () => {
         if (active) {
-          sync();
+          syncLayout();
           schedule();
         }
       }, { passive: true });
+
+      // Theme colours are read from the actual heading and CSS variable, so
+      // the lens updates immediately when the existing theme switch is used.
+      const themeObserver = new MutationObserver(() => {
+        syncLayout();
+        if (active) schedule();
+      });
+      themeObserver.observe(root, {
+        attributes: true,
+        attributeFilter: ['data-theme']
+      });
+
       if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(() => {
-          sync();
+          syncLayout();
           if (active) schedule();
         });
       }
     })();
   </script>
 
+
+  <script>
+    // Disable the browser context menu across the site.
+    document.addEventListener('contextmenu', event => {
+      event.preventDefault();
+    });
+  </script>
 </body>
 </html>
