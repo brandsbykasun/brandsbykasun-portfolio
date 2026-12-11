@@ -538,7 +538,8 @@
         lensBacking.style.opacity = '1';
 
         zoomLayer.style.transformOrigin = `${x}px ${y}px`;
-        zoomLayer.style.transform = 'scale(1.13)';
+        zoomLayer.style.transform = 'rotate(180deg) scale(1.13)';
+        zoomLayer.style.filter = 'blur(1.2px)';
         zoomLayer.style.clipPath = `circle(${radius}px at ${x}px ${y}px)`;
         zoomLayer.style.opacity = '1';
 
