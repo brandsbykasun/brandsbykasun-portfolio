@@ -607,29 +607,49 @@
       const headline = document.querySelector('.intro h1');
       if (!headline || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-      const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
+      const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      if (!finePointer) return;
+
       const root = document.documentElement;
 
-      const lensBacking = document.createElement('div');
-      lensBacking.setAttribute('aria-hidden', 'true');
-      Object.assign(lensBacking.style, {
-        position: 'fixed', left: '0', top: '0', width: '0', height: '0',
-        borderRadius: '0', pointerEvents: 'none', zIndex: '27',
-        opacity: '0', backgroundColor: getComputedStyle(root).getPropertyValue('--paper').trim() || '#fff'
+      // Keep the lens as one clipped viewport. Clipping a transformed heading
+      // directly caused the lens to drift or disappear at certain positions.
+      const lensWindow = document.createElement('div');
+      lensWindow.setAttribute('aria-hidden', 'true');
+      Object.assign(lensWindow.style, {
+        position: 'fixed',
+        left: '0',
+        top: '0',
+        width: '0',
+        height: '0',
+        overflow: 'hidden',
+        borderRadius: '0',
+        pointerEvents: 'none',
+        zIndex: '28',
+        opacity: '0',
+        background: '#fff',
+        willChange: 'left, top, width, height, opacity'
       });
-      document.body.appendChild(lensBacking);
 
       const zoomLayer = headline.cloneNode(true);
       zoomLayer.setAttribute('aria-hidden', 'true');
       zoomLayer.removeAttribute('id');
       Object.assign(zoomLayer.style, {
-        position: 'fixed', left: '0', top: '0', margin: '0',
-        pointerEvents: 'none', zIndex: '28', opacity: '0',
-        transform: 'none', transformOrigin: '0 0',
-        clipPath: 'inset(0 100% 100% 0)', willChange: 'transform, clip-path',
+        position: 'absolute',
+        left: '0',
+        top: '0',
+        margin: '0',
+        pointerEvents: 'none',
+        transform: 'none',
+        transformOrigin: '0 0',
+        opacity: '1',
+        clipPath: 'none',
+        willChange: 'transform',
         transition: 'none'
       });
-      document.body.appendChild(zoomLayer);
+
+      lensWindow.appendChild(zoomLayer);
+      document.body.appendChild(lensWindow);
 
       let box = null;
       let active = false;
@@ -637,18 +657,16 @@
       let pointerY = 0;
       let raf = 0;
       let lensRadius = 0;
+      const zoom = 1.18;
 
       function refreshTheme() {
         const rootStyle = getComputedStyle(root);
         const headingStyle = getComputedStyle(headline);
-        const paper = rootStyle.getPropertyValue('--paper').trim() || rootStyle.backgroundColor || '#fff';
+        const paper = rootStyle.getPropertyValue('--paper').trim() || '#fff';
 
-        // Set solid colours, not inherited variables, so the lens mask and
-        // magnified duplicate always switch together with the page theme.
-        lensBacking.style.backgroundColor = paper;
+        lensWindow.style.backgroundColor = paper;
         zoomLayer.style.color = headingStyle.color;
         zoomLayer.style.webkitTextFillColor = headingStyle.webkitTextFillColor || headingStyle.color;
-        zoomLayer.style.opacity = active ? '1' : '0';
       }
 
       function syncLayout() {
@@ -660,46 +678,46 @@
           'text-align', 'text-wrap', 'white-space', 'word-spacing',
           'padding', 'box-sizing', 'display', 'max-width'
         ];
+
         for (const property of properties) {
           zoomLayer.style.setProperty(property, style.getPropertyValue(property));
         }
 
-        Object.assign(zoomLayer.style, {
-          left: `${box.left}px`,
-          top: `${box.top}px`,
-          width: `${box.width}px`,
-          height: `${box.height}px`,
-          background: 'transparent'
-        });
-
-        lensRadius = (parseFloat(style.fontSize) || 100) * 0.48;
+        zoomLayer.style.width = `${box.width}px`;
+        zoomLayer.style.height = `${box.height}px`;
+        lensRadius = Math.max(32, (parseFloat(style.fontSize) || 100) * 0.48);
         refreshTheme();
       }
 
       function render() {
         raf = 0;
+
         if (!active || !box) {
-          zoomLayer.style.opacity = '0';
-          lensBacking.style.opacity = '0';
+          lensWindow.style.opacity = '0';
           document.body.classList.remove('lens-on');
           return;
         }
 
+        const diameter = lensRadius * 2;
+        const lensLeft = pointerX - lensRadius;
+        const lensTop = pointerY - lensRadius;
         const x = pointerX - box.left;
         const y = pointerY - box.top;
-        const diameter = lensRadius * 2;
 
-        lensBacking.style.left = `${pointerX - lensRadius}px`;
-        lensBacking.style.top = `${pointerY - lensRadius}px`;
-        lensBacking.style.width = `${diameter}px`;
-        lensBacking.style.height = `${diameter}px`;
-        refreshTheme();
-        lensBacking.style.opacity = '1';
+        lensWindow.style.left = `${lensLeft}px`;
+        lensWindow.style.top = `${lensTop}px`;
+        lensWindow.style.width = `${diameter}px`;
+        lensWindow.style.height = `${diameter}px`;
 
+        // Position the duplicate inside the lens viewport, then magnify it
+        // around the exact pointer location. The parent handles all clipping.
+        zoomLayer.style.left = `${box.left - lensLeft}px`;
+        zoomLayer.style.top = `${box.top - lensTop}px`;
         zoomLayer.style.transformOrigin = `${x}px ${y}px`;
-        zoomLayer.style.transform = 'scale(1.18) translateZ(0)';
-        zoomLayer.style.clipPath = `inset(${y - lensRadius}px ${box.width - x - lensRadius}px ${box.height - y - lensRadius}px ${x - lensRadius}px)`;
-        zoomLayer.style.opacity = '1';
+        zoomLayer.style.transform = `scale(${zoom}) translateZ(0)`;
+
+        refreshTheme();
+        lensWindow.style.opacity = '1';
         document.body.classList.add('lens-on');
       }
 
@@ -710,9 +728,12 @@
       function updatePointer(event) {
         pointerX = event.clientX;
         pointerY = event.clientY;
+
         if (!box) syncLayout();
+
         active = pointerX >= box.left && pointerX <= box.right &&
           pointerY >= box.top && pointerY <= box.bottom;
+
         schedule();
       }
 
@@ -721,69 +742,40 @@
         schedule();
       }
 
-      syncLayout();
-
-      if (!coarsePointer) {
-        headline.addEventListener('pointerenter', updatePointer, { passive: true });
-        headline.addEventListener('pointermove', updatePointer, { passive: true });
-        headline.addEventListener('pointerleave', stop, { passive: true });
-      } else {
-        headline.addEventListener('pointerdown', updatePointer, { passive: true });
-        headline.addEventListener('pointermove', updatePointer, { passive: true });
-        headline.addEventListener('pointerup', stop, { passive: true });
-        headline.addEventListener('pointercancel', stop, { passive: true });
+      function refreshLayout() {
+        syncLayout();
+        if (active) schedule();
       }
 
-      const resizeObserver = new ResizeObserver(() => {
-        syncLayout();
-        if (active) schedule();
-      });
-      resizeObserver.observe(headline);
+      syncLayout();
 
-      window.addEventListener('resize', () => {
-        syncLayout();
-        if (active) schedule();
-      }, { passive: true });
+      headline.addEventListener('pointerenter', updatePointer, { passive: true });
+      headline.addEventListener('pointermove', updatePointer, { passive: true });
+      headline.addEventListener('pointerleave', stop, { passive: true });
 
-      window.addEventListener('scroll', () => {
-        if (active) {
-          syncLayout();
-          schedule();
-        }
-      }, { passive: true });
+      if ('ResizeObserver' in window) {
+        const resizeObserver = new ResizeObserver(refreshLayout);
+        resizeObserver.observe(headline);
+      }
 
-      // Re-read computed colours after the theme CSS has been applied.
-      // The second animation frame avoids capturing the previous theme during
-      // the same frame as the data-theme attribute mutation.
+      window.addEventListener('resize', refreshLayout, { passive: true });
+      window.addEventListener('scroll', refreshLayout, { passive: true });
+
       const themeObserver = new MutationObserver(() => {
-        requestAnimationFrame(() => {
-          syncLayout();
-          refreshTheme();
-          if (active) schedule();
-        });
+        requestAnimationFrame(refreshLayout);
       });
       themeObserver.observe(root, {
         attributes: true,
         attributeFilter: ['data-theme']
       });
 
-      const themeButton = document.querySelector('[data-theme-toggle]');
-      if (themeButton) {
-        themeButton.addEventListener('click', () => {
-          requestAnimationFrame(() => {
-            syncLayout();
-            refreshTheme();
-            if (active) schedule();
-          });
-        });
+      if (document.fonts) {
+        document.fonts.ready.then(refreshLayout);
+        document.fonts.addEventListener?.('loadingdone', refreshLayout);
       }
 
-      if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(() => {
-          syncLayout();
-          if (active) schedule();
-        });
-      }
+      // Re-check after images and other late-loading layout changes settle.
+      window.addEventListener('load', refreshLayout, { once: true });
     })();
   </script>
 
