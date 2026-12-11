@@ -125,10 +125,11 @@
       .wordmark{font-size:24px}
     }
 
-    /* Slightly larger navigation and project-return control. */
-    .nav a{font-size:14px;}
-    .back{font-size:14px;padding:5px 0;}
-    @media(max-width:620px){.nav a{font-size:13px}.back{font-size:14px}}
+    /* Final navigation sizing. */
+    .header-left,.header-right{font-size:16px;}
+    .nav a{font-size:16px;}
+    .back{font-size:16px;padding:5px 0;}
+    @media(max-width:620px){.header-left,.header-right{font-size:16px}.nav a{font-size:16px}.back{font-size:16px}}
 </style>
 </head>
 <body>
@@ -139,6 +140,7 @@
       </div>
       <a class="wordmark" href="/" aria-label="Kasun home">KASUN</a>
       <div class="header-right">
+        <a href="/approach/">Approach</a>
         <button class="header-switch theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme" aria-pressed="false">Switch</button>
         <a href="/#contact-panel">Inquire</a>
       </div>

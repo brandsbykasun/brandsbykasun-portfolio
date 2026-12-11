@@ -198,10 +198,11 @@
     @keyframes contact-caret{50%{opacity:0}}
     @media(prefers-reduced-motion:reduce){.contact-panel summary.is-typing .typing-cursor{animation:none;opacity:0}}
 
-    /* Slightly larger interactive controls for easier reading and tapping. */
-    .filter{font-size:14px;line-height:1.3;padding:3px 0;}
+    /* Final control sizing. */
+    .filter{font-size:16px;line-height:1.3;padding:4px 0;}
+    .header-left,.header-right{font-size:16px;}
     .pager button{font-size:22px;padding:4px 6px;}
-    @media(max-width:620px){.filter{font-size:14px;padding:5px 0}.pager button{font-size:23px;padding:5px 7px}}
+    @media(max-width:620px){.filter{font-size:16px;padding:6px 0}.header-left,.header-right{font-size:16px}.pager button{font-size:23px;padding:5px 7px}}
   </style>
 </head>
 <body>
@@ -212,6 +213,7 @@
       </div>
       <a class="wordmark" href="/" aria-label="Kasun home">KASUN</a>
       <div class="header-right">
+        <a href="/approach/">Approach</a>
         <button class="header-switch theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme" aria-pressed="false">Switch</button>
         <a href="#contact-panel">Inquire</a>
       </div>
