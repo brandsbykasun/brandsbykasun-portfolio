@@ -52,7 +52,7 @@ function renderCard(project, index) {
   return `
     <article class="project" data-category="${escapeHTML(project.category || 'other')}">
       <a class="project-link" href="/projects/${escapeHTML(project.slug)}/" aria-label="View ${escapeHTML(project.title)} project">
-        <div class="project-image"><img src="${escapeHTML(cover)}"${imageSrcset} sizes="(max-width: 620px) 100vw, (max-width: 1000px) 50vw, 25vw" alt="${escapeHTML(project.coverAlt || project.title)}" width="720" height="626" ${index === 0 ? 'fetchpriority="high" loading="eager"' : 'loading="lazy"'} decoding="async"></div>
+        <div class="project-image"><img src="${escapeHTML(cover)}"${imageSrcset} sizes="(max-width: 620px) 100vw, 50vw" alt="${escapeHTML(project.coverAlt || project.title)}" width="720" height="626" ${index === 0 ? 'fetchpriority="high" loading="eager"' : 'loading="lazy"'} decoding="async"></div>
         <div class="project-meta"><div><div class="project-title"><span class="project-index">${String(index + 1).padStart(2, '0')} / </span>${escapeHTML(project.title)}</div><div class="project-type">${escapeHTML(project.discipline || categoryLabel(project.category))}</div></div>${year}</div>
       </a>
     </article>`;
