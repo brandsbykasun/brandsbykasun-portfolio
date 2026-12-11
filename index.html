@@ -558,12 +558,14 @@
         const y = pointerY - box.top;
         seed = (Math.floor(pointerX / 4) * 92821 + Math.floor(pointerY / 4) * 68917) >>> 0;
 
-        // A restrained, irregular cluster of crisp chromatic fragments.
+        // Larger chromatic squares, scaled to the visible height of the headline letters.
+        const letterSize = parseFloat(getComputedStyle(headline).fontSize) || 100;
+        const squareSize = Math.max(12, Math.round(letterSize * 0.72));
         for (let i = 0; i < fragmentCount; i++) {
           const angle = random() * Math.PI * 2;
-          const radius = 4 + random() * spread;
-          const w = 5 + Math.round(random() * 13);
-          const h = 3 + Math.round(random() * 9);
+          const radius = 4 + random() * Math.max(spread, squareSize * 0.55);
+          const w = squareSize;
+          const h = squareSize;
           const px = Math.round(x + Math.cos(angle) * radius - w / 2);
           const py = Math.round(y + Math.sin(angle) * radius - h / 2);
           ctx.globalAlpha = 0.72 + random() * 0.25;
@@ -587,14 +589,10 @@
         ctx.globalCompositeOperation = 'source-over';
         canvas.style.opacity = '1';
 
-        // Letter-height local zoom, still clipped to the exact glyph shapes.
-        // Derive the patch from the headline font size so it scales across breakpoints.
-        const headlineStyle = getComputedStyle(headline);
-        const letterHeight = parseFloat(headlineStyle.fontSize) || 88;
-        const patchWidth = Math.min(box.width, letterHeight);
-        const patchHeight = Math.min(box.height, letterHeight);
-        const left = Math.max(0, Math.min(box.width - patchWidth, x - patchWidth / 2));
-        const top = Math.max(0, Math.min(box.height - patchHeight, y - patchHeight / 2));
+        // Slightly larger local zoom, still clipped to the exact glyph shapes.
+        const patch = 88;
+        const left = Math.max(0, Math.min(box.width - patch, x - patch / 2));
+        const top = Math.max(0, Math.min(box.height - patch, y - patch / 2));
         zoomLayer.style.left = `${box.left}px`;
         zoomLayer.style.top = `${box.top}px`;
         zoomLayer.style.width = `${box.width}px`;
@@ -611,7 +609,7 @@
         zoomLayer.style.whiteSpace = getComputedStyle(headline).whiteSpace;
         zoomLayer.style.transformOrigin = `${x}px ${y}px`;
         zoomLayer.style.transform = 'scale(1.055)';
-        zoomLayer.style.clipPath = `inset(${top}px ${Math.max(0, box.width - left - patchWidth)}px ${Math.max(0, box.height - top - patchHeight)}px ${left}px)`;
+        zoomLayer.style.clipPath = `inset(${top}px ${Math.max(0, box.width - left - patch)}px ${Math.max(0, box.height - top - patch)}px ${left}px)`;
         zoomLayer.style.opacity = '1';
       }
 
