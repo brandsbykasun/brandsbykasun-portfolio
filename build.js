@@ -21,15 +21,17 @@ const absoluteURL = (value = '') => BASE_URL + publicPath(value);
 const responsiveSrcset = (value = '') => {
   const filename = path.basename(cleanPath(value));
   const stem = filename.replace(/\.[^.]+$/, '');
-  const small = path.join(ROOT, 'assets', 'responsive', `${stem}-480.webp`);
-  const large = path.join(ROOT, 'assets', 'responsive', `${stem}-960.webp`);
-  const xlarge = path.join(ROOT, 'assets', 'responsive', `${stem}-1440.webp`);
-  const xxlarge = path.join(ROOT, 'assets', 'responsive', `${stem}-1920.webp`);
   const entries = [];
-  if (fs.existsSync(small)) entries.push(`/assets/responsive/${stem}-480.webp 480w`);
-  if (fs.existsSync(large)) entries.push(`/assets/responsive/${stem}-960.webp 960w`);
-  if (fs.existsSync(xlarge)) entries.push(`/assets/responsive/${stem}-1440.webp 1440w`);
-  if (fs.existsSync(xxlarge)) entries.push(`/assets/responsive/${stem}-1920.webp 1920w`);
+  const candidates = [
+    [path.join(ROOT, 'assets', 'responsive', `${stem}-480.webp`), `/assets/responsive/${stem}-480.webp 480w`],
+    [path.join(ROOT, 'assets', 'responsive', `${stem}-960.webp`), `/assets/responsive/${stem}-960.webp 960w`],
+    [path.join(ROOT, 'assets', `${stem}-1440.webp`), `/assets/${stem}-1440.webp 1440w`],
+    [path.join(ROOT, 'assets', `${stem}-1920.webp`), `/assets/${stem}-1920.webp 1920w`],
+    [path.join(ROOT, cleanPath(value)), `${publicPath(value)} 2048w`]
+  ];
+  for (const [file, descriptor] of candidates) {
+    if (fs.existsSync(file)) entries.push(descriptor);
+  }
   return entries.join(', ');
 };
 const categoryLabel = (category = '') => ({
@@ -47,7 +49,7 @@ function assertAssetExists(value, context) {
 function renderCard(project, index, total) {
   const cover = publicPath(project.cover);
   const srcset = responsiveSrcset(project.cover);
-  const imageSrcset = srcset ? ` srcset="${escapeHTML(srcset)}"` : '';
+  const imageSrcset = srcset ? ` srcset=\"${escapeHTML(srcset)}\"` : '';
   const number = String(index + 1).padStart(2, '0');
   const count = String(total).padStart(2, '0');
   const year = project.year ? `<div class="project-year">${escapeHTML(project.year)}</div>` : '';
@@ -56,7 +58,7 @@ function renderCard(project, index, total) {
     <article class="project" data-category="${escapeHTML(project.category || 'other')}">
       <a class="project-link" href="/projects/${escapeHTML(project.slug)}/" aria-label="View ${escapeHTML(project.title)} project">
         <div class="project-indexline"><span>${number} / ${count}</span><span>Selected work</span></div>
-        <div class="project-image"><img src="${escapeHTML(cover)}"${imageSrcset} sizes="(max-width: 620px) 100vw, 50vw" alt="${escapeHTML(project.coverAlt || project.title)}" width="720" height="626" ${index === 0 ? 'fetchpriority="high" loading="eager"' : 'loading="lazy"'} decoding="async"></div>
+        <div class="project-image"><img src="${escapeHTML(cover)}"${imageSrcset} sizes="50vw" alt="${escapeHTML(project.coverAlt || project.title)}" width="720" height="626" ${index === 0 ? 'fetchpriority="high" loading="eager"' : 'loading="lazy"'} decoding="async"></div>
         <div class="project-meta"><div><div class="project-title">${escapeHTML(project.title)}</div><div class="project-type">${escapeHTML(categoryLabel(project.category))}</div></div>${year}</div>
       </a>
     </article>`;
@@ -83,7 +85,8 @@ function renderGalleryItem(item, index, project) {
   }
   const srcset = responsiveSrcset(item.src);
   const imageSrcset = srcset ? ` srcset="${escapeHTML(srcset)}"` : '';
-  return `<figure class="gallery-item ${layout}"><div class="gallery-media"><img src="${escapeHTML(src)}"${imageSrcset} sizes="(max-width: 760px) 100vw, 50vw" alt="${escapeHTML(item.alt || project.title)}" loading="lazy" decoding="async"></div>${caption}</figure>`;
+  const sizes = layout === 'full' ? '100vw' : '(max-width: 760px) 100vw, 50vw';
+  return `<figure class="gallery-item ${layout}"><div class="gallery-media"><img src="${escapeHTML(src)}"${imageSrcset} sizes="${sizes}" alt="${escapeHTML(item.alt || project.title)}" loading="lazy" decoding="async"></div>${caption}</figure>`;
 }
 
 function renderProjectNavigation(projects, index) {

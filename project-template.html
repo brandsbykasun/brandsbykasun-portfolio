@@ -137,11 +137,29 @@
       .wordmark{font-size:24px}
     }
 
-    /* Final navigation sizing. */
-    .header-left,.header-right{font-size:16px;}
+    /* Consistent navigation scale across the site. */
+    .header-left,.header-right{font-size:18px;}
     .nav a{font-size:16px;}
     .back{font-size:16px;padding:5px 0;}
-    @media(max-width:620px){.header-left,.header-right{font-size:16px}.nav a{font-size:16px}.back{font-size:16px}}
+    @media(max-width:620px){.header-left,.header-right{font-size:17px}.nav a{font-size:16px}.back{font-size:16px}}
+
+    /* Solid custom cursor shared across desktop pages. */
+    @media (hover:hover) and (pointer:fine) {
+      body, body a, body button, body summary { cursor:none !important; }
+      .custom-cursor {
+        position:fixed; left:0; top:0; width:25px; height:25px;
+        border:0; border-radius:50%; background:var(--ink);
+        pointer-events:none; z-index:9999; opacity:0;
+        transform:translate(-50%,-50%) scale(.82);
+        transition:opacity .16s ease, transform .2s ease;
+        will-change:left,top,transform;
+      }
+      .custom-cursor.is-visible { opacity:.9; transform:translate(-50%,-50%) scale(1); }
+      .custom-cursor.is-hovering { transform:translate(-50%,-50%) scale(1.28); opacity:.82; }
+    }
+    @media (hover:none), (pointer:coarse) { .custom-cursor { display:none; } }
+    @media (prefers-reduced-motion:reduce) { .custom-cursor { transition:none; } }
+
 </style>
 </head>
 <body>
@@ -159,7 +177,7 @@
     </header>
     <a class="back" href="/#projects">← All projects</a>
     <main>
-      <div class="hero"><img src="{{COVER}}" alt="{{COVER_ALT}}" fetchpriority="high" decoding="async"></div>
+      <div class="hero"><img src="{{COVER}}" srcset="{{COVER_SRCSET}}" sizes="100vw" alt="{{COVER_ALT}}" fetchpriority="high" decoding="async"></div>
       <section class="project-heading">
         <div><div class="project-number">{{PROJECT_NUMBER}} / SELECTED WORK</div><h1>{{PROJECT_TITLE}}</h1></div>
         <div class="project-intro"><p>{{OVERVIEW}}</p><div class="metadata">{{METADATA}}</div></div>
@@ -181,6 +199,7 @@
       <div class="footer"><span>© 2026 KASUN</span><span>INDEPENDENT DESIGNER</span><nav class="footer-links" aria-label="Footer navigation"><a href="/">STUDIO</a><a href="/#projects">WORKS</a></nav></div>
     </footer>
   </div>
+  <div class="custom-cursor" aria-hidden="true"></div>
   <script>
     (() => {
       const root = document.documentElement;
@@ -261,6 +280,27 @@
         item.style.transitionDelay = `${Math.min(index % 4, 3) * 70}ms`;
         observer.observe(item);
       });
+    })();
+  </script>
+
+
+  <script>
+    (() => {
+      if (!window.matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+      const cursor = document.querySelector('.custom-cursor');
+      if (!cursor) return;
+      document.addEventListener('pointermove', event => {
+        cursor.style.left = event.clientX + 'px';
+        cursor.style.top = event.clientY + 'px';
+        cursor.classList.add('is-visible');
+      }, { passive:true });
+      document.addEventListener('pointerover', event => {
+        const target = event.target;
+        if (target instanceof Element && target.closest('a,button,summary,.filter,.project-link')) cursor.classList.add('is-hovering');
+        else cursor.classList.remove('is-hovering');
+      });
+      document.addEventListener('pointerleave', () => cursor.classList.remove('is-visible','is-hovering'));
+      document.addEventListener('pointerout', event => { if (!event.relatedTarget) cursor.classList.remove('is-visible','is-hovering'); });
     })();
   </script>
 

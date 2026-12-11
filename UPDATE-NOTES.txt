@@ -1,0 +1,21 @@
+Portfolio update notes
+
+This update is based on the complete project archive supplied on 11 December 2026.
+
+Included changes:
+- Solid filled 25px circular custom cursor on the homepage, all generated project pages, and the Approach page.
+- Cursor expands slightly over links, buttons, filters, and other clickable elements.
+- Localized pixel-glitch effect around the pointer on the homepage headline.
+- Touch interaction for the headline glitch on mobile; the custom mouse cursor remains hidden on touch devices.
+- Homepage navigation set to 18px desktop / 17px mobile, with the same scale on project and Approach pages.
+- Responsive image source sets now include 480px, 960px, 1440px, 1920px, and original 2048px assets where available.
+- Full-width project gallery images declare 100vw sizing; two-column images declare 50vw desktop sizing.
+- Reduced-motion preference disables the headline glitch and existing motion transitions.
+
+The project data, asset files, CMS configuration, existing content, and page layouts have been retained.
+
+Build:
+  npm run build
+
+Output directory:
+  dist/

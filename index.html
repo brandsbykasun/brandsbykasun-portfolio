@@ -217,25 +217,24 @@
     .has-home-reveal .project:nth-child(4n+4){transition-delay:210ms}
     @media(prefers-reduced-motion:reduce){.project-image img,.has-home-reveal .project{transition:none}.has-home-reveal .project{opacity:1;transform:none}}
 
-    /* Minimal circular pointer for mouse and trackpad users. */
+
+    /* Solid custom cursor shared across desktop pages. */
     @media (hover:hover) and (pointer:fine) {
       body, body a, body button, body summary { cursor:none !important; }
       .custom-cursor {
-        position:fixed; left:0; top:0; width:28px; height:28px;
-        border:1px solid var(--ink); border-radius:50%;
+        position:fixed; left:0; top:0; width:25px; height:25px;
+        border:0; border-radius:50%; background:var(--ink);
         pointer-events:none; z-index:9999; opacity:0;
-        transform:translate(-50%,-50%) scale(.8);
-        transition:opacity .18s ease, transform .22s ease, background-color .22s ease;
+        transform:translate(-50%,-50%) scale(.82);
+        transition:opacity .16s ease, transform .2s ease;
         will-change:left,top,transform;
       }
-      .custom-cursor.is-visible { opacity:.82; transform:translate(-50%,-50%) scale(1); }
-      .custom-cursor.is-hovering {
-        transform:translate(-50%,-50%) scale(1.55);
-        background:var(--ink); opacity:.12;
-      }
+      .custom-cursor.is-visible { opacity:.9; transform:translate(-50%,-50%) scale(1); }
+      .custom-cursor.is-hovering { transform:translate(-50%,-50%) scale(1.28); opacity:.82; }
     }
     @media (hover:none), (pointer:coarse) { .custom-cursor { display:none; } }
     @media (prefers-reduced-motion:reduce) { .custom-cursor { transition:none; } }
+    .intro h1{position:relative;z-index:1}
   </style>
 </head>
 <body>
@@ -300,10 +299,9 @@
     </footer>
   </div>
   <div class="custom-cursor" aria-hidden="true"></div>
-  <script>
+<script>
     (() => {
-      const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-      if (!finePointer) return;
+      if (!window.matchMedia('(hover:hover) and (pointer:fine)').matches) return;
       const cursor = document.querySelector('.custom-cursor');
       if (!cursor) return;
       document.addEventListener('pointermove', event => {
@@ -312,14 +310,12 @@
         cursor.classList.add('is-visible');
       }, { passive:true });
       document.addEventListener('pointerover', event => {
-        if (event.target.closest('a, button, summary, .filter, .project-link')) cursor.classList.add('is-hovering');
+        const target = event.target;
+        if (target instanceof Element && target.closest('a,button,summary,.filter,.project-link')) cursor.classList.add('is-hovering');
         else cursor.classList.remove('is-hovering');
       });
-      document.addEventListener('pointerout', event => {
-        if (!event.relatedTarget) cursor.classList.remove('is-visible','is-hovering');
-      });
       document.addEventListener('pointerleave', () => cursor.classList.remove('is-visible','is-hovering'));
-      document.addEventListener('pointerenter', () => cursor.classList.add('is-visible'));
+      document.addEventListener('pointerout', event => { if (!event.relatedTarget) cursor.classList.remove('is-visible','is-hovering'); });
     })();
   </script>
   <script>
@@ -448,6 +444,72 @@
         });
       }, { threshold: 0.08, rootMargin: '0px 0px -4% 0px' });
       cards.forEach(card => observer.observe(card));
+    })();
+  </script>
+
+
+  <script>
+    (() => {
+      const headline = document.querySelector('.intro h1');
+      if (!headline || window.matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+      const coarse = window.matchMedia('(pointer:coarse)').matches;
+      const canvas = document.createElement('canvas');
+      canvas.className = 'headline-glitch-canvas';
+      canvas.setAttribute('aria-hidden','true');
+      Object.assign(canvas.style,{position:'fixed',inset:'0',width:'100vw',height:'100vh',pointerEvents:'none',zIndex:'20',opacity:'0'});
+      document.body.appendChild(canvas);
+      const ctx = canvas.getContext('2d');
+      let active = false, px = 0, py = 0, raf = 0;
+      const resize = () => { const dpr=Math.min(window.devicePixelRatio||1,2); canvas.width=Math.round(innerWidth*dpr); canvas.height=Math.round(innerHeight*dpr); ctx.setTransform(dpr,0,0,dpr,0,0); };
+      resize(); addEventListener('resize',resize,{passive:true});
+      const wordRects = () => {
+        const rects=[];
+        const walker=document.createTreeWalker(headline,NodeFilter.SHOW_TEXT);
+        let node;
+        while((node=walker.nextNode())) {
+          const text=node.textContent;
+          const re=/\S+/g; let match;
+          while((match=re.exec(text))) {
+            const range=document.createRange(); range.setStart(node,match.index); range.setEnd(node,match.index+match[0].length);
+            for(const r of range.getClientRects()) rects.push(r);
+          }
+        }
+        return rects;
+      };
+      const draw = () => {
+        raf=0; ctx.clearRect(0,0,innerWidth,innerHeight);
+        if(!active){canvas.style.opacity='0';return;}
+        const bounds=headline.getBoundingClientRect();
+        if(px<bounds.left-80||px>bounds.right+80||py<bounds.top-80||py>bounds.bottom+80){canvas.style.opacity='0';return;}
+        canvas.style.opacity='1';
+        ctx.save(); ctx.beginPath(); ctx.arc(px,py,74,0,Math.PI*2); ctx.clip();
+        const rects=wordRects();
+        const ink=getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()||'#171815';
+        ctx.fillStyle=ink;
+        // Scatter chunky pixels only across letter areas near the pointer.
+        for(const r of rects){
+          const left=Math.max(r.left,px-74),right=Math.min(r.right,px+74),top=Math.max(r.top,py-74),bottom=Math.min(r.bottom,py+74);
+          if(right<=left||bottom<=top) continue;
+          const area=(right-left)*(bottom-top); const count=Math.max(2,Math.floor(area/95));
+          for(let i=0;i<count;i++){
+            const size=2+Math.random()*5; const x=left+Math.random()*Math.max(1,right-left-size); const y=top+Math.random()*Math.max(1,bottom-top-size);
+            ctx.globalAlpha=.48+Math.random()*.5; ctx.fillRect(Math.round(x/3)*3,Math.round(y/3)*3,size,size);
+          }
+        }
+        // A few short horizontal digital breaks, kept inside the same small radius.
+        ctx.globalAlpha=.55;
+        for(let i=0;i<5;i++){const y=py+(Math.random()-.5)*92;const x=px+(Math.random()-.5)*90;ctx.fillRect(x,y,5+Math.random()*18,1+Math.random()*3);}
+        ctx.restore();
+      };
+      const schedule=()=>{if(!raf)raf=requestAnimationFrame(draw);};
+      headline.addEventListener('pointerenter',e=>{if(!coarse){active=true;px=e.clientX;py=e.clientY;schedule();}});
+      headline.addEventListener('pointermove',e=>{if(coarse){if(e.pointerType==='touch'&&e.buttons===0&&!active)return;} active=true;px=e.clientX;py=e.clientY;schedule();},{passive:true});
+      headline.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){active=true;px=e.clientX;py=e.clientY;schedule();}},{passive:true});
+      const stop=()=>{active=false;schedule();};
+      headline.addEventListener('pointerleave',stop);
+      headline.addEventListener('pointerup',()=>{if(coarse)stop();});
+      headline.addEventListener('pointercancel',stop);
+      if(coarse){headline.addEventListener('touchstart',e=>{const t=e.touches[0];if(t){active=true;px=t.clientX;py=t.clientY;schedule();}},{passive:true});headline.addEventListener('touchmove',e=>{const t=e.touches[0];if(t){active=true;px=t.clientX;py=t.clientY;schedule();}},{passive:true});headline.addEventListener('touchend',stop,{passive:true});}
     })();
   </script>
 
