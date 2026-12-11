@@ -114,7 +114,7 @@
     .contact-panel summary{display:flex;align-items:center;justify-content:space-between;gap:20px;list-style:none;cursor:pointer;font:400 clamp(18px,2.2vw,30px)/1.1 "Special Gothic Condensed One",Arial,sans-serif;text-transform:uppercase}
     .contact-panel summary::-webkit-details-marker{display:none}
     .contact-panel summary::marker{content:""}
-    .contact-panel .contact-toggle{font:400 24px/1 "Special Gothic Condensed One",Arial,sans-serif;transition:transform .18s ease}
+    .contact-panel .contact-toggle{font:300 clamp(44px,5vw,60px)/.8 Arial,sans-serif;display:inline-flex;align-items:center;justify-content:center;min-width:1em;transition:transform .18s ease}
     .contact-panel[open] .contact-toggle{transform:rotate(45deg)}
     .contact-panel-content{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:24px 0 4px;font:400 12px/1.5 "JetBrains Mono",monospace}
     .contact-panel-label{color:var(--muted);text-transform:uppercase}
@@ -331,6 +331,13 @@
     @media(max-width:480px){
       .studio-principles{grid-template-columns:1fr 1fr}
       .studio-principles p{font-size:14px}
+    }
+
+
+    /* Tighter hero line spacing while keeping a little clearance around punctuation. */
+    .intro h1 { line-height: .94 !important; }
+    @media (max-width: 620px) {
+      .intro h1 { line-height: .94 !important; }
     }
 
   </style>
