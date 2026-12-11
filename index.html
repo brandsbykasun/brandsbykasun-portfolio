@@ -382,25 +382,51 @@
 }
 
   
-    /* Mobile-only contact footer: keep the enquiry details permanently visible. */
+    /* Mobile-only footer: large three-line statement, with contact details always open. */
     @media (max-width: 620px) {
+      .contact-panel {
+        display: block;
+        padding: 0 0 18px;
+      }
       .contact-panel summary {
         display: block;
+        width: 100%;
         text-align: center;
         pointer-events: none;
         cursor: default;
-        font-size: clamp(32px, 8vw, 40px);
-        line-height: 1.05;
+        font-size: clamp(48px, 13vw, 68px) !important;
+        line-height: .88 !important;
+        letter-spacing: -.015em;
+        padding: 0;
+        margin: 0 auto;
+      }
+      .contact-panel summary .typing-text {
+        display: block;
+        width: 100%;
       }
       .contact-panel .contact-toggle,
       .contact-panel summary .typing-cursor {
         display: none !important;
       }
-      .contact-panel:not([open]) > .contact-panel-content {
-        display: grid !important;
-      }
       .contact-panel-content {
-        padding-top: 22px;
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        gap: 8px !important;
+        padding: 28px 0 4px !important;
+      }
+      .contact-panel-email,
+      .contact-socials {
+        justify-self: start !important;
+        text-align: left !important;
+        grid-column: 1 !important;
+      }
+      .contact-social-label {
+        grid-column: 1 !important;
+        margin-top: 12px;
+      }
+      .contact-socials {
+        justify-content: flex-start !important;
+        gap: 8px 18px;
       }
     }
 
@@ -505,7 +531,7 @@
 </main>
     <footer class="contact" id="contact">
       <details class="contact-panel" id="contact-panel">
-        <summary><span class="typing-text">Building something meant to last?</span><span class="typing-cursor" aria-hidden="true"></span><span class="contact-toggle" aria-hidden="true">+</span></summary>
+        <summary><span class="typing-text">Building<br>something<br>meant to last?</span><span class="typing-cursor" aria-hidden="true"></span><span class="contact-toggle" aria-hidden="true">+</span></summary>
         <div class="contact-panel-content">
           <span class="contact-panel-label">General enquiries</span>
           <span class="contact-panel-email"><a href="mailto:{{EMAIL}}">{{EMAIL}}</a></span>
@@ -534,6 +560,18 @@
       });
       document.addEventListener('pointerleave', () => cursor.classList.remove('is-visible','is-hovering'));
       document.addEventListener('pointerout', event => { if (!event.relatedTarget) cursor.classList.remove('is-visible','is-hovering'); });
+    })();
+  </script>
+  <script>
+    (() => {
+      const panel = document.getElementById('contact-panel');
+      if (!panel) return;
+      const mobile = window.matchMedia('(max-width: 620px)');
+      const syncMobilePanel = () => {
+        if (mobile.matches) panel.open = true;
+      };
+      syncMobilePanel();
+      mobile.addEventListener?.('change', syncMobilePanel);
     })();
   </script>
   <script>
