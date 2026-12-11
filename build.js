@@ -75,15 +75,24 @@ function renderMetadata(project) {
     <div class="meta-item"><div class="meta-label">${escapeHTML(label)}</div><div class="meta-value">${escapeHTML(value)}</div></div>`).join('');
 }
 
+function gallerySource(item) {
+  // New Pages CMS entries use dedicated image/video fields. Keep `src`
+  // as a fallback so every existing project entry remains compatible.
+  return item.type === 'video'
+    ? (item.video || item.src || '')
+    : (item.image || item.src || '');
+}
+
 function renderGalleryItem(item, index, project) {
-  const src = publicPath(item.src);
+  const source = gallerySource(item);
+  const src = publicPath(source);
   const layout = ['wide', 'tall', 'full'].includes(item.layout) ? item.layout : 'wide';
   const caption = item.caption ? `<div class="caption">${escapeHTML(item.caption)}</div>` : '';
   if (item.type === 'video') {
     const poster = item.poster ? ` poster="${escapeHTML(publicPath(item.poster))}"` : '';
     return `<figure class="gallery-item ${layout}"><div class="gallery-media"><video src="${escapeHTML(src)}"${poster} controls playsinline preload="metadata" aria-label="${escapeHTML(item.alt || project.title)}"></video></div>${caption}</figure>`;
   }
-  const srcset = responsiveSrcset(item.src);
+  const srcset = responsiveSrcset(source);
   const imageSrcset = srcset ? ` srcset="${escapeHTML(srcset)}"` : '';
   const sizes = layout === 'full' ? '100vw' : '(max-width: 760px) 100vw, 50vw';
   return `<figure class="gallery-item ${layout}"><div class="gallery-media"><img src="${escapeHTML(src)}"${imageSrcset} sizes="${sizes}" alt="${escapeHTML(item.alt || project.title)}" loading="lazy" decoding="async"></div>${caption}</figure>`;
@@ -154,7 +163,9 @@ function main() {
     slugs.add(project.slug);
     assertAssetExists(project.cover, `${project.title} cover`);
     (project.gallery || []).forEach((item) => {
-      assertAssetExists(item.src, `${project.title} gallery`);
+      const mediaSource = gallerySource(item);
+      if (!mediaSource) throw new Error(`Missing gallery ${item.type || 'image'} source for ${project.title}.`);
+      assertAssetExists(mediaSource, `${project.title} gallery`);
       if (item.poster) assertAssetExists(item.poster, `${project.title} video poster`);
     });
   });

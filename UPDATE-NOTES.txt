@@ -19,3 +19,11 @@ Build:
 
 Output directory:
   dist/
+
+CMS editor update:
+- Added client, year, scope, overview, SEO title and SEO description fields to the Projects editor.
+- Added dedicated gallery image and video upload fields, plus poster image selection.
+- New media uploads are directed to assets/uploads/ and saved as /assets/uploads/... paths.
+- build.js accepts the new image/video fields and remains backwards compatible with existing gallery src entries.
+- Added the full-width gallery layout option to the CMS editor.
+- Preserved the approved homepage headline font-pixelation interaction from the latest accepted version.

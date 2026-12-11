@@ -11,13 +11,17 @@ content:
     list: true
     fields:
       - name: slug
+        label: Project URL slug
         type: string
         required: true
+        pattern: '^[a-z0-9-]+$'
         description: Lowercase URL-safe ID, for example new-project.
       - name: title
+        label: Project title
         type: string
         required: true
       - name: category
+        label: Project category
         type: select
         options:
           values:
@@ -28,36 +32,97 @@ content:
             - label: Other
               value: other
       - name: discipline
+        label: Discipline
         type: string
+      - name: client
+        label: Client
+        type: string
+      - name: year
+        label: Year
+        type: string
+      - name: scope
+        label: Project scope
+        type: text
       - name: cover
+        label: Cover image
         type: image
+        options:
+          path: assets/uploads
+          extensions: [jpg, jpeg, png, webp, avif]
       - name: coverAlt
         label: Cover image description
         type: text
+        description: Describe what is visible in the cover image for accessibility and image search.
       - name: summary
+        label: Short project summary
         type: text
+      - name: overview
+        label: Project overview
+        type: text
+      - name: seoTitle
+        label: SEO page title
+        type: string
+        description: Optional custom title for search results. Leave blank to use the project title.
+      - name: seoDescription
+        label: SEO meta description
+        type: text
+        description: Optional search description. Keep it specific to this project.
       - name: gallery
+        label: Project gallery
         type: object
         list: true
         fields:
           - name: type
+            label: Media type
             type: select
+            required: true
             options:
-              values: [image, video]
+              values:
+                - label: Image
+                  value: image
+                - label: Video
+                  value: video
+          - name: image
+            label: Gallery image
+            type: image
+            options:
+              path: assets/uploads
+              extensions: [jpg, jpeg, png, webp, avif]
+            description: Use for image gallery items. Existing projects can continue using their current image paths.
+          - name: video
+            label: Video file
+            type: file
+            options:
+              path: assets/uploads
+              categories: [video]
+            description: Use for video gallery items.
           - name: src
-            label: Image or video path
+            label: Existing media path (legacy)
             type: string
-            description: Choose an uploaded path such as /assets/uploads/photo.webp, or an existing path such as assets/Aterra-01.webp.
+            description: Leave blank for new uploads. Kept for existing project entries and backwards compatibility.
           - name: poster
-            type: string
+            label: Video poster image
+            type: image
+            options:
+              path: assets/uploads
+              extensions: [jpg, jpeg, png, webp, avif]
           - name: alt
+            label: Image or video description
             type: text
           - name: caption
+            label: Caption
             type: string
           - name: layout
+            label: Gallery layout
             type: select
             options:
-              values: [wide, tall]
+              values:
+                - label: Wide
+                  value: wide
+                - label: Tall
+                  value: tall
+                - label: Full width
+                  value: full
 
   - name: site
     label: Site information
@@ -72,23 +137,30 @@ content:
         label: Introductory paragraph
         type: text
       - name: location
+        label: Location
         type: string
       - name: statement
         label: About statement
         type: text
       - name: about
+        label: About copy
         type: rich-text
       - name: availability
+        label: Availability
         type: text
       - name: email
+        label: Contact email
         type: string
       - name: socials
+        label: Social links
         type: object
         list: true
         fields:
           - name: label
+            label: Platform name
             type: string
           - name: url
+            label: Profile URL
             type: string
 
 settings:
