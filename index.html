@@ -340,6 +340,22 @@
       .intro h1 { line-height: .90 !important; }
     }
 
+  
+
+/* Mobile-only typography adjustment. Desktop and tablet layouts remain unchanged. */
+@media (max-width: 620px) {
+  .intro h1 {
+    font-size: clamp(54px, 16vw, 70px) !important;
+    line-height: .90 !important;
+    letter-spacing: -.015em !important;
+  }
+
+  .about-copy {
+    font-size: clamp(16px, 4.6vw, 18px) !important;
+    line-height: 1.18 !important;
+  }
+}
+
   </style>
 </head>
 <body>
