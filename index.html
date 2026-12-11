@@ -454,90 +454,94 @@
       if (!headline || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
       const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
-      const pixelCount = 12;
-      const spread = 28;
+      const fragmentCount = 20;
+      const spread = 34;
+      const palette = ['#00e5e5', '#073bff', '#f20d18', '#ffe600', '#090909', '#f5f5f5'];
       const canvas = document.createElement('canvas');
       canvas.setAttribute('aria-hidden', 'true');
       Object.assign(canvas.style, {
         position: 'fixed', left: '0', top: '0', width: '0', height: '0',
-        pointerEvents: 'none', zIndex: '29', opacity: '0'
+        pointerEvents: 'none', zIndex: '29', opacity: '0',
+        contain: 'strict'
       });
       document.body.appendChild(canvas);
 
-      const ctx = canvas.getContext('2d', { alpha: true });
-      let frame = 0;
+      const ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });
+      let raf = 0;
       let active = false;
       let pointerX = 0;
       let pointerY = 0;
-      let lastX = -1000;
-      let lastY = -1000;
-      let width = 0;
-      let height = 0;
-      let dpr = 1;
+      let box = null;
+      let seed = 1;
 
       function syncCanvas() {
-        const rect = headline.getBoundingClientRect();
-        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-        width = Math.max(1, Math.ceil(rect.width));
-        height = Math.max(1, Math.ceil(rect.height));
-        canvas.style.left = `${rect.left}px`;
-        canvas.style.top = `${rect.top}px`;
-        canvas.style.width = `${width}px`;
-        canvas.style.height = `${height}px`;
-        const pixelWidth = Math.round(width * dpr);
-        const pixelHeight = Math.round(height * dpr);
-        if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
-          canvas.width = pixelWidth;
-          canvas.height = pixelHeight;
+        box = headline.getBoundingClientRect();
+        const w = Math.max(1, Math.ceil(box.width));
+        const h = Math.max(1, Math.ceil(box.height));
+        canvas.style.left = `${box.left}px`;
+        canvas.style.top = `${box.top}px`;
+        canvas.style.width = `${w}px`;
+        canvas.style.height = `${h}px`;
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
         }
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function random() {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        return seed / 4294967296;
       }
 
       function draw() {
-        frame = 0;
-        ctx.clearRect(0, 0, width, height);
-        if (!active) {
+        raf = 0;
+        if (!active || !box) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
           canvas.style.opacity = '0';
+          headline.style.transform = '';
           return;
         }
 
-        const rect = headline.getBoundingClientRect();
-        const x = pointerX - rect.left;
-        const y = pointerY - rect.top;
-        // Stable positions while the pointer is nearly still; refresh only after meaningful movement.
-        let seed = Math.floor(pointerX / 5) * 92821 + Math.floor(pointerY / 5) * 68917;
-        const random = () => {
-          seed = (seed * 1664525 + 1013904223) >>> 0;
-          return seed / 4294967296;
-        };
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const x = pointerX - box.left;
+        const y = pointerY - box.top;
+        seed = (Math.floor(pointerX / 4) * 92821 + Math.floor(pointerY / 4) * 68917) >>> 0;
 
-        for (let i = 0; i < pixelCount; i++) {
+        // A restrained, irregular cluster of crisp chromatic fragments.
+        for (let i = 0; i < fragmentCount; i++) {
           const angle = random() * Math.PI * 2;
-          const radius = 5 + random() * spread;
-          const size = 5 + Math.round(random() * 4);
-          const px = Math.round(x + Math.cos(angle) * radius - size / 2);
-          const py = Math.round(y + Math.sin(angle) * radius - size / 2);
-          const shade = Math.round(24 + random() * 125);
-          const alpha = 0.48 + random() * 0.34;
-          ctx.globalAlpha = alpha;
-          ctx.fillStyle = `rgb(${shade},${shade},${shade})`;
-          ctx.fillRect(px, py, size, size);
+          const radius = 4 + random() * spread;
+          const w = 5 + Math.round(random() * 13);
+          const h = 3 + Math.round(random() * 9);
+          const px = Math.round(x + Math.cos(angle) * radius - w / 2);
+          const py = Math.round(y + Math.sin(angle) * radius - h / 2);
+          ctx.globalAlpha = 0.72 + random() * 0.25;
+          ctx.fillStyle = palette[Math.floor(random() * palette.length)];
+          ctx.fillRect(px, py, w, h);
+        }
+
+        // A few short scan-line cuts give the fragments a cinematic signal glitch.
+        ctx.globalAlpha = 0.82;
+        for (let i = 0; i < 3; i++) {
+          const yy = Math.round(y + (random() - 0.5) * 30);
+          const ww = 12 + Math.round(random() * 28);
+          ctx.fillStyle = palette[i];
+          ctx.fillRect(Math.round(x + (random() - 0.5) * 34 - ww / 2), yy, ww, 2 + Math.round(random() * 3));
         }
         ctx.globalAlpha = 1;
         canvas.style.opacity = '1';
+        headline.style.transformOrigin = `${x}px ${y}px`;
+        headline.style.transform = 'scale(1.008)';
       }
 
       function schedule() {
-        if (!frame) frame = requestAnimationFrame(draw);
+        if (!raf) raf = requestAnimationFrame(draw);
       }
 
       function move(event) {
         pointerX = event.clientX;
         pointerY = event.clientY;
-        if (Math.abs(pointerX - lastX) + Math.abs(pointerY - lastY) < 2) return;
-        lastX = pointerX;
-        lastY = pointerY;
-        syncCanvas();
+        if (!box) syncCanvas();
         active = true;
         schedule();
       }
@@ -563,11 +567,16 @@
         if (coarsePointer) stop();
       }, { passive: true });
       headline.addEventListener('pointercancel', stop, { passive: true });
+
       window.addEventListener('resize', () => {
-        if (active) { syncCanvas(); schedule(); }
+        syncCanvas();
+        if (active) schedule();
       }, { passive: true });
       window.addEventListener('scroll', () => {
-        if (active) { syncCanvas(); schedule(); }
+        if (active) {
+          syncCanvas();
+          schedule();
+        }
       }, { passive: true });
     })();
   </script>
