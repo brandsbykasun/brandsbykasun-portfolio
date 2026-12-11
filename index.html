@@ -227,7 +227,7 @@
       html, body, body * { cursor:none !important; }
       .custom-cursor {
         position:fixed; left:0; top:0; width:25px; height:25px;
-        border:0; border-radius:50%; background:var(--ink);
+        border:0; border-radius:0; background:var(--ink);
         pointer-events:none; z-index:9999; opacity:0;
         transform:translate(-50%,-50%) scale(.82);
         transition:opacity .16s ease, transform .2s ease;
@@ -614,7 +614,7 @@
       lensBacking.setAttribute('aria-hidden', 'true');
       Object.assign(lensBacking.style, {
         position: 'fixed', left: '0', top: '0', width: '0', height: '0',
-        borderRadius: '50%', pointerEvents: 'none', zIndex: '27',
+        borderRadius: '0', pointerEvents: 'none', zIndex: '27',
         opacity: '0', backgroundColor: getComputedStyle(root).getPropertyValue('--paper').trim() || '#fff'
       });
       document.body.appendChild(lensBacking);
@@ -626,7 +626,7 @@
         position: 'fixed', left: '0', top: '0', margin: '0',
         pointerEvents: 'none', zIndex: '28', opacity: '0',
         transform: 'none', transformOrigin: '0 0',
-        clipPath: 'circle(0px at 0 0)', willChange: 'transform, clip-path',
+        clipPath: 'inset(0 100% 100% 0)', willChange: 'transform, clip-path',
         transition: 'none'
       });
       document.body.appendChild(zoomLayer);
@@ -698,7 +698,7 @@
 
         zoomLayer.style.transformOrigin = `${x}px ${y}px`;
         zoomLayer.style.transform = 'scale(1.18) translateZ(0)';
-        zoomLayer.style.clipPath = `circle(${lensRadius}px at ${x}px ${y}px)`;
+        zoomLayer.style.clipPath = `inset(${y - lensRadius}px ${box.width - x - lensRadius}px ${box.height - y - lensRadius}px ${x - lensRadius}px)`;
         zoomLayer.style.opacity = '1';
         document.body.classList.add('lens-on');
       }
