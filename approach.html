@@ -46,6 +46,25 @@
     @media (hover:none), (pointer:coarse) { .custom-cursor { display:none; } }
     @media (prefers-reduced-motion:reduce) { .custom-cursor { transition:none; } }
 
+  main>.eyebrow,main>h1,main>.intro{text-align:center;margin-left:auto;margin-right:auto}main>h1{text-wrap:balance}main>.intro{max-width:760px}
+  
+    .section-label,.point-of-view .section-label,.capability span,.step-number,.process-heading span{font-size:12px}
+    .glance{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 0 18px;margin:0 0 clamp(80px,11vw,145px);text-align:center}
+    .glance span{display:block;font:400 12px/1.5 "JetBrains Mono",monospace;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+    .glance strong{display:block;font:400 clamp(20px,1.8vw,28px)/1.1 "Special Gothic Condensed One",Arial,sans-serif;text-transform:uppercase;font-weight:400}
+    main>.intro{margin-bottom:clamp(40px,5vw,70px)}
+    @media(min-width:1001px){.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px}.step{grid-template-columns:1fr;gap:12px;padding:16px 0 0;border-bottom:0}.step h3{font-size:clamp(24px,2.2vw,34px)}.step p{font-size:14px}}
+    .faq{margin-top:clamp(90px,13vw,170px);border-top:1px solid var(--line)}
+    .faq details{border-top:1px solid var(--line)}.faq details:last-child{border-bottom:1px solid var(--line)}
+    .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:20px;padding:18px 0;font:400 clamp(20px,2vw,28px)/1.2 "Special Gothic Condensed One",Arial,sans-serif;text-transform:uppercase}
+    .faq summary::-webkit-details-marker{display:none}.faq summary:after{content:"+";font-family:"Inter",Arial,sans-serif}.faq details[open] summary:after{content:"−"}
+    .faq details p{font:400 clamp(15px,1.15vw,17px)/1.65 "Inter",Arial,sans-serif;max-width:680px;margin:0 0 22px}
+    .faq summary:focus-visible,.closing-email:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+    .closing{margin:clamp(100px,14vw,190px) 0 clamp(80px,10vw,140px);text-align:center;border-top:1px solid var(--line);padding-top:14px}
+    .closing h2{font:400 clamp(40px,6vw,84px)/.95 "Special Gothic Condensed One",Arial,sans-serif;text-transform:uppercase;margin:24px auto 28px;max-width:1100px;text-wrap:balance}
+    .closing-email{display:inline-block;font:400 clamp(20px,2.2vw,32px)/1.2 "Inter",Arial,sans-serif;border-bottom:1px solid currentColor;padding-bottom:4px}
+    .closing p:last-child{font:400 15px/1.6 "Inter",Arial,sans-serif;color:var(--muted);margin:18px 0 0}
+    @media(max-width:760px){.glance{grid-template-columns:1fr;gap:16px}}
   </style>
 </head>
 <body>
@@ -57,8 +76,13 @@
     </header>
     <main>
       <p class="eyebrow">Approach</p>
-      <h1>I spend more time<br>removing than adding.</h1>
+      <h1>I spend more time removing than adding.</h1>
       <p class="intro">A logo is never really the goal. Recognition is. That comes from a clear idea used the same way, again and again, until people know it’s you without reading the name. My job is to find that idea and build everything around it.</p>
+      <section class="glance" aria-label="At a glance">
+        <div><span>Focus</span><strong>Hospitality, furniture, architecture</strong></div>
+        <div><span>Timeline</span><strong>3 to 5 weeks for a full identity</strong></div>
+        <div><span>First step</span><strong>A 30 minute call</strong></div>
+      </section>
 
       <section class="capabilities" aria-label="What I do">
         <p class="section-label">01 / What I do</p>
@@ -77,16 +101,28 @@
       <section class="process" aria-label="How a project works">
         <div class="process-heading"><h2>How a project works</h2><span>04 / From first call to final files</span></div>
         <div class="steps">
-          <article class="step"><div class="step-number">01 / CALL</div><div><h3>A short call</h3><p>About 30 minutes. What you’re building, who it’s for and your timeline. After that you get a written scope and a fixed price, so there are no surprises.</p></div></article>
-          <article class="step"><div class="step-number">02 / DIRECTIONS</div><div><h3>Logo directions</h3><p>I usually show 5 to 6 directions, each with a short note on the idea behind it. You pick one to develop, or we mix parts of a few.</p></div></article>
-          <article class="step"><div class="step-number">03 / REFINE</div><div><h3>Refine it together</h3><p>We work on the chosen direction until it’s right. Two rounds of revisions are included.</p></div></article>
-          <article class="step"><div class="step-number">04 / SYSTEM</div><div><h3>Build the system</h3><p>Type, colour, layouts and real examples of the identity in use, plus a simple guide so anyone on your team can use it correctly.</p></div></article>
-          <article class="step"><div class="step-number">05 / HANDOVER</div><div><h3>Final files</h3><p>Everything organised and named properly, in SVG, PNG, PDF and anything else we agreed. If something comes up later, you can still email me.</p></div></article>
+          <article class="step"><div class="step-number">01 / Day 1</div><div><h3>A short call</h3><p>About 30 minutes. What you’re building, who it’s for and your timeline. After that you get a written scope and a fixed price, so there are no surprises.</p></div></article>
+          <article class="step"><div class="step-number">02 / Week 1</div><div><h3>Logo directions</h3><p>I usually show 5 to 6 directions, each with a short note on the idea behind it. You pick one to develop, or we mix parts of a few.</p></div></article>
+          <article class="step"><div class="step-number">03 / Week 2</div><div><h3>Refine it together</h3><p>We work on the chosen direction until it’s right. Two rounds of revisions are included.</p></div></article>
+          <article class="step"><div class="step-number">04 / Weeks 2 to 4</div><div><h3>Build the system</h3><p>Type, colour, layouts and real examples of the identity in use, plus a simple guide so anyone on your team can use it correctly.</p></div></article>
+          <article class="step"><div class="step-number">05 / Weeks 3 to 5</div><div><h3>Final files</h3><p>Everything organised and named properly, in SVG, PNG, PDF and anything else we agreed. If something comes up later, you can still email me.</p></div></article>
         </div>
-        <p class="section-label" style="margin-top:22px">Logo directions usually take about a week. A full identity usually takes 3 to 5 weeks.</p>
       </section>
 
-      <section class="point-of-view" aria-label="What I believe"><div><p class="section-label">05 / What I believe</p><h2>If it doesn’t strengthen the idea, it goes.</h2></div><p>Most identities don’t fail because they look bad. They fail because nobody remembers them.<br><br>Consistency creates memory. People remember what they see often, not what shouts the loudest.<br><br>Simple isn’t easy. It’s what’s left after a lot of decisions.<br><br><a href="/#contact-panel" style="border-bottom:1px solid currentColor;padding-bottom:3px">Have a hotel, restaurant or studio that needs an identity? Get in touch ↗</a></p></section>
+      <section class="faq" aria-label="Questions">
+        <div class="process-heading"><h2>Questions</h2><span>05 / Before you get in touch</span></div>
+        <details><summary>Do you work with clients abroad?</summary><p>Yes. I work remotely with clients in different countries, over email and video calls.</p></details>
+        <details><summary>What do you need from me to start?</summary><p>A few lines about what you’re building, who it’s for, your timeline and any brands you like. Rough is fine.</p></details>
+        <details><summary>How much does it cost?</summary><p>It depends on the scope. After the first call you get a fixed price in writing, so you know the full cost before anything starts.</p></details>
+        <details><summary>Can you work with my existing logo?</summary><p>Yes. Sometimes the right move is refining what’s there instead of starting over. We can talk it through on the call.</p></details>
+      </section>
+
+      <section class="closing" aria-label="Start a project">
+        <p class="section-label">06 / Start a project</p>
+        <h2>Have a hotel, restaurant or studio that needs an identity?</h2>
+        <a class="closing-email" href="mailto:brandsbykasun@gmail.com">brandsbykasun@gmail.com ↗</a>
+        <p>Tell me what you’re building and when you need it. I usually reply within a day.</p>
+      </section>
     </main>
     <footer><span>© 2026 KASUN</span><span>INDEPENDENT DESIGNER</span><nav><a href="/">Studio</a><a href="/#projects">Works</a></nav></footer>
   </div>
