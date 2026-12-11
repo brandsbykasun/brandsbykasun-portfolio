@@ -235,6 +235,7 @@
     @media (hover:none), (pointer:coarse) { .custom-cursor { display:none; } }
     @media (prefers-reduced-motion:reduce) { .custom-cursor { transition:none; } }
     .intro h1{position:relative;z-index:1}
+    @media (pointer:coarse){.intro h1{touch-action:none; -webkit-user-select:none; user-select:none}}
   </style>
 </head>
 <body>
@@ -455,7 +456,7 @@
 
       const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
       const fragmentCount = 20;
-      const spread = 34;
+      const spread = 42;
       const palette = ['#00e5e5', '#073bff', '#f20d18', '#ffe600', '#090909', '#f5f5f5'];
       const canvas = document.createElement('canvas');
       canvas.setAttribute('aria-hidden', 'true');
@@ -479,6 +480,9 @@
       document.body.appendChild(zoomLayer);
 
       const ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });
+      const maskCanvas = document.createElement('canvas');
+      const maskCtx = maskCanvas.getContext('2d', { alpha: true });
+      let glyphMaskUrl = '';
       let raf = 0;
       let active = false;
       let pointerX = 0;
@@ -497,7 +501,42 @@
         if (canvas.width !== w || canvas.height !== h) {
           canvas.width = w;
           canvas.height = h;
+          maskCanvas.width = w;
+          maskCanvas.height = h;
+          buildGlyphMask();
         }
+      }
+
+      // Build a one-time alpha mask from the real glyph positions. Both zoom and glitch
+      // fragments are clipped to letterforms, never to the headline's rectangular box.
+      function buildGlyphMask() {
+        if (!maskCtx || !box) return;
+        maskCtx.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
+        const style = getComputedStyle(headline);
+        maskCtx.font = style.font;
+        maskCtx.fillStyle = '#fff';
+        maskCtx.textBaseline = 'alphabetic';
+        const node = headline.firstChild;
+        if (node && node.nodeType === Node.TEXT_NODE) {
+          const text = node.textContent || '';
+          const range = document.createRange();
+          const fontSize = parseFloat(style.fontSize) || 100;
+          for (let i = 0; i < text.length; i++) {
+            if (/\s/.test(text[i])) continue;
+            range.setStart(node, i);
+            range.setEnd(node, i + 1);
+            const rect = range.getBoundingClientRect();
+            if (!rect.width || !rect.height) continue;
+            maskCtx.fillText(text[i], rect.left - box.left, rect.bottom - box.top - fontSize * 0.13);
+          }
+        }
+        glyphMaskUrl = `url(\"${maskCanvas.toDataURL('image/png')}\")`;
+        zoomLayer.style.webkitMaskImage = glyphMaskUrl;
+        zoomLayer.style.maskImage = glyphMaskUrl;
+        zoomLayer.style.webkitMaskSize = '100% 100%';
+        zoomLayer.style.maskSize = '100% 100%';
+        zoomLayer.style.webkitMaskRepeat = 'no-repeat';
+        zoomLayer.style.maskRepeat = 'no-repeat';
       }
 
       function random() {
@@ -540,11 +579,16 @@
           ctx.fillStyle = palette[i];
           ctx.fillRect(Math.round(x + (random() - 0.5) * 34 - ww / 2), yy, ww, 2 + Math.round(random() * 3));
         }
+        // Hard alpha-mask the fragment layer to actual text glyphs. This prevents
+        // any colour blocks from appearing in the gaps, margins or surrounding copy.
         ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'destination-in';
+        ctx.drawImage(maskCanvas, 0, 0);
+        ctx.globalCompositeOperation = 'source-over';
         canvas.style.opacity = '1';
 
-        // Magnify only a compact rectangular patch beneath the pointer. The source heading never moves.
-        const patch = 76;
+        // Slightly larger local zoom, still clipped to the exact glyph shapes.
+        const patch = 88;
         const left = Math.max(0, Math.min(box.width - patch, x - patch / 2));
         const top = Math.max(0, Math.min(box.height - patch, y - patch / 2));
         zoomLayer.style.left = `${box.left}px`;
@@ -557,6 +601,10 @@
         zoomLayer.style.textAlign = getComputedStyle(headline).textAlign;
         zoomLayer.style.textTransform = getComputedStyle(headline).textTransform;
         zoomLayer.style.maxWidth = getComputedStyle(headline).maxWidth;
+        zoomLayer.style.display = 'block';
+        zoomLayer.style.boxSizing = 'border-box';
+        zoomLayer.style.padding = '0';
+        zoomLayer.style.whiteSpace = getComputedStyle(headline).whiteSpace;
         zoomLayer.style.transformOrigin = `${x}px ${y}px`;
         zoomLayer.style.transform = 'scale(1.055)';
         zoomLayer.style.clipPath = `inset(${top}px ${Math.max(0, box.width - left - patch)}px ${Math.max(0, box.height - top - patch)}px ${left}px)`;
@@ -590,7 +638,9 @@
         if (event.pointerType === 'touch') move(event);
       }, { passive: true });
       headline.addEventListener('pointerleave', () => {
-        if (!coarsePointer) stop();
+        // End the touch effect as soon as the finger leaves the headline.
+        // The next gesture outside the headline uses normal browser scrolling.
+        stop();
       }, { passive: true });
       headline.addEventListener('pointerup', () => {
         if (coarsePointer) stop();
