@@ -200,9 +200,9 @@
 
     /* Final control sizing. */
     .filter{font-size:16px;line-height:1.3;padding:4px 0;}
-    .header-left,.header-right{font-size:16px;}
+    .header-left,.header-right{font-size:18px;}
     .pager button{font-size:22px;padding:4px 6px;}
-    @media(max-width:620px){.filter{font-size:16px;padding:6px 0}.header-left,.header-right{font-size:16px}.pager button{font-size:23px;padding:5px 7px}}
+    @media(max-width:620px){.filter{font-size:16px;padding:6px 0}.header-left,.header-right{font-size:17px}.pager button{font-size:23px;padding:5px 7px}}
 
     /* Editorial project labels and restrained homepage motion. */
     .project-indexline{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 6px;font:400 9px/1.4 "JetBrains Mono",monospace;letter-spacing:.035em;text-transform:uppercase;color:var(--muted)}
@@ -216,6 +216,26 @@
     .has-home-reveal .project:nth-child(4n+3){transition-delay:140ms}
     .has-home-reveal .project:nth-child(4n+4){transition-delay:210ms}
     @media(prefers-reduced-motion:reduce){.project-image img,.has-home-reveal .project{transition:none}.has-home-reveal .project{opacity:1;transform:none}}
+
+    /* Minimal circular pointer for mouse and trackpad users. */
+    @media (hover:hover) and (pointer:fine) {
+      body, body a, body button, body summary { cursor:none !important; }
+      .custom-cursor {
+        position:fixed; left:0; top:0; width:28px; height:28px;
+        border:1px solid var(--ink); border-radius:50%;
+        pointer-events:none; z-index:9999; opacity:0;
+        transform:translate(-50%,-50%) scale(.8);
+        transition:opacity .18s ease, transform .22s ease, background-color .22s ease;
+        will-change:left,top,transform;
+      }
+      .custom-cursor.is-visible { opacity:.82; transform:translate(-50%,-50%) scale(1); }
+      .custom-cursor.is-hovering {
+        transform:translate(-50%,-50%) scale(1.55);
+        background:var(--ink); opacity:.12;
+      }
+    }
+    @media (hover:none), (pointer:coarse) { .custom-cursor { display:none; } }
+    @media (prefers-reduced-motion:reduce) { .custom-cursor { transition:none; } }
   </style>
 </head>
 <body>
@@ -279,6 +299,29 @@
       <div class="footer"><span>© 2026 KASUN</span><span>INDEPENDENT DESIGNER</span><nav class="footer-links" aria-label="Footer navigation"><a href="/">STUDIO</a><a href="/#projects">WORKS</a></nav></div>
     </footer>
   </div>
+  <div class="custom-cursor" aria-hidden="true"></div>
+  <script>
+    (() => {
+      const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      if (!finePointer) return;
+      const cursor = document.querySelector('.custom-cursor');
+      if (!cursor) return;
+      document.addEventListener('pointermove', event => {
+        cursor.style.left = event.clientX + 'px';
+        cursor.style.top = event.clientY + 'px';
+        cursor.classList.add('is-visible');
+      }, { passive:true });
+      document.addEventListener('pointerover', event => {
+        if (event.target.closest('a, button, summary, .filter, .project-link')) cursor.classList.add('is-hovering');
+        else cursor.classList.remove('is-hovering');
+      });
+      document.addEventListener('pointerout', event => {
+        if (!event.relatedTarget) cursor.classList.remove('is-visible','is-hovering');
+      });
+      document.addEventListener('pointerleave', () => cursor.classList.remove('is-visible','is-hovering'));
+      document.addEventListener('pointerenter', () => cursor.classList.add('is-visible'));
+    })();
+  </script>
   <script>
     (() => {
       const contactPanel = document.getElementById('contact-panel');
