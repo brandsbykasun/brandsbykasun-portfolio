@@ -464,6 +464,17 @@
       document.body.appendChild(canvas);
 
       const ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });
+
+      // Opaque paper-coloured lens hides the unzoomed headline beneath the effect.
+      const lensBacking = document.createElement('div');
+      lensBacking.setAttribute('aria-hidden', 'true');
+      Object.assign(lensBacking.style, {
+        position: 'fixed', left: '0', top: '0', width: '0', height: '0',
+        borderRadius: '50%', pointerEvents: 'none', zIndex: '27',
+        opacity: '0', background: getComputedStyle(document.body).backgroundColor
+      });
+      document.body.appendChild(lensBacking);
+
       const zoomLayer = headline.cloneNode(true);
       zoomLayer.setAttribute('aria-hidden', 'true');
       Object.assign(zoomLayer.style, {
@@ -520,6 +531,7 @@
           ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
           canvas.style.opacity = '0';
           zoomLayer.style.opacity = '0';
+          lensBacking.style.opacity = '0';
           return;
         }
 
@@ -527,6 +539,13 @@
         const radius = fontSize * 0.48;
         const x = pointerX - box.left;
         const y = pointerY - box.top;
+
+        lensBacking.style.left = `${pointerX - radius}px`;
+        lensBacking.style.top = `${pointerY - radius}px`;
+        lensBacking.style.width = `${radius * 2}px`;
+        lensBacking.style.height = `${radius * 2}px`;
+        lensBacking.style.background = getComputedStyle(document.body).backgroundColor;
+        lensBacking.style.opacity = '1';
 
         zoomLayer.style.transformOrigin = `${x}px ${y}px`;
         zoomLayer.style.transform = 'scale(1.13)';
