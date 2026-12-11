@@ -381,6 +381,29 @@
   }
 }
 
+  
+    /* Mobile-only contact footer: keep the enquiry details permanently visible. */
+    @media (max-width: 620px) {
+      .contact-panel summary {
+        display: block;
+        text-align: center;
+        pointer-events: none;
+        cursor: default;
+        font-size: clamp(32px, 8vw, 40px);
+        line-height: 1.05;
+      }
+      .contact-panel .contact-toggle,
+      .contact-panel summary .typing-cursor {
+        display: none !important;
+      }
+      .contact-panel:not([open]) > .contact-panel-content {
+        display: grid !important;
+      }
+      .contact-panel-content {
+        padding-top: 22px;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -591,6 +614,11 @@
       const cursor = summary && summary.querySelector('.typing-cursor');
       if (!summary || !text || !cursor) return;
 
+      if (window.matchMedia('(max-width: 620px)').matches) {
+        cursor.remove();
+        return;
+      }
+
       const phrase = text.textContent.trim();
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (reducedMotion || !('IntersectionObserver' in window)) return;
@@ -726,7 +754,8 @@
 
         zoomLayer.style.width = `${box.width}px`;
         zoomLayer.style.height = `${box.height}px`;
-        lensRadius = Math.max(32, (parseFloat(style.fontSize) || 100) * 0.48);
+        const mobileLensScale = window.matchMedia('(max-width: 767px)').matches ? 1.5 : 1;
+        lensRadius = Math.max(32, (parseFloat(style.fontSize) || 100) * 0.48 * mobileLensScale);
         refreshTheme();
       }
 
