@@ -20,7 +20,7 @@
   <script type="application/ld+json">{{JSON_LD}}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Special+Gothic+Condensed+One&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Special+Gothic+Condensed+One&display=swap" rel="stylesheet">
   <script>
     (() => {
       try { if (localStorage.getItem('kasun-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; }
@@ -50,21 +50,9 @@
     .project-number{font:400 10px/1.4 "JetBrains Mono",monospace;color:var(--muted);margin-bottom:10px}.project-heading h1{font-family:"Special Gothic Condensed One",Arial,sans-serif;font-size:clamp(42px,7vw,104px);line-height:.9;letter-spacing:-.005em;font-weight:400;text-transform:uppercase;margin:0;max-width:1000px}
     .project-intro{max-width:560px;justify-self:end;font:400 12px/1.6 "JetBrains Mono",monospace}.project-intro p{margin:0 0 20px}
     .metadata{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 24px;margin-top:26px}.meta-item{border-top:1px solid var(--line);padding-top:6px}.meta-label{font:400 10px/1.4 "JetBrains Mono",monospace;text-transform:uppercase;color:var(--muted);margin-bottom:5px}.meta-value{font:400 11px/1.5 "JetBrains Mono",monospace}
-    .gallery-heading{display:flex;justify-content:space-between;align-items:baseline;gap:20px;border-top:1px solid var(--line);padding:12px 0 0;margin-top:clamp(42px,6vw,78px)}
-    .gallery-heading-title{font:400 clamp(22px,3vw,38px)/1 "Special Gothic Condensed One",Arial,sans-serif;text-transform:uppercase}
-    .gallery-heading-note{font:400 10px/1.4 "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;text-align:right}
-    .gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(22px,3.2vw,48px) clamp(8px,1vw,16px);padding:22px 0 clamp(80px,12vw,150px);counter-reset:gallery-frame}
-    .gallery-item{min-width:0;counter-increment:gallery-frame}
-    .gallery-item.full{grid-column:1/-1}
-    .gallery-item::before{content:"FRAME / " counter(gallery-frame,decimal-leading-zero);display:block;font:400 9px/1.4 "JetBrains Mono",monospace;letter-spacing:.02em;color:var(--muted);padding:0 0 7px}
-    .gallery-media{width:100%;overflow:hidden;background:color-mix(in srgb,var(--ink) 4%,var(--paper))}
-    .gallery-media img,.gallery-media video{display:block;width:100%;height:auto}
-    .gallery-media img{transition:transform .7s cubic-bezier(.2,.7,.2,1)}
-    @media(hover:hover){.gallery-item:hover .gallery-media img{transform:scale(1.008)}}
-    .caption{font:400 10px/1.5 "JetBrains Mono",monospace;text-transform:uppercase;color:var(--muted);padding-top:8px}
-    .has-reveal .gallery-item{opacity:0;transform:translateY(18px);transition:opacity .65s ease,transform .65s cubic-bezier(.2,.7,.2,1)}
-    .has-reveal .gallery-item.is-visible{opacity:1;transform:translateY(0)}
-    @media(prefers-reduced-motion:reduce){.gallery-media img,.has-reveal .gallery-item{transition:none}.has-reveal .gallery-item{opacity:1;transform:none}}
+    .gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,1vw,16px);padding:clamp(42px,6vw,78px) 0 clamp(80px,12vw,150px)}
+    .gallery-item{min-width:0}.gallery-item.full{grid-column:1/-1}.gallery-media{width:100%}.gallery-media img,.gallery-media video{display:block;width:100%;height:auto}
+    .caption{font:400 10px/1.4 "JetBrains Mono",monospace;text-transform:uppercase;color:var(--muted);padding-top:7px}
     .project-navigation{display:grid;grid-template-columns:1fr 1fr;gap:20px;border-top:1px solid var(--line);padding:12px 0 clamp(70px,10vw,130px)}.project-navigation a:last-child{text-align:right}.nav-label{font:400 10px/1.4 "JetBrains Mono",monospace;text-transform:uppercase;color:var(--muted);margin-bottom:6px}.nav-title{font:400 26px/1 "Special Gothic Condensed One",Arial,sans-serif;text-transform:uppercase}
     .contact{background:#171815;color:#fff;margin:0 calc(var(--gutter)*-1);padding:clamp(36px,6vw,80px) var(--gutter) 18px}.contact-top{display:grid;grid-template-columns:1fr 1fr;gap:30px}.contact h2{font-family:"Inter",Arial,sans-serif;font-size:clamp(48px,9vw,132px);line-height:.88;letter-spacing:-.005em;font-weight:400;margin:0;text-transform:uppercase}.contact-right{justify-self:end;max-width:360px;font:400 12px/1.6 "JetBrains Mono",monospace}.contact-right p{margin:0 0 16px}.contact-right a{display:inline-block;border-bottom:1px solid rgba(255,255,255,.45);padding-bottom:3px}.contact-links{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:22px}.footer{display:flex;justify-content:space-between;gap:20px;border-top:1px solid rgba(255,255,255,.3);margin-top:clamp(70px,12vw,160px);padding:12px 0 4px;font:400 10px/1.4 "JetBrains Mono",monospace;color:rgba(255,255,255,.65)}
     @media(max-width:620px){header{grid-template-columns:1fr auto;row-gap:12px}.header-left{grid-column:1;grid-row:1;gap:12px}.wordmark{grid-column:2;grid-row:1;font-size:26px}.header-right{grid-column:1/-1;grid-row:2;justify-content:flex-end;border-top:1px solid var(--line);padding-top:7px}}
@@ -84,7 +72,7 @@
     .contact-panel summary{display:flex;align-items:center;justify-content:space-between;gap:20px;list-style:none;cursor:pointer;font:400 clamp(18px,2.2vw,30px)/1.1 "Special Gothic Condensed One",Arial,sans-serif;text-transform:uppercase}
     .contact-panel summary::-webkit-details-marker{display:none}
     .contact-panel summary::marker{content:""}
-    .contact-panel .contact-toggle{font:400 24px/1 "Special Gothic Condensed One",Arial,sans-serif;transition:transform .18s ease}
+    .contact-panel .contact-toggle{font:300 clamp(44px,5vw,60px)/.8 Arial,sans-serif;display:inline-flex;align-items:center;justify-content:center;min-width:1em;transition:transform .18s ease}
     .contact-panel[open] .contact-toggle{transform:rotate(45deg)}
     .contact-panel-content{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:24px 0 4px;font:400 12px/1.5 "JetBrains Mono",monospace}
     .contact-panel-label{color:var(--muted);text-transform:uppercase}
@@ -137,29 +125,11 @@
       .wordmark{font-size:24px}
     }
 
-    /* Consistent navigation scale across the site. */
-    .header-left,.header-right{font-size:18px;}
+    /* Final navigation sizing. */
+    .header-left,.header-right{font-size:16px;}
     .nav a{font-size:16px;}
     .back{font-size:16px;padding:5px 0;}
-    @media(max-width:620px){.header-left,.header-right{font-size:17px}.nav a{font-size:16px}.back{font-size:16px}}
-
-    /* Solid custom cursor shared across desktop pages. */
-    @media (hover:hover) and (pointer:fine) {
-      body, body a, body button, body summary { cursor:none !important; }
-      .custom-cursor {
-        position:fixed; left:0; top:0; width:25px; height:25px;
-        border:0; border-radius:50%; background:var(--ink);
-        pointer-events:none; z-index:9999; opacity:0;
-        transform:translate(-50%,-50%) scale(.82);
-        transition:opacity .16s ease, transform .2s ease;
-        will-change:left,top,transform;
-      }
-      .custom-cursor.is-visible { opacity:.9; transform:translate(-50%,-50%) scale(1); }
-      .custom-cursor.is-hovering { transform:translate(-50%,-50%) scale(1.28); opacity:.82; }
-    }
-    @media (hover:none), (pointer:coarse) { .custom-cursor { display:none; } }
-    @media (prefers-reduced-motion:reduce) { .custom-cursor { transition:none; } }
-
+    @media(max-width:620px){.header-left,.header-right{font-size:16px}.nav a{font-size:16px}.back{font-size:16px}}
 </style>
 </head>
 <body>
@@ -177,18 +147,17 @@
     </header>
     <a class="back" href="/#projects">← All projects</a>
     <main>
-      <div class="hero"><img src="{{COVER}}" srcset="{{COVER_SRCSET}}" sizes="100vw" alt="{{COVER_ALT}}" fetchpriority="high" decoding="async"></div>
+      <div class="hero"><img src="{{COVER}}" alt="{{COVER_ALT}}" fetchpriority="high" decoding="async"></div>
       <section class="project-heading">
         <div><div class="project-number">{{PROJECT_NUMBER}} / SELECTED WORK</div><h1>{{PROJECT_TITLE}}</h1></div>
         <div class="project-intro"><p>{{OVERVIEW}}</p><div class="metadata">{{METADATA}}</div></div>
       </section>
-      <div class="gallery-heading"><span class="gallery-heading-title">Selected imagery</span><span class="gallery-heading-note">Project details / Visual sequence</span></div>
       <section class="gallery" aria-label="Project images and motion">{{GALLERY}}</section>
       <nav class="project-navigation" aria-label="Other projects">{{PROJECT_NAVIGATION}}</nav>
     </main>
     <footer class="contact" id="contact">
       <details class="contact-panel" id="contact-panel">
-        <summary><span class="typing-text">Building something meant to last?</span><span class="typing-cursor" aria-hidden="true"></span><span class="contact-toggle" aria-hidden="true">+</span></summary>
+        <summary><span class="typing-text">Have a project in mind?</span><span class="typing-cursor" aria-hidden="true"></span><span class="contact-toggle" aria-hidden="true">+</span></summary>
         <div class="contact-panel-content">
           <span class="contact-panel-label">General enquiries</span>
           <span class="contact-panel-email"><a href="mailto:{{EMAIL}}">{{EMAIL}}</a></span>
@@ -199,7 +168,6 @@
       <div class="footer"><span>© 2026 KASUN</span><span>INDEPENDENT DESIGNER</span><nav class="footer-links" aria-label="Footer navigation"><a href="/">STUDIO</a><a href="/#projects">WORKS</a></nav></div>
     </footer>
   </div>
-  <div class="custom-cursor" aria-hidden="true"></div>
   <script>
     (() => {
       const root = document.documentElement;
@@ -259,48 +227,6 @@
         }
       }, { threshold: 0.35 });
       observer.observe(summary);
-    })();
-  </script>
-
-  <script>
-    (() => {
-      const gallery = document.querySelector('.gallery');
-      const items = gallery ? Array.from(gallery.querySelectorAll('.gallery-item')) : [];
-      if (!items.length || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      document.documentElement.classList.add('has-reveal');
-      const observer = new IntersectionObserver(entries => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            observer.unobserve(entry.target);
-          }
-        });
-      }, { threshold: 0.08, rootMargin: '0px 0px -5% 0px' });
-      items.forEach((item, index) => {
-        item.style.transitionDelay = `${Math.min(index % 4, 3) * 70}ms`;
-        observer.observe(item);
-      });
-    })();
-  </script>
-
-
-  <script>
-    (() => {
-      if (!window.matchMedia('(hover:hover) and (pointer:fine)').matches) return;
-      const cursor = document.querySelector('.custom-cursor');
-      if (!cursor) return;
-      document.addEventListener('pointermove', event => {
-        cursor.style.left = event.clientX + 'px';
-        cursor.style.top = event.clientY + 'px';
-        cursor.classList.add('is-visible');
-      }, { passive:true });
-      document.addEventListener('pointerover', event => {
-        const target = event.target;
-        if (target instanceof Element && target.closest('a,button,summary,.filter,.project-link')) cursor.classList.add('is-hovering');
-        else cursor.classList.remove('is-hovering');
-      });
-      document.addEventListener('pointerleave', () => cursor.classList.remove('is-visible','is-hovering'));
-      document.addEventListener('pointerout', event => { if (!event.relatedTarget) cursor.classList.remove('is-visible','is-hovering'); });
     })();
   </script>
 
