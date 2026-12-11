@@ -209,7 +209,7 @@ function main() {
     .replaceAll('{{PROJECT_COUNT}}', String(projects.length).padStart(2, '0'))
     .replace('{{PROJECT_CARDS}}', cards)
     .replace('{{ABOUT_STATEMENT}}', escapeHTML(site.statement || ''))
-    .replace('{{ABOUT_COPY}}', escapeHTML(site.about || ''))
+    .replace('{{ABOUT_COPY}}', escapeHTML(site.about || '').replace(/\n/g, '<br>'))
     .replace('{{AVAILABILITY}}', escapeHTML(site.availability || ''))
     .replaceAll('{{EMAIL}}', escapeHTML(site.email || ''))
     .replace('{{SOCIAL_LINKS}}', socialLinks(site))
