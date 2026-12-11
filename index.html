@@ -180,7 +180,7 @@
 
     /* Layout refinements: retain headline size, add breathing room and align filters. */
     .intro{padding-top:clamp(30px,2.8vw,50px);padding-bottom:clamp(16px,1.5vw,24px)}
-    .intro h1{line-height:1.02}
+    .intro h1{line-height:.94}
     .about{margin-bottom:clamp(46px,5.8vw,82px)}
     .about-copy{width:100%;max-width:none;margin-inline:auto}
     .browse{margin-bottom:clamp(30px,3.4vw,48px)}
@@ -189,7 +189,7 @@
     .category-options .filter{justify-self:start}
     @media(max-width:620px){
       .intro{padding-top:28px;padding-bottom:12px}
-      .intro h1{line-height:1.02}
+      .intro h1{line-height:.94}
       .about{margin-bottom:46px}
       .browse{grid-template-columns:1fr;row-gap:22px}
     }
@@ -240,6 +240,94 @@
     @media (prefers-reduced-motion:reduce) { .custom-cursor { transition:none; } }
     .intro h1{position:relative;z-index:1}
     @media (pointer:coarse){.intro h1{touch-action:none; -webkit-user-select:none; user-select:none}}
+
+    /* Minimal studio information, placed directly after the selected work. */
+    .studio-notes{
+      display:grid;
+      grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+      gap:clamp(36px,7vw,110px);
+      padding:clamp(76px,10vw,140px) 0;
+      border-top:1px solid var(--line);
+      align-items:start;
+    }
+    .studio-intro h2{
+      max-width:620px;
+      margin:0 0 22px;
+      font:400 clamp(36px,4.4vw,68px)/.98 "Inter",Arial,sans-serif;
+      letter-spacing:-.045em;
+      text-transform:none;
+    }
+    .studio-intro p{
+      max-width:520px;
+      margin:0;
+      color:var(--muted);
+      font:400 clamp(15px,1.15vw,18px)/1.55 "Inter",Arial,sans-serif;
+    }
+    .studio-principles{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      column-gap:clamp(22px,3vw,48px);
+      row-gap:34px;
+    }
+    .studio-principles article{border-top:1px solid var(--line);padding-top:12px}
+    .studio-principles h3{
+      margin:0 0 9px;
+      font:400 clamp(20px,1.8vw,27px)/1.05 "Inter",Arial,sans-serif;
+      letter-spacing:-.025em;
+    }
+    .studio-principles p{
+      margin:0;
+      max-width:300px;
+      color:var(--muted);
+      font:400 13px/1.55 "Inter",Arial,sans-serif;
+    }
+    .studio-services{
+      padding:clamp(58px,8vw,108px) 0 clamp(76px,10vw,140px);
+      border-top:1px solid var(--line);
+    }
+    .services-heading{text-align:center;margin:0 auto clamp(42px,6vw,78px);max-width:720px}
+    .services-heading h2{
+      margin:0 0 12px;
+      font:400 clamp(34px,4.2vw,62px)/.98 "Inter",Arial,sans-serif;
+      letter-spacing:-.045em;
+    }
+    .services-heading p{
+      margin:0;color:var(--muted);
+      font:400 14px/1.55 "Inter",Arial,sans-serif;
+    }
+    .service-row{
+      display:grid;
+      grid-template-columns:minmax(0,1.05fr) minmax(0,.9fr) 30px;
+      align-items:center;
+      gap:clamp(18px,3vw,48px);
+      border-bottom:1px solid var(--line);
+      padding:clamp(18px,2.2vw,30px) 0;
+    }
+    .service-row:first-child{border-top:1px solid var(--line)}
+    .service-row h3{
+      margin:0;
+      font:400 clamp(25px,3vw,42px)/1.05 "Inter",Arial,sans-serif;
+      letter-spacing:-.04em;
+    }
+    .service-row p{
+      max-width:420px;margin:0;color:var(--muted);
+      font:400 13px/1.55 "Inter",Arial,sans-serif;
+    }
+    .service-row span{justify-self:end;font:400 30px/1 "Inter",Arial,sans-serif}
+    @media(max-width:760px){
+      .studio-notes{grid-template-columns:1fr;gap:38px;padding:68px 0}
+      .studio-principles{gap:26px 20px}
+      .studio-services{padding:58px 0 76px}
+      .service-row{grid-template-columns:1fr 24px;gap:8px 16px}
+      .service-row h3{grid-column:1}
+      .service-row p{grid-column:1;grid-row:2}
+      .service-row span{grid-column:2;grid-row:1/3}
+    }
+    @media(max-width:480px){
+      .studio-principles{grid-template-columns:1fr 1fr}
+      .studio-principles p{font-size:12px}
+    }
+
   </style>
 </head>
 <body>
@@ -250,7 +338,7 @@
       </div>
       <a class="wordmark" href="/" aria-label="Kasun home">KASUN</a>
       <div class="header-right">
-        <a href="/approach/">Approach</a>
+        
         <button class="header-switch theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme" aria-pressed="false">Switch</button>
         <a href="#contact-panel">Inquire</a>
       </div>
@@ -287,6 +375,55 @@
         </div>
         <div class="projects" id="project-grid">
           {{PROJECT_CARDS}}
+        </div>
+      </section>
+
+      <section class="studio-notes" aria-label="How I approach identity work">
+        <div class="studio-intro">
+          <h2>Clarity comes from knowing what matters.</h2>
+          <p>I work with you to find the idea at the centre of your business, then build an identity around it. The aim is simple: make it recognisable, useful and consistent wherever people meet it.</p>
+        </div>
+        <div class="studio-principles">
+          <article>
+            <h3>Start with clarity</h3>
+            <p>Understand the business, its audience and what the identity needs to do.</p>
+          </article>
+          <article>
+            <h3>Keep what matters</h3>
+            <p>Make deliberate choices and remove anything that does not help the idea.</p>
+          </article>
+          <article>
+            <h3>Built to work</h3>
+            <p>Create an identity that holds together across real-world touchpoints.</p>
+          </article>
+          <article>
+            <h3>Clear handover</h3>
+            <p>Receive organised files and straightforward guidance for using the identity.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="studio-services" aria-label="Services">
+        <div class="services-heading">
+          <h2>What I work on</h2>
+          <p>Focused creative work, shaped around what the project actually needs.</p>
+        </div>
+        <div class="service-list">
+          <div class="service-row">
+            <h3>Brand identity</h3>
+            <p>Strategy, logo design and a visual system built to work together.</p>
+            <span aria-hidden="true">↗</span>
+          </div>
+          <div class="service-row">
+            <h3>Motion design</h3>
+            <p>Movement and animation that bring brand identities and visual ideas to life.</p>
+            <span aria-hidden="true">↗</span>
+          </div>
+          <div class="service-row">
+            <h3>Web design</h3>
+            <p>Clear, considered websites that give the identity a consistent place to live.</p>
+            <span aria-hidden="true">↗</span>
+          </div>
         </div>
       </section>
 </main>
