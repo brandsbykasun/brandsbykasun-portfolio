@@ -455,7 +455,10 @@
       if (!headline || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
       const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
-      // Opaque paper-coloured lens hides the unzoomed headline beneath the effect.
+
+      // The backing hides the original letters. The duplicate uses the exact
+      // computed typography and layout of the original, so the lens shows the
+      // same letters that are physically underneath the pointer.
       const lensBacking = document.createElement('div');
       lensBacking.setAttribute('aria-hidden', 'true');
       Object.assign(lensBacking.style, {
@@ -467,13 +470,24 @@
 
       const zoomLayer = headline.cloneNode(true);
       zoomLayer.setAttribute('aria-hidden', 'true');
+      zoomLayer.removeAttribute('id');
       Object.assign(zoomLayer.style, {
-        position: 'fixed', margin: '0', pointerEvents: 'none', zIndex: '28',
-        left: '0', top: '0', width: '0', height: '0', opacity: '0',
-        transform: 'none', transformOrigin: '0 0',
+        position: 'fixed', left: '0', top: '0', width: '0', height: '0',
+        margin: '0', pointerEvents: 'none', zIndex: '28',
+        opacity: '0', transform: 'none', transformOrigin: '0 0',
         clipPath: 'circle(0px at 0 0)', willChange: 'transform, clip-path'
       });
       document.body.appendChild(zoomLayer);
+
+      // A very subtle SVG displacement gives the magnified text a glass-like
+      // refraction without changing the underlying letter shapes noticeably.
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.setAttribute('width', '0');
+      svg.setAttribute('height', '0');
+      svg.style.position = 'absolute';
+      svg.innerHTML = '<filter id="kasun-lens-refraction" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="1" seed="4" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="1.4" xChannelSelector="R" yChannelSelector="G"/></filter>';
+      document.body.appendChild(svg);
 
       let box = null;
       let active = false;
@@ -484,13 +498,39 @@
 
       function sync() {
         box = headline.getBoundingClientRect();
+        const computed = getComputedStyle(headline);
+
+        // Copy the full computed style rather than a handful of font values.
+        // This preserves text-wrap, font metrics, spacing and line layout.
+        for (let i = 0; i < computed.length; i++) {
+          const property = computed[i];
+          zoomLayer.style.setProperty(property, computed.getPropertyValue(property));
+        }
+
+        Object.assign(zoomLayer.style, {
+          position: 'fixed',
+          left: `${box.left}px`,
+          top: `${box.top}px`,
+          width: `${box.width}px`,
+          height: `${box.height}px`,
+          margin: '0',
+          padding: computed.padding,
+          boxSizing: computed.boxSizing,
+          display: computed.display,
+          pointerEvents: 'none',
+          zIndex: '28',
+          opacity: active ? '1' : '0',
+          transformOrigin: '0 0',
+          willChange: 'transform, clip-path'
+        });
+
         glyphRects = [];
         const node = headline.firstChild;
         if (node && node.nodeType === Node.TEXT_NODE) {
           const range = document.createRange();
           const content = node.textContent || '';
           for (let i = 0; i < content.length; i++) {
-            if (/\\s/.test(content[i])) continue;
+            if (/\s/.test(content[i])) continue;
             range.setStart(node, i);
             range.setEnd(node, i + 1);
             glyphRects.push(...Array.from(range.getClientRects()).map(rect => ({
@@ -498,23 +538,6 @@
             })));
           }
         }
-        const style = getComputedStyle(headline);
-        Object.assign(zoomLayer.style, {
-          left: `${box.left}px`,
-          top: `${box.top}px`,
-          width: `${box.width}px`,
-          height: `${box.height}px`,
-          font: style.font,
-          letterSpacing: style.letterSpacing,
-          lineHeight: style.lineHeight,
-          textAlign: style.textAlign,
-          textTransform: style.textTransform,
-          maxWidth: style.maxWidth,
-          whiteSpace: style.whiteSpace,
-          boxSizing: 'border-box',
-          padding: '0',
-          display: 'block'
-        });
       }
 
       function draw() {
@@ -535,17 +558,15 @@
         lensBacking.style.width = `${radius * 2}px`;
         lensBacking.style.height = `${radius * 2}px`;
         lensBacking.style.background = getComputedStyle(document.body).backgroundColor;
-        lensBacking.style.border = '1px solid rgba(128,128,128,.22)';
-        lensBacking.style.boxShadow = 'inset 0 1px 2px rgba(255,255,255,.35), 0 2px 10px rgba(0,0,0,.08)';
+        lensBacking.style.border = '1px solid rgba(128,128,128,.20)';
+        lensBacking.style.boxShadow = 'inset 0 1px 3px rgba(255,255,255,.28), 0 2px 8px rgba(0,0,0,.07)';
         lensBacking.style.opacity = '1';
 
         zoomLayer.style.transformOrigin = `${x}px ${y}px`;
         zoomLayer.style.transform = 'scale(1.13)';
-        zoomLayer.style.filter = 'blur(0.45px)';
         zoomLayer.style.clipPath = `circle(${radius}px at ${x}px ${y}px)`;
+        zoomLayer.style.filter = 'url(#kasun-lens-refraction)';
         zoomLayer.style.opacity = '1';
-
-
       }
 
       function schedule() {
@@ -556,9 +577,6 @@
         if (!box) sync();
         pointerX = event.clientX;
         pointerY = event.clientY;
-
-        // Activate only over visible heading characters, not empty space
-        // to the right of a line or between wrapped lines.
         const overLetter = glyphRects.some(rect =>
           pointerX >= rect.left && pointerX <= rect.right &&
           pointerY >= rect.top && pointerY <= rect.bottom
