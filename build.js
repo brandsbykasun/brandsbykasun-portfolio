@@ -40,15 +40,6 @@ const categoryLabel = (category = '') => ({
 const socialLinks = (site) => (site.socials || []).map((item) =>
   `<a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(item.label)} ↗</a>`
 ).join('');
-const socialInlineLinks = (site) => (site.socials || []).map((item) =>
-  `<a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(item.label)}</a>`
-).join(', ');
-const emailDisplay = (email = '') => {
-  const parts = String(email).split('@');
-  return parts.length === 2
-    ? `${escapeHTML(parts[0].toUpperCase())}@<br>${escapeHTML(parts[1].toUpperCase())}`
-    : escapeHTML(String(email).toUpperCase());
-};
 
 function assertAssetExists(value, context) {
   const file = path.join(ROOT, cleanPath(value));
@@ -136,10 +127,10 @@ function renderProjectNavigation(projects, index) {
   const next = index < projects.length - 1 ? projects[index + 1] : null;
   const left = previous
     ? `<a href="/projects/${escapeHTML(previous.slug)}/"><div class="nav-label">← Previous project</div><div class="nav-title">${escapeHTML(previous.title)}</div></a>`
-    : `<a href="/work/"><div class="nav-label">← Back to projects</div><div class="nav-title">All selected work</div></a>`;
+    : `<a href="/"><div class="nav-label">← Back to projects</div><div class="nav-title">All selected work</div></a>`;
   const right = next
     ? `<a href="/projects/${escapeHTML(next.slug)}/"><div class="nav-label">Next project →</div><div class="nav-title">${escapeHTML(next.title)}</div></a>`
-    : `<a href="/work/"><div class="nav-label">More work →</div><div class="nav-title">All selected work</div></a>`;
+    : `<a href="/"><div class="nav-label">More work →</div><div class="nav-title">All selected work</div></a>`;
   return left + right;
 }
 
@@ -189,12 +180,12 @@ function assertNoPlaceholders(html, page) {
 }
 
 const FOOTER_CSS = `
-:root{--paper:#e1dfde;--ink:#111110;--muted:#5b5958;--line:rgba(17,17,16,.28);--white:#fff}
+:root{--paper:#efeeeb;--ink:#111110;--muted:#6f706a;--line:rgba(17,17,16,.28);--white:#fff}
 [data-theme="dark"]{--paper:#111110;--ink:#ecebe6;--muted:#9b9b93;--line:rgba(236,235,230,.28);--white:#1a1a18}
 body{background:var(--paper);color:var(--ink)}
 .top-inner{display:grid;grid-template-columns:1fr auto auto;gap:clamp(18px,2vw,32px);align-items:start;margin-bottom:clamp(28px,3vw,48px)}
 .top-inner .brand{display:block;text-align:left;font:400 clamp(18px,1.4vw,26px)/1.08 "Inter",Arial,sans-serif;letter-spacing:-.04em}
-.top-nav{display:flex;gap:clamp(16px,2vw,32px);font:400 clamp(14px,1vw,17px)/1.2 "Inter",Arial,sans-serif;text-transform:none}
+.top-nav{display:flex;gap:clamp(16px,2vw,32px);font:400 clamp(14px,1vw,17px)/1.2 "Inter",Arial,sans-serif;text-transform:uppercase}
 .theme-toggle{width:clamp(24px,2.15vw,40px);height:clamp(24px,2.15vw,40px);background:var(--ink);border:0;padding:0;cursor:pointer;flex:none}
 [hidden]{display:none!important}
 .gallery-item{margin:0}
@@ -222,12 +213,12 @@ const FOOTER_HTML = `<footer class="site-footer" id="contact">
         <p class="sf-note">Send a short note about what you’re building and when you need it.</p>
       </div>
       <div class="sf-bottom">
-        <nav class="sf-nav" aria-label="Footer navigation"><a href="/">Home</a><a href="/work/">Work</a></nav>
+        <nav class="sf-nav" aria-label="Footer navigation"><a href="/">Home</a><a href="/#projects">Work</a></nav>
         <nav class="sf-social" aria-label="Social profiles">{{SOCIAL_LINKS}}</nav>
         <span class="sf-credit">© 2026 Kasun · Independent designer</span>
       </div>
     </footer>`;
-const HEADER_HTML = `<div class="top-inner"><a class="brand" href="/" aria-label="Kasun Ranawake home">Kasun<br>Ranawake</a><nav class="top-nav" aria-label="Main"><a href="/work/">Work</a><a href="/work/#about">About</a><a href="/#contact">Contact</a></nav><button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme" aria-pressed="false"></button></div>`;
+const HEADER_HTML = `<div class="top-inner"><a class="brand" href="/" aria-label="Kasun Ranawake home">Kasun<br>Ranawake</a><nav class="top-nav" aria-label="Main"><a href="/#projects">Work</a><a href="#contact">Contact</a></nav><button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme" aria-pressed="false"></button></div>`;
 const HASH_JS = `<script>
     // Keeps URLs clean: scrolls to in-page sections without leaving #hashes in the address bar.
     (() => {
@@ -252,8 +243,7 @@ const categoryButtons = (projects) => [...new Set(projects.map((p) => p.category
 function main() {
   const projects = JSON.parse(read('data/projects.json'));
   const site = JSON.parse(read('data/site.json'));
-  const homeTemplate = read('index.html');
-  const workTemplate = shared(read('work-template.html'));
+  const homeTemplate = shared(read('index.html'));
   const projectTemplate = shared(read('project-template.html'));
   if (!Array.isArray(projects) || projects.length === 0) throw new Error('data/projects.json must contain at least one project.');
   const slugs = new Set();
@@ -276,14 +266,6 @@ function main() {
 
   const cards = projects.map((project, index) => renderCard(project, index, projects.length)).join('\n');
   let home = homeTemplate
-    .replaceAll('{{EMAIL}}', escapeHTML(site.email || ''))
-    .replace('{{EMAIL_DISPLAY}}', emailDisplay(site.email || ''))
-    .replace('{{SOCIAL_INLINE}}', socialInlineLinks(site))
-    .replaceAll('{{OG_IMAGE}}', absoluteURL(projects[0].cover));
-  assertNoPlaceholders(home, 'index.html');
-  write('index.html', home);
-
-  let work = workTemplate
     .replaceAll('{{PROJECT_COUNT}}', String(projects.length).padStart(2, '0'))
     .replace('{{PROJECT_CARDS}}', cards)
     .replace('{{CATEGORY_BUTTONS}}', categoryButtons(projects))
@@ -292,10 +274,10 @@ function main() {
     .replace('{{AVAILABILITY}}', escapeHTML(site.availability || ''))
     .replaceAll('{{EMAIL}}', escapeHTML(site.email || ''))
     .replace('{{SOCIAL_LINKS}}', socialLinks(site))
-    .replace('{{INTRO_HEADLINE}}', escapeHTML(site.introHeadline || 'Selected work'))
+    .replace('{{INTRO_HEADLINE}}', escapeHTML(site.introHeadline || 'Clarity comes from knowing what matters, and what can be left out.'))
     .replaceAll('{{OG_IMAGE}}', absoluteURL(projects[0].cover));
-  assertNoPlaceholders(work, 'work/index.html');
-  write('work/index.html', work);
+  assertNoPlaceholders(home, 'index.html');
+  write('index.html', home);
   // Standalone 404 page. The Approach page has been removed from the site,
   // so the build must not depend on approach.html for its error page.
   const notFound = `<!doctype html>
@@ -307,7 +289,7 @@ function main() {
   <title>Page not found | Kasun</title>
   <style>
     *{box-sizing:border-box}
-    body{margin:0;padding:24px;background:#fff;color:#171717;font-family:Inter,Arial,sans-serif}
+    body{margin:0;padding:24px;background:#fff;color:#171717;font-family:Arial,Helvetica,sans-serif}
     main{min-height:calc(100vh - 48px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;max-width:900px;margin:0 auto}
     h1{margin:0;font-size:clamp(48px,10vw,120px);line-height:.92;letter-spacing:-.06em;text-transform:uppercase}
     a{margin-top:28px;color:inherit;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:4px;font-size:14px}
@@ -326,13 +308,12 @@ function main() {
 
   const urls = [
     `${BASE_URL}/`,
-    `${BASE_URL}/work/`,
     ...projects.map((project) => `${BASE_URL}/projects/${project.slug}/`)
   ];
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `  <url><loc>${url}</loc></url>`).join('\n')}\n</urlset>\n`;
   write('sitemap.xml', sitemap);
   write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${BASE_URL}/sitemap.xml\n`);
-  console.log(`Built contact homepage, work page and ${projects.length} project pages into dist/`);
+  console.log(`Built homepage and ${projects.length} project pages into dist/`);
 }
 
 main();

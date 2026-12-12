@@ -3,97 +3,143 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#e1dfde">
-  <meta name="description" content="Kasun Ranawake is an independent designer working across brand identity and visual design.">
-  <title>Kasun Ranawake — Independent Designer</title>
+  <meta name="theme-color" content="#f0f0f0" id="theme-color-meta">
+  <meta name="description" content="Independent brand identity and visual designer with 12+ years of experience, working across identity, art direction and considered visual systems.">
+  <title>Kasun | Brand Identity &amp; Visual Designer</title>
   <link rel="canonical" href="https://brandsbykasun.com/">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Kasun Ranawake">
-  <meta property="og:title" content="Kasun Ranawake — Independent Designer">
-  <meta property="og:description" content="Independent designer working across brand identity and visual design.">
+  <meta property="og:site_name" content="Kasun">
+  <meta property="og:title" content="Kasun | Brand Identity &amp; Visual Designer">
+  <meta property="og:description" content="Independent brand identity and visual designer with 12+ years of experience, working across identity, art direction and considered visual systems.">
   <meta property="og:url" content="https://brandsbykasun.com/">
   <meta property="og:image" content="{{OG_IMAGE}}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="{{OG_IMAGE}}">
+  <meta name="twitter:title" content="Kasun | Brand Identity &amp; Visual Designer">
+  <meta name="twitter:description" content="Independent brand identity and visual designer with 12+ years of experience, working across identity, art direction and considered visual systems.">
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org",
+    "@graph":[
+      {"@type":"Person","@id":"https://brandsbykasun.com/#person","name":"Kasun","url":"https://brandsbykasun.com/","jobTitle":"Independent Brand Identity and Visual Designer","sameAs":["https://www.linkedin.com/in/brandsbykasun/","https://www.instagram.com/brandsby_kasun/","https://dribbble.com/brandsbykasun","https://www.upwork.com/freelancers/~01ab696ff3befb77c8"]},
+      {"@type":"WebSite","@id":"https://brandsbykasun.com/#website","url":"https://brandsbykasun.com/","name":"Kasun","publisher":{"@id":"https://brandsbykasun.com/#person"}}
+    ]
+  }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    (() => {
+      try { if (localStorage.getItem('kasun-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; }
+      catch (_) {}
+    })();
+  </script>
   <style>
-    :root{color-scheme:light;--paper:#e1dfde;--ink:#111;--muted:#5b5958;--gutter:clamp(16px,3.3vw,48px)}
-    *{box-sizing:border-box}
-    html,body{width:100%;height:100%;margin:0;overflow:hidden}
-    body{background:var(--paper);color:var(--ink);font-family:"Inter",Arial,sans-serif;font-weight:400;-webkit-font-smoothing:antialiased}
-    a{color:inherit;text-decoration:none}
-    .viewport{width:100%;height:100vh;height:100svh;min-height:340px;overflow:hidden;padding:clamp(14px,3.3vw,30px) var(--gutter) clamp(14px,3.2vw,24px);display:flex;flex-direction:column;justify-content:space-between}
-    .site-header{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
-    .identity{font:400 clamp(9px,1.18vw,13px)/1.08 "Inter",Arial,sans-serif;letter-spacing:-.035em}
-    .primary-nav{display:flex;align-items:center;gap:4px;font:400 clamp(8px,.98vw,10px)/1.2 "Inter",Arial,sans-serif;white-space:nowrap}
-    .primary-nav a{transition:opacity .15s ease}
-    .primary-nav a:hover{opacity:.5}
-    .contact-main{width:100%;flex:1;display:flex;flex-direction:column;justify-content:center;padding:0;transform:translateY(4vh)}
-    .contact-meta{display:grid;grid-template-columns:17% 50% 33%;align-items:start;font:400 clamp(7px,.98vw,9px)/1.12 "Inter",Arial,sans-serif;text-transform:uppercase;letter-spacing:-.015em}
-    .contact-meta span{display:block}
-    .email-link{display:block;width:100%;margin-top:clamp(38px,6.1vw,54px);font:400 clamp(27px,7.35vw,112px)/.99 "Inter",Arial,sans-serif;letter-spacing:-.065em;text-transform:uppercase;overflow-wrap:anywhere}
-    .email-link span{display:block;width:max-content;max-width:100%;text-decoration:underline;text-decoration-thickness:clamp(1px,.2vw,2.5px);text-underline-offset:clamp(3px,.55vw,7px);text-decoration-skip-ink:none}
-    .email-link:hover{opacity:.62}
-    .page-footer{display:grid;grid-template-columns:1fr 1.5fr 1fr;align-items:end;gap:16px;font:400 clamp(7px,.98vw,9px)/1.15 "Inter",Arial,sans-serif;letter-spacing:-.015em}
-    .footer-person,.footer-credits{display:flex;flex-direction:column;gap:2px}
-    .social-links{display:flex;justify-content:center;flex-wrap:wrap;gap:0 5px;white-space:nowrap}
-    .social-links a:hover{text-decoration:underline;text-underline-offset:2px}
-    .footer-credits{text-align:right}
-    @media(max-width:520px){
-      .viewport{padding:16px 16px 14px}
-      .identity{font-size:11px}
-      .primary-nav{font-size:8px;gap:3px}
-      .contact-meta{grid-template-columns:18% 47% 35%;font-size:7px}
-      .email-link{font-size:clamp(27px,8.2vw,43px);letter-spacing:-.065em;margin-top:38px}
-      .page-footer{grid-template-columns:1fr 1.25fr 1fr;gap:8px;font-size:7px}
-      .social-links{white-space:normal;justify-content:center;column-gap:4px}
-    }
-    @media(max-height:460px){
-      .viewport{padding-top:12px;padding-bottom:12px}
-      .email-link{margin-top:28px}
-      .contact-meta{font-size:7px}
-    }
+    :root{color-scheme:light;--gutter:clamp(14px,1.15vw,22px)}
+    [data-theme="dark"]{color-scheme:dark}
+    *{box-sizing:border-box}html{scroll-behavior:auto}
+    body{margin:0;font:400 16px/1.5 "Inter",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+    a{color:inherit;text-decoration:none}button{font:inherit;color:inherit}
+    .shell{padding:14px var(--gutter) 0}
+    .top{display:grid;grid-template-columns:clamp(140px,9vw,170px) minmax(0,1fr) clamp(24px,2.15vw,40px);gap:clamp(14px,1.1vw,22px);align-items:start;padding-top:18px;padding-bottom:clamp(70px,12vw,210px)}
+    .brand{display:block;grid-column:1;grid-row:1;text-align:left;padding-top:8px;font:400 clamp(18px,1.4vw,26px)/1.08 "Inter",Arial,sans-serif;letter-spacing:-.04em}
+    .intro h1{font:400 clamp(30px,4vw,76px)/1.1 "Inter",Arial,sans-serif;letter-spacing:-.045em;margin:0;max-width:21em;text-wrap:balance;text-transform:none}
+    .grid-top{display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid var(--line);padding-top:8px;margin-bottom:14px;font:400 11px/1.4 "JetBrains Mono",monospace;text-transform:uppercase}
+    .filters{display:flex;flex-wrap:wrap;gap:6px 18px}.filter{border:0;background:none;padding:0;cursor:pointer;font:inherit;text-transform:uppercase}.filter[aria-pressed="true"]{text-decoration:underline;text-underline-offset:3px}
+    .pager{display:flex;align-items:center;gap:14px}.pager button{border:0;background:none;padding:0 4px;cursor:pointer;font-size:18px;line-height:1}.pager button:disabled{opacity:.25;cursor:default}.pager-count{color:var(--muted)}
+    .projects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(8px,1vw,16px);row-gap:clamp(26px,3vw,46px)}
+    .project[hidden]{display:none}.project-link{display:block}
+    .project-indexline{display:flex;justify-content:space-between;padding-bottom:5px;font:400 10px/1.4 "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase}
+    .project-image img{display:block;width:100%;height:auto}
+    .project-meta{display:flex;justify-content:space-between;gap:10px;padding-top:8px}
+    .project-title{font:400 clamp(16px,1.25vw,21px)/1.1 "Inter",Arial,sans-serif;text-transform:uppercase;letter-spacing:0}
+    .project-type,.project-year{font:400 10px/1.4 "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;margin-top:3px}
+    .collab{background:var(--white);margin:clamp(90px,12vw,190px) calc(var(--gutter)*-1) 0;padding:clamp(36px,5vw,84px) var(--gutter);display:grid;grid-template-columns:minmax(110px,26%) minmax(0,1fr);gap:24px}
+    .label{font:400 11px/1.4 "JetBrains Mono",monospace;text-transform:uppercase}
+    .collab p{font:400 clamp(22px,2.8vw,54px)/1.14 "Inter",Arial,sans-serif;letter-spacing:-.025em;margin:0;max-width:19em}
+    .collab a{display:inline-block;margin-top:clamp(28px,4vw,56px);font:400 clamp(15px,1.1vw,18px)/1.2 "Inter",Arial,sans-serif;border-bottom:1px solid currentColor;padding-bottom:3px}
+    .services{margin-top:clamp(40px,5vw,84px)}
+    .service-row{display:grid;grid-template-columns:1fr 1fr auto;align-items:center;gap:20px;border-top:1px solid var(--line);padding:clamp(18px,2vw,32px) 0}
+    .service-row:last-child{border-bottom:1px solid var(--line)}
+    .service-row h3{font:400 clamp(32px,4.2vw,80px)/1 "Inter",Arial,sans-serif;text-transform:none;margin:0}
+    .service-row p{font:400 clamp(16px,1.4vw,22px)/1.45 "Inter",Arial,sans-serif;color:var(--muted);margin:0;max-width:24em}
+    .service-row span{font-size:clamp(22px,2vw,32px);line-height:1}
+    .service-row:hover h3{opacity:.55}
+    @media(max-width:620px){.grid-top{flex-wrap:wrap}.filters{order:3;width:100%}.pager{white-space:nowrap}.service-row span{grid-row:1;grid-column:2}.service-row h3{grid-column:1}.top{grid-template-columns:auto 1fr auto;row-gap:18px;padding-top:6px}.brand{font-size:clamp(14px,4.3vw,18px);padding-top:2px}.intro{grid-column:1/-1;grid-row:2}.intro h1{font-size:clamp(26px,8vw,40px);line-height:1.08}.projects{grid-template-columns:1fr}.collab{grid-template-columns:1fr}.service-row{grid-template-columns:1fr auto}.service-row p{grid-column:1/-1}}
   </style>
+{{FOOTER_CSS}}
 </head>
 <body>
-  <div class="viewport" id="top">
-    <header class="site-header">
-      <a class="identity" href="/" aria-label="Kasun Ranawake home">Kasun<br>Ranawake</a>
-      <nav class="primary-nav" aria-label="Main navigation">
-        <a href="/work/">Work</a>, <a href="/work/#about">About</a>, <a href="#contact">Contact</a>
-      </nav>
+  <div class="shell" id="top">
+    <header class="top">
+      <a class="brand" href="/" aria-label="Kasun Ranawake home">Kasun<br>Ranawake</a>
+      <div class="intro"><h1>{{INTRO_HEADLINE}}</h1></div>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme" aria-pressed="false"></button>
     </header>
-
-    <main class="contact-main" id="contact">
-      <div class="contact-meta" aria-label="Contact details">
-        <span>04/</span>
-        <span>Want to work<br>together?</span>
-        <span>Send me a<br>message</span>
-      </div>
-      <a class="email-link" href="mailto:{{EMAIL}}" aria-label="Email Kasun">
-        <span>{{EMAIL_DISPLAY}}</span>
-      </a>
+    <main>
+      <section id="projects" aria-label="Selected projects">
+        <div class="grid-top">
+          <span>Selected projects {{PROJECT_COUNT}}</span>
+          <div class="filters" id="filters"><button class="filter" type="button" data-filter="all" aria-pressed="true">All</button>{{CATEGORY_BUTTONS}}</div>
+          <div class="pager" id="pager" hidden>
+            <button type="button" id="previous-page" aria-label="Previous projects" disabled>←</button>
+            <span class="pager-count" id="pager-count">01 / 01</span>
+            <button type="button" id="next-page" aria-label="Next projects">→</button>
+          </div>
+        </div>
+        <div class="projects" id="project-grid">
+          {{PROJECT_CARDS}}
+        </div>
+      </section>
+      <section class="collab" id="collaborations" aria-label="Collaborations">
+        <span class="label">Collaborations</span>
+        <div><p>{{AVAILABILITY}}</p><a href="#contact">Contact me directly</a></div>
+      </section>
+      <section class="services" id="services" aria-label="Services">
+        <a class="service-row" href="mailto:{{EMAIL}}?subject=Brand%20identity"><h3>Brand identity</h3><p>Logo, typography, colour and the rules that hold them together.</p><span aria-hidden="true">↗</span></a>
+        <a class="service-row" href="mailto:{{EMAIL}}?subject=Art%20direction"><h3>Art direction</h3><p>Photography, imagery and layout that give the identity its atmosphere.</p><span aria-hidden="true">↗</span></a>
+        <a class="service-row" href="mailto:{{EMAIL}}?subject=Web%20design"><h3>Web design</h3><p>Clear, considered websites that give the identity a consistent place to live.</p><span aria-hidden="true">↗</span></a>
+      </section>
     </main>
-
-    <footer class="page-footer">
-      <div class="footer-person">
-        <span>Kasun Ranawake</span>
-        <span>Independent designer</span>
-      </div>
-      <nav class="social-links" aria-label="Social links">{{SOCIAL_INLINE}}</nav>
-      <div class="footer-credits">
-        <span>Brand identity &amp; visual design</span>
-        <span>Independent practice</span>
-      </div>
-    </footer>
+    {{FOOTER}}
   </div>
   <script>
     (() => {
-      const page = document.querySelector('.viewport');
-      const keepOnScreen = () => { document.documentElement.style.overflow = 'hidden'; document.body.style.overflow = 'hidden'; };
-      keepOnScreen();
-      window.addEventListener('resize', keepOnScreen, { passive:true });
+      const root = document.documentElement, button = document.querySelector('[data-theme-toggle]'), meta = document.getElementById('theme-color-meta');
+      const update = () => { const dark = root.dataset.theme === 'dark'; button.setAttribute('aria-pressed', String(dark)); meta.setAttribute('content', dark ? '#111110' : '#efeeeb'); };
+      update();
+      button.addEventListener('click', () => {
+        const dark = root.dataset.theme !== 'dark';
+        if (dark) root.dataset.theme = 'dark'; else delete root.dataset.theme;
+        try { localStorage.setItem('kasun-theme', dark ? 'dark' : 'light'); } catch (_) {}
+        update();
+      });
+    })();
+    (() => {
+      const cards = Array.from(document.querySelectorAll('.project'));
+      const filters = Array.from(document.querySelectorAll('.filter'));
+      const pager = document.getElementById('pager'), previous = document.getElementById('previous-page'), next = document.getElementById('next-page'), count = document.getElementById('pager-count');
+      const pageSize = 4;
+      let activeFilter = 'all', page = 0, visible = cards;
+      if (filters.length < 3) document.getElementById('filters').hidden = true;
+      function update() {
+        visible = cards.filter((c) => activeFilter === 'all' || c.dataset.category === activeFilter);
+        const pages = Math.max(1, Math.ceil(visible.length / pageSize));
+        page = Math.min(page, pages - 1);
+        cards.forEach((c) => { c.hidden = true; });
+        visible.slice(page * pageSize, (page + 1) * pageSize).forEach((c) => { c.hidden = false; });
+        pager.hidden = visible.length <= pageSize;
+        previous.disabled = page === 0;
+        next.disabled = page >= pages - 1;
+        count.textContent = String(page + 1).padStart(2, '0') + ' / ' + String(pages).padStart(2, '0');
+      }
+      filters.forEach((btn) => btn.addEventListener('click', () => { activeFilter = btn.dataset.filter; page = 0; filters.forEach((f) => f.setAttribute('aria-pressed', String(f === btn))); update(); }));
+      previous.addEventListener('click', () => { if (page > 0) { page--; update(); } });
+      next.addEventListener('click', () => { if ((page + 1) * pageSize < visible.length) { page++; update(); } });
+      update();
     })();
   </script>
+{{HASH_CLEANER}}
 </body>
 </html>
