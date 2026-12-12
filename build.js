@@ -217,7 +217,7 @@ function assertNoPlaceholders(html, page) {
 const SHARED_CSS = fs.readFileSync(path.join(ROOT, 'shared.css'), 'utf8');
 let SITE = {};
 const NAV = [['Work', '/work/'], ['About', '/about/'], ['Contact', '/contact/']];
-const headerHTML = (current = '') => `<header class="site-header"><a class="header-name" href="/" aria-label="Kasun Ranawake, home">Kasun Ranawake</a><nav class="header-nav" aria-label="Main">${NAV.map(([label, href]) => `<a href="${href}"${href === current ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</nav></header>`;
+const headerHTML = (current = '') => `<header class="site-header"><a class="header-name" href="/" aria-label="Kasun Ranawake, home">@brandsbykasun</a><nav class="header-nav" aria-label="Main">${NAV.map(([label, href]) => `<a href="${href}"${href === current ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</nav></header>`;
 const footerHTML = (cta = true) => `<footer class="site-footer${cta ? '' : ' no-cta'}" id="contact">${cta ? `<h2 class="sf-cta">Building something meant to last?</h2><div class="sf-contact"><a class="sf-email" href="mailto:{{EMAIL}}">{{EMAIL}} ↗</a><p class="sf-note">Send a short note about what you’re building and when you need it.</p></div>` : ''}<div class="sf-bottom"><nav class="sf-nav" aria-label="Footer"><a href="/">Home</a>${NAV.map(([l, h]) => `<a href="${h}">${l}</a>`).join('')}</nav><nav class="sf-social" aria-label="Social profiles">{{SOCIAL_LINKS}}</nav><span class="sf-credit">© ${new Date().getFullYear()} Kasun Ranawake</span></div></footer>`;
 const FILTER_JS = `<script>
     (() => {
