@@ -1559,18 +1559,18 @@ body,
 
 /* Fine-tune process section spacing: more room above, tighter below. */
 .process-section{
-  margin-top:clamp(100px,9vw,132px);
+  margin-top:clamp(140px,11vw,170px);
   margin-bottom:clamp(50px,4.7vw,67px);
 }
 @media (max-width:900px){
   .process-section{
-    margin-top:88px;
+    margin-top:112px;
     margin-bottom:47px;
   }
 }
 @media (max-width:600px){
   .process-section{
-    margin-top:64px;
+    margin-top:80px;
     margin-bottom:35px;
     row-gap:34px;
   }
