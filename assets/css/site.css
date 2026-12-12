@@ -2,7 +2,7 @@
    Grid: four columns. Labels sit in column 1, content in 2 to 4. One type family, two weights. */
 :root{color-scheme:light;--paper:#fafafa;--ink:#141414;--muted:#636360;--line:#dcdcd8;--tile:#eeeeeb;
 --gap:clamp(14px,1.6vw,24px);--edge:clamp(18px,2.4vw,36px);--space:clamp(96px,10vw,144px);
---font:"Inter",Arial,sans-serif;--mono:"JetBrains Mono",monospace;
+--font:"Inter",Arial,sans-serif;--mono:var(--font);
 --small:11px;--text:15px;--mid:clamp(19px,1.6vw,24px);--big:clamp(34px,4vw,56px);
 --cols:repeat(4,minmax(0,1fr))}
 *,::before,::after{box-sizing:border-box}
