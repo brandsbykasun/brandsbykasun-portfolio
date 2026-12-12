@@ -208,5 +208,23 @@ button,.filter,.work-filter,.pager button{
       }));
     })();
   </script>
+  <script>
+    (() => {
+      const steps = Array.from(document.querySelectorAll('.process-step'));
+      if (!steps.length) return;
+      let activeIndex = 0;
+      const showStep = (index) => {
+        steps.forEach((step, i) => {
+          step.classList.toggle('is-active', i === index);
+          step.classList.toggle('is-passed', i < index);
+        });
+      };
+      showStep(activeIndex);
+      window.setInterval(() => {
+        activeIndex = (activeIndex + 1) % steps.length;
+        showStep(activeIndex);
+      }, 1400);
+    })();
+  </script>
 </body>
 </html>
