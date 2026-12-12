@@ -35,7 +35,7 @@ const responsiveSrcset = (value = '') => {
   return entries.join(', ');
 };
 const categoryLabel = (category = '') => ({
-  identity: 'Brand identity', architecture: 'Architecture', hospitality: 'Hospitality', furniture: 'Furniture', other: 'Other'
+  'brand-identity': 'Brand identity', 'art-direction': 'Art Direction', 'web-design': 'Web Design'
 }[category] || 'Visual design');
 const socialLinks = (site) => (site.socials || []).map((item) =>
   `<a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(item.label)}</a>`
@@ -89,7 +89,10 @@ function renderCard(project, index, total) {
   const year = project.year || '';
   const title = escapeHTML(project.title);
   const slug = escapeHTML(project.slug);
-  const category = escapeHTML(project.category || 'other');
+  const categories = ['brand-identity'];
+    if (/art direction/i.test(project.scope || '') || /art direction/i.test(project.discipline || '')) categories.push('art-direction');
+    if (/digital applications|web design|website/i.test(project.scope || '') || /web design|website/i.test(project.discipline || '')) categories.push('web-design');
+    const category = categories.join(' ');
   if (index === 0) {
     const summary = escapeHTML(project.summary || project.overview || '');
     const alt = escapeHTML(project.coverAlt || project.title || 'Project cover');
@@ -327,9 +330,9 @@ function main() {
       <div class="home-project-info"><span>${title}</span><span>${discipline}</span></div>
     </article>`;
   }).join('\n');
-  const homeCategories = [...new Set(projects.slice(0, 4).map((project) => project.category || 'other'))];
+  const homeCategories = ['brand-identity', 'art-direction', 'web-design'];
   const homeFilters = ['<button class="work-filter" type="button" data-home-filter="all" aria-pressed="true">All</button>',
-    ...homeCategories.map((category) => `<button class="work-filter" type="button" data-home-filter="${escapeHTML(category)}" aria-pressed="false">${escapeHTML(categoryLabel(category))}</button>`)].join('\n');
+    ...homeCategories.map((category) => `<button class="work-filter" type="button" data-home-filter="${category}" aria-pressed="false">${categoryLabel(category)}</button>`)].join('\\n');
   let home = homeTemplate
     .replaceAll('{{EMAIL}}', escapeHTML(site.email || ''))
     .replace('{{SOCIAL_INLINE}}', socialInlineLinks(site))
