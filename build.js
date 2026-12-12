@@ -222,59 +222,16 @@ body{background:var(--paper);color:var(--ink)}
 .top-inner .brand{display:block;text-align:left;font:400 16px/1.25 "Inter",Arial,sans-serif;letter-spacing:0}
 .top-nav{display:flex;gap:0;font:400 16px/1.25 "Inter",Arial,sans-serif;text-transform:uppercase}
 
-.header-left-nav{
-  grid-area:left;
-  display:flex;
-  align-items:flex-start;
-  justify-content:flex-start;
-  flex-wrap:wrap;
-  gap:0!important;
-  font:400 16px/1.25 "Inter",Arial,sans-serif!important;
-  letter-spacing:0!important;
-  text-transform:uppercase!important;
-}
-.header-left-nav a+a::before{content:" , ";white-space:pre}
-.header-name{
-  grid-area:name;
-  justify-self:center;
-  display:block;
-  white-space:nowrap;
-  margin:0;
-  padding:0;
-  font:400 16px/1.25 "Inter",Arial,sans-serif!important;
-  letter-spacing:0!important;
-  text-align:center;
-  text-transform:uppercase!important;
-}
-.header-right{
-  grid-area:right;
-  display:flex;
-  align-items:center;
-  justify-content:flex-end;
-  gap:0;
-  font:400 16px/1.25 "Inter",Arial,sans-serif!important;
-  letter-spacing:0!important;
-  text-transform:uppercase!important;
-}
-.header-contact{white-space:nowrap}
-.header-left-nav a,.header-contact{transition:opacity .15s ease}
-.header-left-nav a:hover,.header-contact:hover{opacity:.55}
-
-@media(max-width:700px){
-  .site-header{
-    grid-template-columns:minmax(0,1fr) auto!important;
-    grid-template-areas:"name name" "left right";
-    row-gap:14px!important;
-  }
-  .header-name{justify-self:center;grid-column:1/-1}
-  .header-left-nav,.header-right{font-size:clamp(12px,3.4vw,16px)!important}
-  .header-right{gap:0}
-
-@media(max-width:380px){
-  .header-left-nav,.header-right{font-size:12px!important}
-  .header-right{gap:0}
-}
-
+/* Shared header: name left, all navigation links grouped right. */
+.site-header{display:flex!important;flex-direction:row!important;justify-content:space-between!important;align-items:flex-start!important;gap:clamp(12px,2vw,24px)!important;width:100%}
+.header-name{order:0!important;display:block;margin:0 auto 0 0!important;padding:0;justify-self:start!important;text-align:left!important;white-space:nowrap;font:500 17px/1.25 "Inter",Arial,sans-serif!important;letter-spacing:0!important;text-transform:uppercase!important}
+.header-nav{order:1!important;display:flex!important;align-items:flex-start!important;justify-content:flex-end!important;flex-wrap:wrap;gap:0!important;margin-left:auto!important;text-align:right;font:500 17px/1.25 "Inter",Arial,sans-serif!important;letter-spacing:0!important;text-transform:uppercase!important}
+.header-nav a+a::before{content:" , ";white-space:pre}
+.header-nav a{white-space:nowrap;transition:opacity .15s ease}
+.header-nav a:hover{opacity:.55}
+@media(max-width:700px){.site-header{flex-wrap:wrap!important;row-gap:12px!important}.header-name{flex:0 0 auto!important;margin-right:auto!important}.header-nav{max-width:100%;margin-left:auto!important}}
+@media(max-width:420px){.site-header{align-items:flex-start!important}.header-name,.header-nav{font-size:15px!important}}
+ 
 /* Shared three-column footer used across every page. */
 .global-footer{
   display:grid;
@@ -283,7 +240,7 @@ body{background:var(--paper);color:var(--ink)}
   gap:16px;
   width:100%;
   margin-top:clamp(54px,8vw,112px);
-  font:400 16px/1.25 "Inter",Arial,sans-serif;
+  font:500 17px/1.25 "Inter",Arial,sans-serif;
   letter-spacing:0;
   text-transform:uppercase;
 }
@@ -355,21 +312,14 @@ body{background:var(--paper);color:var(--ink)}
 }
 
 
-/* Site-wide label system: Inter throughout. */
-.case-small-label,
-.pager-count,
-.case-discipline,
-.case-year,
-.row-label,
-.project-details-heading,
-.detail-label,
-.caption,
-.nav-label,
-.contact-meta{
-  font:400 16px/1.25 "Inter",Arial,sans-serif!important;
-  text-transform:uppercase!important;
-  letter-spacing:0!important;
+/* Site-wide labels: slightly larger with medium weight. */
+.case-small-label,.pager-count,.case-discipline,.case-year,.row-label,
+.project-details-heading,.detail-label,.caption,.nav-label,.contact-meta,
+.experience-date,.experience-role,.case-feature-index,.service-number{
+  font:500 17px/1.25 "Inter",Arial,sans-serif!important;
+  text-transform:uppercase!important;letter-spacing:0!important;
 }
+
 
 `;
 const FOOTER_HTML = `<footer class="global-footer" aria-label="Site footer">
@@ -378,16 +328,14 @@ const FOOTER_HTML = `<footer class="global-footer" aria-label="Site footer">
       <div class="footer-credits"><span>Brand identity &amp; visual design</span><span>Independent practice</span></div>
     </footer>`;
 const HEADER_HTML = `<header class="site-header">
-      <nav class="header-left-nav" aria-label="Main navigation">
+      <a class="header-name" href="/" aria-label="Kasun Ranawake home">KASUN RANAWAKE</a>
+      <nav class="header-nav" aria-label="Main navigation">
         <a href="/">STUDIO</a>
         <a href="/work/">CASES</a>
         <a href="/services/">SERVICES</a>
+        <a href="/about/">ABOUT</a>
+        <a href="/contact/">CONTACT</a>
       </nav>
-      <a class="header-name" href="/" aria-label="Kasun Ranawake home">KASUN RANAWAKE</a>
-      <div class="header-right">
-        <a class="header-about" href="/about/">ABOUT</a>
-        <a class="header-contact" href="/contact/">CONTACT</a>
-      </div>
     </header>`;
 const HASH_JS = `<script>
     // Keeps URLs clean: scrolls to in-page sections without leaving #hashes in the address bar.

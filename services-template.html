@@ -260,22 +260,33 @@
       .service-grid{margin-top:26px;row-gap:12px}
       .service-item summary{padding:10px 0}
     }
+/* Header and label system: name left, navigation right, Inter medium. */
+.site-header{display:flex!important;flex-direction:row!important;justify-content:space-between!important;align-items:flex-start!important;gap:clamp(12px,2vw,24px)!important;width:100%}
+.header-name{order:0;display:block;margin:0 auto 0 0!important;text-align:left!important;white-space:nowrap;font:500 17px/1.25 "Inter",Arial,sans-serif!important;letter-spacing:0!important;text-transform:uppercase!important}
+.header-nav{order:1;display:flex!important;align-items:flex-start!important;justify-content:flex-end!important;flex-wrap:wrap;gap:0!important;margin-left:auto!important;text-align:right;font:500 17px/1.25 "Inter",Arial,sans-serif!important;letter-spacing:0!important;text-transform:uppercase!important}
+.header-nav a+a::before{content:" , ";white-space:pre}.header-nav a{white-space:nowrap;transition:opacity .15s ease}.header-nav a:hover{opacity:.55}
+@media(max-width:700px){.site-header{flex-wrap:wrap!important;row-gap:12px!important}.header-name{flex:0 0 auto!important;margin-right:auto!important}.header-nav{max-width:100%;margin-left:auto!important}}
+@media(max-width:420px){.header-name,.header-nav{font-size:15px!important}}
+.brand,.site-nav,.eyebrow,.row-label,.social-links,.copyright,.footer-note,
+.page-footer,.global-footer,.service-number,.experience-role,.experience-date,
+.case-small-label,.pager-count,.case-discipline,.case-year,.project-details-heading,
+.detail-label,.caption,.nav-label,.contact-meta{
+  font-family:"Inter",Arial,sans-serif!important;font-size:17px!important;
+  font-weight:500!important;line-height:1.25!important;letter-spacing:0!important;
+}
 </style>
 </head>
 <body>
   <div class="page">
     <header class="site-header">
-      <nav class="header-left-nav" aria-label="Main navigation">
+      <a class="header-name" href="/" aria-label="Kasun Ranawake home">KASUN RANAWAKE</a>
+      <nav class="header-nav" aria-label="Main navigation">
         <a href="/">STUDIO</a>
         <a href="/work/">CASES</a>
         <a href="/services/" aria-current="page">SERVICES</a>
+        <a href="/about/">ABOUT</a>
+        <a href="/contact/">CONTACT</a>
       </nav>
-      <a class="header-name" href="/" aria-label="Kasun Ranawake home">KASUN RANAWAKE</a>
-      <div class="header-right">
-        <a class="header-about" href="/about/">ABOUT</a>
-        <a class="header-contact" href="/contact/">CONTACT</a>
-
-      </div>
     </header>
 
     <main>
