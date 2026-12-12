@@ -190,11 +190,11 @@ body{background:var(--paper);color:var(--ink)}
 [hidden]{display:none!important}
 .gallery-item{margin:0}
 .meta-value{font-size:12px}
-.project-heading h1{font-weight:700!important;letter-spacing:-.035em!important}
-.sf-cta{text-transform:none;font-weight:700;letter-spacing:-.04em}
+.project-heading h1{font-weight:500!important;letter-spacing:-.035em!important}
+.sf-cta{text-transform:none;font-weight:500;letter-spacing:-.035em}
 .site-footer{background:#0b0b0a;color:#fff;margin:clamp(90px,12vw,180px) calc(var(--gutter)*-1) 0;padding:clamp(40px,6vw,100px) var(--gutter) clamp(20px,2vw,32px)}
 .site-footer a{color:inherit;text-decoration:none}
-.sf-cta{font:700 clamp(40px,7vw,132px)/.98 "Inter",Arial,sans-serif;margin:0;max-width:12em}
+.sf-cta{font:500 clamp(40px,7vw,132px)/.98 "Inter",Arial,sans-serif;margin:0;max-width:12em}
 .sf-contact{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px 48px;margin-top:clamp(36px,5vw,80px)}
 .sf-email{font:400 clamp(22px,2.6vw,44px)/1.1 "Inter",Arial,sans-serif;letter-spacing:-.02em;border-bottom:1px solid rgba(255,255,255,.5);padding-bottom:6px}
 .sf-note{font:400 clamp(15px,1.1vw,18px)/1.5 "Inter",Arial,sans-serif;color:rgba(255,255,255,.65);max-width:26em;margin:0}
@@ -212,7 +212,7 @@ const FOOTER_HTML = `<footer class="site-footer" id="contact">
         <p class="sf-note">Send a short note about what you’re building and when you need it.</p>
       </div>
       <div class="sf-bottom">
-        <nav class="sf-nav" aria-label="Footer navigation"><a href="/">Home</a><a href="/#projects">Work</a><a href="mailto:{{EMAIL}}">Contact</a></nav>
+        <nav class="sf-nav" aria-label="Footer navigation"><a href="/">Home</a><a href="/#projects">Work</a></nav>
         <nav class="sf-social" aria-label="Social profiles">{{SOCIAL_LINKS}}</nav>
         <span class="sf-credit">© 2026 Kasun · Independent designer</span>
       </div>
@@ -221,14 +221,14 @@ const HEADER_HTML = `<div class="top-inner"><a class="brand" href="/" aria-label
 const HASH_JS = `<script>
     // Keeps URLs clean: scrolls to in-page sections without leaving #hashes in the address bar.
     (() => {
-      const go = (id) => { const t = document.getElementById(id); if (!t) return; t.scrollIntoView({ block: 'start' }); };
+      const go = (id, smooth) => { const t = document.getElementById(id); if (!t) return; t.scrollIntoView({ block: 'start', behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' }); };
       document.addEventListener('click', (e) => {
         const a = e.target.closest && e.target.closest('a[href*="#"]');
         if (!a) return;
         const u = new URL(a.href, location.href);
         if (u.origin !== location.origin || u.pathname !== location.pathname || !u.hash) return;
         e.preventDefault();
-        go(decodeURIComponent(u.hash.slice(1)));
+        go(decodeURIComponent(u.hash.slice(1)), true);
       });
       if (location.hash) {
         const id = decodeURIComponent(location.hash.slice(1));
