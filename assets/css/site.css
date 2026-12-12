@@ -1805,3 +1805,8 @@ body,
   }
 }
 
+/* Remove the divider above the next-project link on project pages. */
+.project-navigation{
+  border-top:0;
+}
+
