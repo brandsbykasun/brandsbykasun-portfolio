@@ -269,8 +269,12 @@
       const meta = document.getElementById('theme-color-meta');
       const update = () => {
         const dark = root.dataset.theme === 'dark';
-        if (button) button.setAttribute('aria-pressed', String(dark));
-        if (meta) meta.setAttribute('content', dark ? '#171815' : '#f0f0f0');
+        if (button) {
+          button.setAttribute('aria-pressed', String(dark));
+          button.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+          button.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+        }
+        if (meta) meta.setAttribute('content', dark ? '#171815' : '#e1dfde');
       };
       update();
       if (button) button.addEventListener('click', () => {

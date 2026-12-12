@@ -201,30 +201,100 @@ body{background:var(--paper);color:var(--ink)}
 .meta-value{font:400 16px/1.25 "JetBrains Mono",monospace!important}
 .project-heading h1{font-weight:400!important;letter-spacing:-.035em!important}
 
-/* Shared site header: exact same wordmark, navigation scale and page insets. */
-.shell{padding:clamp(14px,3.3vw,30px) var(--gutter) clamp(14px,3.2vw,24px)!important}
-.work-header,.top-inner{
+
+/* Shared top navigation and theme switch used across all pages. */
+.site-header{
   display:grid!important;
-  grid-template-columns:minmax(0,1fr) auto auto!important;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
+  grid-template-areas:"left name right";
   align-items:start!important;
-  gap:clamp(8px,1.1vw,16px)!important;
+  gap:clamp(12px,2vw,28px)!important;
+  width:100%;
+  min-height:20px;
 }
-.work-header{padding-top:0!important}
-.top-inner{margin-bottom:clamp(28px,3vw,48px)!important}
-.work-header .brand,.top-inner .brand{
-  display:block!important;grid-column:1!important;grid-row:1!important;
-  padding:0!important;margin:0!important;
-  font:400 16px/1.25 "JetBrains Mono",monospace!important;
-  letter-spacing:0!important;text-transform:uppercase!important;white-space:nowrap!important;
-}
-.work-nav,.top-nav{
-  display:flex!important;grid-column:2!important;grid-row:1!important;
-  align-items:flex-start!important;justify-content:flex-end!important;
+.header-left-nav{
+  grid-area:left;
+  display:flex;
+  align-items:flex-start;
+  justify-content:flex-start;
+  flex-wrap:wrap;
   gap:0!important;
   font:400 16px/1.25 "JetBrains Mono",monospace!important;
-  letter-spacing:0!important;text-transform:uppercase!important;
+  letter-spacing:0!important;
+  text-transform:uppercase!important;
 }
-.work-header .theme-toggle,.top-inner .theme-toggle{grid-column:3!important;grid-row:1!important;justify-self:end!important}
+.header-left-nav a+a::before{content:" , ";white-space:pre}
+.header-name{
+  grid-area:name;
+  justify-self:center;
+  display:block;
+  white-space:nowrap;
+  margin:0;
+  padding:0;
+  font:400 16px/1.25 "JetBrains Mono",monospace!important;
+  letter-spacing:0!important;
+  text-align:center;
+  text-transform:uppercase!important;
+}
+.header-right{
+  grid-area:right;
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:clamp(14px,1.6vw,24px);
+  font:400 16px/1.25 "JetBrains Mono",monospace!important;
+  letter-spacing:0!important;
+  text-transform:uppercase!important;
+}
+.header-contact{white-space:nowrap}
+.header-left-nav a,.header-contact{transition:opacity .15s ease}
+.header-left-nav a:hover,.header-contact:hover{opacity:.55}
+.theme-toggle{
+  appearance:none!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  width:34px!important;
+  height:18px!important;
+  padding:2px!important;
+  border:1px solid currentColor!important;
+  border-radius:999px!important;
+  background:transparent!important;
+  color:var(--ink)!important;
+  box-shadow:none!important;
+  cursor:pointer;
+  flex:none;
+  opacity:1!important;
+  transition:border-color .18s ease,opacity .18s ease!important;
+}
+.theme-toggle-knob{
+  display:block;
+  width:12px;
+  height:12px;
+  border-radius:50%;
+  background:currentColor;
+  transform:translateX(0);
+  transition:transform .18s ease;
+}
+.theme-toggle[aria-pressed="true"]{justify-content:flex-start!important}
+.theme-toggle[aria-pressed="true"] .theme-toggle-knob{transform:translateX(14px)}
+.theme-toggle:hover{opacity:.62!important}
+.theme-toggle:focus-visible{outline:1px solid currentColor;outline-offset:4px}
+@media(max-width:700px){
+  .site-header{
+    grid-template-columns:minmax(0,1fr) auto!important;
+    grid-template-areas:"name name" "left right";
+    row-gap:14px!important;
+  }
+  .header-name{justify-self:center;grid-column:1/-1}
+  .header-left-nav,.header-right{font-size:clamp(12px,3.4vw,16px)!important}
+  .header-right{gap:clamp(10px,2.5vw,16px)}
+  .theme-toggle{width:32px!important;height:18px!important}
+}
+@media(max-width:380px){
+  .header-left-nav,.header-right{font-size:12px!important}
+  .header-right{gap:9px}
+}
 
 /* Shared three-column footer used across every page. */
 .global-footer{
@@ -302,7 +372,18 @@ const FOOTER_HTML = `<footer class="global-footer" aria-label="Site footer">
       <nav class="footer-social" aria-label="Social links">{{SOCIAL_LINKS}}</nav>
       <div class="footer-credits"><span>Brand identity &amp; visual design</span><span>Independent practice</span></div>
     </footer>`;
-const HEADER_HTML = `<div class="top-inner"><a class="brand" href="/" aria-label="Kasun Ranawake home">Kasun Ranawake</a><nav class="top-nav" aria-label="Main"><a href="/work/">CASES</a><a href="/work/#about">About</a><a href="/services/">Services</a><a href="/contact/">Contact</a></nav><button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme" aria-pressed="false"></button></div>`;
+const HEADER_HTML = `<header class="site-header">
+      <nav class="header-left-nav" aria-label="Main navigation">
+        <a href="/work/">CASES</a>
+        <a href="/services/">SERVICES</a>
+        <a href="/work/#about">ABOUT</a>
+      </nav>
+      <a class="header-name" href="/" aria-label="Kasun Ranawake home">KASUN RANAWAKE</a>
+      <div class="header-right">
+        <a class="header-contact" href="/contact/">CONTACT</a>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode"><span class="theme-toggle-knob" aria-hidden="true"></span></button>
+      </div>
+    </header>`;
 const HASH_JS = `<script>
     // Keeps URLs clean: scrolls to in-page sections without leaving #hashes in the address bar.
     (() => {
