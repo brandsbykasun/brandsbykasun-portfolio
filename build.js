@@ -332,7 +332,7 @@ function main() {
   }).join('\n');
   const homeCategories = ['brand-identity', 'art-direction', 'web-design'];
   const homeFilters = ['<button class="work-filter" type="button" data-home-filter="all" aria-pressed="true">All</button>',
-    ...homeCategories.map((category) => `<button class="work-filter" type="button" data-home-filter="${category}" aria-pressed="false">${categoryLabel(category)}</button>`)].join('\\n');
+    ...homeCategories.map((category) => `<button class="work-filter" type="button" data-home-filter="${category}" aria-pressed="false">${categoryLabel(category)}</button>`)].join('\n');
   let home = homeTemplate
     .replaceAll('{{EMAIL}}', escapeHTML(site.email || ''))
     .replace('{{SOCIAL_INLINE}}', socialInlineLinks(site))
