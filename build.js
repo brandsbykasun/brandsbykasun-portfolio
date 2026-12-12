@@ -85,19 +85,15 @@ function imageSize(value) {
 
 function renderCard(project, index, total) {
   const cover = publicPath(project.cover);
-  const srcset = responsiveSrcset(project.cover);
-  const imageSrcset = srcset ? ` srcset=\"${escapeHTML(srcset)}\"` : '';
-  const number = String(index + 1).padStart(2, '0');
-  const count = String(total).padStart(2, '0');
-  const year = project.year ? `<div class="project-year">${escapeHTML(project.year)}</div>` : '';
   const discipline = project.discipline || categoryLabel(project.category);
+  const year = project.year || '';
   return `
-    <article class="project" data-category="${escapeHTML(project.category || 'other')}">
-      <a class="project-link" href="/projects/${escapeHTML(project.slug)}/" aria-label="View ${escapeHTML(project.title)} project">
-        <div class="project-indexline"><span>${number} / ${count}</span><span>Selected work</span></div>
-        <div class="project-image"><img src="${escapeHTML(cover)}"${imageSrcset} sizes="(max-width: 390px) 100vw, 50vw" alt="${escapeHTML(project.coverAlt || project.title)}" width="${imageSize(project.cover).w}" height="${imageSize(project.cover).h}" ${index === 0 ? 'fetchpriority="high" loading="eager"' : 'loading="lazy"'} decoding="async"></div>
-        <div class="project-meta"><div><div class="project-title">${escapeHTML(project.title)}</div><div class="project-type">${escapeHTML(categoryLabel(project.category))}</div></div>${year}</div>
+    <article class="project case-row" data-category="${escapeHTML(project.category || 'other')}">
+      <a class="case-title-link" href="/projects/${escapeHTML(project.slug)}/" data-preview-src="${escapeHTML(cover)}" aria-label="View ${escapeHTML(project.title)} project">
+        <span class="case-title">${escapeHTML(project.title)}</span>
       </a>
+      <span class="case-discipline">${escapeHTML(discipline)}</span>
+      <span class="case-year">${escapeHTML(year)}</span>
     </article>`;
 }
 
