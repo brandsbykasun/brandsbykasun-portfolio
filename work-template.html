@@ -50,15 +50,18 @@
     main{padding-bottom:0}
     .cases-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,.82fr);gap:clamp(28px,5vw,76px);align-items:start;padding-top:clamp(64px,8vw,112px)}
     .cases-title h1{font:400 clamp(66px,12vw,158px)/.82 "Inter",Arial,sans-serif;letter-spacing:-.075em;text-transform:uppercase;margin:0}
-    .case-count{display:block;margin-top:clamp(18px,2vw,28px);font:400 16px/1.25 "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase}
     .case-categories{padding-top:clamp(6px,1vw,16px)}
     .case-small-label{display:block;margin-bottom:clamp(14px,1.8vw,24px);font:400 12px/1.3 "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase}
     .filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px clamp(20px,3vw,42px)}
     .filter{appearance:none;border:0;background:none;padding:0;justify-self:start;text-align:left;cursor:pointer;font:400 clamp(16px,1.35vw,20px)/1.25 "Inter",Arial,sans-serif;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-transform:uppercase}
     .filter[aria-pressed="false"]{text-decoration:none}
     .filter:hover{opacity:.55}
-    .pager{display:none!important}
-    .case-intro{display:grid;grid-template-columns:minmax(100px,17%) minmax(0,1fr);gap:24px;align-items:start;margin:clamp(72px,9vw,132px) 0 clamp(44px,5.5vw,76px)}
+    .pager{display:flex;align-items:center;justify-content:flex-end;gap:clamp(10px,1.2vw,18px);white-space:nowrap}
+    .pager button{appearance:none;border:0;background:none;padding:0;cursor:pointer;font:400 clamp(22px,2vw,30px)/1 "Inter",Arial,sans-serif;color:var(--ink)}
+    .pager button:disabled{opacity:.24;cursor:default}
+    .pager-count{font:400 12px/1.2 "JetBrains Mono",monospace;color:var(--muted);font-variant-numeric:tabular-nums}
+    .case-pager{grid-column:3;justify-self:end;align-self:end;margin-bottom:6px}
+    .case-intro{display:grid;grid-template-columns:minmax(100px,17%) minmax(0,1fr) auto;gap:24px;align-items:start;margin:clamp(72px,9vw,132px) 0 clamp(44px,5.5vw,76px)}
     .case-intro .case-small-label{margin:8px 0 0}
     .case-intro p{font:400 clamp(28px,4.1vw,56px)/1.08 "Inter",Arial,sans-serif;letter-spacing:-.045em;margin:0;max-width:18em}
     .projects{display:flex;flex-direction:column;border-top:1px solid var(--line)}
@@ -77,13 +80,13 @@
       .shell{padding:16px 16px 0}
       .cases-hero{grid-template-columns:1fr;gap:34px;padding-top:clamp(58px,13vw,88px)}
       .cases-title h1{font-size:clamp(62px,14vw,100px)}
-      .case-count{margin-top:12px}
       .case-categories{padding-top:0}
       .case-small-label{margin-bottom:12px}
       .filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px}
       .filter{font-size:16px}
       .case-intro{grid-template-columns:1fr;gap:12px;margin:clamp(54px,12vw,82px) 0 clamp(32px,8vw,54px)}
       .case-intro .case-small-label{margin:0}
+      .case-pager{grid-column:1;justify-self:end;align-self:center;margin:4px 0 0}
       .case-intro p{font-size:clamp(26px,7vw,38px);max-width:19em}
       .case-row{grid-template-columns:minmax(0,1fr) auto;gap:7px 12px;padding:18px 0;min-height:0}
       .case-title-link{grid-column:1/-1;font-size:clamp(23px,6vw,31px)}
@@ -108,7 +111,6 @@
       <section class="cases-hero" aria-labelledby="cases-title">
         <div class="cases-title">
           <h1 id="cases-title">CASES</h1>
-          <span class="case-count">{{PROJECT_COUNT}} / SELECTED PROJECTS</span>
         </div>
         <div class="case-categories">
           <span class="case-small-label">DISCIPLINES</span>
@@ -116,17 +118,17 @@
             <button class="filter" type="button" data-filter="all" aria-pressed="true">All cases</button>
             {{CATEGORY_BUTTONS}}
           </div>
-          <div class="pager" id="pager" hidden>
-            <button type="button" id="previous-page" aria-label="Previous projects" disabled>←</button>
-            <span class="pager-count" id="pager-count">01 / 01</span>
-            <button type="button" id="next-page" aria-label="Next projects">→</button>
-          </div>
         </div>
       </section>
 
       <section class="case-intro" id="about" aria-label="Selected work introduction">
         <span class="case-small-label">SELECTED WORK</span>
         <p>Brand identity and visual design for hospitality, furniture and architecture brands.</p>
+        <nav class="pager case-pager" id="pager" aria-label="Cases pages">
+          <button type="button" id="previous-page" aria-label="Previous page" disabled>←</button>
+          <span class="pager-count" id="pager-count" aria-live="polite">01 / 01</span>
+          <button type="button" id="next-page" aria-label="Next page" disabled>→</button>
+        </nav>
       </section>
 
       <section class="case-list" id="projects" aria-label="Selected cases">
@@ -156,7 +158,7 @@
       const cards = Array.from(document.querySelectorAll('.project'));
       const filters = Array.from(document.querySelectorAll('.filter'));
       const pager = document.getElementById('pager'), previous = document.getElementById('previous-page'), next = document.getElementById('next-page'), count = document.getElementById('pager-count');
-      const pageSize = Math.max(cards.length, 1);
+      const pageSize = 4;
       let activeFilter = 'all', page = 0, visible = cards;
       if (filters.length < 3) document.getElementById('filters').hidden = true;
       function update() {
@@ -165,7 +167,7 @@
         page = Math.min(page, pages - 1);
         cards.forEach((c) => { c.hidden = true; });
         visible.slice(page * pageSize, (page + 1) * pageSize).forEach((c) => { c.hidden = false; });
-        pager.hidden = visible.length <= pageSize;
+        pager.hidden = false;
         previous.disabled = page === 0;
         next.disabled = page >= pages - 1;
         count.textContent = String(page + 1).padStart(2, '0') + ' / ' + String(pages).padStart(2, '0');

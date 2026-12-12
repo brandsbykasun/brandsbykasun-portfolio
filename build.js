@@ -202,7 +202,7 @@ body{background:var(--paper);color:var(--ink)}
 .project-heading h1{font-weight:400!important;letter-spacing:-.035em!important}
 
 /* Shared site header: exact same wordmark, navigation scale and page insets. */
-.shell{padding:clamp(14px,3.3vw,30px) var(--gutter) 0!important}
+.shell{padding:clamp(14px,3.3vw,30px) var(--gutter) clamp(14px,3.2vw,24px)!important}
 .work-header,.top-inner{
   display:grid!important;
   grid-template-columns:minmax(0,1fr) auto auto!important;
@@ -361,7 +361,6 @@ function main() {
   write('index.html', home);
 
   let work = workTemplate
-    .replaceAll('{{PROJECT_COUNT}}', String(projects.length).padStart(2, '0'))
     .replace('{{PROJECT_CARDS}}', cards)
     .replace('{{CATEGORY_BUTTONS}}', categoryButtons(projects))
     .replace('{{ABOUT_STATEMENT}}', escapeHTML(site.statement || ''))
