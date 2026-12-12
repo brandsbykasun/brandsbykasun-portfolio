@@ -98,16 +98,18 @@ function renderCard(project, index, total) {
 }
 
 function renderMetadata(project) {
-  const fields = [
-    ['Client', project.client],
-    ['Year', project.year],
-    ['Discipline', project.discipline],
-    ['Scope', project.scope]
-  ].filter(([, value]) => value && String(value).trim());
-  return fields.map(([label, value]) => `
-    <div class="meta-item"><div class="meta-label">${escapeHTML(label)}</div><div class="meta-value">${escapeHTML(value)}</div></div>`).join('');
+  const category = project.discipline || project.category || '';
+  const services = String(project.scope || '').split(/\s*[·•]\s*/).map((item) => item.trim()).filter(Boolean);
+  const rows = [];
+  if (category) rows.push('<div class="detail-row"><span class="detail-label">Category</span><span class="detail-value">' + escapeHTML(category) + '</span></div>');
+  if (services.length) {
+    const serviceItems = services.map((item) => '<span>' + escapeHTML(item) + '</span>').join('');
+    rows.push('<div class="detail-row"><span class="detail-label">Services</span><span class="detail-value detail-services">' + serviceItems + '</span></div>');
+  }
+  if (project.year) rows.push('<div class="detail-row"><span class="detail-label">Year</span><span class="detail-value">' + escapeHTML(project.year) + '</span></div>');
+  if (project.client && String(project.client).trim()) rows.push('<div class="detail-row"><span class="detail-label">Client</span><span class="detail-value">' + escapeHTML(project.client) + '</span></div>');
+  return rows.join('\n');
 }
-
 function gallerySource(item) {
   // New Pages CMS entries use dedicated image/video fields. Keep `src`
   // as a fallback so every existing project entry remains compatible.
