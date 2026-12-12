@@ -25,9 +25,9 @@
     a{color:inherit;text-decoration:none}
     .home-shell{padding:clamp(18px,2.8vw,30px) var(--gutter) 0}
     .home-header{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
-    .home-name,.home-nav{font:400 12px/1.25 "IBM Plex Mono",monospace;text-transform:uppercase}
-    .home-nav{display:flex;gap:clamp(18px,2vw,30px)}
-    .home-nav a{padding:8px 0;border-bottom:1px solid transparent}.home-nav a:hover{border-color:currentColor}
+    .home-name,.home-nav{font:500 15px/1.3 "Inter",Arial,sans-serif;text-transform:uppercase}
+    .home-nav{display:flex;justify-content:flex-end;gap:clamp(20px,2.4vw,36px)}
+    .home-nav a{padding:10px 0;border-bottom:1px solid transparent}.home-nav a:hover{border-color:currentColor}
     .home-nav a:hover,.home-name:hover{opacity:.55}
     .hero{padding:clamp(56px,7vw,92px) 0 clamp(64px,8vw,104px)}
     .hero h1{max-width:1320px;margin:0;font:400 clamp(64px,9.4vw,144px)/.94 "Inter",Arial,sans-serif;letter-spacing:-.078em}
@@ -35,9 +35,9 @@
     .hero .muted{color:#858585}
     .work-section{background:transparent;padding:0}
     .work-top{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:0 0 20px}
-    .section-label,.work-filter{font:400 12px/1.25 "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:0}
+    .section-label,.work-filter{font:500 14px/1.35 "Inter",Arial,sans-serif;text-transform:uppercase;letter-spacing:0}
     .work-filters{display:flex;gap:8px;flex-wrap:wrap}
-    .work-filter{appearance:none;border:0;border-bottom:1px solid transparent;background:transparent!important;padding:10px 12px;cursor:pointer;font:400 12px/1.25 "IBM Plex Mono",monospace;text-transform:uppercase}
+    .work-filter{appearance:none;border:0;border-bottom:1px solid transparent;background:transparent!important;padding:12px 16px;cursor:pointer;font:500 14px/1.35 "Inter",Arial,sans-serif;text-transform:uppercase}
     .work-filter[aria-pressed="true"]{background:transparent!important;color:var(--ink);border-bottom-color:currentColor}
     .home-projects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;row-gap:34px}
     .home-project[hidden]{display:none}
@@ -45,7 +45,7 @@
     .home-project-image{display:block;aspect-ratio:1.42;background:transparent;overflow:hidden}
     .home-project-image img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .45s ease}
     .home-project-image:hover img{transform:scale(1.025)}
-    .home-project-info{display:flex;justify-content:space-between;gap:12px;padding:14px 0 0;font:400 12px/1.25 "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:0}
+    .home-project-info{display:flex;justify-content:space-between;gap:12px;padding:14px 0 0;font:500 13px/1.35 "Inter",Arial,sans-serif;text-transform:uppercase;letter-spacing:0}
     .home-project-info span:last-child{color:#777;text-align:right}
     .work-bottom{display:flex;justify-content:flex-end;padding:22px 0 0}
     .text-link{font:500 14px/1.2 "Inter",Arial,sans-serif;text-transform:uppercase;border-bottom:1px solid currentColor;padding-bottom:6px}
@@ -64,10 +64,10 @@
     .footer-main{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,.6fr));gap:28px;padding-bottom:clamp(70px,10vw,130px)}
     .footer-cta{font:400 clamp(24px,3vw,38px)/1.12 "Inter",Arial,sans-serif;letter-spacing:-.05em;max-width:420px}
     .footer-cta a{display:inline-block;margin-top:24px;font:500 14px/1.2 "Inter",Arial,sans-serif;text-transform:uppercase;border-bottom:1px solid #777;padding-bottom:5px}
-    .footer-column-label{font:400 12px/1.25 "IBM Plex Mono",monospace;color:#777;text-transform:uppercase;margin-bottom:14px}
+    .footer-column-label{font:500 13px/1.35 "Inter",Arial,sans-serif;color:#777;text-transform:uppercase;margin-bottom:14px}
     .footer-column a{display:block;font:400 15px/1.9 "Inter",Arial,sans-serif}
     .footer-column a:hover{text-decoration:underline;text-underline-offset:3px}
-    .footer-bottom{display:flex;justify-content:space-between;gap:20px;border-top:1px solid var(--line);padding-top:16px;font:400 12px/1.25 "IBM Plex Mono",monospace;color:#777;text-transform:uppercase}
+    .footer-bottom{display:flex;justify-content:space-between;gap:20px;border-top:1px solid var(--line);padding-top:16px;font:400 13px/1.35 "Inter",Arial,sans-serif;color:#777;text-transform:uppercase}
     @media(max-width:700px){
       .hero{padding:54px 0 68px}
       .home-projects{column-gap:10px;row-gap:24px}
@@ -84,7 +84,7 @@
       .footer-cta{grid-column:1/-1}
     }
     @media(max-width:420px){
-      .home-name,.home-nav{font-size:14px}
+      .home-name,.home-nav{font-size:15px}
       .hero h1{font-size:clamp(43px,11vw,60px)}
       .work-top{align-items:flex-start;flex-direction:column}
       .work-filters{gap:4px}
@@ -161,7 +161,7 @@ button,.filter,.work-filter,.pager button{
 
     <footer class="home-footer">
       <div class="footer-main">
-        <div class="footer-cta">Have a project in mind? Let's make something meaningful.<br><a href="mailto:{{EMAIL}}">Start a conversation ↗</a></div>
+        <div class="footer-cta">Have a project in mind? Let's make something meaningful.<br></div>
         <div class="footer-column"><div class="footer-column-label">Navigation</div><a href="/">Home</a><a href="/work/">Work</a><a href="/about/">About</a><a href="/contact/">Contact</a></div>
         <div class="footer-column"><div class="footer-column-label">Explore</div><a href="/services/">Services</a><a href="/work/">Selected work</a></div>
         <div class="footer-column"><div class="footer-column-label">Social</div>{{SOCIAL_INLINE}}</div>
