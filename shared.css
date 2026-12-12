@@ -86,3 +86,12 @@ button{font:inherit}
 }
 @media(max-width:420px){.header-name{font-size:19px}.header-nav a{font-size:12px}.grid{grid-template-columns:1fr}.row-head{align-items:flex-start}.sf-nav,.sf-social{gap:8px 14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card-img img{transition:none}}
+
+/* Consistent small-label system across all inner pages. */
+.label,.link-arrow,.filters button,.card-meta,.case-small-label,.pager-count,
+.case-discipline,.case-year,.row-label,.project-details-heading,.detail-label,
+.caption,.nav-label,.contact-meta,.eyebrow,.sf-label {
+  font:500 13px/1.3 "Inter",Arial,sans-serif;
+  color:var(--muted);
+  letter-spacing:0;
+}
