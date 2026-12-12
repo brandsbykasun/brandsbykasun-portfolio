@@ -1,6 +1,6 @@
 {
-  "introHeadline": "Brand identity, art direction, illustration, motion and web design.",
-  "statement": "My work is shaped by collaboration, curiosity and care. I approach each project with a focus on purpose and personality.",
+  "introHeadline": "Brand identity and art direction for hospitality, furniture and architecture brands.",
+  "statement": "Good brands aren’t louder. They’re clearer. I design identities for places people spend time in, where the feeling matters as much as the logo.",
   "email": "brandsbykasun@gmail.com",
   "socials": [
     {
@@ -22,7 +22,7 @@
   ],
   "phone": "+94 777 23 13 79",
   "heroEyebrow": "Selected work",
-  "heroTitle": "My work includes visual identity systems, campaign art direction, illustration, motion and web design.",
+  "heroTitle": "I create brand identities and art direction for hotels, restaurants, cafes, furniture brands and architecture studios.",
   "contactHeading": "Contact",
   "services": [
     {
@@ -46,13 +46,13 @@
       ]
     },
     {
-      "title": "Motion and digital",
-      "description": "Motion for identities and digital content, alongside website design.",
+      "title": "Web design",
+      "description": "Clear, considered websites that give the identity a consistent place to live.",
       "items": [
-        "Logo animation",
-        "Social motion and reels",
-        "Web design",
-        "Digital layouts"
+        "Portfolio and studio websites",
+        "Layout and typography",
+        "Build and launch",
+        "Content you can edit yourself"
       ]
     }
   ],
@@ -88,7 +88,7 @@
   ],
   "aboutSections": [],
   "aboutClosing": "",
-  "aboutIntro": "I’m an independent designer with 12+ years of experience across advertising and design. My work includes brand identity, art direction, illustration, motion and web design.",
+  "aboutIntro": "I’m an independent designer with 12+ years of experience across advertising and design. My work is brand identity and art direction for hospitality, furniture and architecture brands, with web design to carry the identity forward.",
   "facts": [
     {
       "value": "12+",
@@ -99,5 +99,5 @@
       "label": "Art direction at Ogilvy"
     }
   ],
-  "metaDescription": "Selected work by Kasun Ranawake across brand identity, art direction, illustration, motion and web design."
+  "metaDescription": "Kasun is an independent brand identity designer and art director for hospitality, furniture and architecture brands, with 12+ years of experience."
 }
