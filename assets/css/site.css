@@ -458,8 +458,8 @@ body,
   content:"";
   position:absolute;
   z-index:-1;
-  inset:-12px -12px;
-  border-radius:10px;
+  inset:-16px -18px;
+  border-radius:12px;
   background:#EEEEEE;
   opacity:0;
   pointer-events:none;
@@ -527,5 +527,15 @@ body,
 /* Keep the personal wordmark in its requested lowercase form. */
 .site-header .wordmark{
   text-transform:none;
+}
+
+/* Increase the gap between the hero headline and the selected work grid. */
+#work.section{
+  margin-top:clamp(108px,12vw,168px);
+}
+@media (max-width:600px){
+  #work.section{
+    margin-top:120px;
+  }
 }
 
