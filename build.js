@@ -38,12 +38,12 @@ const categoryLabel = (category = '') => ({
   identity: 'Brand identity', architecture: 'Architecture', hospitality: 'Hospitality', furniture: 'Furniture', other: 'Other'
 }[category] || 'Visual design');
 const socialLinks = (site) => (site.socials || []).map((item) =>
-  `<a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(item.label)} ↗</a>`
-).join('');
+  `<a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(item.label)}</a>`
+).join(', ');
 
 const socialContactLinks = (site) => (site.socials || []).map((item) =>
   `<a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(item.label)}</a>`
-).join('');
+).join(', ');
 const socialInlineLinks = (site) => (site.socials || []).map((item) =>
   `<a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(item.label)}</a>`
 ).join(', ');
@@ -198,32 +198,12 @@ const FOOTER_CSS = `
 body{background:var(--paper);color:var(--ink)}
 .top-inner{display:grid;grid-template-columns:1fr auto auto;gap:clamp(18px,2vw,32px);align-items:start;margin-bottom:clamp(28px,3vw,48px)}
 .top-inner .brand{display:block;text-align:left;font:400 16px/1.25 "JetBrains Mono",monospace;letter-spacing:0}
-.top-nav{display:flex;gap:clamp(16px,2vw,32px);font:400 16px/1.25 "JetBrains Mono",monospace;text-transform:none}
+.top-nav{display:flex;gap:clamp(8px,1.1vw,16px);font:400 16px/1.25 "JetBrains Mono",monospace;text-transform:uppercase}
 .theme-toggle{width:clamp(24px,2.15vw,40px);height:clamp(24px,2.15vw,40px);background:var(--ink);border:0;padding:0;cursor:pointer;flex:none}
 [hidden]{display:none!important}
 .gallery-item{margin:0}
 .meta-value{font:400 16px/1.25 "JetBrains Mono",monospace!important}
 .project-heading h1{font-weight:400!important;letter-spacing:-.035em!important}
-.sf-cta{text-transform:none;font-weight:400!important;letter-spacing:-.035em}
-.site-footer{background:#0b0b0a;color:#fff;margin:clamp(90px,12vw,180px) calc(var(--gutter)*-1) 0;padding:clamp(40px,6vw,100px) var(--gutter) clamp(20px,2vw,32px)}
-.site-footer a{color:inherit;text-decoration:none}
-.sf-cta{font:400 clamp(40px,7vw,132px)/.98 "Inter",Arial,sans-serif!important;font-weight:400!important;margin:0;max-width:12em}
-.sf-contact{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px 48px;margin-top:clamp(36px,5vw,80px)}
-.sf-email{font:400 clamp(22px,2.6vw,44px)/1.1 "Inter",Arial,sans-serif;letter-spacing:-.02em;border-bottom:1px solid rgba(255,255,255,.5);padding-bottom:6px}
-.sf-note{font:400 clamp(15px,1.1vw,18px)/1.5 "Inter",Arial,sans-serif;color:rgba(255,255,255,.65);max-width:26em;margin:0}
-.sf-email:hover,.sf-nav a:hover,.sf-social a:hover{opacity:.6}
-.sf-bottom{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;border-top:1px solid rgba(255,255,255,.25);margin-top:clamp(60px,9vw,150px);padding-top:16px;font:400 16px/1.25 "JetBrains Mono",monospace}
-.sf-nav,.sf-social{display:flex;flex-wrap:wrap;gap:4px 18px}
-.sf-social{justify-content:center}
-.sf-credit{text-align:right;color:rgba(255,255,255,.6)}
-@media(max-width:700px){.sf-bottom{grid-template-columns:1fr;gap:12px}.sf-social{justify-content:flex-start}.sf-credit{text-align:left}}
-@media(max-width:700px){.top-inner .brand{font-size:18px}.theme-toggle{width:24px;height:24px}.top-nav{gap:14px;font-size:13px}}
-.top-nav,.sf-nav,.sf-social,.sf-credit{font-family:"JetBrains Mono",monospace;font-size:16px!important;line-height:1.25!important;letter-spacing:0!important}
-
-.top-inner .brand,.top-nav,.sf-nav,.sf-social,.sf-credit{
-  text-transform:uppercase!important;
-}
-
 
 /* Shared site header: exact same wordmark, navigation scale and page insets. */
 .shell{padding:clamp(14px,3.3vw,30px) var(--gutter) 0!important}
@@ -236,68 +216,78 @@ body{background:var(--paper);color:var(--ink)}
 .work-header{padding-top:0!important}
 .top-inner{margin-bottom:clamp(28px,3vw,48px)!important}
 .work-header .brand,.top-inner .brand{
-  display:block!important;
-  grid-column:1!important;
-  grid-row:1!important;
-  padding:0!important;
-  margin:0!important;
+  display:block!important;grid-column:1!important;grid-row:1!important;
+  padding:0!important;margin:0!important;
   font:400 16px/1.25 "JetBrains Mono",monospace!important;
-  letter-spacing:0!important;
-  text-transform:uppercase!important;
-  white-space:nowrap!important;
+  letter-spacing:0!important;text-transform:uppercase!important;white-space:nowrap!important;
 }
 .work-nav,.top-nav{
-  display:flex!important;
-  grid-column:2!important;
-  grid-row:1!important;
-  align-items:flex-start!important;
-  justify-content:flex-end!important;
+  display:flex!important;grid-column:2!important;grid-row:1!important;
+  align-items:flex-start!important;justify-content:flex-end!important;
   gap:clamp(8px,1.1vw,16px)!important;
   font:400 16px/1.25 "JetBrains Mono",monospace!important;
-  letter-spacing:0!important;
-  text-transform:uppercase!important;
+  letter-spacing:0!important;text-transform:uppercase!important;
 }
-.work-header .theme-toggle,.top-inner .theme-toggle{
-  grid-column:3!important;
-  grid-row:1!important;
-  justify-self:end!important;
+.work-header .theme-toggle,.top-inner .theme-toggle{grid-column:3!important;grid-row:1!important;justify-self:end!important}
+
+/* Shared three-column footer used across every page. */
+.global-footer{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);
+  align-items:end;
+  gap:16px;
+  width:100%;
+  margin-top:clamp(54px,8vw,112px);
+  font:400 16px/1.25 "JetBrains Mono",monospace;
+  letter-spacing:0;
+  text-transform:uppercase;
 }
-@media(max-width:620px){
-  .shell{padding-top:16px!important}
-  .work-header,.top-inner{
-    grid-template-columns:minmax(0,1fr) auto!important;
-    row-gap:12px!important;
+.global-footer .footer-person,.global-footer .footer-credits{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+.global-footer .footer-social{
+  display:flex;
+  justify-content:center;
+  align-items:flex-end;
+  flex-wrap:wrap;
+  gap:0 5px;
+  text-align:center;
+}
+.global-footer .footer-social a:hover{text-decoration:underline;text-underline-offset:2px}
+.global-footer .footer-credits{text-align:right}
+@media(max-width:700px){
+  .global-footer{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:12px;
   }
-  .work-header .brand,.top-inner .brand{
-    grid-column:1!important;
-    grid-row:1!important;
+  .global-footer .footer-person{grid-column:1;grid-row:1}
+  .global-footer .footer-credits{grid-column:2;grid-row:1}
+  .global-footer .footer-social{
+    grid-column:1/-1;
+    grid-row:2;
+    justify-content:flex-start;
+    text-align:left;
   }
-  .work-nav,.top-nav{
-    grid-column:1/-1!important;
-    grid-row:2!important;
-    justify-content:flex-end!important;
-    gap:clamp(8px,1.1vw,16px)!important;
-    font-size:16px!important;
-  }
-  .work-header .theme-toggle,.top-inner .theme-toggle{
-    grid-column:2!important;
-    grid-row:1!important;
-  }
-  .work-header{padding-bottom:54px!important}
 }
 
+@media(max-width:620px){
+  .shell{padding-top:16px!important}
+  .work-header,.top-inner{grid-template-columns:minmax(0,1fr) auto!important;row-gap:12px!important}
+  .work-header .brand,.top-inner .brand{grid-column:1!important;grid-row:1!important}
+  .work-nav,.top-nav{
+    grid-column:1/-1!important;grid-row:2!important;justify-content:flex-end!important;
+    gap:clamp(8px,1.1vw,16px)!important;font-size:16px!important;
+  }
+  .work-header .theme-toggle,.top-inner .theme-toggle{grid-column:2!important;grid-row:1!important}
+  .work-header{padding-bottom:54px!important}
+}
 `;
-const FOOTER_HTML = `<footer class="site-footer" id="contact">
-      <h2 class="sf-cta">Building something meant to last?</h2>
-      <div class="sf-contact">
-        <a class="sf-email" href="mailto:{{EMAIL}}">{{EMAIL}} ↗</a>
-        <p class="sf-note">Send a short note about what you’re building and when you need it.</p>
-      </div>
-      <div class="sf-bottom">
-        <nav class="sf-nav" aria-label="Footer navigation"><a href="/">Home</a><a href="/work/">Work</a><a href="/services/">Services</a></nav>
-        <nav class="sf-social" aria-label="Social profiles">{{SOCIAL_LINKS}}</nav>
-        <span class="sf-credit">© 2026 Kasun · Independent designer</span>
-      </div>
+const FOOTER_HTML = `<footer class="global-footer" aria-label="Site footer">
+      <div class="footer-person"><span>Kasun Ranawake</span><span>Independent designer</span></div>
+      <nav class="footer-social" aria-label="Social links">{{SOCIAL_LINKS}}</nav>
+      <div class="footer-credits"><span>Brand identity &amp; visual design</span><span>Independent practice</span></div>
     </footer>`;
 const HEADER_HTML = `<div class="top-inner"><a class="brand" href="/" aria-label="Kasun Ranawake home">Kasun Ranawake</a><nav class="top-nav" aria-label="Main"><a href="/work/">Work</a><a href="/work/#about">About</a><a href="/services/">Services</a><a href="/contact/">Contact</a></nav><button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme" aria-pressed="false"></button></div>`;
 const HASH_JS = `<script>
@@ -378,7 +368,8 @@ function main() {
   write('contact/index.html', contact);
 
   let services = servicesTemplate
-    .replaceAll('{{EMAIL}}', escapeHTML(site.email || ''));
+    .replaceAll('{{EMAIL}}', escapeHTML(site.email || ''))
+    .replace('{{SOCIAL_FOOTER_LINKS}}', socialContactLinks(site));
   assertNoPlaceholders(services, 'services/index.html');
   write('services/index.html', services);
 

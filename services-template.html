@@ -72,6 +72,51 @@
       .page-footer{padding-top:7px}
     }
     @media(prefers-reduced-motion:reduce){.service-icon{transition:none}}
+  
+/* Shared three-column footer used across every page. */
+.global-footer{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);
+  align-items:end;
+  gap:16px;
+  width:100%;
+  margin-top:clamp(54px,8vw,112px);
+  font:400 16px/1.25 "JetBrains Mono",monospace;
+  letter-spacing:0;
+  text-transform:uppercase;
+}
+.global-footer .footer-person,.global-footer .footer-credits{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+.global-footer .footer-social{
+  display:flex;
+  justify-content:center;
+  align-items:flex-end;
+  flex-wrap:wrap;
+  gap:0 5px;
+  text-align:center;
+}
+.global-footer .footer-social a:hover{text-decoration:underline;text-underline-offset:2px}
+.global-footer .footer-credits{text-align:right}
+@media(max-width:700px){
+  .global-footer{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:12px;
+  }
+  .global-footer .footer-person{grid-column:1;grid-row:1}
+  .global-footer .footer-credits{grid-column:2;grid-row:1}
+  .global-footer .footer-social{
+    grid-column:1/-1;
+    grid-row:2;
+    justify-content:flex-start;
+    text-align:left;
+  }
+}
+
+    .global-footer{margin-top:auto;padding-top:clamp(18px,2.5vh,28px)}
+    @media(max-width:700px){.global-footer{padding-top:clamp(14px,3vh,22px)}}
   </style>
 </head>
 <body>
@@ -115,9 +160,10 @@
       </section>
     </main>
 
-    <footer class="page-footer">
-      <span>Independent design practice</span>
-      <span>© 2026 Kasun Ranawake</span>
+    <footer class="global-footer" aria-label="Site footer">
+      <div class="footer-person"><span>Kasun Ranawake</span><span>Independent designer</span></div>
+      <nav class="footer-social" aria-label="Social links">{{SOCIAL_FOOTER_LINKS}}</nav>
+      <div class="footer-credits"><span>Brand identity &amp; visual design</span><span>Independent practice</span></div>
     </footer>
   </div>
   <script>
