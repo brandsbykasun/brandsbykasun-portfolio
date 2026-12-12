@@ -34,24 +34,24 @@
     .about-heading h1{font:400 clamp(58px,8.8vw,124px)/.84 "Inter",Arial,sans-serif;letter-spacing:-.075em;text-transform:uppercase;margin:0}
     .experience-list{border-top:1px solid var(--line);margin-top:clamp(58px,4.9vw,88px)}
     .experience-item{border-bottom:1px solid var(--line)}
-    .experience-item summary{list-style:none;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr) auto;align-items:center;gap:14px;padding:clamp(17px,2.1vh,24px) 0;cursor:pointer}
+    .experience-item summary{list-style:none;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr) minmax(90px,auto);align-items:center;gap:14px;padding:clamp(17px,2.1vh,24px) 0;cursor:pointer}
     .experience-item summary::-webkit-details-marker{display:none}
     .experience-item summary::marker{content:""}
     .experience-primary{display:grid;gap:5px}
     .experience-employer{font:400 clamp(19px,1.75vw,24px)/1.15 "Inter",Arial,sans-serif;letter-spacing:-.03em}
-    .experience-role{font:400 16px/1.25 "JetBrains Mono",monospace;text-transform:uppercase;color:var(--muted)}
+    .experience-role{font:400 16px/1.25 "JetBrains Mono",monospace;text-transform:uppercase;color:var(--muted);text-align:left!important;justify-self:start;width:100%}
     .experience-date{font:400 14px/1.25 "JetBrains Mono",monospace;text-transform:uppercase;white-space:nowrap;color:var(--muted)}
-    .experience-icon{font:400 23px/1 "Inter",Arial,sans-serif;transition:transform .18s ease;grid-column:3;grid-row:1}
+    .experience-icon{font:400 23px/1 "Inter",Arial,sans-serif;transition:transform .18s ease;grid-column:3;grid-row:1;justify-self:end}
     .experience-item[open] .experience-icon{transform:rotate(45deg)}
     .experience-item summary:focus-visible{outline:1px solid currentColor;outline-offset:4px}
     .experience-copy{padding:0 40px 22px 0;color:var(--muted);font:400 16px/1.5 "Inter",Arial,sans-serif}
     .experience-copy ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}
     .experience-copy li{position:relative;padding-left:16px}
     .experience-copy li::before{content:"–";position:absolute;left:0;color:var(--ink)}
-    .experience-static{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr) auto;align-items:center;gap:14px;padding:clamp(17px,2.1vh,24px) 0;border-bottom:1px solid var(--line)}
+    .experience-static{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr) minmax(90px,auto);align-items:center;gap:14px;padding:clamp(17px,2.1vh,24px) 0;border-bottom:1px solid var(--line)}
     .experience-static .experience-employer{font:400 clamp(17px,1.45vw,21px)/1.2 "Inter",Arial,sans-serif}
     .experience-static .experience-role{font-size:15px;grid-column:2;grid-row:1;align-self:center}
-    .experience-static .experience-date{grid-column:3;grid-row:1}
+    .experience-static .experience-date{grid-column:3;grid-row:1;justify-self:end}
     .global-footer{margin-top:clamp(76px,10vw,132px)}
     @media(max-width:760px){
       .about-layout{grid-template-columns:1fr;gap:clamp(30px,6vw,48px);padding-top:clamp(46px,9vw,72px)}
