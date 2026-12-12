@@ -57,7 +57,7 @@ button{font:inherit;color:inherit}
 .about-body{display:grid;grid-template-columns:var(--cols);gap:var(--gap);align-items:start}
 .about-statement{grid-column:1/3;max-width:30em;font-size:var(--mid);line-height:1.35}
 .about-body .facts{grid-column:3/-1}
-.facts{grid-template-columns:repeat(3,minmax(0,1fr))}
+.facts{grid-template-columns:repeat(2,minmax(0,1fr))}
 .fact{display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--line);padding-top:10px}
 .fact-value{font-size:var(--mid);line-height:1.2}
 .not-found a{display:inline-block;margin-top:24px;text-decoration:underline;text-underline-offset:6px}
@@ -85,8 +85,6 @@ button{font:inherit;color:inherit}
 .experience{grid-column:2/-1;gap:0}
 .experience-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);align-items:baseline}
 .experience-row span:last-child{grid-column:2/-1}
-.about-closing{border-top:1px solid var(--ink);padding-top:40px}
-.about-closing p{max-width:18em;font-size:var(--big);line-height:1.08;letter-spacing:-.035em}
 
 /* Project pages */
 .project-lead{row-gap:28px;padding:48px 0 0}
