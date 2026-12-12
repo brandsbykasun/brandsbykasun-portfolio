@@ -31,44 +31,30 @@
     });
   }
 
-  /* Run the five-step process animation once when it enters view. */
+  /* Keep the five-step process animation looping continuously. */
   const process = document.querySelector('[data-process-stepper]');
   if (process) {
     const steps = [...process.querySelectorAll('.process-step')];
-    const status = process.querySelector('[data-process-status]');
     const progress = process.querySelector('.process-steps');
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const activateStep = (activeIndex) => {
-      steps.forEach((step, index) => {
-        const state = index < activeIndex ? 'complete' : index === activeIndex ? 'active' : 'upcoming';
-        step.dataset.state = state;
-        if (index === activeIndex) step.setAttribute('aria-current', 'step');
-        else step.removeAttribute('aria-current');
-      });
-      progress.style.setProperty('--process-progress', String(activeIndex / (steps.length - 1)));
-      const current = steps[activeIndex].querySelector('h3').textContent;
-      if (status) status.textContent = String(activeIndex + 1).padStart(2, '0') + ' / ' + String(steps.length).padStart(2, '0') + ' — ' + current;
-      const label = process.querySelector('.process-status-label');
-      if (label) label.textContent = activeIndex === steps.length - 1 ? 'COMPLETE' : 'IN PROGRESS';
-    };
-    if (reduceMotion || !('IntersectionObserver' in window)) {
-      activateStep(0);
-    } else {
-      let started = false;
-      const observer = new IntersectionObserver((entries) => {
-        if (started || !entries.some((entry) => entry.isIntersecting)) return;
-        started = true;
-        observer.disconnect();
-        let activeIndex = 0;
-        activateStep(activeIndex);
-        const advance = () => {
-          activeIndex += 1;
+    if (steps.length && progress) {
+      const activateStep = (activeIndex) => {
+        steps.forEach((step, index) => {
+          const state = index < activeIndex ? 'complete' : index === activeIndex ? 'active' : 'upcoming';
+          step.dataset.state = state;
+          if (index === activeIndex) step.setAttribute('aria-current', 'step');
+          else step.removeAttribute('aria-current');
+        });
+        progress.style.setProperty('--process-progress', String(activeIndex / Math.max(1, steps.length - 1)));
+      };
+      let activeIndex = 0;
+      activateStep(activeIndex);
+      if (!reduceMotion && steps.length > 1) {
+        window.setInterval(() => {
+          activeIndex = (activeIndex + 1) % steps.length;
           activateStep(activeIndex);
-          if (activeIndex >= steps.length - 1) window.clearInterval(timer);
-        };
-        const timer = window.setInterval(advance, 1900);
-      }, { threshold: 0.35 });
-      observer.observe(process);
+        }, 1900);
+      }
     }
   }
 
