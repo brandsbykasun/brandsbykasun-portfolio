@@ -1,33 +1,63 @@
-# Kasun — Personal portfolio
+# Kasun Ranawake — Portfolio
 
-Static portfolio site with content managed through Pages CMS.
+A static portfolio website built with Node.js and managed through Pages CMS. Cloudflare Pages builds the site from the repository's `main` branch.
 
-## Content editing
+## How the site is built
 
-- `data/projects.json` contains project cards and case-study galleries.
-- `data/site.json` contains homepage, about, contact and social information.
-- `.pages.yml` configures Pages CMS project fields, site information and media uploads. New uploads go into `assets/uploads/` and are saved in content as `/assets/uploads/...`.
-- New CMS media uploads are stored in `assets/uploads/` and served from `/assets/uploads/`.
+- `build.js` reads the content in `data/`, fills the HTML templates and writes the finished site to `dist/`.
+- `index.html`, `about-template.html`, `project-template.html` and `layout.html` are source templates. They are not standalone published pages.
+- `assets/css/site.css` and `assets/js/site.js` are shared by every generated page.
+- The header and footer are generated centrally in `build.js`, so shared navigation and contact details stay consistent across the site.
+- `data/site.json` stores site-wide copy, services, experience, contact details and social links.
+- `data/projects.json` stores project cards, case-study content and media references.
+- `.pages.yml` defines the Pages CMS editing interface. New CMS uploads are stored under `assets/uploads/`.
 
-The site reads the JSON files during the build. Pages CMS commits edits to the connected GitHub branch; Cloudflare Pages builds and deploys those commits.
+## Repository structure
 
-## Structure
+```
+.
+├── assets/
+│   ├── css/site.css
+│   ├── js/site.js
+│   ├── responsive/
+│   └── project media and uploads
+├── data/
+│   ├── projects.json
+│   └── site.json
+├── about-template.html
+├── index.html
+├── layout.html
+├── project-template.html
+├── build.js
+├── package.json
+└── .pages.yml
+```
 
-- `index.html`, `project-template.html` and `layout.html` (404) are templates filled by `build.js`.
-- `assets/css/site.css` and `assets/js/site.js` are the only stylesheet and script, used by every page.
-- Header and footer are generated once in `build.js`, so every page always matches.
-- Homepage text, experience, services, contact details and social links are all editable in Pages CMS (Site information).
-- `assets/fonts/` is not published (trial font files).
+Keep the templates, `data/` and `assets/` at the repository root. The build and Pages CMS configuration rely on these paths, so do not move them into a nested source folder without updating both systems.
 
-## Important
+## Local build
 
-Keep `index.html`, `data/` and `assets/` at the repository root. Do not put them inside an extra enclosing folder.
+Requires Node.js 20 or newer. There are no third-party runtime dependencies.
 
-## Adding project media in Pages CMS
+```bash
+npm run build
+```
 
-- Choose a project cover through the Cover image field.
-- Add gallery rows and choose Image or Video as the media type.
-- For images, use Gallery image. For videos, use Video file. A poster image is optional.
-- New uploads are stored in `assets/uploads/`.
-- Existing projects continue to use their current `src` paths; the build supports both the old and new gallery fields.
-- Fill in SEO page title and SEO meta description when a project needs custom search-result text. If left blank, the site uses its existing project title and summary fallbacks.
+The generated website is written to `dist/`. Cloudflare Pages publishes that output directory.
+
+## Editing content
+
+Use Pages CMS for normal content changes:
+
+- Site information: homepage copy, About statement, services, experience, contact email and social links.
+- Projects: project titles, summaries, covers, gallery images, videos and SEO fields.
+- Media uploads: stored in `assets/uploads/` and referenced from the JSON content.
+
+Do not delete project media based only on its filename. The JSON content and responsive image generator can reference several size variants of the same image.
+
+## Maintenance notes
+
+- Trial font files are intentionally not part of the published site and are not needed by the current Inter-based design.
+- `assets/responsive/` contains generated image sizes used by responsive `srcset` output.
+- `dist/`, `node_modules/`, local environment files and operating-system metadata are excluded from Git.
+- Shared visual changes should be made in the common stylesheet or shared header/footer generator, rather than duplicated page by page.
