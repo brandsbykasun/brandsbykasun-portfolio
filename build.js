@@ -311,7 +311,7 @@ function main() {
     .replace('{{MAIN}}', () => main), site);
   const out = (file, html) => { assertNoPlaceholders(html, file); write(file, html); };
   const homeTemplate = read('index.html');
-  const homeProjectMarkup = (project, index) => {
+  const homeProjectMarkup = (project) => {
     const dimensions = imageSize(project.cover);
     const srcset = responsiveSrcset(project.cover);
     const cover = publicPath(project.cover);
@@ -319,17 +319,17 @@ function main() {
     const discipline = esc(project.discipline || categoryLabel(project.category));
     const year = esc(project.year || '');
     const alt = esc(project.coverAlt || project.title);
-    const number = String(index + 1).padStart(2, '0');
-    return `<article class="project-card">
+    const category = esc(project.category || 'identity');
+    return `<article class="project-card" data-category="${category}">
       <a class="project-media" href="/projects/${esc(project.slug)}/" aria-label="View ${title}">
-        <img src="${esc(cover)}"${srcset ? ` srcset="${esc(srcset)}"` : ''} sizes="(max-width: 520px) 50vw, (max-width: 760px) 50vw, 33vw" width="${dimensions.w}" height="${dimensions.h}" alt="${alt}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
+        <img src="${esc(cover)}"${srcset ? ` srcset="${esc(srcset)}"` : ''} sizes="(max-width: 520px) 50vw, (max-width: 760px) 50vw, 33vw" width="${dimensions.w}" height="${dimensions.h}" alt="${alt}" loading="lazy" decoding="async">
       </a>
       <div class="project-card-copy">
         <div class="project-card-top">
-          <span class="project-index">${number} / ${String(projects.length).padStart(2, '0')}</span>
           <a class="project-title" href="/projects/${esc(project.slug)}/">${title}</a>
+          <span class="project-year">${year}</span>
         </div>
-        <div class="project-meta"><span class="project-discipline">${discipline}</span><span class="project-year">${year}</span></div>
+        <div class="project-meta"><span class="project-discipline">${discipline}</span></div>
       </div>
     </article>`;
   };
@@ -340,6 +340,7 @@ function main() {
     .replaceAll('{{HOMEPAGE_IMAGE}}', absoluteURL(projects[0].cover))
     .replace('{{PERSON_SCHEMA}}', JSON.stringify(personLD).replace(/</g, '\\u003c'))
     .replace('{{INTRO_HEADLINE}}', esc(site.introHeadline || site.introCopy || 'Independent design across brand identity and visual storytelling.'))
+    .replace('{{PROJECT_COUNT}}', String(projects.length).padStart(2, '0'))
     .replace('{{PROJECT_GRID}}', projects.map(homeProjectMarkup).join('\n'))
     .replace('{{ABOUT_STATEMENT}}', esc(site.statement || 'Thoughtful identities, built with clarity and character.'))
     .replace('{{JOURNEY_LIST}}', journeyMarkup)
