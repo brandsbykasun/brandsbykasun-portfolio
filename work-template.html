@@ -29,6 +29,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
     :root{color-scheme:light;--paper:#e1dfde;--ink:#171815;--muted:#77796f;--line:rgba(23,24,21,.35);--gutter:clamp(16px,3.3vw,48px)}
 
@@ -212,7 +213,27 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
       .case-feature-meta{grid-column:1/-1;margin-top:8px}
       .case-feature-image img{max-height:62vh;object-position:center}
     }
-</style>
+
+/* Site-wide metadata labels: one mono face and size. */
+.case-small-label,.pager-count,.case-discipline,.case-year,.row-label,
+.project-details-heading,.detail-label,.caption,.nav-label,.contact-meta,
+.experience-date,.experience-role,.case-feature-index,.case-feature-meta,
+.service-number,.page-footer,.global-footer,.eyebrow,.section-label,
+.home-project-info,.footer-column-label,.footer-bottom{
+  font:400 12px/1.25 "IBM Plex Mono",monospace!important;
+  text-transform:uppercase!important;letter-spacing:0!important;
+}
+button,.filter,.work-filter,.pager button{
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.filter[aria-pressed="true"],.work-filter[aria-pressed="true"]{
+  background:transparent!important;
+  text-decoration:underline;
+  text-underline-offset:4px;
+}
+
+  </style>
 {{FOOTER_CSS}}
 </head>
 <body>
