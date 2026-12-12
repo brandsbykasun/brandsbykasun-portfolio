@@ -403,7 +403,7 @@ const HEADER_HTML = `<header class="site-header">
       </nav>
       <a class="header-name" href="/" aria-label="Kasun Ranawake home">KASUN RANAWAKE</a>
       <div class="header-right">
-        <a class="header-about" href="/work/#about">ABOUT</a>
+        <a class="header-about" href="/about/">ABOUT</a>
         <a class="header-contact" href="/contact/">CONTACT</a>
         <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">SWITCH</button>
       </div>
@@ -437,6 +437,7 @@ function main() {
   const projectTemplate = shared(read('project-template.html'));
   const contactTemplate = read('contact-template.html');
   const servicesTemplate = read('services-template.html');
+  const aboutTemplate = shared(read('about-template.html'));
   if (!Array.isArray(projects) || projects.length === 0) throw new Error('data/projects.json must contain at least one project.');
   const slugs = new Set();
   projects.forEach((project) => {
@@ -490,6 +491,12 @@ function main() {
   assertNoPlaceholders(services, 'services/index.html');
   write('services/index.html', services);
 
+  let about = aboutTemplate
+    .replace('{{SOCIAL_LINKS}}', socialLinks(site))
+    .replace('<a class="header-about" href="/about/">ABOUT</a>', '<a class="header-about" href="/about/" aria-current="page">ABOUT</a>');
+  assertNoPlaceholders(about, 'about/index.html');
+  write('about/index.html', about);
+
 
   // Standalone 404 page. The Approach page has been removed from the site,
   // so the build must not depend on approach.html for its error page.
@@ -535,12 +542,13 @@ function main() {
     `${BASE_URL}/work/`,
     `${BASE_URL}/contact/`,
     `${BASE_URL}/services/`,
+    `${BASE_URL}/about/`,
     ...projects.map((project) => `${BASE_URL}/projects/${project.slug}/`)
   ];
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `  <url><loc>${url}</loc></url>`).join('\n')}\n</urlset>\n`;
   write('sitemap.xml', sitemap);
   write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${BASE_URL}/sitemap.xml\n`);
-  console.log(`Built homepage, work page, contact page, services page and ${projects.length} project pages into dist/`);
+  console.log(`Built homepage, Cases page, contact page, services page, About page and ${projects.length} project pages into dist/`);
 }
 
 main();
