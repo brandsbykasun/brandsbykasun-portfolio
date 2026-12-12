@@ -1076,3 +1076,9 @@ body,
   }
 }
 
+/* Remove project index markers from the work thumbnails. */
+.project-media::before{
+  content:none;
+  display:none;
+}
+
