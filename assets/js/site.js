@@ -50,9 +50,16 @@
       let activeIndex = 0;
       activateStep(activeIndex);
       if (!reduceMotion && steps.length > 1) {
-        window.setInterval(() => {
-          activeIndex = (activeIndex + 1) % steps.length;
+        const stepTimer = window.setInterval(() => {
+          if (activeIndex >= steps.length - 1) {
+            window.clearInterval(stepTimer);
+            return;
+          }
+          activeIndex += 1;
           activateStep(activeIndex);
+          if (activeIndex === steps.length - 1) {
+            window.clearInterval(stepTimer);
+          }
         }, 2700);
       }
     }
