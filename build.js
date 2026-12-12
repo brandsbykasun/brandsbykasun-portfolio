@@ -389,6 +389,11 @@ function main() {
     main{min-height:calc(100vh - 48px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;max-width:900px;margin:0 auto}
     h1{margin:0;font-size:clamp(48px,10vw,120px);line-height:.92;letter-spacing:-.06em;text-transform:uppercase}
     a{margin-top:28px;color:inherit;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:4px;font-size:14px}
+    .global-footer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);align-items:end;gap:16px;margin-top:clamp(54px,8vw,112px);font:400 16px/1.25 "JetBrains Mono",monospace;text-transform:uppercase}
+    .global-footer .footer-person,.global-footer .footer-credits{display:flex;flex-direction:column;gap:2px}
+    .global-footer .footer-social{display:flex;justify-content:center;flex-wrap:wrap;gap:0 5px}
+    .global-footer .footer-credits{text-align:right}
+    @media(max-width:700px){.global-footer{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.global-footer .footer-person{grid-column:1;grid-row:1}.global-footer .footer-credits{grid-column:2;grid-row:1}.global-footer .footer-social{grid-column:1/-1;grid-row:2;justify-content:flex-start}}
   </style>
 </head>
 <body>
@@ -396,6 +401,11 @@ function main() {
     <h1>Page not found.</h1>
     <a href="/">Back to the homepage ↗</a>
   </main>
+  <footer class="global-footer" aria-label="Site footer">
+    <div class="footer-person"><span>Kasun Ranawake</span><span>Independent designer</span></div>
+    <nav class="footer-social" aria-label="Social links">${socialContactLinks(site)}</nav>
+    <div class="footer-credits"><span>Brand identity &amp; visual design</span><span>Independent practice</span></div>
+  </footer>
 </body>
 </html>`;
   write('404.html', notFound);
