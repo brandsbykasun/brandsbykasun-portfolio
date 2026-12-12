@@ -1317,3 +1317,66 @@ body,
   }
 }
 
+/* Align process copy with the timeline and match the About statement scale. */
+.process-intro h2{
+  margin-top:0;
+  font-size:clamp(32px,3vw,42px);
+  line-height:1.18;
+  letter-spacing:-.055em;
+}
+.process-summary{
+  margin-top:22px;
+}
+.process-visual{
+  padding-top:0;
+}
+.process-steps::before,
+.process-steps::after{
+  top:17px;
+}
+.process-marker{
+  width:34px;
+  height:34px;
+}
+.process-marker::after{
+  width:8px;
+  height:8px;
+}
+.process-step[data-state="active"] .process-marker::after{
+  width:10px;
+  height:10px;
+}
+.process-step{
+  row-gap:16px;
+}
+.process-step h3{
+  font-size:clamp(16px,1.5vw,20px);
+}
+@media (max-width:900px){
+  .process-intro h2{
+    font-size:clamp(30px,4vw,38px);
+  }
+  .process-marker{
+    width:32px;
+    height:32px;
+  }
+  .process-steps::before,
+  .process-steps::after{
+    top:16px;
+  }
+}
+@media (max-width:600px){
+  .process-intro h2{
+    font-size:clamp(27px,7.5vw,34px);
+    line-height:1.2;
+  }
+  .process-steps::before,
+  .process-steps::after{
+    top:17px;
+  }
+  .process-marker{
+    width:34px;
+    height:34px;
+  }
+}
+
