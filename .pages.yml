@@ -133,10 +133,24 @@ content:
         label: Homepage intro paragraph
         type: text
       - name: statement
-        label: About statement
+        label: About statement (homepage)
+        type: text
+      - name: facts
+        label: Quick facts (homepage and About page)
+        type: object
+        list: true
+        fields:
+          - name: value
+            label: Big text (for example 12+)
+            type: string
+          - name: label
+            label: Small text
+            type: string
+      - name: aboutIntro
+        label: About page introduction
         type: text
       - name: experience
-        label: Experience
+        label: Experience (About page)
         type: object
         list: true
         fields:
@@ -161,6 +175,31 @@ content:
             label: What is included
             type: string
             list: true
+      - name: aboutSections
+        label: About page sections
+        type: object
+        list: true
+        fields:
+          - name: label
+            label: Small label
+            type: string
+          - name: heading
+            label: Heading
+            type: string
+          - name: body
+            label: Body copy
+            type: text
+            description: Each new line becomes its own paragraph.
+          - name: items
+            label: List items
+            type: string
+            list: true
+          - name: note
+            label: Closing note
+            type: text
+      - name: aboutClosing
+        label: About page closing line
+        type: text
       - name: contactHeading
         label: Contact heading
         type: string

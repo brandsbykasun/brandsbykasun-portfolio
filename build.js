@@ -175,7 +175,7 @@ const headAssets = () => `<link rel="icon" href="/assets/favicon.svg" type="imag
 const headerHTML = () => `<a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <a class="wordmark" href="/" aria-label="Kasun Ranawake, home">Kasun Ranawake</a>
-      <nav class="main-nav" aria-label="Main navigation"><a href="/#work">Work</a><a href="/#about">About</a><a href="/#services">Services</a></nav>
+      <nav class="main-nav" aria-label="Main navigation"><a href="/#work">Work</a><a href="/about/">About</a><a href="/#services">Services</a></nav>
       <a class="header-contact" href="#contact">Get in touch</a>
     </header>`;
 const footerHTML = (site) => `<footer class="contact-section" id="contact">
@@ -213,9 +213,16 @@ function renderProjectCard(project, index) {
 }
 const renderServices = (site) => (site.services || []).map((s, i) => `<article class="service-row">
       <div class="service-heading"><span class="service-index">${String(i + 1).padStart(2, '0')}</span><h3>${escapeHTML(s.title)}</h3></div>
-      <div class="service-description"><p>${escapeHTML(s.description)}</p>${(s.items || []).length ? `<ul>${s.items.map((item) => `<li>${escapeHTML(item)}</li>`).join('')}</ul>` : ''}</div>
+      <div class="service-description"><p>${escapeHTML(s.description)}</p>${(s.items || []).length ? `<p class="service-items">${s.items.map(escapeHTML).join(' <span aria-hidden="true">·</span> ')}</p>` : ''}</div>
     </article>`).join('\n');
-const renderExperience = (site) => (site.experience || []).map((e) => `<div class="journey-row"><span>${escapeHTML(e.role)}</span><span>${escapeHTML(e.period)}</span></div>`).join('\n');
+const renderFacts = (site) => (site.facts || []).map((f) => `<div class="fact"><span class="fact-value">${escapeHTML(f.value)}</span><span class="fact-label">${escapeHTML(f.label)}</span></div>`).join('\n');
+const renderExperience = (site) => (site.experience || []).map((e) => `<div class="experience-row"><span class="experience-period">${escapeHTML(e.period)}</span><span>${escapeHTML(e.role)}</span></div>`).join('\n');
+const renderAboutSections = (site) => (site.aboutSections || []).map((s) => {
+  const body = String(s.body || '').split('\n').filter((l) => l.trim()).map((l) => `<p>${escapeHTML(l)}</p>`).join('');
+  const list = (s.items || []).length ? `<ul class="about-list">${s.items.map((i) => `<li>${escapeHTML(i)}</li>`).join('')}</ul>` : '';
+  const note = s.note ? `<p class="about-note">${escapeHTML(s.note)}</p>` : '';
+  return `<section class="about-block" aria-label="${escapeHTML(s.label)}"><p class="eyebrow">${escapeHTML(s.label)}</p><div class="about-block-body"><h2>${escapeHTML(s.heading)}</h2>${body}${list}${note}</div></section>`;
+}).join('\n');
 
 function main() {
   const projects = JSON.parse(read('data/projects.json'));
@@ -258,9 +265,18 @@ function main() {
     .replace('{{FILTERS}}', renderFilters(projects))
     .replace('{{PROJECT_GRID}}', () => projects.map(renderProjectCard).join('\n'))
     .replace('{{ABOUT_STATEMENT}}', () => esc(site.statement || ''))
-    .replace('{{JOURNEY_LIST}}', () => renderExperience(site))
+    .replace('{{FACTS}}', () => renderFacts(site))
     .replace('{{SERVICES_LIST}}', () => renderServices(site));
   out('index.html', home);
+
+  const aboutPage = shell(read('about-template.html'), site)
+    .replace('{{ABOUT_INTRO}}', () => esc(site.aboutIntro || ''))
+    .replace('{{FACTS}}', () => renderFacts(site))
+    .replace('{{EXPERIENCE_LIST}}', () => renderExperience(site))
+    .replace('{{ABOUT_SECTIONS}}', () => renderAboutSections(site))
+    .replace('{{ABOUT_CLOSING}}', () => esc(site.aboutClosing || ''))
+    .replaceAll('{{OG_IMAGE}}', absoluteURL(projects[0].cover));
+  out('about/index.html', aboutPage);
 
   const layout = shell(read('layout.html'), site);
   out('404.html', layout
@@ -273,12 +289,12 @@ function main() {
   const projectTemplate = shell(read('project-template.html'), site);
   projects.forEach((project, index) => buildProjectPage(project, index, projects, site, projectTemplate));
 
-  write('_redirects', '/work/ /#work 301\n/services/ /#services 301\n/about/ /#about 301\n/contact/ /#contact 301\n');
+  write('_redirects', '/work/ /#work 301\n/services/ /#services 301\n/contact/ /#contact 301\n');
   write('_headers', '/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n');
-  const urls = [`${BASE_URL}/`, ...projects.map((project) => `${BASE_URL}/projects/${project.slug}/`)];
+  const urls = [`${BASE_URL}/`, `${BASE_URL}/about/`, ...projects.map((project) => `${BASE_URL}/projects/${project.slug}/`)];
   write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `  <url><loc>${url}</loc></url>`).join('\n')}\n</urlset>\n`);
   write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${BASE_URL}/sitemap.xml\n`);
-  console.log(`Built homepage and ${projects.length} project pages into dist/`);
+  console.log(`Built homepage, about page and ${projects.length} project pages into dist/`);
 }
 
 main();

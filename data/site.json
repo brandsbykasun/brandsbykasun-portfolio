@@ -1,9 +1,6 @@
 {
   "introHeadline": "For hospitality, furniture and architecture brands. I extend each identity through art direction and web design.",
-  "introCopy": "Selected work in brand identity, illustration and art direction.",
   "statement": "Good brands aren’t louder. They’re clearer. I design identities for places people spend time in, where the feeling matters as much as the logo. Calm, consistent and made to look right in ten years, not just this season.",
-  "about": "I’m Kasun, an independent brand identity designer.\nI work with hotels, restaurants, cafes, furniture brands and architecture studios, on identities that feel calm, consistent and made to last.\n12+ years in, including five as an Art Director at Ogilvy. Self-taught the whole way.",
-  "availability": "I take on a few identity projects at a time, so each one gets proper attention. If you’re building something meant to last, send me a short note about what it is and when you need it. I’d like to hear about it.",
   "email": "brandsbykasun@gmail.com",
   "socials": [
     {
@@ -87,6 +84,130 @@
     {
       "role": "Inmarc Advertising, graphic designer",
       "period": "2016"
+    }
+  ],
+  "aboutSections": [
+    {
+      "label": "Why this exists",
+      "heading": "Better identities, not more logos.",
+      "body": "I didn’t start this practice to design more logos.\nI started it to build better identities.\nEvery project begins with the same belief: good brands aren’t remembered because they’re louder. They’re remembered because they’re clearer.",
+      "items": [],
+      "note": "I don’t chase trends or visual styles. I refine ideas until every element has a reason to exist."
+    },
+    {
+      "label": "Thinking",
+      "heading": "I begin with questions.",
+      "body": "I don’t begin with sketches.",
+      "items": [
+        "What deserves attention?",
+        "What should people remember?",
+        "What needs to stay consistent?"
+      ],
+      "note": "The strongest identities usually become simpler as they evolve, not more complicated."
+    },
+    {
+      "label": "Position",
+      "heading": "Independent, and focused.",
+      "body": "I’m an independent brand identity designer. Not every business needs the kind of work I do.\nRather than working across every industry, I focus on businesses that value thoughtful design, long-term thinking and clarity.",
+      "items": [],
+      "note": "A focused practice produces stronger work than one trying to be everything."
+    },
+    {
+      "label": "What I look for",
+      "heading": "A mindset, not a company size.",
+      "body": "I’m not looking for a particular company size. I’m looking for a particular mindset. The people I work with usually value:",
+      "items": [
+        "Clarity over decoration",
+        "Systems over individual assets",
+        "Long-term thinking over short-term trends",
+        "Thoughtful decisions over quick solutions"
+      ],
+      "note": "They understand that recognition is built over time, not overnight."
+    },
+    {
+      "label": "Where I don’t",
+      "heading": "Not every project belongs to every designer.",
+      "body": "My philosophy doesn’t naturally align with work driven primarily by novelty, entertainment or short-lived trends. Examples include:",
+      "items": [
+        "Children’s brands",
+        "Candy",
+        "Gaming and esports",
+        "Party brands",
+        "Cute illustration brands",
+        "Fast food and bubble tea",
+        "Trend-driven products"
+      ],
+      "note": "This isn’t a judgment. It’s simply where my thinking is strongest."
+    },
+    {
+      "label": "In common",
+      "heading": "Different industries. One philosophy.",
+      "body": "Every identity should:",
+      "items": [
+        "Be easier to recognise",
+        "Feel considered",
+        "Age well",
+        "Communicate clearly"
+      ],
+      "note": ""
+    },
+    {
+      "label": "Visual language",
+      "heading": "Quiet confidence.",
+      "body": "My work tends to share common characteristics.",
+      "items": [
+        "Editorial typography",
+        "Restrained colour",
+        "Purposeful photography",
+        "Architecture",
+        "Natural materials",
+        "Movement",
+        "Thoughtful composition",
+        "Generous whitespace"
+      ],
+      "note": "Not because it’s a style. Because it’s the clearest way to communicate."
+    },
+    {
+      "label": "Who I am not",
+      "heading": "Self-aware, on purpose.",
+      "body": "Knowing what I’m not says as much as saying what I am.",
+      "items": [
+        "I’m not a marketing agency",
+        "I’m not a trend forecaster",
+        "I’m not trying to reinvent every brand",
+        "I’m not interested in decoration for its own sake"
+      ],
+      "note": "I’m a designer who believes clarity is earned through refinement."
+    },
+    {
+      "label": "The clients I want",
+      "heading": "Built to exist for years.",
+      "body": "I’m looking for founders, teams and organisations building something they expect to exist for years.\nPeople who understand that branding isn’t decoration. It’s infrastructure.",
+      "items": [],
+      "note": ""
+    },
+    {
+      "label": "Long-term direction",
+      "heading": "Consistent, not biggest.",
+      "body": "I’m not trying to become the biggest. I’m trying to become one of the most consistent.\nA body of work connected by ideas rather than trends. A practice recognised by the way it thinks before the way it looks.",
+      "items": [],
+      "note": ""
+    }
+  ],
+  "aboutClosing": "Most identities don’t fail because they’re ugly. They fail because they’re forgettable.",
+  "aboutIntro": "I’m Kasun, an independent brand identity designer. I work with hotels, restaurants, cafes, furniture brands and architecture studios, on identities that feel calm, consistent and made to last.",
+  "facts": [
+    {
+      "value": "12+",
+      "label": "Years designing"
+    },
+    {
+      "value": "5",
+      "label": "Years as an art director at Ogilvy"
+    },
+    {
+      "value": "Self-taught",
+      "label": "Every step of the way"
     }
   ]
 }

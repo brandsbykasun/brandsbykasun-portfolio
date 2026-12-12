@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FAFAFA">
+  <meta name="author" content="Kasun Ranawake">
+  <meta name="robots" content="index, follow">
+  <title>About | Kasun Ranawake, Brand Identity Designer</title>
+  <meta name="description" content="About Kasun Ranawake: an independent brand identity designer with 12+ years of experience, including five years as an art director at Ogilvy.">
+  <link rel="canonical" href="https://brandsbykasun.com/about/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Kasun Ranawake">
+  <meta property="og:title" content="About | Kasun Ranawake">
+  <meta property="og:description" content="Independent brand identity designer with 12+ years of experience.">
+  <meta property="og:url" content="https://brandsbykasun.com/about/">
+  <meta property="og:image" content="{{OG_IMAGE}}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="About | Kasun Ranawake">
+  <meta name="twitter:description" content="Independent brand identity designer with 12+ years of experience.">
+  <meta name="twitter:image" content="{{OG_IMAGE}}">
+  {{HEAD_ASSETS}}
+</head>
+<body>
+  <div class="shell">
+    {{HEADER}}
+    <main id="main">
+      <section class="about-hero" aria-label="About">
+        <p class="eyebrow">About</p>
+        <h1>{{ABOUT_INTRO}}</h1>
+        <div class="facts">{{FACTS}}</div>
+      </section>
+      <section class="about-block" aria-label="Experience">
+        <p class="eyebrow">Experience</p>
+        <div class="about-block-body experience">{{EXPERIENCE_LIST}}</div>
+      </section>
+      {{ABOUT_SECTIONS}}
+      <section class="about-closing" aria-label="Closing"><p>{{ABOUT_CLOSING}}</p></section>
+    </main>
+    {{FOOTER}}
+  </div>
+  <script src="/assets/js/site.js?v={{ASSET_VERSION}}" defer></script>
+</body>
+</html>
