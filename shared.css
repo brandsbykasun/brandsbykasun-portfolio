@@ -69,5 +69,6 @@ body.page{display:flex;flex-direction:column;min-height:100svh}body.page>main{fl
   .svc summary{grid-template-columns:auto 1fr auto}
   .sf-big{flex-direction:column}
 }
-.site-header a,.site-header button,.site-footer a,.site-footer span{text-transform:none!important;letter-spacing:inherit}
-.site-header .header-name,.site-header .menu-btn,.site-header .header-nav>a{letter-spacing:-.005em}
+.site-header a,.site-header button{text-transform:uppercase!important;letter-spacing:.035em!important}
+.site-footer a,.site-footer span{text-transform:none;letter-spacing:inherit}
+.site-header .header-name{letter-spacing:0!important;text-transform:none!important}
