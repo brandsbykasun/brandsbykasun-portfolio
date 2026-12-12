@@ -53,7 +53,7 @@
         window.setInterval(() => {
           activeIndex = (activeIndex + 1) % steps.length;
           activateStep(activeIndex);
-        }, 1900);
+        }, 2700);
       }
     }
   }
