@@ -159,8 +159,8 @@ button{font:inherit;color:inherit}
 .hero{min-height:0;padding:28px 0 0}
 .hero h1{font-size:clamp(42px,10vw,60px);line-height:1.03}
 .project-grid,.facts,.experience-row{grid-template-columns:1fr}
-.footer-lower{align-items:flex-start;flex-direction:column;gap:18px}
-.footer-social{justify-content:flex-start}
+.footer-lower{align-items:center;flex-direction:column;gap:18px}
+.footer-social{justify-content:center}
 .experience-row{gap:2px}
 .experience-row span:last-child{grid-column:1}
 .project-navigation a{grid-column:span 2}
@@ -1789,13 +1789,13 @@ body,
     padding-top:12px;
   }
   .site-footer-compact .footer-lower{
-    align-items:flex-start;
+    align-items:center;
     flex-direction:column;
     gap:14px;
     padding:8px 0 20px;
   }
   .site-footer-compact .footer-social{
-    justify-content:flex-start;
+    justify-content:center;
     gap:8px 14px;
   }
 }
