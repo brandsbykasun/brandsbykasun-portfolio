@@ -177,7 +177,7 @@ const headerHTML = () => `<a class="skip-link" href="#main">Skip to content</a>
       <a class="header-contact" href="#contact" data-nav="contact">Contact</a>
     </header>`;
 const footerHTML = (site, compact = false) => `<footer class="site-footer${compact ? ' site-footer-compact' : ''}" id="contact">
-      ${compact ? '' : '<div class="footer-invite"><h2>Have a project in mind?</h2><p>Tell me what you’re working on and what you need help with.</p></div>'}
+      ${compact ? '' : '<div class="footer-invite"><h2>Have a project in mind?</h2><p class="availability-status"><span class="availability-dot" aria-hidden="true"></span><span>Available for projects worldwide</span></p></div>'}
       <div class="footer-lower">
         <div class="footer-email-group"><a class="footer-email" href="mailto:${escapeHTML(site.email || '')}">${escapeHTML(site.email || '')}</a><button class="copy-email" type="button" data-copy-email="${escapeHTML(site.email || '')}" aria-label="Copy email address">Copy</button></div>
         <nav class="footer-social" aria-label="Social links">${socialLinks(site)}</nav>
