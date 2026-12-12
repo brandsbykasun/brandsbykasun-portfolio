@@ -39,14 +39,14 @@ const categoryLabel = (category = '') => ({
 }[category] || 'Visual design');
 const socialLinks = (site) => (site.socials || []).map((item) =>
   `<a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(item.label)}</a>`
-).join(', ');
+).join('');
 
 const socialContactLinks = (site) => (site.socials || []).map((item) =>
   `<a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(item.label)}</a>`
-).join(', ');
+).join('');
 const socialInlineLinks = (site) => (site.socials || []).map((item) =>
   `<a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(item.label)}</a>`
-).join(', ');
+).join('');
 const emailDisplay = (email = '') => {
   const parts = String(email).split('@');
   return parts.length === 2
@@ -194,7 +194,7 @@ const FOOTER_CSS = `
 body{background:var(--paper);color:var(--ink)}
 .top-inner{display:grid;grid-template-columns:1fr auto auto;gap:clamp(18px,2vw,32px);align-items:start;margin-bottom:clamp(28px,3vw,48px)}
 .top-inner .brand{display:block;text-align:left;font:400 16px/1.25 "JetBrains Mono",monospace;letter-spacing:0}
-.top-nav{display:flex;gap:clamp(8px,1.1vw,16px);font:400 16px/1.25 "JetBrains Mono",monospace;text-transform:uppercase}
+.top-nav{display:flex;gap:0;font:400 16px/1.25 "JetBrains Mono",monospace;text-transform:uppercase}
 .theme-toggle{width:clamp(24px,2.15vw,40px);height:clamp(24px,2.15vw,40px);background:var(--ink);border:0;padding:0;cursor:pointer;flex:none}
 [hidden]{display:none!important}
 .gallery-item{margin:0}
@@ -220,7 +220,7 @@ body{background:var(--paper);color:var(--ink)}
 .work-nav,.top-nav{
   display:flex!important;grid-column:2!important;grid-row:1!important;
   align-items:flex-start!important;justify-content:flex-end!important;
-  gap:clamp(8px,1.1vw,16px)!important;
+  gap:0!important;
   font:400 16px/1.25 "JetBrains Mono",monospace!important;
   letter-spacing:0!important;text-transform:uppercase!important;
 }
@@ -274,13 +274,27 @@ body{background:var(--paper);color:var(--ink)}
   .work-header .brand,.top-inner .brand{grid-column:1!important;grid-row:1!important}
   .work-nav,.top-nav{
     grid-column:1/-1!important;grid-row:2!important;justify-content:flex-end!important;
-    gap:clamp(8px,1.1vw,16px)!important;font-size:16px!important;
+    gap:0!important;font-size:16px!important;
   }
   .work-header .theme-toggle,.top-inner .theme-toggle{grid-column:2!important;grid-row:1!important}
   .work-header{padding-bottom:54px!important}
 }
 /* Comma separators between top-right navigation links on Work and project pages. */
 .work-nav a+a::before,.top-nav a+a::before{content:", ";white-space:pre}
+
+
+/* Same comma separator and spacing for top navigation and footer social links. */
+.primary-nav,.site-nav,.work-nav,.top-nav,.global-footer .footer-social{
+  gap:0!important;
+}
+.primary-nav a+a::before,
+.site-nav a+a::before,
+.work-nav a+a::before,
+.top-nav a+a::before,
+.global-footer .footer-social a+a::before{
+  content:" , ";
+  white-space:pre;
+}
 
 `;
 const FOOTER_HTML = `<footer class="global-footer" aria-label="Site footer">

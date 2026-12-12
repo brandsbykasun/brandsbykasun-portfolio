@@ -123,6 +123,20 @@
       content:", ";
       white-space:pre;
     }
+
+/* Same comma separator and spacing for top navigation and footer social links. */
+.primary-nav,.site-nav,.work-nav,.top-nav,.global-footer .footer-social{
+  gap:0!important;
+}
+.primary-nav a+a::before,
+.site-nav a+a::before,
+.work-nav a+a::before,
+.top-nav a+a::before,
+.global-footer .footer-social a+a::before{
+  content:" , ";
+  white-space:pre;
+}
+
 </style>
 </head>
 <body>
