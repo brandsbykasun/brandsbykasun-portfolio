@@ -1439,3 +1439,25 @@ body,
   }
 }
 
+/* Keep the full process headline to two lines and bring it closer to the timeline. */
+.process-intro{
+  padding-right:clamp(12px,2vw,28px);
+}
+.process-intro h2{
+  max-width:none;
+  width:100%;
+  font-size:clamp(27px,2.45vw,34px);
+  line-height:1.16;
+  letter-spacing:-.05em;
+}
+@media (max-width:900px){
+  .process-intro h2{
+    font-size:clamp(25px,3.1vw,30px);
+  }
+}
+@media (max-width:600px){
+  .process-intro h2{
+    font-size:clamp(27px,7vw,34px);
+  }
+}
+
