@@ -1498,3 +1498,51 @@ body,
   }
 }
 
+/* Lock the process row height so the footer and all following content stay fixed. */
+.process-section{
+  align-items:start;
+  min-height:230px;
+}
+.process-intro,
+.process-visual{
+  align-self:start;
+}
+.process-visual{
+  height:230px;
+  min-height:230px;
+}
+.process-steps{
+  height:100%;
+  min-height:230px;
+  align-content:start;
+}
+.process-step{
+  height:100%;
+  min-height:0;
+}
+@media (max-width:900px){
+  .process-section{
+    min-height:250px;
+  }
+  .process-visual{
+    height:250px;
+    min-height:250px;
+  }
+  .process-steps{
+    min-height:250px;
+  }
+}
+@media (max-width:600px){
+  .process-section{
+    min-height:0;
+  }
+  .process-visual{
+    height:205px;
+    min-height:205px;
+  }
+  .process-steps{
+    height:205px;
+    min-height:205px;
+  }
+}
+
