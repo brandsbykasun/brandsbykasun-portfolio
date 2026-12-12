@@ -292,7 +292,7 @@ const FOOTER_HTML = `<footer class="global-footer" aria-label="Site footer">
       <nav class="footer-social" aria-label="Social links">{{SOCIAL_LINKS}}</nav>
       <div class="footer-credits"><span>Brand identity &amp; visual design</span><span>Independent practice</span></div>
     </footer>`;
-const HEADER_HTML = `<div class="top-inner"><a class="brand" href="/" aria-label="Kasun Ranawake home">Kasun Ranawake</a><nav class="top-nav" aria-label="Main"><a href="/work/">Work</a><a href="/work/#about">About</a><a href="/services/">Services</a><a href="/contact/">Contact</a></nav><button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme" aria-pressed="false"></button></div>`;
+const HEADER_HTML = `<div class="top-inner"><a class="brand" href="/" aria-label="Kasun Ranawake home">Kasun Ranawake</a><nav class="top-nav" aria-label="Main"><a href="/work/">CASES</a><a href="/work/#about">About</a><a href="/services/">Services</a><a href="/contact/">Contact</a></nav><button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme" aria-pressed="false"></button></div>`;
 const HASH_JS = `<script>
     // Keeps URLs clean: scrolls to in-page sections without leaving #hashes in the address bar.
     (() => {
