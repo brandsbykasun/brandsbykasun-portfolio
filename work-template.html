@@ -62,7 +62,7 @@
     .case-pager{grid-column:3;justify-self:end;align-self:end;margin-bottom:6px}
     .case-intro{display:grid;grid-template-columns:minmax(100px,17%) minmax(0,1fr) auto;gap:24px;align-items:start;margin:clamp(72px,9vw,132px) 0 clamp(44px,5.5vw,76px)}
     .case-intro .case-small-label{margin:8px 0 0}
-    .case-intro p{font:400 clamp(28px,4.1vw,56px)/1.08 "Inter",Arial,sans-serif;letter-spacing:-.045em;margin:0;max-width:18em}
+    .case-intro p{font:400 clamp(26px,3.7vw,50px)/1.08 "Inter",Arial,sans-serif;letter-spacing:-.045em;margin:0;max-width:18em}
     .projects{display:flex;flex-direction:column;border-top:1px solid var(--line)}
     .project[hidden]{display:none}
     .case-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,.42fr) minmax(64px,.15fr);align-items:center;gap:clamp(14px,2.3vw,34px);min-height:clamp(78px,7.2vw,104px);border-bottom:1px solid var(--line)}
@@ -86,7 +86,7 @@
       .case-intro{grid-template-columns:1fr;gap:12px;margin:clamp(54px,12vw,82px) 0 clamp(32px,8vw,54px)}
       .case-intro .case-small-label{margin:0}
       .case-pager{grid-column:1;justify-self:end;align-self:center;margin:4px 0 0}
-      .case-intro p{font-size:clamp(26px,7vw,38px);max-width:19em}
+      .case-intro p{font-size:clamp(24px,6.5vw,35px);max-width:19em}
       .case-row{grid-template-columns:minmax(0,1fr) auto;gap:7px 12px;padding:18px 0;min-height:0}
       .case-title-link{grid-column:1/-1;font-size:clamp(23px,6vw,31px)}
       .case-discipline,.case-year{font-size:11px}
@@ -217,7 +217,7 @@
       <section class="case-intro" id="about" aria-label="Selected work introduction">
         <span class="case-small-label">SELECTED WORK</span>
         <p>Brand identity and visual design for hospitality, furniture and architecture brands.</p>
-        <nav class="pager case-pager" id="pager" aria-label="Cases pages">
+        <nav class="pager case-pager" id="pager" aria-label="Cases pages" hidden>
           <button type="button" id="previous-page" aria-label="Previous page" disabled>←</button>
           <span class="pager-count" id="pager-count" aria-live="polite">01 / 01</span>
           <button type="button" id="next-page" aria-label="Next page" disabled>→</button>
@@ -266,7 +266,7 @@
         page = Math.min(page, pages - 1);
         cards.forEach((c) => { c.hidden = true; });
         visible.slice(page * pageSize, (page + 1) * pageSize).forEach((c) => { c.hidden = false; });
-        pager.hidden = false;
+        pager.hidden = visible.length <= pageSize;
         previous.disabled = page === 0;
         next.disabled = page >= pages - 1;
         count.textContent = String(page + 1).padStart(2, '0') + ' / ' + String(pages).padStart(2, '0');

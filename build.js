@@ -333,8 +333,10 @@ body{background:var(--paper);color:var(--ink)}
   }
 }
 
+.shell{padding-bottom:clamp(14px,3.2vw,24px)!important}
+
 @media(max-width:620px){
-  .shell{padding-top:16px!important}
+  .shell{padding-top:16px!important;padding-bottom:14px!important}
   .work-header,.top-inner{grid-template-columns:minmax(0,1fr) auto!important;row-gap:12px!important}
   .work-header .brand,.top-inner .brand{grid-column:1!important;grid-row:1!important}
   .work-nav,.top-nav{
