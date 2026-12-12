@@ -351,7 +351,7 @@ function main() {
     .replace('{{PHONE}}', esc(site.phone || ''))
     .replace('{{PHONE_TEL}}', phoneTel(site.phone))
     .replace('{{SOCIAL_LINKS}}', socialFooter)
-    .replace('{{YEAR}}', String(new Date().getFullYear()))
+    .replace('{{YEAR}}', String(new Date().getFullYear()));
   out('index.html', home);
 
   out('404.html', render({
