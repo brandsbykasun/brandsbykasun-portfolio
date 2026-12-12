@@ -399,10 +399,10 @@ function main() {
       </a>
       <div class="home-project-info"><span>${title}</span><span>${discipline}</span></div>
     </article>`;
-  }).join('\\n');
+  }).join('\n');
   const homeCategories = [...new Set(projects.map((project) => project.category || 'other'))];
   const homeFilters = ['<button class="work-filter" type="button" data-home-filter="all" aria-pressed="true">All</button>',
-    ...homeCategories.map((category) => `<button class="work-filter" type="button" data-home-filter="${escapeHTML(category)}" aria-pressed="false">${escapeHTML(categoryLabel(category))}</button>`)].join('\\n');
+    ...homeCategories.map((category) => `<button class="work-filter" type="button" data-home-filter="${escapeHTML(category)}" aria-pressed="false">${escapeHTML(categoryLabel(category))}</button>`)].join('\n');
   const homeIntro = 'My work is shaped by curiosity, care and a strong sense of purpose. I bring ideas to life through illustration, identity and art direction, creating visual work with character and clarity.';
   let home = homeTemplate
     .replaceAll('{{EMAIL}}', escapeHTML(site.email || ''))
