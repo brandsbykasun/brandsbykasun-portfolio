@@ -336,6 +336,7 @@ function main() {
     .replace('{{HOME_PROJECTS_TOP}}', homeProjectsTop)
     .replace('{{HOME_PROJECTS_BOTTOM}}', homeProjectsBottom)
     .replace('{{HOME_INTRO}}', escapeHTML(site.statement || site.introCopy || 'Independent design shaped by curiosity, care and a clear sense of purpose.'))
+    .replace('{{LAST_UPDATED}}', new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }))
     .replaceAll('{{OG_IMAGE}}', absoluteURL(projects[0].cover));
   assertNoPlaceholders(home, 'homepage');
   write('index.html', home);
