@@ -523,3 +523,8 @@ body,
   line-height:1.5;
 }
 
+/* Keep the personal wordmark in its requested lowercase form. */
+.site-header .wordmark{
+  text-transform:none;
+}
+
