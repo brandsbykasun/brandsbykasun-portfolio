@@ -107,15 +107,11 @@ function renderGalleryItem(item, index, project) {
 }
 
 function renderProjectNavigation(projects, index) {
-  const previous = index > 0 ? projects[index - 1] : null;
-  const next = index < projects.length - 1 ? projects[index + 1] : null;
-  const left = previous
-    ? `<a href="/projects/${escapeHTML(previous.slug)}/"><div class="nav-label">← Previous project</div><div class="nav-title">${escapeHTML(previous.title)}</div></a>`
-    : `<a href="/#work"><div class="nav-label">← Back to projects</div><div class="nav-title">All selected work</div></a>`;
-  const right = next
-    ? `<a href="/projects/${escapeHTML(next.slug)}/"><div class="nav-label">Next project →</div><div class="nav-title">${escapeHTML(next.title)}</div></a>`
-    : `<a href="/#work"><div class="nav-label">More work →</div><div class="nav-title">All selected work</div></a>`;
-  return left + right;
+  const next = projects[index + 1];
+  if (!next) {
+    return `<a class="project-next-link" href="/#work"><span class="nav-label">Back to all projects</span><span class="nav-title">All selected work ↗</span></a>`;
+  }
+  return `<a class="project-next-link" href="/projects/${escapeHTML(next.slug)}/"><span class="nav-label">Next project <span aria-hidden="true">↗</span></span><span class="nav-title">${escapeHTML(next.title)}</span></a>`;
 }
 
 function buildProjectPage(project, index, projects, site, template) {
@@ -179,18 +175,18 @@ const headerHTML = () => `<a class="skip-link" href="#main">Skip to content</a>
       <nav class="main-nav" aria-label="Main navigation"><a href="/#work">Work</a><a href="/about/">About</a><a href="/#services">Services</a></nav>
       <a class="header-contact" href="#contact">Contact</a>
     </header>`;
-const footerHTML = (site) => `<footer class="site-footer" id="contact">
-      <div class="footer-invite"><h2>Have a project in mind?</h2><p>Tell me what you’re working on and what you need help with.</p></div>
+const footerHTML = (site, compact = false) => `<footer class="site-footer${compact ? ' site-footer-compact' : ''}" id="contact">
+      ${compact ? '' : '<div class="footer-invite"><h2>Have a project in mind?</h2><p>Tell me what you’re working on and what you need help with.</p></div>'}
       <div class="footer-lower">
         <a class="footer-email" href="mailto:${escapeHTML(site.email || '')}">${escapeHTML(site.email || '')}</a>
         <nav class="footer-social" aria-label="Social links">${socialLinks(site)}</nav>
       </div>
       <div class="footer-bottom"><span>© ${new Date().getFullYear()} Kasun Ranawake</span></div>
     </footer>`;
-const shell = (html, site) => html
+const shell = (html, site, compactFooter = false) => html
   .replaceAll('{{HEAD_ASSETS}}', () => headAssets())
   .replaceAll('{{HEADER}}', () => headerHTML())
-  .replaceAll('{{FOOTER}}', () => footerHTML(site))
+  .replaceAll('{{FOOTER}}', () => footerHTML(site, compactFooter))
   .replaceAll('{{ASSET_VERSION}}', ASSET_VERSION);
 
 function renderFilters(projects) {
@@ -303,7 +299,7 @@ function main() {
     .replace('{{JSON_LD}}', '{}')
     .replace('{{MAIN}}', '<section class="not-found"><h1>Page not found.</h1><a href="/">Back to the homepage ↗</a></section>'));
 
-  const projectTemplate = shell(read('project-template.html'), site);
+  const projectTemplate = shell(read('project-template.html'), site, true);
   projects.forEach((project, index) => buildProjectPage(project, index, projects, site, projectTemplate));
 
   write('_redirects', '/services/ /#services 301\n/contact/ /#contact 301\n');
