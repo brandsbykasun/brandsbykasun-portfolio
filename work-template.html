@@ -59,10 +59,8 @@
     .pager button{appearance:none;border:0;background:none;padding:0;cursor:pointer;font:400 clamp(22px,2vw,30px)/1 "Inter",Arial,sans-serif;color:var(--ink)}
     .pager button:disabled{opacity:.24;cursor:default}
     .pager-count{font:400 12px/1.2 "JetBrains Mono",monospace;color:var(--muted);font-variant-numeric:tabular-nums}
-    .case-pager{grid-column:3;justify-self:end;align-self:end;margin-bottom:6px}
-    .case-intro{display:grid;grid-template-columns:minmax(100px,17%) minmax(0,1fr) auto;gap:24px;align-items:start;margin:clamp(72px,9vw,132px) 0 clamp(44px,5.5vw,76px)}
-    .case-intro .case-small-label{margin:8px 0 0}
-    .case-intro p{font:400 clamp(26px,3.7vw,50px)/1.08 "Inter",Arial,sans-serif;letter-spacing:-.045em;margin:0;max-width:18em}
+    .case-pagination-slot{display:flex;justify-content:flex-end;align-items:flex-end;min-height:24px;margin:clamp(130px,15vh,155px) 0 clamp(32px,4vh,48px)}
+    .case-pager{justify-self:end;align-self:end;margin:0}
     .projects{display:flex;flex-direction:column;border-top:1px solid var(--line)}
     .project[hidden]{display:none}
     .case-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,.42fr) minmax(64px,.15fr);align-items:center;gap:clamp(14px,2.3vw,34px);min-height:clamp(78px,7.2vw,104px);border-bottom:1px solid var(--line)}
@@ -83,10 +81,8 @@
       .case-small-label{margin-bottom:12px}
       .filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px}
       .filter{font-size:16px}
-      .case-intro{grid-template-columns:1fr;gap:12px;margin:clamp(54px,12vw,82px) 0 clamp(32px,8vw,54px)}
-      .case-intro .case-small-label{margin:0}
-      .case-pager{grid-column:1;justify-self:end;align-self:center;margin:4px 0 0}
-      .case-intro p{font-size:clamp(24px,6.5vw,35px);max-width:19em}
+      .case-pagination-slot{margin:clamp(46px,10vw,70px) 0 clamp(24px,6vw,36px);min-height:20px}
+      .case-pager{justify-self:end;align-self:center}
       .case-row{grid-template-columns:minmax(0,1fr) auto;gap:7px 12px;padding:18px 0;min-height:0}
       .case-title-link{grid-column:1/-1;font-size:clamp(23px,6vw,31px)}
       .case-discipline,.case-year{font-size:11px}
@@ -197,15 +193,13 @@ body{height:100svh}
 .site-header{flex:none}
 main{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 .cases-hero{padding-top:clamp(42px,6vh,74px)!important}
-.case-intro{margin:clamp(62px,7.5vh,88px) 0 clamp(32px,4vh,48px)!important}
-.case-intro p{font-size:clamp(22px,3vw,40px)!important}
+.case-pagination-slot{margin:clamp(130px,15vh,155px) 0 clamp(32px,4vh,48px)!important}
 .case-row{min-height:clamp(66px,7.5vh,92px)!important}
 .global-footer{margin-top:auto!important;flex:none}
 @media(max-width:760px){
  .cases-hero{padding-top:clamp(24px,4vh,38px)!important;gap:14px!important}
  .cases-title h1{font-size:clamp(52px,12vw,76px)!important}
- .case-intro{margin:clamp(38px,5.5vh,52px) 0 clamp(20px,3vh,28px)!important}
- .case-intro p{font-size:clamp(18px,4.5vw,27px)!important}
+ .case-pagination-slot{margin:clamp(46px,10vw,70px) 0 clamp(24px,6vh,36px)!important}
  .case-row{padding:12px 0!important;min-height:0!important}
  .case-title-link{font-size:clamp(19px,4.5vw,26px)!important}
 }
@@ -258,15 +252,13 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
         </div>
       </section>
 
-      <section class="case-intro" id="about" aria-label="Selected work introduction">
-        <span class="case-small-label">SELECTED WORK</span>
-        <p>Brand identity and visual design for hospitality, furniture and architecture brands.</p>
+      <div class="case-pagination-slot">
         <nav class="pager case-pager" id="pager" aria-label="Cases pages" hidden>
           <button type="button" id="previous-page" aria-label="Previous page" disabled>←</button>
           <span class="pager-count" id="pager-count" aria-live="polite">01 / 01</span>
           <button type="button" id="next-page" aria-label="Next page" disabled>→</button>
         </nav>
-      </section>
+      </div>
 
       <section class="case-list" id="projects" aria-label="Selected cases">
         <div class="projects" id="project-grid">
