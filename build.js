@@ -310,20 +310,37 @@ function main() {
     ? `<div class="filters" role="group" aria-label="Filter projects"><button class="filter" type="button" data-filter="all" aria-pressed="true">All</button>${categories.map((c) => `<button class="filter" type="button" data-filter="${esc(c)}" aria-pressed="false">${esc(labelFor(c))}</button>`).join('')}</div>`
     : '<span></span>';
 
-  out('index.html', render({
-    title: 'Kasun | Brand Identity & Visual Designer',
-    description: 'Independent brand identity designer for hospitality, furniture and architecture brands, with 12+ years of experience.',
-    canonical: `${BASE_URL}/`, jsonld: personLD,
-    main: `<section class="hero"><h1>${esc(site.introHeadline || '')}</h1></section>
-    <section class="block" aria-label="Selected work">
-      <div class="row-head"><span class="label">Selected work</span><a class="link-arrow" href="/work/">View all work ↗</a></div>
-      <div class="grid">${projects.slice(0, 4).map(cardHTML).join('\n')}</div>
-    </section>
-    <section class="statement" aria-label="Approach"><span class="label">Approach</span><div><p class="big">${esc(site.statement || '')}</p><a class="underline" href="#contact">Contact me directly</a></div></section>
-    <section class="rows" aria-label="Services">${rows.map(([t, d]) => `<a class="row" href="/services/"><h3>${t}</h3><p>${d}</p><span class="arrow" aria-hidden="true">↗</span></a>`).join('')}</section>`
-  }));
+  // Build the hand-authored homepage template, preserving its current design.
+  const homeTemplate = read('index.html');
+  const homeProjects = projects.slice(0, 4).map((project, index) => {
+    const dimensions = imageSize(project.cover);
+    const srcset = responsiveSrcset(project.cover);
+    const category = escapeHTML(project.category || 'other');
+    const title = escapeHTML(project.title);
+    const discipline = escapeHTML(project.discipline || categoryLabel(project.category));
+    const cover = escapeHTML(publicPath(project.cover));
+    const alt = escapeHTML(project.coverAlt || project.title || 'Project image');
+    return `<article class="home-project" data-category="${category}">
+      <a class="home-project-image" href="/projects/${escapeHTML(project.slug)}/" aria-label="View ${title}">
+        <img src="${cover}"${srcset ? ` srcset="${escapeHTML(srcset)}"` : ''} sizes="(max-width: 700px) 100vw, 50vw" width="${dimensions.w}" height="${dimensions.h}" alt="${alt}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
+      </a>
+      <div class="home-project-info"><span>${title}</span><span>${discipline}</span></div>
+    </article>`;
+  }).join('\\n');
+  const homeCategories = [...new Set(projects.slice(0, 4).map((project) => project.category || 'other'))];
+  const homeFilters = ['<button class="work-filter" type="button" data-home-filter="all" aria-pressed="true">All</button>',
+    ...homeCategories.map((category) => `<button class="work-filter" type="button" data-home-filter="${escapeHTML(category)}" aria-pressed="false">${escapeHTML(categoryLabel(category))}</button>`)].join('\\n');
+  let home = homeTemplate
+    .replaceAll('{{EMAIL}}', escapeHTML(site.email || ''))
+    .replace('{{SOCIAL_INLINE}}', socialInlineLinks(site))
+    .replace('{{HOME_PROJECTS}}', homeProjects)
+    .replace('{{HOME_FILTERS}}', homeFilters)
+    .replace('{{HOME_INTRO}}', escapeHTML(site.statement || site.introCopy || 'Independent design shaped by curiosity, care and a clear sense of purpose.'))
+    .replaceAll('{{OG_IMAGE}}', absoluteURL(projects[0].cover));
+  assertNoPlaceholders(home, 'homepage');
+  write('index.html', home);
 
-  out('work/index.html', render({
+  out('work/index.html', render({  out('work/index.html', render({
     title: 'Work | Kasun', description: 'Selected brand identity projects for furniture, hospitality and architecture brands by Kasun.',
     canonical: `${BASE_URL}/work/`, current: '/work/',
     main: `<div class="page-head"><h1 class="page-title">Work</h1><p class="lead">Selected identities for furniture, hospitality and architecture brands.</p></div>
