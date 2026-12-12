@@ -144,34 +144,28 @@
 .header-left-nav a:hover,.header-contact:hover{opacity:.55}
 .theme-toggle{
   appearance:none!important;
-  display:inline-flex!important;
-  align-items:center!important;
-  justify-content:flex-start!important;
-  width:34px!important;
-  height:18px!important;
-  padding:2px!important;
-  border:1px solid currentColor!important;
-  border-radius:999px!important;
+  display:inline-block!important;
+  width:auto!important;
+  height:auto!important;
+  min-width:0!important;
+  padding:0!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:0!important;
   background:transparent!important;
-  color:var(--ink)!important;
+  color:inherit!important;
   box-shadow:none!important;
   cursor:pointer;
   flex:none;
+  font:inherit!important;
+  letter-spacing:0!important;
+  line-height:1.25!important;
+  text-transform:uppercase!important;
+  white-space:nowrap;
   opacity:1!important;
-  transition:border-color .18s ease,opacity .18s ease!important;
+  transition:opacity .15s ease!important;
 }
-.theme-toggle-knob{
-  display:block;
-  width:12px;
-  height:12px;
-  border-radius:50%;
-  background:currentColor;
-  transform:translateX(0);
-  transition:transform .18s ease;
-}
-.theme-toggle[aria-pressed="true"]{justify-content:flex-start!important}
-.theme-toggle[aria-pressed="true"] .theme-toggle-knob{transform:translateX(14px)}
-.theme-toggle:hover{opacity:.62!important}
+.theme-toggle:hover{opacity:.55!important}
 .theme-toggle:focus-visible{outline:1px solid currentColor;outline-offset:4px}
 @media(max-width:700px){
   .site-header{
@@ -203,7 +197,7 @@
       <a class="header-name" href="/" aria-label="Kasun Ranawake home">KASUN RANAWAKE</a>
       <div class="header-right">
         <a class="header-contact" href="/contact/">CONTACT</a>
-        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode"><span class="theme-toggle-knob" aria-hidden="true"></span></button>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">SWITCH</button>
       </div>
     </header>
     <main>
