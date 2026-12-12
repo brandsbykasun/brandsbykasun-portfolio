@@ -1546,3 +1546,14 @@ body,
   }
 }
 
+/* Align the first step marker with the top of the process headline. */
+.process-visual{
+  position:relative;
+  top:-10px;
+}
+@media (max-width:600px){
+  .process-visual{
+    top:0;
+  }
+}
+
