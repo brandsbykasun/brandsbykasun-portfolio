@@ -668,3 +668,161 @@ body,
   }
 }
 
+/* Neo-tech minimal direction: precise lines, quiet contrast, one type family. */
+:root{
+  --mono:var(--font);
+  --line:#e1e3e3;
+  --muted:#686d70;
+  --tile:#f0f1f1;
+}
+.eyebrow,.caption,.nav-label,.project-details-heading,.detail-label,.service-items,
+.project-discipline,.project-year,.fact-label,.footer-bottom,.experience-period,
+.section-head h2,.about-section>.eyebrow,.about-block>.eyebrow,.about-hero>.eyebrow,
+.main-nav a,.header-contact,.work-filters button,.footer-social a{
+  letter-spacing:.045em;
+}
+.site-header{
+  border-bottom-color:#d9dddd;
+}
+.hero{
+  position:relative;
+}
+.hero-main{
+  position:relative;
+}
+.hero-main::before{
+  content:"";
+  display:block;
+  width:34px;
+  height:2px;
+  margin-bottom:18px;
+  background:var(--ink);
+}
+.hero h1{
+  max-width:980px;
+  letter-spacing:-.07em;
+}
+#work .section-head{
+  border-top:1px solid var(--ink);
+  border-bottom:1px solid var(--line);
+  padding:14px 0 12px;
+  margin-bottom:24px;
+}
+.project-grid{
+  counter-reset:project-index;
+}
+.project-card{
+  counter-increment:project-index;
+  min-width:0;
+}
+.project-media{
+  border:1px solid #e5e7e7;
+  background:#f0f1f1;
+}
+.project-media::before{
+  content:"0" counter(project-index);
+  position:absolute;
+  z-index:1;
+  top:10px;
+  left:10px;
+  padding:5px 7px;
+  background:rgba(250,250,250,.92);
+  color:#565c5e;
+  font-size:10px;
+  line-height:1;
+  letter-spacing:.06em;
+  pointer-events:none;
+}
+.project-media::after{
+  width:32px;
+  height:32px;
+  right:10px;
+  bottom:10px;
+  border:1px solid #d9dddd;
+  border-radius:2px;
+  background:rgba(250,250,250,.96);
+  font-size:16px;
+}
+.project-media:hover,
+.project-media:focus-visible{
+  border-color:#aeb4b5;
+}
+.project-card-copy{
+  display:grid;
+  gap:5px;
+}
+.project-card-top{
+  min-height:22px;
+}
+.project-title{
+  letter-spacing:-.025em;
+}
+.project-year,.project-discipline{
+  color:#73797b;
+}
+#about .about-statement{
+  letter-spacing:-.055em;
+}
+.services-list .service-row{
+  border-top:1px solid #d5d9d9;
+  border-radius:0;
+  transition:none;
+}
+.services-list .service-row::before{
+  inset:-12px -14px;
+  border:1px solid #e1e4e4;
+  border-radius:2px;
+  background:#f3f4f4;
+  box-shadow:none;
+  transition:none;
+}
+.services-list .service-row:hover,
+.services-list .service-row:focus-within{
+  border-top-color:#858c8e;
+}
+.services-list .service-heading::after{
+  font-size:11px;
+  letter-spacing:.06em;
+}
+.services-list .service-description,
+.services-list .service-items{
+  letter-spacing:-.015em;
+}
+.site-footer{
+  border-top-color:#d9dddd;
+}
+.footer-bottom{
+  border-top-color:#e1e3e3;
+}
+.site-header .main-nav a::after,
+.site-header .header-contact::after{
+  transform:none;
+  width:0;
+  transition:none;
+}
+.site-header .main-nav a:hover::after,
+.site-header .main-nav a:focus-visible::after,
+.site-header .header-contact:hover::after,
+.site-header .header-contact:focus-visible::after{
+  width:100%;
+}
+@media (max-width:600px){
+  .hero-main::before{
+    margin-bottom:16px;
+  }
+  .project-media::before{
+    top:7px;
+    left:7px;
+    font-size:9px;
+  }
+  .project-media::after{
+    width:28px;
+    height:28px;
+    right:7px;
+    bottom:7px;
+  }
+  .services-list .service-row::before{
+    inset:-10px -10px;
+  }
+}
+
