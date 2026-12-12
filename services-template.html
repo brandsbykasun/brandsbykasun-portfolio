@@ -249,6 +249,15 @@
   letter-spacing:0!important;
 }
 
+
+    /* Extend the service content column leftward to align with the K in the site wordmark.
+       The right edge and vertical placement stay fixed. */
+    @media(min-width:721px){
+      .services-layout>div{
+        margin-left:clamp(-84px,-7.1vw,-56px);
+        width:calc(100% + clamp(56px,7.1vw,84px));
+      }
+    }
 </style>
 </head>
 <body>
