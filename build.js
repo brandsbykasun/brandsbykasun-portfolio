@@ -310,25 +310,65 @@ function main() {
     .replace('{{HASH_CLEANER}}', () => HASH_JS)
     .replace('{{MAIN}}', () => main), site);
   const out = (file, html) => { assertNoPlaceholders(html, file); write(file, html); };
-  const updated = new Date().toLocaleString('en-GB', { month: 'long', year: 'numeric' });
-  const lead = (site.socials || []).slice(0, 4).map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)}</a>`).join('');
-
-  out('index.html', render({
-    title: 'Kasun | Brand Identity & Visual Designer',
-    description: 'Independent brand identity designer for hospitality, furniture and architecture brands, with 12+ years of experience.',
-    canonical: `${BASE_URL}/`, jsonld: personLD,
-    main: `<section class="intro" aria-label="Introduction"><h1>${esc(site.introHeadline || '')}</h1><p class="status"><span class="dot" aria-hidden="true"></span>Open to new projects</p></section>
-    <div class="meta-rows">
-      <div class="meta-row"><span class="label">Services</span><span class="meta-mid">${SERVICES.map((s) => s[1]).join(', ')}</span><nav class="meta-links" aria-label="Quick links"><a href="#contact">Contact</a>${lead}</nav></div>
-      <div class="meta-row"><span class="label">Scroll down for the selected work ↓</span><span class="label">Last updated ${updated}</span></div>
-    </div>
-    <section class="section" id="work" aria-label="Selected work"><div class="grid">${projects.slice(0, 4).map(cardHTML).join('\n')}</div></section>
-    <section class="section panel" id="about" aria-label="About">
-      <div class="panel-row"><span class="label">( Beliefs )</span><p class="belief">${esc(site.statement || '')}</p></div>
-      <div class="panel-row"><span class="label">( Journey )</span><ul class="journey">${JOURNEY.map(([r, y]) => `<li><span>${r}</span><span class="label">${y}</span></li>`).join('')}</ul></div>
-    </section>
-    <section class="section" id="services" aria-label="Services">${SERVICES.map(([id, t, d, l], i) => `<details class="svc" id="services-${id}"><summary><span class="label">/ ${String(i + 1).padStart(2, '0')}</span><span class="svc-title">${t}</span><span class="plus" aria-hidden="true"></span></summary><div class="svc-body"><p>${d}</p><ul>${l.map((x) => `<li>${x}</li>`).join('')}</ul></div></details>`).join('')}</section>`
-  }));
+  const homeTemplate = read('index.html');
+  const homeProjectMarkup = (project, index, featured = false) => {
+    const dimensions = imageSize(project.cover);
+    const srcset = responsiveSrcset(project.cover);
+    const cover = publicPath(project.cover);
+    const title = esc(project.title);
+    const discipline = esc(project.discipline || categoryLabel(project.category));
+    const year = esc(project.year || '');
+    const summary = esc(project.summary || project.overview || '');
+    const alt = esc(project.coverAlt || project.title);
+    const number = String(index + 1).padStart(2, '0');
+    const image = `<a class="project-media" href="/projects/${esc(project.slug)}/" aria-label="View ${title}">
+      <img src="${esc(cover)}"${srcset ? ` srcset="${esc(srcset)}"` : ''} sizes="${featured ? '(max-width: 760px) 100vw, 68vw' : '(max-width: 520px) 100vw, 50vw'}" width="${dimensions.w}" height="${dimensions.h}" alt="${alt}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
+    </a>`;
+    if (featured) {
+      return `<article class="project-feature">
+        ${image}
+        <div class="feature-copy">
+          <span class="project-index">${number} / ${String(projects.length).padStart(2, '0')}</span>
+          <a class="project-title" href="/projects/${esc(project.slug)}/">${title}</a>
+          <p class="project-summary">${summary}</p>
+          <div class="project-meta"><span class="project-discipline">${discipline}</span><span class="project-year">${year}</span></div>
+        </div>
+      </article>`;
+    }
+    return `<article class="project-card">
+      ${image}
+      <div class="project-card-copy">
+        <div class="project-card-top">
+          <span class="project-index">${number} / ${String(projects.length).padStart(2, '0')}</span>
+          <a class="project-title" href="/projects/${esc(project.slug)}/">${title}</a>
+        </div>
+        <div class="project-meta"><span class="project-discipline">${discipline}</span><span class="project-year">${year}</span></div>
+        <p class="project-summary">${summary}</p>
+      </div>
+    </article>`;
+  };
+  const socialFooter = socialLinks(site);
+  const home = homeTemplate
+    .replace('{{HOMEPAGE_DESCRIPTION}}', esc('Selected brand identity, art direction and visual design projects by Kasun Ranawake, an independent designer with 12+ years of experience.'))
+    .replace('{{HOMEPAGE_IMAGE}}', absoluteURL(projects[0].cover))
+    .replace('{{PERSON_SCHEMA}}', JSON.stringify(personLD).replace(/</g, '\\u003c'))
+    .replace('{{INTRO_HEADLINE}}', esc(site.introHeadline || 'Independent design across brand identity, art direction and visual storytelling.'))
+    .replace('{{PROJECT_COUNT}}', String(projects.length).padStart(2, '0'))
+    .replace('{{FEATURED_PROJECT}}', homeProjectMarkup(projects[0], 0, true))
+    .replace('{{OTHER_PROJECTS}}', projects.slice(1).map((project, i) => homeProjectMarkup(project, i + 1)).join('\\n'))
+    .replace('{{ABOUT_STATEMENT}}', esc(site.statement || 'Thoughtful identities, built with clarity and character.'))
+    .replace('{{ABOUT_DETAIL}}', esc(site.about || '').replace(/\\n/g, '<br><br>'))
+    .replace('{{SERVICES_LIST}}', SERVICES.map(([id, title, description, items], i) => `<article class="service-row" id="services-${id}">
+      <div class="service-heading"><span class="service-index">${String(i + 1).padStart(2, '0')}</span><h3>${esc(title)}</h3></div>
+      <div class="service-description"><p>${esc(description)}</p><ul>${items.map((item) => `<li>${esc(item)}</li>`).join('')}</ul></div>
+    </article>`).join('\\n'))
+    .replace('{{EMAIL}}', esc(site.email || ''))
+    .replace('{{PHONE}}', esc(site.phone || ''))
+    .replace('{{PHONE_TEL}}', phoneTel(site.phone))
+    .replace('{{SOCIAL_LINKS}}', socialFooter)
+    .replace('{{YEAR}}', String(new Date().getFullYear()))
+    .replace('{{LAST_UPDATED}}', new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }));
+  out('index.html', home);
 
   out('404.html', render({
     title: 'Page not found | Kasun', description: 'This page could not be found.', canonical: `${BASE_URL}/`, noindex: true,
