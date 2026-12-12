@@ -404,7 +404,8 @@ function main() {
     a{margin-top:28px;color:inherit;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:4px;font-size:14px}
     .global-footer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);align-items:end;gap:16px;margin-top:clamp(54px,8vw,112px);font:400 16px/1.25 "JetBrains Mono",monospace;text-transform:uppercase}
     .global-footer .footer-person,.global-footer .footer-credits{display:flex;flex-direction:column;gap:2px}
-    .global-footer .footer-social{display:flex;justify-content:center;flex-wrap:wrap;gap:0 5px}
+    .global-footer .footer-social{display:flex;justify-content:center;flex-wrap:wrap;gap:0}
+    .global-footer .footer-social a+a::before{content:" , ";white-space:pre}
     .global-footer .footer-credits{text-align:right}
     @media(max-width:700px){.global-footer{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.global-footer .footer-person{grid-column:1;grid-row:1}.global-footer .footer-credits{grid-column:2;grid-row:1}.global-footer .footer-social{grid-column:1/-1;grid-row:2;justify-content:flex-start}}
   </style>
