@@ -37,7 +37,7 @@ button{font:inherit;color:inherit}
 }
 
 /* Header */
-.site-header{align-items:center;min-height:56px;border-bottom:1px solid var(--line);font-size:14px}
+.site-header{align-items:center;min-height:56px;border-bottom:0;font-size:14px}
 .wordmark{font-family:var(--font);font-size:18px;font-weight:500;line-height:1.15;letter-spacing:-.035em;text-transform:uppercase}
 .main-nav{grid-column:3;display:flex;align-items:center;gap:clamp(34px,3.2vw,48px)}
 .main-nav a,.header-contact{font-family:var(--font);font-size:14px;font-weight:500;line-height:1.2;letter-spacing:-.02em;text-transform:uppercase;color:var(--ink)}
@@ -52,9 +52,8 @@ button{font:inherit;color:inherit}
 .hero-main .eyebrow{margin-bottom:clamp(16px,2vw,24px);font-size:var(--small);}
 .section{margin-top:var(--space)}
 #work.section{margin-top:clamp(24px,2.4vw,34px)}
-/* Remove only the two heavy section dividers above About and Services. */
-#about .section-head,#services .section-head{border-top:0;padding-top:0}
-.section-head{align-items:baseline;border-top:1px solid var(--ink);padding-top:24px;margin-bottom:40px}
+/* Section headings stay open, without framing rules. */
+.section-head{align-items:baseline;border:0;padding-top:0;margin-bottom:40px}
 .section-head h2,.about-section>.eyebrow,.about-block>.eyebrow,.about-hero>.eyebrow{color:var(--muted);font-family:var(--mono);font-size:var(--small);font-weight:400;text-transform:uppercase;letter-spacing:0}
 .work-filters{grid-column:2/-1;justify-self:end;display:flex;justify-content:flex-end;flex-wrap:wrap;gap:4px 24px;text-align:right}
 .work-filters button{min-height:32px;padding:6px 0;border:0;background:none;cursor:pointer}
@@ -123,12 +122,12 @@ button{font:inherit;color:inherit}
 .not-found{padding-top:128px}
 .not-found h1{font-size:var(--big)}
 .site-footer{margin-top:var(--space);padding-top:18px;border-top:1px solid var(--line);background:var(--paper);color:var(--ink)}
-.footer-lower{display:flex;justify-content:space-between;align-items:baseline;gap:56px;padding:20px 0 56px}
-.footer-email{display:inline-block;max-width:100%;font-size:clamp(22px,2.5vw,34px);font-weight:500;line-height:1.2;letter-spacing:-.035em;overflow-wrap:anywhere}
-.footer-social{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px 22px}
+.footer-lower{position:relative;display:flex;justify-content:space-between;align-items:baseline;gap:56px;padding:20px 0 56px}
+.footer-email{display:inline-block;max-width:100%;font-size:clamp(19px,1.9vw,25px);font-weight:500;line-height:1.2;letter-spacing:-.035em;overflow-wrap:anywhere}
+.footer-social{position:absolute;left:50%;top:50%;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;transform:translate(-50%,-50%);white-space:nowrap}
 .footer-social a{font-size:13px;line-height:1.4}
 .footer-social a:hover,.footer-email:hover{opacity:.6}
-.footer-bottom{display:flex;justify-content:flex-start;padding:24px 0 36px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+.footer-bottom{display:flex;justify-content:flex-end;padding:24px 0 36px;border-top:0;font-size:11px;color:var(--muted);text-align:right}
 .contact-heading,.footer-topline,.footer-rule,.footer-email-group,.footer-label{display:none}
 
 /* Keep the layout stable: no scroll-triggered fades or image zooms. */
@@ -147,6 +146,10 @@ button{font:inherit;color:inherit}
 @media (max-width:900px){
 .hero h1{max-width:100%;font-size:clamp(44px,8vw,72px);line-height:1}
 }
+@media (max-width:900px){
+  .footer-lower{align-items:center}
+  .footer-social{position:static;left:auto;top:auto;transform:none;justify-content:center;align-self:center;white-space:normal}
+}
 @media (max-width:600px){
 .site-header{grid-template-columns:1fr auto;padding:8px 0;min-height:84px;row-gap:4px}
 .wordmark{font-size:16px}
@@ -156,8 +159,8 @@ button{font:inherit;color:inherit}
 .hero{min-height:0;padding:28px 0 0}
 .hero h1{font-size:clamp(42px,10vw,60px);line-height:1.03}
 .project-grid,.facts,.experience-row{grid-template-columns:1fr}
-.footer-lower{align-items:flex-start;flex-direction:column;gap:18px}
-.footer-social{justify-content:flex-start}
+.footer-lower{align-items:center;flex-direction:column;gap:18px}
+.footer-social{justify-content:center}
 .experience-row{gap:2px}
 .experience-row span:last-child{grid-column:1}
 .project-navigation a{grid-column:span 2}
@@ -481,9 +484,21 @@ body,
   padding-block:clamp(28px,3vw,42px) clamp(42px,4vw,58px);
 }
 #about .about-statement{
+  position:relative;
   max-width:26em;
-  font-size:clamp(34px,3.2vw,44px);
+  font-size:clamp(38px,3.5vw,48px);
   line-height:1.18;
+}
+#about .about-statement::before{
+  content:"{" attr(aria-label) "}";
+  display:block;
+  visibility:hidden;
+}
+#about .statement-live{
+  position:absolute;
+  inset:0;
+  display:block;
+  text-align:center;
 }
 #services.section{
   margin-top:clamp(132px,11vw,168px);
@@ -494,7 +509,7 @@ body,
     padding-block:28px 38px;
   }
   #about .about-statement{
-    font-size:clamp(32px,4vw,40px);
+    font-size:clamp(34px,4.4vw,42px);
   }
   #services.section{
     margin-top:clamp(104px,12vw,138px);
@@ -506,7 +521,7 @@ body,
     padding-block:24px 32px;
   }
   #about .about-statement{
-    font-size:clamp(29px,7.8vw,36px);
+    font-size:clamp(31px,8vw,38px);
     line-height:1.2;
   }
   #services.section{
@@ -687,25 +702,11 @@ body,
 .hero{
   position:relative;
 }
-.hero-main{
-  position:relative;
-}
-.hero-main::before{
-  content:"";
-  display:block;
-  width:34px;
-  height:2px;
-  margin-bottom:18px;
-  background:var(--ink);
-}
 .hero h1{
   max-width:980px;
   letter-spacing:-.07em;
 }
 #work .section-head{
-  border-top:1px solid var(--ink);
-  border-bottom:1px solid var(--line);
-  padding:14px 0 12px;
   margin-bottom:24px;
 }
 .project-grid{
@@ -1794,13 +1795,13 @@ body,
     padding-top:12px;
   }
   .site-footer-compact .footer-lower{
-    align-items:flex-start;
+    align-items:center;
     flex-direction:column;
     gap:14px;
     padding:8px 0 20px;
   }
   .site-footer-compact .footer-social{
-    justify-content:flex-start;
+    justify-content:center;
     gap:8px 14px;
   }
 }
@@ -2007,80 +2008,3 @@ body,
 }
 
 
-/* Reserve the full statement height so the services below never shift while typing. */
-#about .about-statement{
-  position:relative;
-}
-#about .about-statement::before{
-  content:"{" attr(aria-label) "}";
-  display:block;
-  visibility:hidden;
-}
-#about .statement-live{
-  position:absolute;
-  inset:0;
-  display:block;
-  text-align:center;
-}
-
-
-/* Remove the horizontal rule beneath the site header. */
-.site-header{
-  border-bottom:0;
-}
-
-
-/* Remove the divider above the footer copyright line. */
-.footer-bottom{
-  border-top:0;
-}
-
-
-/* Give the About statement a little more presence. */
-#about .about-statement{
-  font-size:clamp(38px,3.5vw,48px);
-}
-@media (max-width:900px){
-  #about .about-statement{
-    font-size:clamp(34px,4.4vw,42px);
-  }
-}
-@media (max-width:600px){
-  #about .about-statement{
-    font-size:clamp(31px,8vw,38px);
-  }
-}
-
-
-/* Main contact footer: centre the social links and align copyright to the right. */
-.site-footer:not(.site-footer-compact) .footer-lower{
-  position:relative;
-}
-.site-footer:not(.site-footer-compact) .footer-email{
-  font-size:clamp(19px,1.9vw,25px);
-}
-.site-footer:not(.site-footer-compact) .footer-social{
-  position:absolute;
-  left:50%;
-  top:50%;
-  transform:translate(-50%,-50%);
-  justify-content:center;
-  white-space:nowrap;
-}
-.site-footer:not(.site-footer-compact) .footer-bottom{
-  justify-content:flex-end;
-  text-align:right;
-}
-@media (max-width:900px){
-  .site-footer:not(.site-footer-compact) .footer-social{
-    position:static;
-    transform:none;
-    justify-content:center;
-  }
-  .site-footer:not(.site-footer-compact) .footer-lower{
-    align-items:center;
-  }
-  .site-footer:not(.site-footer-compact) .footer-bottom{
-    justify-content:flex-end;
-  }
-}
