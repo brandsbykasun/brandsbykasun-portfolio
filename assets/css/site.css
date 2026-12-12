@@ -690,7 +690,7 @@ body,
   --tile:#f0f1f1;
 }
 .eyebrow,.caption,.nav-label,.project-details-heading,.detail-label,.service-items,
-.project-discipline,.project-year,.fact-label,.footer-bottom,.experience-period,
+.project-discipline,.project-year,.fact-label,.footer-credit,.experience-period,
 .section-head h2,.about-section>.eyebrow,.about-block>.eyebrow,.about-hero>.eyebrow,
 .main-nav a,.header-contact,.work-filters button,.footer-social a{
   letter-spacing:.045em;
@@ -1775,9 +1775,6 @@ body,
 .site-footer-compact .footer-social a{
   font-size:11px;
 }
-.site-footer-compact .footer-bottom{
-  padding:12px 0 18px;
-}
 @media (max-width:600px){
   .project-navigation{
     margin-top:36px;
@@ -1791,8 +1788,8 @@ body,
     padding-top:12px;
   }
   .site-footer-compact .footer-lower{
+    grid-template-columns:1fr;
     align-items:center;
-    flex-direction:column;
     gap:14px;
     padding:8px 0 20px;
   }
