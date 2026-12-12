@@ -2005,3 +2005,20 @@ body,
   border-top:0;
   border-bottom:0;
 }
+
+
+/* Reserve the full statement height so the services below never shift while typing. */
+#about .about-statement{
+  position:relative;
+}
+#about .about-statement::before{
+  content:"{" attr(aria-label) "}";
+  display:block;
+  visibility:hidden;
+}
+#about .statement-live{
+  position:absolute;
+  inset:0;
+  display:block;
+  text-align:center;
+}
