@@ -484,9 +484,21 @@ body,
   padding-block:clamp(28px,3vw,42px) clamp(42px,4vw,58px);
 }
 #about .about-statement{
+  position:relative;
   max-width:26em;
   font-size:clamp(38px,3.5vw,48px);
   line-height:1.18;
+}
+#about .about-statement::before{
+  content:"{" attr(aria-label) "}";
+  display:block;
+  visibility:hidden;
+}
+#about .statement-live{
+  position:absolute;
+  inset:0;
+  display:block;
+  text-align:center;
 }
 #services.section{
   margin-top:clamp(132px,11vw,168px);
@@ -690,17 +702,11 @@ body,
 .hero{
   position:relative;
 }
-.hero-main{
-  position:relative;
-}
-.hero-main::before{display:none}
 .hero h1{
   max-width:980px;
   letter-spacing:-.07em;
 }
 #work .section-head{
-  border:0;
-  padding:0;
   margin-bottom:24px;
 }
 .project-grid{
@@ -2002,18 +2008,3 @@ body,
 }
 
 
-/* Reserve the full statement height so the services below never shift while typing. */
-#about .about-statement{
-  position:relative;
-}
-#about .about-statement::before{
-  content:"{" attr(aria-label) "}";
-  display:block;
-  visibility:hidden;
-}
-#about .statement-live{
-  position:absolute;
-  inset:0;
-  display:block;
-  text-align:center;
-}
