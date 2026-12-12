@@ -1995,3 +1995,13 @@ body,
   border-radius:18px;
 }
 
+
+
+/* Remove the decorative hero dash and the rules framing the work filters. */
+.hero-main::before{
+  display:none;
+}
+#work .section-head{
+  border-top:0;
+  border-bottom:0;
+}
