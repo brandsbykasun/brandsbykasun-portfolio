@@ -170,7 +170,7 @@ const ASSET_VERSION = Date.now().toString(36);
 const phoneTel = (p = '') => 'tel:' + String(p).replace(/[^+\d]/g, '');
 const headAssets = () => `<link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/site.css?v=${ASSET_VERSION}">`;
 const headerHTML = () => `<a class="skip-link" href="#main">Skip to content</a>
