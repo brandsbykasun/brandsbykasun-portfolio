@@ -106,6 +106,16 @@ button{font:inherit}
  .service-name{font-size:20px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.home-project-image img{transition:none}}
+
+.home-project-meta{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:12px;padding-top:11px;font:500 13px/1.3 "Inter",Arial,sans-serif;text-transform:uppercase;color:var(--muted)}
+.home-project-title{color:var(--ink);font-weight:500}
+.home-project-detail{text-align:right}
+.all-projects-wrap{display:flex;justify-content:flex-end;padding:clamp(22px,3vw,36px) 0 0}
+.all-projects-link{display:inline-flex;align-items:center;gap:12px;font:500 13px/1.3 "Inter",Arial,sans-serif;text-transform:uppercase;color:var(--ink)}
+.all-projects-link span{font-size:18px;line-height:1}
+.all-projects-link:hover{opacity:.55}
+@media(max-width:700px){.home-project-meta{grid-template-columns:1fr;gap:4px;font-size:11px}.home-project-detail{text-align:left}.all-projects-wrap{padding-top:20px}}
+
 </style>
 </head>
 <body>
@@ -130,6 +140,7 @@ button{font:inherit}
 <div class="project-grid project-grid-top">{{HOME_PROJECTS_TOP}}</div>
 <div class="dark-band">
 <div class="project-grid project-grid-bottom">{{HOME_PROJECTS_BOTTOM}}</div>
+<div class="all-projects-wrap"><a class="all-projects-link" href="/work/">See all projects <span aria-hidden="true">↗</span></a></div>
 <section class="about-panel" aria-label="About and experience">
 <span class="about-kicker">A few key points</span>
 <p class="about-copy">{{HOME_INTRO}}</p>
