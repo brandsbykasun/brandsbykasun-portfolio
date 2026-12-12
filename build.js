@@ -266,11 +266,24 @@ function main() {
     .replace('{{INTRO_HEADLINE}}', () => esc(site.introHeadline || ''))
     .replaceAll('{{PROJECT_COUNT}}', String(projects.length).padStart(2, '0'))
     .replace('{{FILTERS}}', renderFilters(projects))
-    .replace('{{PROJECT_GRID}}', () => projects.map(renderProjectCard).join('\n'))
+    .replace('{{PROJECT_GRID}}', () => projects.slice(0, 4).map(renderProjectCard).join('\n'))
     .replace('{{ABOUT_STATEMENT}}', () => esc(site.statement || ''))
     .replace('{{FACTS}}', () => renderFacts(site))
     .replace('{{SERVICES_LIST}}', () => renderServices(site));
   out('index.html', home);
+
+  const workPage = shell(read('layout.html'), site)
+    .replaceAll('{{TITLE}}', 'All Projects | Kasun Ranawake')
+    .replaceAll('{{DESCRIPTION}}', 'Selected brand identity, art direction and visual design projects by Kasun Ranawake.')
+    .replaceAll('{{CANONICAL}}', `${BASE_URL}/work/`)
+    .replaceAll('{{OG_IMAGE}}', absoluteURL(projects[0].cover))
+    .replace('{{ROBOTS}}', '')
+    .replace('{{JSON_LD}}', JSON.stringify({ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'All Projects', url: `${BASE_URL}/work/` }).replace(/</g, '\\u003c'))
+    .replace('{{MAIN}}', `<section class="section work-archive" aria-label="All projects">
+      <div class="section-head"><h1>All projects (${String(projects.length).padStart(2, '0')})</h1>${renderFilters(projects)}</div>
+      <div class="project-grid">${projects.map(renderProjectCard).join('\\n')}</div>
+    </section>`);
+  out('work/index.html', workPage);
 
   const aboutPage = shell(read('about-template.html'), site)
     .replace('{{ABOUT_INTRO}}', () => esc(site.aboutIntro || ''))
@@ -294,7 +307,7 @@ function main() {
 
   write('_redirects', '/work/ /#work 301\n/services/ /#services 301\n/contact/ /#contact 301\n');
   write('_headers', '/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n');
-  const urls = [`${BASE_URL}/`, `${BASE_URL}/about/`, ...projects.map((project) => `${BASE_URL}/projects/${project.slug}/`)];
+  const urls = [`${BASE_URL}/`, `${BASE_URL}/about/`, `${BASE_URL}/work/`, ...projects.map((project) => `${BASE_URL}/projects/${project.slug}/`)];
   write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `  <url><loc>${url}</loc></url>`).join('\n')}\n</urlset>\n`);
   write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${BASE_URL}/sitemap.xml\n`);
   console.log(`Built homepage, about page and ${projects.length} project pages into dist/`);
