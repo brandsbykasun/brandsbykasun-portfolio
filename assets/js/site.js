@@ -1,24 +1,38 @@
 /* Kasun Ranawake — site script. Project filters and clean in-page scrolling. No dependencies. */
 (() => {
 
-  /* Type the homepage About statement once, then leave it fully visible. */
+  /* Type the homepage About statement once with a more natural rhythm. */
   const typingStatement = document.querySelector('[data-typing-once]');
   if (typingStatement) {
     const statementText = typingStatement.textContent.trim();
     const reduceTypingMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     if (reduceTypingMotion) {
       typingStatement.textContent = statementText;
     } else {
       typingStatement.textContent = '';
       let characterIndex = 0;
+
       const typeNextCharacter = () => {
+        const character = statementText[characterIndex];
         characterIndex += 1;
         typingStatement.textContent = statementText.slice(0, characterIndex);
-        if (characterIndex >= statementText.length) {
-          window.clearInterval(typingTimer);
-        }
+
+        if (characterIndex >= statementText.length) return;
+
+        const nextCharacter = statementText[characterIndex];
+        const rhythm = ((characterIndex * 7) % 5) * 7;
+        let delay = 38 + rhythm;
+
+        if (character === ' ') delay = 105;
+        if (/[,:;]/.test(character)) delay = 220;
+        if (/[.!?]/.test(character)) delay = 390;
+        if (nextCharacter === ' ') delay += 18;
+
+        window.setTimeout(typeNextCharacter, delay);
       };
-      const typingTimer = window.setInterval(typeNextCharacter, 28);
+
+      window.setTimeout(typeNextCharacter, 260);
     }
   }
 
