@@ -322,7 +322,7 @@ function main() {
     const category = esc(project.category || 'identity');
     return `<article class="project-card" data-category="${category}">
       <a class="project-media" href="/projects/${esc(project.slug)}/" aria-label="View ${title}">
-        <img src="${esc(cover)}"${srcset ? ` srcset="${esc(srcset)}"` : ''} sizes="(max-width: 520px) 50vw, (max-width: 760px) 50vw, 33vw" width="${dimensions.w}" height="${dimensions.h}" alt="${alt}" loading="lazy" decoding="async">
+        <img src="${esc(cover)}"${srcset ? ` srcset="${esc(srcset)}"` : ''} sizes="(max-width: 520px) 50vw, (max-width: 760px) 50vw, 33vw" width="${dimensions.w}" height="${dimensions.h}" alt="${alt}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
       </a>
       <div class="project-card-copy">
         <div class="project-card-top">
