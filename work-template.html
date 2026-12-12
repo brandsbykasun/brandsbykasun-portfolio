@@ -220,6 +220,29 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
   letter-spacing:0!important;
 }
 
+
+    /* Image-led lead case: let the work carry the first impression. */
+    .case-pagination-slot{margin:clamp(64px,8vh,100px) 0 clamp(22px,3vh,38px)}
+    .case-feature{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1fr);gap:clamp(28px,5vw,76px);align-items:stretch;padding:clamp(24px,3.2vw,46px) 0 clamp(34px,4.5vw,60px);border-bottom:1px solid var(--line)}
+    .case-feature-copy{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:22px;min-width:0}
+    .case-feature-index{font:400 16px/1.25 "JetBrains Mono",monospace;text-transform:uppercase;color:var(--muted)}
+    .case-feature-title{font:400 clamp(34px,4.2vw,64px)/.98 "Inter",Arial,sans-serif;letter-spacing:-.065em;max-width:10ch;text-decoration:none}
+    .case-feature-title:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+    .case-feature-summary{font:400 clamp(16px,1.35vw,19px)/1.5 "Inter",Arial,sans-serif;letter-spacing:-.015em;max-width:34em;margin:18px 0 auto}
+    .case-feature-meta{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;width:100%;margin-top:28px}
+    .case-feature-image{display:block;align-self:start;width:100%;min-width:0;overflow:hidden}
+    .case-feature-image img{display:block;width:100%;height:auto;max-height:clamp(320px,46vw,620px);object-fit:contain;object-position:top right}
+    @media(max-width:760px){
+      .case-pagination-slot{margin:38px 0 22px}
+      .case-feature{grid-template-columns:1fr;gap:20px;padding:18px 0 28px}
+      .case-feature-image{grid-row:1}
+      .case-feature-copy{grid-row:2;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
+      .case-feature-index{grid-column:1/-1}
+      .case-feature-title{grid-column:1/-1;font-size:clamp(34px,9vw,48px);max-width:12ch}
+      .case-feature-summary{grid-column:1/-1;margin:0;max-width:42em}
+      .case-feature-meta{grid-column:1/-1;margin-top:8px}
+      .case-feature-image img{max-height:62vh;object-position:center}
+    }
 </style>
 {{FOOTER_CSS}}
 </head>

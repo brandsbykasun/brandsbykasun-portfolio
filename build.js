@@ -87,10 +87,34 @@ function renderCard(project, index, total) {
   const cover = publicPath(project.cover);
   const discipline = project.discipline || categoryLabel(project.category);
   const year = project.year || '';
+  const title = escapeHTML(project.title);
+  const slug = escapeHTML(project.slug);
+  const category = escapeHTML(project.category || 'other');
+  if (index === 0) {
+    const summary = escapeHTML(project.summary || project.overview || '');
+    const alt = escapeHTML(project.coverAlt || project.title || 'Project cover');
+    return `
+    <article class="project case-feature" data-category="${category}">
+      <div class="case-feature-copy">
+        <span class="case-feature-index">${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}</span>
+        <a class="case-title-link case-feature-title" href="/projects/${slug}/" data-preview-src="${escapeHTML(cover)}" aria-label="View ${title} project">
+          <span>${title}</span>
+        </a>
+        <p class="case-feature-summary">${summary}</p>
+        <div class="case-feature-meta">
+          <span class="case-discipline">${escapeHTML(discipline)}</span>
+          <span class="case-year">${escapeHTML(year)}</span>
+        </div>
+      </div>
+      <a class="case-feature-image" href="/projects/${slug}/" aria-label="View ${title} project">
+        <img src="${escapeHTML(cover)}" alt="${alt}" loading="lazy">
+      </a>
+    </article>`;
+  }
   return `
-    <article class="project case-row" data-category="${escapeHTML(project.category || 'other')}">
-      <a class="case-title-link" href="/projects/${escapeHTML(project.slug)}/" data-preview-src="${escapeHTML(cover)}" aria-label="View ${escapeHTML(project.title)} project">
-        <span class="case-title">${escapeHTML(project.title)}</span>
+    <article class="project case-row" data-category="${category}">
+      <a class="case-title-link" href="/projects/${slug}/" data-preview-src="${escapeHTML(cover)}" aria-label="View ${title} project">
+        <span class="case-title">${title}</span>
       </a>
       <span class="case-discipline">${escapeHTML(discipline)}</span>
       <span class="case-year">${escapeHTML(year)}</span>

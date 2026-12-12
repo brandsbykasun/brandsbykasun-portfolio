@@ -259,6 +259,38 @@
         width:calc(100% + clamp(58px,7.1vw,86px));
       }
     }
+
+    /* Numbered editorial service index. */
+    .services-layout{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);grid-template-rows:auto 1fr;column-gap:clamp(32px,5vw,76px);row-gap:0;padding-top:clamp(48px,6.5vw,88px);flex:1;min-height:0}
+    .services-heading{align-self:end;min-width:0}
+    .services-layout h1{font-size:clamp(66px,10.5vw,142px)}
+    .services-intro-panel{min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-self:end}
+    .services-intro{font-size:clamp(22px,2.15vw,30px);line-height:1.34;max-width:30em}
+    .quote-link{font-size:16px;margin-top:clamp(18px,2.5vh,28px)}
+    .service-grid{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(28px,6vw,88px);row-gap:clamp(18px,3.2vh,38px);margin-top:clamp(34px,5vh,64px);align-content:center;min-width:0}
+    .service-item{border-top:1px solid var(--line);border-bottom:0;min-width:0}
+    .service-item:nth-last-child(-n+2){border-bottom:1px solid var(--line)}
+    .service-item summary{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:14px;padding:clamp(14px,1.7vh,20px) 0;font-size:clamp(24px,2.45vw,34px);line-height:1.08;letter-spacing:-.04em}
+    .service-number{font:400 16px/1.25 "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase}
+    .service-icon{font-size:23px;justify-self:end}
+    .service-copy{grid-column:2/-1;max-width:36em;padding:0 24px 18px 0;font-size:16px;line-height:1.45}
+    @media(max-width:720px){
+      .services-layout{grid-template-columns:1fr;grid-template-rows:auto auto auto;gap:22px;padding-top:clamp(34px,8vw,54px)}
+      .services-layout h1{font-size:clamp(60px,13vw,96px)}
+      .services-intro{font-size:clamp(20px,5.3vw,25px);line-height:1.32}
+      .quote-link{margin-top:14px}
+      .service-grid{grid-column:1;grid-template-columns:1fr;row-gap:16px;margin-top:8px}
+      .service-item:nth-last-child(-n+2){border-bottom:0}
+      .service-item:last-child{border-bottom:1px solid var(--line)}
+      .service-item summary{grid-template-columns:30px minmax(0,1fr) auto;font-size:clamp(23px,6vw,30px);padding:13px 0}
+      .service-copy{grid-column:2/-1;padding:0 8px 14px 0;font-size:15px}
+      .global-footer{margin-top:clamp(42px,8vw,62px)}
+    }
+    @media(max-height:680px) and (min-width:721px){
+      .services-layout{padding-top:30px}
+      .service-grid{margin-top:26px;row-gap:12px}
+      .service-item summary{padding:10px 0}
+    }
 </style>
 </head>
 <body>
@@ -279,29 +311,30 @@
 
     <main>
       <section class="services-layout" aria-labelledby="services-heading">
-        <h1 id="services-heading">Services</h1>
-        <div>
+        <div class="services-heading">
+          <h1 id="services-heading">Services</h1>
+        </div>
+        <div class="services-intro-panel">
           <p class="services-intro">I work across identity, art direction, motion and web, building a consistent visual language from the first idea to the final details.</p>
           <a class="quote-link" href="mailto:{{EMAIL}}?subject=Project%20enquiry">Get a quote ↗</a>
-
-          <div class="accordion" aria-label="Services">
-            <details class="service-item">
-              <summary><span>Art direction</span><span class="service-icon" aria-hidden="true">+</span></summary>
-              <div class="service-copy"><p>A clear visual direction for how a brand looks, feels and communicates. From image references and photography direction to typography, composition and the details that bring everything together.</p></div>
-            </details>
-            <details class="service-item">
-              <summary><span>Brand identity</span><span class="service-icon" aria-hidden="true">+</span></summary>
-              <div class="service-copy"><p>A considered identity built around the character of your business. Logo, typography, colour, graphic elements and practical guidelines that keep the brand consistent wherever it appears.</p></div>
-            </details>
-            <details class="service-item">
-              <summary><span>Motion design</span><span class="service-icon" aria-hidden="true">+</span></summary>
-              <div class="service-copy"><p>Simple, purposeful movement that gives a visual identity another dimension. Logo animation, transitions and short visual pieces for digital platforms, presentations and brand communication.</p></div>
-            </details>
-            <details class="service-item">
-              <summary><span>Web design</span><span class="service-icon" aria-hidden="true">+</span></summary>
-              <div class="service-copy"><p>Clear, considered websites that carry the identity into a useful digital experience. Page structure, visual design and responsive layouts shaped around what visitors need to find.</p></div>
-            </details>
-          </div>
+        </div>
+        <div class="service-grid" aria-label="Services">
+          <details class="service-item">
+            <summary><span class="service-number">01</span><span>Art direction</span><span class="service-icon" aria-hidden="true">+</span></summary>
+            <div class="service-copy"><p>A clear visual direction for how a brand looks, feels and communicates. From image references and photography direction to typography, composition and the details that bring everything together.</p></div>
+          </details>
+          <details class="service-item">
+            <summary><span class="service-number">02</span><span>Brand identity</span><span class="service-icon" aria-hidden="true">+</span></summary>
+            <div class="service-copy"><p>A considered identity built around the character of your business. Logo, typography, colour, graphic elements and practical guidelines that keep the brand consistent wherever it appears.</p></div>
+          </details>
+          <details class="service-item">
+            <summary><span class="service-number">03</span><span>Motion design</span><span class="service-icon" aria-hidden="true">+</span></summary>
+            <div class="service-copy"><p>Simple, purposeful movement that gives a visual identity another dimension. Logo animation, transitions and short visual pieces for digital platforms, presentations and brand communication.</p></div>
+          </details>
+          <details class="service-item">
+            <summary><span class="service-number">04</span><span>Web design</span><span class="service-icon" aria-hidden="true">+</span></summary>
+            <div class="service-copy"><p>Clear, considered websites that carry the identity into a useful digital experience. Page structure, visual design and responsive layouts shaped around what visitors need to find.</p></div>
+          </details>
         </div>
       </section>
     </main>
