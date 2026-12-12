@@ -387,10 +387,29 @@ function main() {
   fs.cpSync(path.join(ROOT, 'assets'), path.join(OUT, 'assets'), { recursive: true });
 
   const cards = projects.map((project, index) => renderCard(project, index, projects.length)).join('\n');
+  const homeProjects = projects.map((project) => {
+    const category = escapeHTML(project.category || 'other');
+    const cover = publicPath(project.cover);
+    const alt = escapeHTML(project.coverAlt || project.title || 'Project image');
+    const title = escapeHTML(project.title);
+    const discipline = escapeHTML(project.discipline || categoryLabel(project.category));
+    return `<article class="home-project" data-category="${category}">
+      <a class="home-project-image" href="/projects/${escapeHTML(project.slug)}/" aria-label="View ${title}">
+        <img src="${cover}" alt="${alt}" loading="lazy" decoding="async">
+      </a>
+      <div class="home-project-info"><span>${title}</span><span>${discipline}</span></div>
+    </article>`;
+  }).join('\\n');
+  const homeCategories = [...new Set(projects.map((project) => project.category || 'other'))];
+  const homeFilters = ['<button class="work-filter" type="button" data-home-filter="all" aria-pressed="true">All</button>',
+    ...homeCategories.map((category) => `<button class="work-filter" type="button" data-home-filter="${escapeHTML(category)}" aria-pressed="false">${escapeHTML(categoryLabel(category))}</button>`)].join('\\n');
+  const homeIntro = 'My work is shaped by curiosity, care and a strong sense of purpose. I bring ideas to life through illustration, identity and art direction, creating visual work with character and clarity.';
   let home = homeTemplate
     .replaceAll('{{EMAIL}}', escapeHTML(site.email || ''))
-    .replace('{{EMAIL_DISPLAY}}', emailDisplay(site.email || ''))
     .replace('{{SOCIAL_INLINE}}', socialInlineLinks(site))
+    .replace('{{HOME_PROJECTS}}', homeProjects)
+    .replace('{{HOME_FILTERS}}', homeFilters)
+    .replace('{{HOME_INTRO}}', homeIntro)
     .replaceAll('{{OG_IMAGE}}', absoluteURL(projects[0].cover));
   assertNoPlaceholders(home, 'index.html');
   write('index.html', home);
