@@ -100,9 +100,10 @@ function renderGalleryItem(item, index, project) {
     return `<figure class="gallery-item ${layout}"><div class="gallery-media"><video src="${escapeHTML(src)}"${poster} controls playsinline preload="metadata" aria-label="${escapeHTML(item.alt || project.title)}"></video></div>${caption}</figure>`;
   }
   const srcset = responsiveSrcset(source);
+  const dimensions = imageSize(source);
   const imageSrcset = srcset ? ` srcset="${escapeHTML(srcset)}"` : '';
   const sizes = layout === 'full' ? '100vw' : '(max-width: 760px) 100vw, 74vw';
-  return `<figure class="gallery-item ${layout}"><div class="gallery-media"><img src="${escapeHTML(src)}"${imageSrcset} sizes="${sizes}" alt="${escapeHTML(item.alt || project.title)}" loading="lazy" decoding="async"></div>${caption}</figure>`;
+  return `<figure class="gallery-item ${layout}"><div class="gallery-media"><img src="${escapeHTML(src)}"${imageSrcset} sizes="${sizes}" width="${dimensions.w}" height="${dimensions.h}" alt="${escapeHTML(item.alt || project.title)}" loading="lazy" decoding="async"></div>${caption}</figure>`;
 }
 
 function renderProjectNavigation(projects, index) {
@@ -167,7 +168,10 @@ function assertNoPlaceholders(html, page) {
 
 const ASSET_VERSION = Date.now().toString(36);
 const phoneTel = (p = '') => 'tel:' + String(p).replace(/[^+\d]/g, '');
-const headAssets = () => `<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+const headAssets = () => `<link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/site.css?v=${ASSET_VERSION}">`;
 const headerHTML = () => `<a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
