@@ -52,18 +52,18 @@
     .intro-panel p{max-width:1050px;margin:0 auto;font:500 clamp(30px,4.1vw,54px)/1.12 "Inter",Arial,sans-serif;letter-spacing:-.055em}
     .services-section{margin:clamp(56px,7vw,88px) calc(var(--gutter)*-1) 0;padding:clamp(30px,4vw,52px) var(--gutter) clamp(64px,8vw,100px);background:transparent}
     .services-inner{width:100%;max-width:1320px;margin:0 auto}
-    .services-heading{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(320px,.75fr);gap:clamp(40px,9vw,140px);align-items:start;margin:0 0 clamp(46px,6vw,76px)}
+    .services-heading{display:grid;grid-template-columns:1fr;gap:clamp(34px,4vw,54px);align-items:start;margin:0 0 clamp(46px,6vw,76px)}
     .services-intro{max-width:620px}
     .services-label{font:500 12px/1.3 "Inter",Arial,sans-serif;color:#777;text-transform:uppercase;margin:0 0 22px}
     .services-description{font:400 clamp(24px,3.2vw,42px)/1.13 "Inter",Arial,sans-serif;letter-spacing:-.055em;margin:0}
-    .process-list{list-style:none;padding:0;margin:0 0 0 clamp(90px,12vw,180px);position:relative;display:grid;gap:8px;max-width:360px}
-    .process-list:before{content:"";position:absolute;left:13px;top:14px;bottom:14px;width:1px;background:#c9c9c6;z-index:0}
-    .process-step{position:relative;display:grid;grid-template-columns:28px 1fr;gap:18px;align-items:center;min-height:54px;opacity:.2;transition:opacity .55s ease}
-    .process-step.is-active{opacity:1;z-index:2}\n    .process-step.is-active .process-name{transform:scale(1.6);color:#171717}
+    .process-list{list-style:none;padding:0;margin:0;position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;width:100%;max-width:none}
+    .process-list:before{content:"";position:absolute;left:13px;right:13px;top:13px;height:1px;background:#c9c9c6;z-index:0}
+    .process-step{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:18px;min-width:0;min-height:78px;opacity:.2;transition:opacity .55s ease}
+    .process-step.is-active{opacity:1;z-index:2}\n    .process-step.is-active .process-name{transform:scale(1.45);color:#171717}
     .process-step.is-passed{opacity:.34}
     .process-marker{position:relative;z-index:1;width:27px;height:27px;border-radius:50%;background:#a8a8a6;color:#171717;display:grid;place-items:center;font:400 13px/1 "Inter",Arial,sans-serif;isolation:isolate;box-shadow:0 0 0 2px var(--paper);transition:background .55s ease,color .55s ease,transform .65s cubic-bezier(.2,.75,.25,1),font-size .55s ease}
     .process-step.is-active .process-marker{background:#171717;color:#fff;transform:scale(1.65);font-size:17px}
-    .process-name{display:block;white-space:nowrap;font:500 clamp(14px,1.25vw,17px)/1.2 "Inter",Arial,sans-serif;text-transform:uppercase;letter-spacing:-.02em;transform:scale(1);transform-origin:left center;transition:transform .65s cubic-bezier(.2,.75,.25,1),color .55s ease,opacity .55s ease}
+    .process-name{display:block;white-space:nowrap;font:500 clamp(12px,1.15vw,16px)/1.2 "Inter",Arial,sans-serif;text-transform:uppercase;letter-spacing:-.02em;transform:scale(1);transform-origin:left center;transition:transform .65s cubic-bezier(.2,.75,.25,1),color .55s ease,opacity .55s ease}
     .service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch;width:100%;margin:0 auto}
     .service-card{min-height:390px;padding:clamp(30px,3.2vw,48px);border:1px solid transparent;border-radius:14px;background:#F2F2F0;display:flex;flex-direction:column;justify-content:flex-end;transition:background-color .28s ease,border-color .28s ease,transform .28s ease}
     .service-card:nth-child(2){background:#F0F0EE}
@@ -90,7 +90,7 @@
       .intro-panel{margin-top:42px;padding:34px 5%}
       .services-heading{grid-template-columns:1fr;gap:38px;margin-bottom:38px}
       .services-description{font-size:clamp(26px,6vw,36px)}
-      .process-list{max-width:420px;margin:0}
+      .process-list{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0}\n      .process-step{gap:14px;min-height:70px}\n      .process-name{font-size:10px;white-space:normal}
       .service-grid{grid-template-columns:1fr}
       .service-card,.service-card:first-child{min-height:300px;padding:28px;background:#F2F2F0;border:1px solid transparent}
       .service-card:nth-child(2){background:#F0F0EE}.service-card:nth-child(3){background:#EEEEEC}
