@@ -219,16 +219,45 @@
 }
 
 
-    /* Homepage header: centered name, three navigation links aligned right. */
-    .site-header{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;grid-template-areas:"left name right"!important;align-items:start!important;gap:clamp(12px,2vw,28px)!important;width:100%}
-    .header-spacer{grid-area:left}
-    .header-name{grid-area:name;justify-self:center;font:400 16px/1.25 "Inter",Arial,sans-serif!important;letter-spacing:0!important;text-align:center;text-transform:uppercase;white-space:nowrap}
-    .home-nav{grid-area:right;justify-self:end;display:flex;justify-content:flex-end;align-items:flex-start;flex-wrap:wrap;gap:0;font:400 16px/1.25 "Inter",Arial,sans-serif;text-transform:uppercase;white-space:nowrap}
+    /* Homepage header: name left, navigation right. */
+    .site-header{
+      display:flex!important;
+      justify-content:space-between!important;
+      align-items:flex-start!important;
+      gap:16px!important;
+      width:100%;
+    }
+    .header-spacer{display:none!important}
+    .header-name{
+      display:block;
+      margin:0;
+      padding:0;
+      font:500 17px/1.25 "Inter",Arial,sans-serif!important;
+      letter-spacing:0!important;
+      text-align:left!important;
+      text-transform:uppercase;
+      white-space:nowrap;
+    }
+    .home-nav{
+      margin-left:auto;
+      display:flex;
+      justify-content:flex-end;
+      align-items:flex-start;
+      flex-wrap:nowrap;
+      gap:0;
+      font:500 17px/1.25 "Inter",Arial,sans-serif!important;
+      letter-spacing:0!important;
+      text-transform:uppercase;
+      white-space:nowrap;
+    }
     .home-nav a{transition:opacity .15s ease}
     .home-nav a:hover{opacity:.55}
     .home-nav a+a::before{content:" , ";white-space:pre}
-    @media(max-width:620px){.site-header{grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"name name" "left right"!important;row-gap:12px!important}.header-name{grid-column:1/-1;justify-self:center}.home-nav{grid-column:2;grid-row:2;justify-self:end;font-size:clamp(12px,3.4vw,16px)}}
-    @media(max-width:380px){.home-nav{font-size:12px}}
+    @media(max-width:620px){
+      .site-header{display:flex!important;flex-direction:row;align-items:flex-start!important;gap:10px!important}
+      .header-name,.home-nav{font-size:clamp(12px,3.8vw,16px)!important}
+      .home-nav{margin-left:auto;justify-content:flex-end}
+    }
 </style>
 </head>
 <body>
