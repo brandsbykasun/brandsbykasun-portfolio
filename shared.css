@@ -95,3 +95,11 @@ button{font:inherit}
   color:var(--muted);
   letter-spacing:0;
 }
+
+/* All small interface labels and navigation links use uppercase styling. */
+.label,.link-arrow,.filters button,.card-meta,.case-small-label,.pager-count,
+.case-discipline,.case-year,.row-label,.project-details-heading,.detail-label,
+.caption,.nav-label,.contact-meta,.eyebrow,.sf-label,
+.header-nav a,.sf-nav a,.sf-social a,.sf-explore a {
+  text-transform:uppercase!important;
+}
