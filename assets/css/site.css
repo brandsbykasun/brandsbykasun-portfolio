@@ -38,8 +38,9 @@ button{font:inherit;color:inherit}
 
 /* Header */
 .site-header{align-items:center;min-height:56px;border-bottom:1px solid var(--line);font-size:14px}
-.wordmark{font-weight:500}
+.wordmark{font-family:var(--font);font-size:21px;font-weight:500;line-height:1.15;letter-spacing:-.035em;text-transform:uppercase}
 .main-nav{grid-column:3;display:flex;align-items:center;gap:clamp(34px,3.2vw,48px)}
+.main-nav a,.header-contact{font-family:var(--font);font-size:16.5px;font-weight:500;line-height:1.2;letter-spacing:-.02em;text-transform:uppercase;color:var(--ink)}
 .header-contact{justify-self:end}
 .site-header a{padding:8px 0}
 .site-header a:hover,.contact-main a:hover,.footer-social a:hover{opacity:.65}
@@ -146,9 +147,11 @@ button{font:inherit;color:inherit}
 .hero h1{max-width:100%;font-size:clamp(44px,8vw,72px);line-height:1}
 }
 @media (max-width:600px){
-.site-header{grid-template-columns:1fr auto;padding:8px 0;min-height:72px}
-.header-contact{grid-column:2;grid-row:1}
+.site-header{grid-template-columns:1fr auto;padding:8px 0;min-height:84px;row-gap:4px}
+.wordmark{font-size:18px}
+.header-contact{grid-column:2;grid-row:1;font-size:14px}
 .main-nav{grid-column:1/-1;grid-row:2;gap:24px}
+.main-nav a{font-size:14px}
 .hero{min-height:calc(100svh - 72px);padding:40px 0}
 .hero h1{font-size:clamp(42px,10vw,60px);line-height:1.03}
 .project-grid,.facts,.experience-row{grid-template-columns:1fr}
