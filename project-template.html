@@ -20,7 +20,7 @@
   <script type="application/ld+json">{{JSON_LD}}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
   <script>
     (() => {
       try { if (localStorage.getItem('kasun-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; }
@@ -208,6 +208,12 @@
       font-weight:400;
     }
 
+    /* Mono is reserved for small labels, navigation and project metadata. */
+    .header-left,.header-right,.header-switch,.nav a,.back,
+    .project-number,.meta-label,.meta-value,.caption,.nav-label,.footer,
+    .contact-panel-label,.contact-social-label {
+      font-family:"JetBrains Mono",monospace;
+    }
 </style>
 {{FOOTER_CSS}}
 </head>
