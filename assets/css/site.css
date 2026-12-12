@@ -2022,3 +2022,9 @@ body,
   display:block;
   text-align:center;
 }
+
+
+/* Remove the horizontal rule beneath the site header. */
+.site-header{
+  border-bottom:0;
+}
