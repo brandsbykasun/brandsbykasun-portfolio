@@ -51,10 +51,12 @@
     .intro-panel{margin:clamp(110px,14vw,190px) 0 0;padding:clamp(70px,10vw,130px) 10%;background:transparent;text-align:center}
     .intro-panel p{max-width:1050px;margin:0 auto;font:500 clamp(30px,4.1vw,54px)/1.12 "Inter",Arial,sans-serif;letter-spacing:-.055em}
     .services-section{margin:clamp(100px,13vw,180px) calc(var(--gutter)*-1) 0;padding:clamp(54px,7vw,90px) var(--gutter) clamp(100px,12vw,160px);background:transparent}
+    .services-inner{width:100%;max-width:1600px;margin:0 auto}
     .services-kicker{font:500 14px/1.2 "Inter",Arial,sans-serif;text-transform:uppercase;margin:0 0 42px}
-    .service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-    .service-card{min-height:340px;padding:24px clamp(24px,4vw,58px);border-left:1px solid #c9c9c6;display:flex;flex-direction:column;justify-content:space-between}
-    .service-card:first-child{padding-left:0;border-left:0}
+    .service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+    .service-card{min-height:340px;padding:clamp(30px,3.2vw,52px);border:0;background:#fafaf8;display:flex;flex-direction:column;justify-content:space-between}
+    .service-card:nth-child(2){background:#f8f8f6}
+    .service-card:nth-child(3){background:#f6f6f4}
     .service-icon{width:clamp(100px,11vw,150px);height:clamp(88px,10vw,130px);color:#777}
     .service-title{font:500 clamp(22px,2vw,30px)/1.15 "Inter",Arial,sans-serif;text-transform:uppercase;margin:34px 0 14px}
     .service-copy{max-width:300px;color:#777;font:400 clamp(15px,1.2vw,18px)/1.45 "Inter",Arial,sans-serif;margin:0}
@@ -74,8 +76,8 @@
       .home-project-info span:last-child{text-align:left}
       .intro-panel{padding:64px 5%}
       .service-grid{grid-template-columns:1fr}
-      .service-card,.service-card:first-child{min-height:260px;padding:34px 0;border-left:0;border-top:1px solid #c9c9c6}
-      .service-card:first-child{border-top:0}
+      .service-card,.service-card:first-child{min-height:260px;padding:30px;background:#fafaf8;border:0}
+      .service-card:nth-child(2){background:#f8f8f6}.service-card:nth-child(3){background:#f6f6f4}
       .service-icon{width:90px;height:78px}
       .service-title{font-size:24px;margin:24px 0 10px}
       .footer-main{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 20px}
@@ -121,6 +123,7 @@
       </section>
 
       <section class="services-section" aria-label="Services">
+        <div class="services-inner">
         <p class="services-kicker">What I do</p>
         <div class="service-grid">
           <article class="service-card">
@@ -135,6 +138,7 @@
             <svg class="service-icon" viewBox="0 0 80 70" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M8 26 48 6 72 18 32 39 8 26Z"/><path d="M8 26v27l24 12V39M32 39l40-21v27L32 66M48 6v27"/></svg>
             <div><h2 class="service-title">Art direction</h2><p class="service-copy">A considered visual approach that brings every part of a project together.</p></div>
           </article>
+        </div>
         </div>
       </section>
     </main>
