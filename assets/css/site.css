@@ -2028,3 +2028,9 @@ body,
 .site-header{
   border-bottom:0;
 }
+
+
+/* Remove the divider above the footer copyright line. */
+.footer-bottom{
+  border-top:0;
+}
