@@ -196,19 +196,36 @@ body{height:100svh}
 .shell{height:100svh!important;min-height:0!important;overflow:hidden!important;display:flex!important;flex-direction:column!important}
 .site-header{flex:none}
 main{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
-.cases-hero{padding-top:clamp(24px,5vh,58px)!important}
-.case-intro{margin:clamp(48px,6.5vh,72px) 0 clamp(28px,3.8vh,42px)!important}
+.cases-hero{padding-top:clamp(42px,6vh,74px)!important}
+.case-intro{margin:clamp(62px,7.5vh,88px) 0 clamp(32px,4vh,48px)!important}
 .case-intro p{font-size:clamp(24px,3.4vw,46px)!important}
 .case-row{min-height:clamp(66px,7.5vh,92px)!important}
 .global-footer{margin-top:auto!important;flex:none}
 @media(max-width:760px){
- .cases-hero{padding-top:clamp(18px,3vh,30px)!important;gap:14px!important}
+ .cases-hero{padding-top:clamp(24px,4vh,38px)!important;gap:14px!important}
  .cases-title h1{font-size:clamp(52px,12vw,76px)!important}
- .case-intro{margin:clamp(30px,5vh,42px) 0 clamp(18px,3vh,26px)!important}
+ .case-intro{margin:clamp(38px,5.5vh,52px) 0 clamp(20px,3vh,28px)!important}
  .case-intro p{font-size:clamp(20px,5vw,30px)!important}
  .case-row{padding:12px 0!important;min-height:0!important}
  .case-title-link{font-size:clamp(19px,4.5vw,26px)!important}
 }
+
+/* Site-wide label system: match the homepage's 16px mono label scale. */
+.case-small-label,
+.pager-count,
+.case-discipline,
+.case-year,
+.row-label,
+.project-details-heading,
+.detail-label,
+.caption,
+.nav-label,
+.contact-meta{
+  font:400 16px/1.25 "JetBrains Mono",monospace!important;
+  text-transform:uppercase!important;
+  letter-spacing:0!important;
+}
+
 </style>
 {{FOOTER_CSS}}
 </head>

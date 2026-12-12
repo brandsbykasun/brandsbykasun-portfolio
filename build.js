@@ -372,6 +372,23 @@ body{background:var(--paper);color:var(--ink)}
   white-space:pre;
 }
 
+
+/* Site-wide label system: match the homepage's 16px mono label scale. */
+.case-small-label,
+.pager-count,
+.case-discipline,
+.case-year,
+.row-label,
+.project-details-heading,
+.detail-label,
+.caption,
+.nav-label,
+.contact-meta{
+  font:400 16px/1.25 "JetBrains Mono",monospace!important;
+  text-transform:uppercase!important;
+  letter-spacing:0!important;
+}
+
 `;
 const FOOTER_HTML = `<footer class="global-footer" aria-label="Site footer">
       <div class="footer-person"><span>Kasun Ranawake</span><span>Independent designer</span></div>
