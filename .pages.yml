@@ -29,6 +29,10 @@ content:
               value: identity
             - label: Architecture
               value: architecture
+            - label: Hospitality
+              value: hospitality
+            - label: Furniture
+              value: furniture
             - label: Other
               value: other
       - name: discipline

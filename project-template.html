@@ -190,17 +190,18 @@
 .contact-panel summary .typing-cursor { display:none !important; }
 
 </style>
+{{FOOTER_CSS}}
 </head>
 <body>
   <div class="shell" id="top">
     <header>
       <div class="header-left">
-        <a href="/">Studio</a><a href="/#projects">Works</a>
+        <a href="/">Home</a><a href="/#projects">Work</a>
       </div>
       <a class="wordmark" href="/" aria-label="Kasun home">KASUN</a>
       <div class="header-right">
         <button class="header-switch theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme" aria-pressed="false">Switch</button>
-        <a href="/#contact-panel">INQUIRE</a>
+        <a href="/#contact">INQUIRE</a>
       </div>
     </header>
     <a class="back" href="/#projects">← All projects</a>
@@ -213,18 +214,7 @@
       <section class="gallery" aria-label="Project images and motion">{{GALLERY}}</section>
       <nav class="project-navigation" aria-label="Other projects">{{PROJECT_NAVIGATION}}</nav>
     </main>
-    <footer class="contact" id="contact">
-      <details class="contact-panel" id="contact-panel" open>
-        <summary><span class="typing-text">Building<br>something<br>meant to last?</span></summary>
-        <div class="contact-panel-content">
-          <span class="contact-panel-label">INQUIRE</span>
-          <span class="contact-panel-email"><a href="mailto:{{EMAIL}}">{{EMAIL}}</a></span>
-          <span class="contact-panel-label contact-social-label">Follow</span>
-          <nav class="contact-socials" aria-label="Social profiles">{{SOCIAL_LINKS}}</nav>
-        </div>
-      </details>
-      <div class="footer"><span>© 2026 KASUN</span><span>INDEPENDENT DESIGNER</span><nav class="footer-links" aria-label="Footer navigation"><a href="/">STUDIO</a><a href="/#projects">WORKS</a></nav></div>
-    </footer>
+    {{FOOTER}}
   </div>
   <script>
     (() => {
@@ -288,5 +278,6 @@
     })();
   </script>
 
+{{HASH_CLEANER}}
 </body>
 </html>

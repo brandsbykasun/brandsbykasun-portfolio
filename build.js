@@ -35,7 +35,7 @@ const responsiveSrcset = (value = '') => {
   return entries.join(', ');
 };
 const categoryLabel = (category = '') => ({
-  identity: 'Brand identity', architecture: 'Architecture', other: 'Other'
+  identity: 'Brand identity', architecture: 'Architecture', hospitality: 'Hospitality', furniture: 'Furniture', other: 'Other'
 }[category] || 'Visual design');
 const socialLinks = (site) => (site.socials || []).map((item) =>
   `<a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(item.label)} ↗</a>`
@@ -179,11 +179,55 @@ function assertNoPlaceholders(html, page) {
   if (left) throw new Error(`Unresolved placeholder(s) in ${page}: ${[...new Set(left)].join(', ')}`);
 }
 
+const FOOTER_CSS = `
+.site-footer{background:#0b0b0a;color:#fff;margin:clamp(80px,11vw,160px) calc(var(--gutter)*-1) 0;padding:clamp(28px,3vw,48px) var(--gutter) 0;overflow:hidden}
+.site-footer a{color:inherit;text-decoration:none}
+.sf-top{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:24px;align-items:start}
+.sf-lead{font:400 clamp(17px,1.5vw,22px)/1.35 "Inter",Arial,sans-serif;max-width:430px;margin:0}
+.sf-nav,.sf-social{display:flex;flex-direction:column;gap:6px;font:400 clamp(15px,1.15vw,18px)/1.3 "Inter",Arial,sans-serif}
+.sf-social{align-items:flex-end;text-align:right}
+.sf-nav a:hover,.sf-social a:hover,.sf-email:hover{opacity:.6}
+.sf-email{display:inline-block;margin-top:clamp(40px,6vw,90px);font:400 clamp(20px,2.4vw,34px)/1.2 "Inter",Arial,sans-serif;border-bottom:1px solid rgba(255,255,255,.45);padding-bottom:4px}
+.sf-bottom{display:flex;justify-content:space-between;gap:20px;margin-top:clamp(40px,6vw,90px);font:400 11px/1.4 "JetBrains Mono",monospace;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.sf-wordmark{display:flex;justify-content:space-between;font:400 clamp(90px,27vw,520px)/.78 "Special Gothic Condensed One",Arial,sans-serif;text-transform:uppercase;margin-top:clamp(10px,2vw,30px);padding-bottom:0;user-select:none}
+@media(max-width:760px){.sf-top{grid-template-columns:1fr 1fr}.sf-lead{grid-column:1/-1}.sf-social{align-items:flex-start;text-align:left}}
+`;
+const FOOTER_HTML = `<footer class="site-footer" id="contact">
+      <div class="sf-top">
+        <p class="sf-lead">{{AVAILABILITY}}</p>
+        <nav class="sf-nav" aria-label="Footer navigation"><a href="/">Home</a><a href="/#projects">Work</a><a href="mailto:{{EMAIL}}">Contact</a></nav>
+        <nav class="sf-social" aria-label="Social profiles">{{SOCIAL_LINKS}}</nav>
+      </div>
+      <a class="sf-email" href="mailto:{{EMAIL}}">{{EMAIL}} ↗</a>
+      <div class="sf-bottom"><span>© 2026 Kasun</span><span>Independent designer</span></div>
+      <div class="sf-wordmark" aria-hidden="true"><span>K</span><span>A</span><span>S</span><span>U</span><span>N</span></div>
+    </footer>`;
+const HASH_JS = `<script>
+    // Keeps URLs clean: scrolls to in-page sections without leaving #hashes in the address bar.
+    (() => {
+      const go = (id) => { const t = document.getElementById(id); if (!t) return; t.scrollIntoView({ block: 'start' }); };
+      document.addEventListener('click', (e) => {
+        const a = e.target.closest && e.target.closest('a[href*="#"]');
+        if (!a) return;
+        const u = new URL(a.href, location.href);
+        if (u.origin !== location.origin || u.pathname !== location.pathname || !u.hash) return;
+        e.preventDefault();
+        go(decodeURIComponent(u.hash.slice(1)));
+      });
+      if (location.hash) {
+        const id = decodeURIComponent(location.hash.slice(1));
+        window.addEventListener('load', () => { go(id); history.replaceState(null, '', location.pathname + location.search); });
+      }
+    })();
+  </script>`;
+const shared = (t) => t.replaceAll('{{FOOTER_CSS}}', `<style>${FOOTER_CSS}</style>`).replaceAll('{{FOOTER}}', FOOTER_HTML).replaceAll('{{HASH_CLEANER}}', HASH_JS);
+const categoryButtons = (projects) => [...new Set(projects.map((p) => p.category || 'other'))].map((c) => `<button class="filter" type="button" data-filter="${escapeHTML(c)}" aria-pressed="false">${escapeHTML(categoryLabel(c))}</button>`).join('\n            ');
+
 function main() {
   const projects = JSON.parse(read('data/projects.json'));
   const site = JSON.parse(read('data/site.json'));
-  const homeTemplate = read('index.html');
-  const projectTemplate = read('project-template.html');
+  const homeTemplate = shared(read('index.html'));
+  const projectTemplate = shared(read('project-template.html'));
   if (!Array.isArray(projects) || projects.length === 0) throw new Error('data/projects.json must contain at least one project.');
   const slugs = new Set();
   projects.forEach((project) => {
@@ -207,6 +251,7 @@ function main() {
   let home = homeTemplate
     .replaceAll('{{PROJECT_COUNT}}', String(projects.length).padStart(2, '0'))
     .replace('{{PROJECT_CARDS}}', cards)
+    .replace('{{CATEGORY_BUTTONS}}', categoryButtons(projects))
     .replace('{{ABOUT_STATEMENT}}', escapeHTML(site.statement || ''))
     .replace('{{ABOUT_COPY}}', escapeHTML(site.about || '').replace(/\n/g, '<br>'))
     .replace('{{AVAILABILITY}}', escapeHTML(site.availability || ''))
