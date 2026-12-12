@@ -265,7 +265,7 @@ function main() {
     .replaceAll('{{PROJECT_COUNT}}', String(Math.min(projects.length, 4)).padStart(2, '0'))
     .replace('{{FILTERS}}', renderFilters(projects.slice(0, 4)))
     .replace('{{PROJECT_GRID}}', () => projects.slice(0, 4).map(renderProjectCard).join('\n'))
-    .replace('{{ABOUT_STATEMENT}}', () => esc(site.statement || ''))
+    .replaceAll('{{ABOUT_STATEMENT}}', () => esc(site.statement || ''))
     .replace('{{FACTS}}', () => renderFacts(site))
     .replace('{{SERVICES_LIST}}', () => renderServices(site));
   out('index.html', home);
