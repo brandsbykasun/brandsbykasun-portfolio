@@ -283,6 +283,9 @@ body{background:var(--paper);color:var(--ink)}
   .work-header .theme-toggle,.top-inner .theme-toggle{grid-column:2!important;grid-row:1!important}
   .work-header{padding-bottom:54px!important}
 }
+/* Comma separators between top-right navigation links on Work and project pages. */
+.work-nav a+a::before,.top-nav a+a::before{content:", ";white-space:pre}
+
 `;
 const FOOTER_HTML = `<footer class="global-footer" aria-label="Site footer">
       <div class="footer-person"><span>Kasun Ranawake</span><span>Independent designer</span></div>

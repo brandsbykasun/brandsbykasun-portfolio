@@ -139,7 +139,13 @@
   }
 }
 
-  </style>
+  
+    /* Comma separators between top-right navigation links. */
+    .primary-nav a+a::before,.site-nav a+a::before,.work-nav a+a::before,.top-nav a+a::before{
+      content:", ";
+      white-space:pre;
+    }
+</style>
 </head>
 <body>
   <div class="viewport" id="top">

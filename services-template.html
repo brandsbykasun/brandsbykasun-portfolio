@@ -117,7 +117,13 @@
 
     .global-footer{margin-top:auto;padding-top:clamp(18px,2.5vh,28px)}
     @media(max-width:700px){.global-footer{padding-top:clamp(14px,3vh,22px)}}
-  </style>
+  
+    /* Comma separators between top-right navigation links. */
+    .primary-nav a+a::before,.site-nav a+a::before,.work-nav a+a::before,.top-nav a+a::before{
+      content:", ";
+      white-space:pre;
+    }
+</style>
 </head>
 <body>
   <div class="page">
