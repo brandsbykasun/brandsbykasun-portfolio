@@ -609,3 +609,62 @@ body,
     font-size:18px;
   }
 }
+
+/* Quiet interaction details: clear affordances without moving the layout. */
+.site-header .main-nav a,
+.site-header .header-contact{
+  position:relative;
+}
+.site-header .main-nav a::after,
+.site-header .header-contact::after{
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:1px;
+  height:1px;
+  background:currentColor;
+  transform:scaleX(0);
+  transform-origin:left center;
+}
+.site-header .main-nav a:hover::after,
+.site-header .main-nav a:focus-visible::after,
+.site-header .header-contact:hover::after,
+.site-header .header-contact:focus-visible::after{
+  transform:scaleX(1);
+}
+.project-media{
+  position:relative;
+}
+.project-media::after{
+  content:"↗";
+  position:absolute;
+  right:12px;
+  bottom:12px;
+  display:grid;
+  place-items:center;
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  background:var(--paper);
+  color:var(--ink);
+  font-size:17px;
+  line-height:1;
+  opacity:0;
+  pointer-events:none;
+}
+.project-media:hover::after,
+.project-media:focus-visible::after{
+  opacity:1;
+}
+@media (hover:none){
+  .project-media::after{
+    opacity:1;
+    width:30px;
+    height:30px;
+    right:9px;
+    bottom:9px;
+    font-size:15px;
+  }
+}
+
