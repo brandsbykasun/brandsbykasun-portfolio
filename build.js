@@ -216,28 +216,12 @@ function assertNoPlaceholders(html, page) {
 
 const FOOTER_CSS = `
 :root{--paper:#e1dfde;--ink:#111110;--muted:#5b5958;--line:rgba(17,17,16,.28);--white:#fff}
-[data-theme="dark"]{--paper:#111110;--ink:#ecebe6;--muted:#9b9b93;--line:rgba(236,235,230,.28);--white:#1a1a18}
+
 body{background:var(--paper);color:var(--ink)}
 .top-inner{display:grid;grid-template-columns:1fr auto auto;gap:clamp(18px,2vw,32px);align-items:start;margin-bottom:clamp(28px,3vw,48px)}
-.top-inner .brand{display:block;text-align:left;font:400 16px/1.25 "JetBrains Mono",monospace;letter-spacing:0}
-.top-nav{display:flex;gap:0;font:400 16px/1.25 "JetBrains Mono",monospace;text-transform:uppercase}
-.theme-toggle{width:clamp(24px,2.15vw,40px);height:clamp(24px,2.15vw,40px);background:var(--ink);border:0;padding:0;cursor:pointer;flex:none}
-[hidden]{display:none!important}
-.gallery-item{margin:0}
-.meta-value{font:400 16px/1.25 "JetBrains Mono",monospace!important}
-.project-heading h1{font-weight:400!important;letter-spacing:-.035em!important}
+.top-inner .brand{display:block;text-align:left;font:400 16px/1.25 "Inter",Arial,sans-serif;letter-spacing:0}
+.top-nav{display:flex;gap:0;font:400 16px/1.25 "Inter",Arial,sans-serif;text-transform:uppercase}
 
-
-/* Shared top navigation and theme switch used across all pages. */
-.site-header{
-  display:grid!important;
-  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
-  grid-template-areas:"left name right";
-  align-items:start!important;
-  gap:clamp(12px,2vw,28px)!important;
-  width:100%;
-  min-height:20px;
-}
 .header-left-nav{
   grid-area:left;
   display:flex;
@@ -245,7 +229,7 @@ body{background:var(--paper);color:var(--ink)}
   justify-content:flex-start;
   flex-wrap:wrap;
   gap:0!important;
-  font:400 16px/1.25 "JetBrains Mono",monospace!important;
+  font:400 16px/1.25 "Inter",Arial,sans-serif!important;
   letter-spacing:0!important;
   text-transform:uppercase!important;
 }
@@ -257,7 +241,7 @@ body{background:var(--paper);color:var(--ink)}
   white-space:nowrap;
   margin:0;
   padding:0;
-  font:400 16px/1.25 "JetBrains Mono",monospace!important;
+  font:400 16px/1.25 "Inter",Arial,sans-serif!important;
   letter-spacing:0!important;
   text-align:center;
   text-transform:uppercase!important;
@@ -268,38 +252,13 @@ body{background:var(--paper);color:var(--ink)}
   align-items:center;
   justify-content:flex-end;
   gap:0;
-  font:400 16px/1.25 "JetBrains Mono",monospace!important;
+  font:400 16px/1.25 "Inter",Arial,sans-serif!important;
   letter-spacing:0!important;
   text-transform:uppercase!important;
 }
 .header-contact{white-space:nowrap}
 .header-left-nav a,.header-contact{transition:opacity .15s ease}
 .header-left-nav a:hover,.header-contact:hover{opacity:.55}
-.theme-toggle{
-  appearance:none!important;
-  display:inline-block!important;
-  width:auto!important;
-  height:auto!important;
-  min-width:0!important;
-  padding:0!important;
-  margin:0!important;
-  border:0!important;
-  border-radius:0!important;
-  background:transparent!important;
-  color:inherit!important;
-  box-shadow:none!important;
-  cursor:pointer;
-  flex:none;
-  font:inherit!important;
-  letter-spacing:0!important;
-  line-height:1.25!important;
-  text-transform:uppercase!important;
-  white-space:nowrap;
-  opacity:1!important;
-  transition:opacity .15s ease!important;
-}
-.theme-toggle:hover{opacity:.55!important}
-.theme-toggle:focus-visible{outline:1px solid currentColor;outline-offset:4px}
 
 @media(max-width:700px){
   .site-header{
@@ -310,8 +269,7 @@ body{background:var(--paper);color:var(--ink)}
   .header-name{justify-self:center;grid-column:1/-1}
   .header-left-nav,.header-right{font-size:clamp(12px,3.4vw,16px)!important}
   .header-right{gap:0}
-  .theme-toggle{width:32px!important;height:18px!important}
-}
+
 @media(max-width:380px){
   .header-left-nav,.header-right{font-size:12px!important}
   .header-right{gap:0}
@@ -325,7 +283,7 @@ body{background:var(--paper);color:var(--ink)}
   gap:16px;
   width:100%;
   margin-top:clamp(54px,8vw,112px);
-  font:400 16px/1.25 "JetBrains Mono",monospace;
+  font:400 16px/1.25 "Inter",Arial,sans-serif;
   letter-spacing:0;
   text-transform:uppercase;
 }
@@ -397,7 +355,7 @@ body{background:var(--paper);color:var(--ink)}
 }
 
 
-/* Site-wide label system: match the homepage's 16px mono label scale. */
+/* Site-wide label system: Inter throughout. */
 .case-small-label,
 .pager-count,
 .case-discipline,
@@ -408,7 +366,7 @@ body{background:var(--paper);color:var(--ink)}
 .caption,
 .nav-label,
 .contact-meta{
-  font:400 16px/1.25 "JetBrains Mono",monospace!important;
+  font:400 16px/1.25 "Inter",Arial,sans-serif!important;
   text-transform:uppercase!important;
   letter-spacing:0!important;
 }
@@ -429,7 +387,6 @@ const HEADER_HTML = `<header class="site-header">
       <div class="header-right">
         <a class="header-about" href="/about/">ABOUT</a>
         <a class="header-contact" href="/contact/">CONTACT</a>
-        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">SWITCH</button>
       </div>
     </header>`;
 const HASH_JS = `<script>
@@ -537,7 +494,7 @@ function main() {
     main{min-height:calc(100vh - 48px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;max-width:900px;margin:0 auto}
     h1{margin:0;font-size:clamp(48px,10vw,120px);line-height:.92;letter-spacing:-.06em;text-transform:uppercase}
     a{margin-top:28px;color:inherit;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:4px;font-size:14px}
-    .global-footer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);align-items:end;gap:16px;margin-top:clamp(54px,8vw,112px);font:400 16px/1.25 "JetBrains Mono",monospace;text-transform:uppercase}
+    .global-footer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);align-items:end;gap:16px;margin-top:clamp(54px,8vw,112px);font:400 16px/1.25 "Inter",Arial,sans-serif;text-transform:uppercase}
     .global-footer .footer-person,.global-footer .footer-credits{display:flex;flex-direction:column;gap:2px}
     .global-footer .footer-social{display:flex;justify-content:center;flex-wrap:wrap;gap:0}
     .global-footer .footer-social a+a::before{content:" , ";white-space:pre}
