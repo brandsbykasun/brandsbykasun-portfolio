@@ -63,13 +63,13 @@
     .service-card:has(.service-title:hover),.service-card:focus-within{background:#fff;border-color:#D5D5D2;transform:translateY(-3px)}
     @media(hover:hover){.service-card:hover{background:#fff;border-color:#D5D5D2;transform:translateY(-3px)}}
     .home-footer{margin:0 calc(var(--gutter)*-1);padding:clamp(42px,6vw,72px) var(--gutter) 22px;background:transparent;color:var(--ink)}
-    .footer-main{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,.6fr));gap:28px;padding-bottom:clamp(70px,10vw,130px)}
+    .footer-main{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,.6fr));gap:28px;padding-bottom:clamp(54px,7vw,88px)}
     .footer-cta{font:400 clamp(24px,3vw,38px)/1.12 "Inter",Arial,sans-serif;letter-spacing:-.05em;max-width:420px}
     .footer-cta a{display:inline-block;margin-top:24px;font:500 14px/1.2 "Inter",Arial,sans-serif;text-transform:uppercase;border-bottom:1px solid #777;padding-bottom:5px}
     .footer-column-label{font:500 13px/1.35 "Inter",Arial,sans-serif;color:#777;text-transform:uppercase;margin-bottom:14px}
     .footer-column a{display:block;font:400 15px/1.9 "Inter",Arial,sans-serif}
     .footer-column a:hover{text-decoration:underline;text-underline-offset:3px}
-    .footer-bottom{display:flex;justify-content:space-between;gap:20px;border-top:1px solid var(--line);padding-top:16px;font:400 13px/1.35 "Inter",Arial,sans-serif;color:#777;text-transform:uppercase}
+    .footer-wordmark{display:block;width:100%;font:400 clamp(48px,13.2vw,190px)/.82 "Inter",Arial,sans-serif;letter-spacing:-.085em;white-space:nowrap;overflow:hidden;margin:0;padding:0 0 .08em}
     @media(max-width:700px){
       .hero{padding:54px 0 68px}
       .home-projects{column-gap:10px;row-gap:24px}
@@ -90,7 +90,6 @@
       .work-top{align-items:flex-start;flex-direction:column}
       .work-filters{gap:4px}
       .work-filter{padding:9px 12px}
-      .footer-bottom{flex-direction:column}
     }
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.home-project-image img{transition:none}}
   
