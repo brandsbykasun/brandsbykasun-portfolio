@@ -28,8 +28,8 @@
       color-scheme: light;
       --paper: #FAFAFA;
       --ink: #171717;
-      --muted: #777;
-      --line: #d9d9d6;
+      --muted: #666666;
+      --line: #d7d7d3;
       --gutter: clamp(22px, 5.2vw, 78px);
       --section-space: clamp(82px, 10vw, 150px);
       --label: 11px;
@@ -45,7 +45,7 @@
     }
     a { color: inherit; text-decoration: none; }
     img { display: block; max-width: 100%; }
-    a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
     .shell { padding: 0 var(--gutter); }
     .eyebrow, .meta-label, .project-index, .project-discipline, .project-year, .service-index, .footer-label {
       color: var(--muted);
@@ -424,9 +424,9 @@
       gap: clamp(24px, 4vw, 60px);
       padding-top: 16px;
     }
-    .about-label { font-size: 9px; }
+    .about-label { font-size: 11px; }
     .journey-list { margin-top: clamp(28px, 4vw, 52px); border-top: 1px solid var(--line); }
-    .journey-heading { margin: 0; padding: 10px 0 6px; }
+    .journey-heading { margin: 0; padding: 10px 0 6px; font-size: 11px; }
     .about-content { max-width: none; }
     .about-statement {
       max-width: 850px;
@@ -441,10 +441,10 @@
       gap: 12px;
       padding: 8px 0;
       border-bottom: 1px solid var(--line);
-      font-size: 11px;
-      line-height: 1.35;
+      font-size: 12px;
+      line-height: 1.4;
     }
-    .journey-row span:last-child { color: var(--muted); white-space: nowrap; font-size: 10px; }
+    .journey-row span:last-child { color: var(--muted); white-space: nowrap; font-size: 11px; }
     .services .service-row {
       display: grid;
       grid-template-columns: minmax(160px, .72fr) minmax(0, 1.28fr);
@@ -514,8 +514,8 @@
     }
     .wordmark { font-size: 15px; font-weight: 500; letter-spacing: -.04em; }
     .main-nav { justify-content: center; gap: clamp(20px, 3vw, 42px); }
-    .main-nav a { color: var(--ink); font-size: 13px; font-weight: 400; text-transform: none; letter-spacing: -.02em; }
-    .header-contact { justify-self: end; font-size: 13px; font-weight: 400; }
+    .main-nav a { display: inline-flex; align-items: center; min-height: 32px; color: var(--ink); font-size: 13px; font-weight: 400; text-transform: none; letter-spacing: -.02em; }
+    .header-contact { display: inline-flex; align-items: center; justify-self: end; min-height: 32px; font-size: 13px; font-weight: 400; }
     .hero {
       min-height: 0;
       grid-template-columns: minmax(0, 1.5fr) minmax(270px, .5fr);
@@ -558,6 +558,8 @@
       border-bottom: 1px solid transparent;
       background: transparent;
       color: var(--ink);
+      min-height: 32px;
+      padding: 6px 0;
       font: 400 13px/1.3 "Inter", Arial, sans-serif;
       cursor: pointer;
     }
@@ -621,12 +623,6 @@
       text-transform: none;
       line-height: 1.35;
     }
-    .all-work {
-      margin-top: 22px;
-      border-top: 1px solid var(--line);
-      padding-top: 10px;
-    }
-    #work .text-link { font-size: 11px; font-weight: 400; }
     @media (max-width: 760px) {
       .site-header { min-height: 58px; }
       .main-nav { gap: 16px; }
@@ -646,6 +642,7 @@
       .hero h1 { font-size: clamp(40px, 10vw, 52px); }
       .section-head { align-items: flex-start; flex-direction: column; gap: 12px; }
       .work-filters { gap: 18px; flex-wrap: wrap; }
+      .work-filters button { min-height: 36px; }
       .project-grid { grid-template-columns: 1fr 1fr; gap: 24px 10px; }
       .project-card .project-title { font-size: 13px; }
       .project-card .project-discipline { font-size: 11px; }
@@ -669,7 +666,7 @@
       <section class="hero" aria-label="Introduction">
         <div class="hero-main">
           <p class="eyebrow">INDEPENDENT DESIGNER</p>
-          <h1>I make identities that feel like they belong.</h1>
+          <h1>I build brand identities.</h1>
         </div>
         <div class="hero-aside">
           <p>{{INTRO_HEADLINE}}</p>
@@ -681,7 +678,6 @@
           <nav class="work-filters" aria-label="Filter projects"><button type="button" data-filter="all" aria-pressed="true">All</button><button type="button" data-filter="identity" aria-pressed="false">Identity</button><button type="button" data-filter="architecture" aria-pressed="false">Architecture</button></nav>
         </div>
         <div class="project-grid">{{PROJECT_GRID}}</div>
-        <div class="all-work"><a class="text-link" href="/work/">VIEW ALL PROJECTS ↗</a></div>
       </section>
 
       <section class="section about-section" id="about" aria-label="About">
