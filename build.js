@@ -181,8 +181,8 @@ const footerHTML = (site, compact = false) => `<footer class="site-footer${compa
       <div class="footer-lower">
         <div class="footer-email-group"><a class="footer-email" href="mailto:${escapeHTML(site.email || '')}">${escapeHTML(site.email || '')}</a><button class="copy-email" type="button" data-copy-email="${escapeHTML(site.email || '')}" aria-label="Copy email address">Copy</button></div>
         <nav class="footer-social" aria-label="Social links">${socialLinks(site)}</nav>
+        <div class="footer-credit">© ${new Date().getFullYear()} Kasun Ranawake</div>
       </div>
-      <div class="footer-bottom"><span>© ${new Date().getFullYear()} Kasun Ranawake</span></div>
     </footer>`;
 const shell = (html, site, compactFooter = false) => html
   .replaceAll('{{HEAD_ASSETS}}', () => headAssets())
