@@ -76,9 +76,9 @@ button{font:inherit;color:inherit}
 .services-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));row-gap:clamp(36px,4.8vw,64px);column-gap:var(--gap)}
 .services-list .service-row{display:block;min-width:0;border-top:1px solid var(--line);padding-top:24px}
 .services-list .service-heading{display:block;margin:0 0 24px}
-.services-list .service-heading h3{margin:0;font-size:var(--mid);line-height:1.2}
-.services-list .service-description{max-width:34em}
-.services-list .service-items{margin-top:28px}
+.services-list .service-heading h3{margin:0;font-size:clamp(38px,3.2vw,48px);font-weight:500;line-height:1.05;letter-spacing:-.045em}
+.services-list .service-description{max-width:34em;font-size:15px;line-height:1.55}
+.services-list .service-items{margin-top:28px;font-size:var(--small);line-height:1.5}
 .service-heading h3{font-size:var(--mid);line-height:1.2;margin-bottom:8px}
 .service-items{margin-top:32px}
 .service-items li{border-top:1px solid var(--line);padding:14px 0}
