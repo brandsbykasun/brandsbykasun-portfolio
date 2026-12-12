@@ -40,6 +40,10 @@ const categoryLabel = (category = '') => ({
 const socialLinks = (site) => (site.socials || []).map((item) =>
   `<a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(item.label)} ↗</a>`
 ).join('');
+
+const socialContactLinks = (site) => (site.socials || []).map((item) =>
+  `<a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(item.label)}</a>`
+).join('');
 const socialInlineLinks = (site) => (site.socials || []).map((item) =>
   `<a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(item.label)}</a>`
 ).join(', ');
@@ -233,7 +237,7 @@ const FOOTER_HTML = `<footer class="site-footer" id="contact">
         <span class="sf-credit">© 2026 Kasun · Independent designer</span>
       </div>
     </footer>`;
-const HEADER_HTML = `<div class="top-inner"><a class="brand" href="/" aria-label="Kasun Ranawake home">Kasun<br>Ranawake</a><nav class="top-nav" aria-label="Main"><a href="/work/">Work</a><a href="/work/#about">About</a><a href="/#contact">Contact</a></nav><button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme" aria-pressed="false"></button></div>`;
+const HEADER_HTML = `<div class="top-inner"><a class="brand" href="/" aria-label="Kasun Ranawake home">Kasun<br>Ranawake</a><nav class="top-nav" aria-label="Main"><a href="/work/">Work</a><a href="/work/#about">About</a><a href="/contact/">Contact</a></nav><button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme" aria-pressed="false"></button></div>`;
 const HASH_JS = `<script>
     // Keeps URLs clean: scrolls to in-page sections without leaving #hashes in the address bar.
     (() => {
@@ -261,6 +265,7 @@ function main() {
   const homeTemplate = read('index.html');
   const workTemplate = shared(read('work-template.html'));
   const projectTemplate = shared(read('project-template.html'));
+  const contactTemplate = read('contact-template.html');
   if (!Array.isArray(projects) || projects.length === 0) throw new Error('data/projects.json must contain at least one project.');
   const slugs = new Set();
   projects.forEach((project) => {
@@ -302,6 +307,13 @@ function main() {
     .replaceAll('{{OG_IMAGE}}', absoluteURL(projects[0].cover));
   assertNoPlaceholders(work, 'work/index.html');
   write('work/index.html', work);
+
+  let contact = contactTemplate
+    .replaceAll('{{EMAIL}}', escapeHTML(site.email || ''))
+    .replace('{{SOCIAL_CONTACT_LINKS}}', socialContactLinks(site));
+  assertNoPlaceholders(contact, 'contact/index.html');
+  write('contact/index.html', contact);
+
   // Standalone 404 page. The Approach page has been removed from the site,
   // so the build must not depend on approach.html for its error page.
   const notFound = `<!doctype html>
@@ -333,12 +345,13 @@ function main() {
   const urls = [
     `${BASE_URL}/`,
     `${BASE_URL}/work/`,
+    `${BASE_URL}/contact/`,
     ...projects.map((project) => `${BASE_URL}/projects/${project.slug}/`)
   ];
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `  <url><loc>${url}</loc></url>`).join('\n')}\n</urlset>\n`;
   write('sitemap.xml', sitemap);
   write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${BASE_URL}/sitemap.xml\n`);
-  console.log(`Built contact homepage, work page and ${projects.length} project pages into dist/`);
+  console.log(`Built homepage, work page, contact page and ${projects.length} project pages into dist/`);
 }
 
 main();
