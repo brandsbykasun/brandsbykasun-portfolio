@@ -177,7 +177,7 @@
   display:flex;
   align-items:center;
   justify-content:flex-end;
-  gap:clamp(14px,1.6vw,24px);
+  gap:0;
   font:400 16px/1.25 "JetBrains Mono",monospace!important;
   letter-spacing:0!important;
   text-transform:uppercase!important;
@@ -218,14 +218,20 @@
   }
   .header-name{justify-self:center;grid-column:1/-1}
   .header-left-nav,.header-right{font-size:clamp(12px,3.4vw,16px)!important}
-  .header-right{gap:clamp(10px,2.5vw,16px)}
+  .header-right{gap:0}
   .theme-toggle{width:32px!important;height:18px!important}
 }
 @media(max-width:380px){
   .header-left-nav,.header-right{font-size:12px!important}
-  .header-right{gap:9px}
+  .header-right{gap:0}
 }
 
+
+/* Match CONTACT and SWITCH separator to the shared navigation comma spacing. */
+.header-contact + .theme-toggle::before{
+  content:" , ";
+  white-space:pre;
+}
 </style>
 </head>
 <body>
