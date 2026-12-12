@@ -49,26 +49,25 @@
     .experience-copy li{position:relative;padding-left:16px}
     .experience-copy li::before{content:"–";position:absolute;left:0;color:var(--ink)}
     .experience-static{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr) auto;align-items:center;gap:14px;padding:clamp(17px,2.1vh,24px) 0;border-bottom:1px solid var(--line)}
-    .experience-static .experience-primary{min-width:0}
     .experience-static .experience-employer{font:400 clamp(17px,1.45vw,21px)/1.2 "Inter",Arial,sans-serif}
-    .experience-static .experience-role{font-size:15px}
+    .experience-static .experience-role{font-size:15px;grid-column:2;grid-row:1;align-self:center}
     .experience-static .experience-date{grid-column:3;grid-row:1}
-    .experience-static .experience-spacer{grid-column:3}
-    .experience-static .experience-role{grid-column:2;grid-row:1;align-self:center}
     .global-footer{margin-top:clamp(76px,10vw,132px)}
     @media(max-width:760px){
       .about-layout{grid-template-columns:1fr;gap:clamp(30px,6vw,48px);padding-top:clamp(46px,9vw,72px)}
       .about-heading h1{font-size:clamp(54px,12vw,88px)}
       .experience-list{margin-top:0}
-      .experience-item summary,.experience-static{grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;padding:16px 0}
+      .experience-item summary{grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;padding:16px 0}
       .experience-primary{grid-column:1;grid-row:1}
       .experience-employer{font-size:21px}
-      .experience-role,.experience-static .experience-role{grid-column:1;grid-row:2;font-size:14px}
+      .experience-role{grid-column:1;grid-row:2;font-size:14px}
       .experience-date{font-size:13px}
-      .experience-static .experience-date{grid-column:2;grid-row:1/3;align-self:center}
       .experience-icon{grid-column:2;grid-row:1}
       .experience-copy{padding:0 12px 18px 0;font-size:15px}
-      .experience-static .experience-spacer{display:none}
+      .experience-static{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
+      .experience-static .experience-employer{grid-column:1;grid-row:1;font-size:18px}
+      .experience-static .experience-role{grid-column:1;grid-row:2;font-size:14px}
+      .experience-static .experience-date{grid-column:2;grid-row:1/3;align-self:center}
     }
   </style>
   {{FOOTER_CSS}}
@@ -116,44 +115,29 @@
             </div>
           </details>
           <div class="experience-static">
-            <span class="experience-primary">
-              <span class="experience-employer">Woodalls Lanka (Pvt) Ltd</span>
-              <span class="experience-date">2020–2021</span>
-            </span>
+            <span class="experience-employer">Woodalls Lanka (Pvt) Ltd</span>
             <span class="experience-role">Creative Consultant</span>
-            <span class="experience-spacer" aria-hidden="true"></span>
+            <span class="experience-date">2020–2021</span>
           </div>
           <div class="experience-static">
-            <span class="experience-primary">
-              <span class="experience-employer">SAS Sport Ltd</span>
-              <span class="experience-date">2019–2020</span>
-            </span>
+            <span class="experience-employer">SAS Sport Ltd</span>
             <span class="experience-role">Senior Creative Designer</span>
-            <span class="experience-spacer" aria-hidden="true"></span>
+            <span class="experience-date">2019–2020</span>
           </div>
           <div class="experience-static">
-            <span class="experience-primary">
-              <span class="experience-employer">Codeways Digital Agency</span>
-              <span class="experience-date">2018–2019</span>
-            </span>
+            <span class="experience-employer">Codeways Digital Agency</span>
             <span class="experience-role">Senior Creative Designer</span>
-            <span class="experience-spacer" aria-hidden="true"></span>
+            <span class="experience-date">2018–2019</span>
           </div>
           <div class="experience-static">
-            <span class="experience-primary">
-              <span class="experience-employer">Crystald Digital Agency</span>
-              <span class="experience-date">2017–2018</span>
-            </span>
+            <span class="experience-employer">Crystald Digital Agency</span>
             <span class="experience-role">Creative Designer</span>
-            <span class="experience-spacer" aria-hidden="true"></span>
+            <span class="experience-date">2017–2018</span>
           </div>
           <div class="experience-static">
-            <span class="experience-primary">
-              <span class="experience-employer">Inmarc Advertising</span>
-              <span class="experience-date">2016</span>
-            </span>
+            <span class="experience-employer">Inmarc Advertising</span>
             <span class="experience-role">Graphic Designer</span>
-            <span class="experience-spacer" aria-hidden="true"></span>
+            <span class="experience-date">2016</span>
           </div>
         </div>
       </section>
