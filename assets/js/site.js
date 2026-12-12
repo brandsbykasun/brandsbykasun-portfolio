@@ -31,18 +31,3 @@
     });
   }
 })();
-
-/* Fade images in as they enter view. Images already on screen are left alone. */
-(() => {
-  if (!('IntersectionObserver' in window)) return;
-  const seen = new IntersectionObserver((entries) => entries.forEach((entry) => {
-    if (!entry.isIntersecting) return;
-    entry.target.classList.remove('wait');
-    seen.unobserve(entry.target);
-  }));
-  document.querySelectorAll('.project-media, .gallery-media').forEach((el) => {
-    if (el.getBoundingClientRect().top < innerHeight) return;
-    el.classList.add('reveal', 'wait');
-    seen.observe(el);
-  });
-})();
