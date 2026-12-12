@@ -2050,3 +2050,37 @@ body,
     font-size:clamp(31px,8vw,38px);
   }
 }
+
+
+/* Main contact footer: centre the social links and align copyright to the right. */
+.site-footer:not(.site-footer-compact) .footer-lower{
+  position:relative;
+}
+.site-footer:not(.site-footer-compact) .footer-email{
+  font-size:clamp(19px,1.9vw,25px);
+}
+.site-footer:not(.site-footer-compact) .footer-social{
+  position:absolute;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  justify-content:center;
+  white-space:nowrap;
+}
+.site-footer:not(.site-footer-compact) .footer-bottom{
+  justify-content:flex-end;
+  text-align:right;
+}
+@media (max-width:900px){
+  .site-footer:not(.site-footer-compact) .footer-social{
+    position:static;
+    transform:none;
+    justify-content:center;
+  }
+  .site-footer:not(.site-footer-compact) .footer-lower{
+    align-items:center;
+  }
+  .site-footer:not(.site-footer-compact) .footer-bottom{
+    justify-content:flex-end;
+  }
+}
