@@ -1903,3 +1903,47 @@ body,
 .about-block[aria-label="Experience"] .experience-row:first-child{
   border-top:0;
 }
+
+
+/* Worldwide availability status in the main contact footer. */
+.footer-invite .availability-status{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  width:max-content;
+  max-width:100%;
+  margin:0 0 4px auto;
+  padding:10px 14px;
+  border:1px solid #d5e6dc;
+  border-radius:999px;
+  background:#f1f7f3;
+  color:#286b48;
+  font-size:12px;
+  line-height:1.2;
+  white-space:nowrap;
+}
+.availability-dot{
+  position:relative;
+  display:inline-block;
+  flex:0 0 7px;
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#269b62;
+  box-shadow:0 0 0 0 rgba(38,155,98,.28);
+  animation:availability-pulse 2s ease-out infinite;
+}
+@keyframes availability-pulse{
+  0%{box-shadow:0 0 0 0 rgba(38,155,98,.28);opacity:1}
+  65%{box-shadow:0 0 0 6px rgba(38,155,98,0);opacity:.82}
+  100%{box-shadow:0 0 0 0 rgba(38,155,98,0);opacity:1}
+}
+@media (prefers-reduced-motion:reduce){
+  .availability-dot{animation:none}
+}
+@media (max-width:600px){
+  .footer-invite .availability-status{
+    margin:4px 0 0;
+    white-space:normal;
+  }
+}
