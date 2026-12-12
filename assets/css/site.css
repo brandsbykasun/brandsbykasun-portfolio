@@ -1415,3 +1415,27 @@ body,
   }
 }
 
+/* Process heading: one continuous statement with a shorter supporting line. */
+.process-intro h2{
+  max-width:18em;
+  font-size:clamp(30px,3vw,40px);
+  line-height:1.12;
+  letter-spacing:-.05em;
+}
+.process-summary{
+  max-width:34em;
+  margin-top:18px;
+  font-size:14px;
+  line-height:1.6;
+}
+@media (max-width:600px){
+  .process-intro h2{
+    max-width:16em;
+    font-size:clamp(27px,7vw,34px);
+  }
+  .process-summary{
+    font-size:13px;
+    margin-top:14px;
+  }
+}
+
