@@ -66,7 +66,7 @@
           activateStep(activeIndex);
           if (activeIndex >= steps.length - 1) window.clearInterval(timer);
         };
-        const timer = window.setInterval(advance, 1500);
+        const timer = window.setInterval(advance, 1900);
       }, { threshold: 0.35 });
       observer.observe(process);
     }
