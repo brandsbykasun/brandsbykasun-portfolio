@@ -88,7 +88,7 @@
       else link.removeAttribute('aria-current');
     });
   };
-  const path = window.location.pathname.replace(/\\/+$/, '') || '/';
+  const path = window.location.pathname.replace(/\/+$/, '') || '/';
   if (path === '/about') setCurrentNav('about');
   else if (path === '/') {
     const sections = [
