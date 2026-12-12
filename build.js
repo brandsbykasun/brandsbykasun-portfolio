@@ -322,10 +322,16 @@ function main() {
     const title = escapeHTML(project.title);
     const cover = escapeHTML(publicPath(project.cover));
     const alt = escapeHTML(project.coverAlt || project.title || 'Project image');
+    const discipline = escapeHTML(project.discipline || categoryLabel(project.category));
+    const year = escapeHTML(project.year || '');
     return `<article class="home-project" data-category="${category}">
       <a class="home-project-image" href="/projects/${escapeHTML(project.slug)}/" aria-label="View ${title}">
-        <img src="${cover}"${srcset ? ` srcset="${escapeHTML(srcset)}"` : ''} sizes="(max-width: 700px) 100vw, 50vw" width="${dimensions.w}" height="${dimensions.h}" alt="${alt}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
+        <img src="${cover}"${srcset ? ` srcset="${escapeHTML(srcset)}"` : ''} sizes="(max-width: 700px) 50vw" width="${dimensions.w}" height="${dimensions.h}" alt="${alt}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
       </a>
+      <div class="home-project-meta">
+        <span class="home-project-title">${title}</span>
+        <span class="home-project-detail">${discipline}${year ? ` · ${year}` : ''}</span>
+      </div>
     </article>`;
   };
   const homeProjectsTop = projects.slice(0, 2).map((project, index) => homeProjectHTML(project, index)).join('\n');
