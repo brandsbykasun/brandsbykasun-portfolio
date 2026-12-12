@@ -73,14 +73,16 @@
     .service-copy{max-width:300px;color:#777;font:400 clamp(15px,1.2vw,18px)/1.45 "Inter",Arial,sans-serif;margin:0}
     .service-card:has(.service-title:hover),.service-card:focus-within{background:#fff;border-color:#D5D5D2;transform:translateY(-3px)}
     @media(hover:hover){.service-card:hover{background:#fff;border-color:#D5D5D2;transform:translateY(-3px)}}
-    .home-footer{margin:0 calc(var(--gutter)*-1);padding:clamp(42px,6vw,72px) var(--gutter) 22px;background:transparent;color:var(--ink)}
-    .footer-main{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,.6fr));gap:28px;padding-bottom:clamp(54px,7vw,88px)}
-    .footer-cta{font:400 clamp(24px,3vw,38px)/1.12 "Inter",Arial,sans-serif;letter-spacing:-.05em;max-width:420px}
-    .footer-cta a{display:inline-block;margin-top:24px;font:500 14px/1.2 "Inter",Arial,sans-serif;text-transform:uppercase;border-bottom:1px solid #777;padding-bottom:5px}
-    .footer-column-label{font:500 13px/1.35 "Inter",Arial,sans-serif;color:#777;text-transform:uppercase;margin-bottom:14px}
-    .footer-column a{display:block;font:400 15px/1.9 "Inter",Arial,sans-serif}
-    .footer-column a:hover{text-decoration:underline;text-underline-offset:3px}
-    .footer-wordmark{display:block;width:100%;font:400 clamp(48px,13.2vw,190px)/.82 "Inter",Arial,sans-serif;letter-spacing:-.085em;white-space:nowrap;overflow:hidden;margin:0;padding:0 0 .08em}
+    .home-footer{margin:clamp(60px,9vw,120px) calc(var(--gutter)*-1) 0;padding:clamp(32px,5vw,64px) var(--gutter);background:#fff;color:var(--ink)}
+    .footer-panel{padding:clamp(30px,4.5vw,58px);background:#fff}
+    .footer-top{display:flex;justify-content:space-between;align-items:flex-start;gap:32px;padding-bottom:clamp(44px,6vw,76px)}
+    .footer-email{font:600 clamp(24px,4.2vw,58px)/1.05 "Inter",Arial,sans-serif;letter-spacing:-.065em;overflow-wrap:anywhere}
+    .footer-note{font:400 clamp(20px,2.5vw,32px)/1.12 "Inter",Arial,sans-serif;letter-spacing:-.05em;text-align:right;max-width:320px}
+    .footer-meta{display:grid;grid-template-columns:1fr 1fr auto;gap:24px;align-items:end;font:400 13px/1.5 "Inter",Arial,sans-serif}
+    .footer-meta-group{display:flex;flex-wrap:wrap;gap:8px 18px}
+    .footer-meta-label{display:block;color:#777;font-size:11px;text-transform:uppercase;margin-bottom:8px}
+    .footer-meta a:hover{text-decoration:underline;text-underline-offset:3px}
+
     @media(max-width:700px){
       .hero{padding:54px 0 68px}
       .home-projects{column-gap:10px;row-gap:24px}
@@ -95,8 +97,10 @@
       .service-card,.service-card:first-child{min-height:300px;padding:28px;background:#F2F2F0;border:1px solid transparent}
       .service-card:nth-child(2){background:#F0F0EE}.service-card:nth-child(3){background:#EEEEEC}
       .service-title{font-size:28px;margin:0 0 14px}
-      .footer-main{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 20px}
-      .footer-cta{grid-column:1/-1}
+      .footer-top{display:block;padding-bottom:42px}
+      .footer-note{text-align:left;margin-top:28px}
+      .footer-meta{grid-template-columns:1fr;gap:22px}
+      .footer-panel{padding:28px 20px}
     }
     @media(max-width:420px){
       .home-name{font-size:21px}.home-nav{font-size:12px}
@@ -188,13 +192,17 @@ button,.filter,.work-filter,.pager button{
     </main>
 
     <footer class="home-footer">
-      <div class="footer-main">
-        <div class="footer-cta">Have a project in mind? Let's make something meaningful.<br></div>
-        <div class="footer-column"><div class="footer-column-label">Navigation</div><a href="/">Home</a><a href="/work/">Work</a><a href="/about/">About</a><a href="/contact/">Contact</a></div>
-        <div class="footer-column"><div class="footer-column-label">Explore</div><a href="/services/">Services</a><a href="/work/">Selected work</a></div>
-        <div class="footer-column"><div class="footer-column-label">Social</div>{{SOCIAL_INLINE}}</div>
+      <div class="footer-panel">
+        <div class="footer-top">
+          <a class="footer-email" href="mailto:brandsbykasun@gmail.com">brandsbykasun@gmail.com</a>
+          <div class="footer-note">Have a project in mind?<br>Let's make something meaningful.</div>
+        </div>
+        <div class="footer-meta">
+          <div><span class="footer-meta-label">Navigation</span><div class="footer-meta-group"><a href="/">Home</a><a href="/work/">Work</a><a href="/about/">About</a><a href="/contact/">Contact</a></div></div>
+          <div><span class="footer-meta-label">Social</span><div class="footer-meta-group">{{SOCIAL_INLINE}}</div></div>
+          <div><span class="footer-meta-label">Explore</span><div class="footer-meta-group"><a href="/services/">Services</a><a href="/work/">Selected work</a></div></div>
+        </div>
       </div>
-      <div class="footer-bottom"><span>© Kasun Ranawake · Independent designer</span><span>Brand identity · Illustration · Art direction</span></div>
     </footer>
   </div>
   <script>
