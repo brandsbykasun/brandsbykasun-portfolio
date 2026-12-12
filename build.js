@@ -264,8 +264,8 @@ function main() {
     .replace('{{HERO_EYEBROW}}', () => esc(site.heroEyebrow || 'Brand identity & visual design'))
     .replace('{{HERO_TITLE}}', () => esc(site.heroTitle || 'I build brand identities.'))
     .replace('{{INTRO_HEADLINE}}', () => esc(site.introHeadline || ''))
-    .replaceAll('{{PROJECT_COUNT}}', String(projects.length).padStart(2, '0'))
-    .replace('{{FILTERS}}', renderFilters(projects))
+    .replaceAll('{{PROJECT_COUNT}}', String(Math.min(projects.length, 4)).padStart(2, '0'))
+    .replace('{{FILTERS}}', renderFilters(projects.slice(0, 4)))
     .replace('{{PROJECT_GRID}}', () => projects.slice(0, 4).map(renderProjectCard).join('\n'))
     .replace('{{ABOUT_STATEMENT}}', () => esc(site.statement || ''))
     .replace('{{FACTS}}', () => renderFacts(site))
@@ -305,7 +305,7 @@ function main() {
   const projectTemplate = shell(read('project-template.html'), site);
   projects.forEach((project, index) => buildProjectPage(project, index, projects, site, projectTemplate));
 
-  write('_redirects', '/work/ /#work 301\n/services/ /#services 301\n/contact/ /#contact 301\n');
+  write('_redirects', '/services/ /#services 301\n/contact/ /#contact 301\n');
   write('_headers', '/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n');
   const urls = [`${BASE_URL}/`, `${BASE_URL}/about/`, `${BASE_URL}/work/`, ...projects.map((project) => `${BASE_URL}/projects/${project.slug}/`)];
   write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `  <url><loc>${url}</loc></url>`).join('\n')}\n</urlset>\n`);
