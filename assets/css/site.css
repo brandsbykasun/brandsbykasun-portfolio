@@ -50,6 +50,8 @@ button{font:inherit;color:inherit}
 .hero h1{width:100%;max-width:1120px;font-size:clamp(44px,7.6vw,96px);font-weight:500;line-height:1.02;letter-spacing:-.065em}
 .hero-main .eyebrow{margin-bottom:clamp(16px,2vw,24px);font-size:var(--small);}
 .section{margin-top:var(--space)}
+/* Remove only the two heavy section dividers above About and Services. */
+#about .section-head,#services .section-head{border-top:0;padding-top:0}
 .section-head{align-items:baseline;border-top:1px solid var(--ink);padding-top:24px;margin-bottom:40px}
 .section-head h2,.about-section>.eyebrow,.about-block>.eyebrow,.about-hero>.eyebrow{color:var(--muted);font-family:var(--mono);font-size:var(--small);font-weight:400;text-transform:uppercase;letter-spacing:0}
 .work-filters{grid-column:2/-1;justify-self:end;display:flex;justify-content:flex-end;flex-wrap:wrap;gap:4px 24px;text-align:right}
