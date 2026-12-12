@@ -128,10 +128,10 @@ function renderMetadata(project) {
   const category = project.discipline || project.category || '';
   const services = String(project.scope || '').split(/\s*[·•]\s*/).map((item) => item.trim()).filter(Boolean);
   const rows = [];
-  if (category) rows.push('<div class="detail-row"><span class="detail-label">Category</span><span class="detail-value">' + escapeHTML(category) + '</span></div>');
+  if (category) rows.push('<div class="detail-row"><span class="detail-label">Discipline</span><span class="detail-value">' + escapeHTML(category) + '</span></div>');
   if (services.length) {
     const serviceItems = services.map((item) => '<span>' + escapeHTML(item) + '</span>').join('');
-    rows.push('<div class="detail-row"><span class="detail-label">Services</span><span class="detail-value detail-services">' + serviceItems + '</span></div>');
+    rows.push('<div class="detail-row"><span class="detail-label">Scope</span><span class="detail-value detail-services">' + serviceItems + '</span></div>');
   }
   if (project.year) rows.push('<div class="detail-row"><span class="detail-label">Year</span><span class="detail-value">' + escapeHTML(project.year) + '</span></div>');
   if (project.client && String(project.client).trim()) rows.push('<div class="detail-row"><span class="detail-label">Client</span><span class="detail-value">' + escapeHTML(project.client) + '</span></div>');
@@ -197,6 +197,8 @@ function buildProjectPage(project, index, projects, site, template) {
     COVER: publicPath(project.cover),
     COVER_SRCSET: escapeHTML(responsiveSrcset(project.cover)),
     COVER_ALT: escapeHTML(project.coverAlt || project.title),
+    COVER_WIDTH: String(imageSize(project.cover).w),
+    COVER_HEIGHT: String(imageSize(project.cover).h),
     PROJECT_NUMBER: String(index + 1).padStart(2, '0'),
     PROJECT_TITLE: escapeHTML(project.title),
     OVERVIEW: escapeHTML(overview).replace(/\n/g, '<br>'),
