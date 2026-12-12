@@ -224,6 +224,68 @@ body{background:var(--paper);color:var(--ink)}
   text-transform:uppercase!important;
 }
 
+
+/* Shared site header: exact same wordmark, navigation scale and page insets. */
+.shell{padding:clamp(14px,3.3vw,30px) var(--gutter) 0!important}
+.work-header,.top-inner{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto auto!important;
+  align-items:start!important;
+  gap:clamp(8px,1.1vw,16px)!important;
+}
+.work-header{padding-top:0!important}
+.top-inner{margin-bottom:clamp(28px,3vw,48px)!important}
+.work-header .brand,.top-inner .brand{
+  display:block!important;
+  grid-column:1!important;
+  grid-row:1!important;
+  padding:0!important;
+  margin:0!important;
+  font:400 16px/1.25 "JetBrains Mono",monospace!important;
+  letter-spacing:0!important;
+  text-transform:uppercase!important;
+  white-space:nowrap!important;
+}
+.work-nav,.top-nav{
+  display:flex!important;
+  grid-column:2!important;
+  grid-row:1!important;
+  align-items:flex-start!important;
+  justify-content:flex-end!important;
+  gap:clamp(8px,1.1vw,16px)!important;
+  font:400 16px/1.25 "JetBrains Mono",monospace!important;
+  letter-spacing:0!important;
+  text-transform:uppercase!important;
+}
+.work-header .theme-toggle,.top-inner .theme-toggle{
+  grid-column:3!important;
+  grid-row:1!important;
+  justify-self:end!important;
+}
+@media(max-width:620px){
+  .shell{padding-top:16px!important}
+  .work-header,.top-inner{
+    grid-template-columns:minmax(0,1fr) auto!important;
+    row-gap:12px!important;
+  }
+  .work-header .brand,.top-inner .brand{
+    grid-column:1!important;
+    grid-row:1!important;
+  }
+  .work-nav,.top-nav{
+    grid-column:1/-1!important;
+    grid-row:2!important;
+    justify-content:flex-end!important;
+    gap:clamp(8px,1.1vw,16px)!important;
+    font-size:16px!important;
+  }
+  .work-header .theme-toggle,.top-inner .theme-toggle{
+    grid-column:2!important;
+    grid-row:1!important;
+  }
+  .work-header{padding-bottom:54px!important}
+}
+
 `;
 const FOOTER_HTML = `<footer class="site-footer" id="contact">
       <h2 class="sf-cta">Building something meant to last?</h2>
@@ -237,7 +299,7 @@ const FOOTER_HTML = `<footer class="site-footer" id="contact">
         <span class="sf-credit">© 2026 Kasun · Independent designer</span>
       </div>
     </footer>`;
-const HEADER_HTML = `<div class="top-inner"><a class="brand" href="/" aria-label="Kasun Ranawake home">Kasun<br>Ranawake</a><nav class="top-nav" aria-label="Main"><a href="/work/">Work</a><a href="/work/#about">About</a><a href="/contact/">Contact</a></nav><button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme" aria-pressed="false"></button></div>`;
+const HEADER_HTML = `<div class="top-inner"><a class="brand" href="/" aria-label="Kasun Ranawake home">Kasun Ranawake</a><nav class="top-nav" aria-label="Main"><a href="/work/">Work</a><a href="/work/#about">About</a><a href="/contact/">Contact</a></nav><button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme" aria-pressed="false"></button></div>`;
 const HASH_JS = `<script>
     // Keeps URLs clean: scrolls to in-page sections without leaving #hashes in the address bar.
     (() => {

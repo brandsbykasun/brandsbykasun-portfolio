@@ -22,13 +22,13 @@
     })();
   </script>
   <style>
-    :root{color-scheme:light;--paper:#e1dfde;--ink:#171815;--muted:#77796f;--line:rgba(23,24,21,.38);--gutter:clamp(16px,2.2vw,34px)}
+    :root{color-scheme:light;--paper:#e1dfde;--ink:#171815;--muted:#77796f;--line:rgba(23,24,21,.38);--gutter:clamp(16px,3.3vw,48px)}
     :root[data-theme="dark"]{color-scheme:dark;--paper:#171815;--ink:#e9e8e2;--muted:#a3a39a;--line:rgba(233,232,226,.32)}
     *{box-sizing:border-box}
     html,body{min-height:100%;margin:0}
     body{background:var(--paper);color:var(--ink);font-family:"Inter",Arial,sans-serif;font-weight:400;-webkit-font-smoothing:antialiased}
     a{color:inherit;text-decoration:none}
-    .page{min-height:100svh;padding:clamp(16px,2.2vw,30px) var(--gutter) clamp(18px,2.2vw,30px);display:flex;flex-direction:column}
+    .page{min-height:100svh;padding:clamp(14px,3.3vw,30px) var(--gutter) clamp(18px,2.2vw,30px);display:flex;flex-direction:column}
     .site-header{display:flex;justify-content:space-between;align-items:flex-start;gap:22px}
     .brand,.site-nav,.eyebrow,.row-label,.social-links,.copyright{font:400 16px/1.25 "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:0}
     .brand{white-space:nowrap}
@@ -72,6 +72,26 @@
       .contact-email{text-align:left}
       .social-links{font-size:12px}
     }
+
+    /* Shared header system: identical name and navigation on every page. */
+    .site-header{
+      display:grid;
+      grid-template-columns:minmax(0,1fr) auto;
+      align-items:start;
+      gap:clamp(8px,1.1vw,16px);
+    }
+    .brand,.site-nav{
+      font:400 16px/1.25 "JetBrains Mono",monospace!important;
+      letter-spacing:0!important;
+      text-transform:uppercase!important;
+    }
+    .brand{white-space:nowrap}
+    .site-nav{display:flex;align-items:flex-start;justify-content:flex-end;gap:clamp(8px,1.1vw,16px)}
+    @media(max-width:620px){
+      .site-header{grid-template-columns:minmax(0,1fr);row-gap:12px}
+      .site-nav{grid-column:1;justify-self:end}
+    }
+
   </style>
 </head>
 <body>

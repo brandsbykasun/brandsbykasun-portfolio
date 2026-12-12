@@ -36,12 +36,12 @@
     })();
   </script>
   <style>
-    :root{color-scheme:light;--gutter:clamp(14px,1.15vw,22px)}
+    :root{color-scheme:light;--gutter:clamp(16px,3.3vw,48px)}
     [data-theme="dark"]{color-scheme:dark}
     *{box-sizing:border-box}html{scroll-behavior:auto}
     body{margin:0;font:400 16px/1.5 "Inter",Arial,sans-serif;-webkit-font-smoothing:antialiased}
     a{color:inherit;text-decoration:none}button{font:inherit;color:inherit}
-    .shell{padding:14px var(--gutter) 0}
+    .shell{padding:clamp(14px,3.3vw,30px) var(--gutter) 0}
     .top{display:grid;grid-template-columns:clamp(140px,9vw,170px) minmax(0,1fr) clamp(24px,2.15vw,40px);gap:clamp(14px,1.1vw,22px);align-items:start;padding-top:18px;padding-bottom:clamp(70px,12vw,210px)}
     .brand{display:block;grid-column:1;grid-row:1;text-align:left;padding-top:8px;font:400 clamp(18px,1.4vw,26px)/1.08 "Inter",Arial,sans-serif;letter-spacing:-.04em}
     .intro h1{font:400 clamp(30px,4vw,76px)/1.1 "Inter",Arial,sans-serif;letter-spacing:-.045em;margin:0;max-width:21em;text-wrap:balance;text-transform:none}
@@ -123,7 +123,7 @@
 <body>
   <div class="shell" id="top">
     <header class="work-header">
-      <a class="brand" href="/" aria-label="Kasun Ranawake home">Kasun<br>Ranawake</a>
+      <a class="brand" href="/" aria-label="Kasun Ranawake home">Kasun Ranawake</a>
       <nav class="work-nav" aria-label="Main navigation">
         <a href="/">Home</a><a href="/work/" aria-current="page">Work</a><a href="#about">About</a><a href="/contact/">Contact</a>
       </nav>

@@ -76,6 +76,26 @@
       text-transform:uppercase!important;
     }
 
+
+    /* Shared header system: identical name and navigation on every page. */
+    .site-header{
+      display:grid;
+      grid-template-columns:minmax(0,1fr) auto;
+      align-items:start;
+      gap:clamp(8px,1.1vw,16px);
+    }
+    .identity,.primary-nav{
+      font:400 16px/1.25 "JetBrains Mono",monospace!important;
+      letter-spacing:0!important;
+      text-transform:uppercase!important;
+    }
+    .identity{white-space:nowrap}
+    .primary-nav{display:flex;align-items:flex-start;justify-content:flex-end;gap:clamp(8px,1.1vw,16px)}
+    @media(max-width:620px){
+      .site-header{grid-template-columns:minmax(0,1fr);row-gap:12px}
+      .primary-nav{grid-column:1;justify-self:end}
+    }
+
 </style>
 </head>
 <body>
@@ -83,7 +103,7 @@
     <header class="site-header">
       <a class="identity" href="/" aria-label="Kasun Ranawake home">Kasun Ranawake</a>
       <nav class="primary-nav" aria-label="Main navigation">
-        <a href="/work/">Work</a>, <a href="/work/#about">About</a>, <a href="/contact/">Contact</a>
+        <a href="/work/">Work</a><a href="/work/#about">About</a><a href="/contact/">Contact</a>
       </nav>
     </header>
 
