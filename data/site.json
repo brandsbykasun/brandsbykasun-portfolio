@@ -1,6 +1,6 @@
 {
-  "introHeadline": "Brand identity, art direction and web design.",
-  "statement": "My work brings together typography, image-making and digital design. I develop visual identities and their applications across print and digital formats.",
+  "introHeadline": "Brand identity, art direction, illustration, motion and web design.",
+  "statement": "My work includes visual identity systems, campaign art direction, illustration, motion and web design.",
   "email": "brandsbykasun@gmail.com",
   "socials": [
     {
@@ -21,38 +21,48 @@
     }
   ],
   "phone": "+94 777 23 13 79",
-  "heroEyebrow": "Portfolio",
+  "heroEyebrow": "Selected work",
   "heroTitle": "I’m Kasun, an independent designer.",
   "contactHeading": "Contact",
   "services": [
     {
       "title": "Brand identity",
-      "description": "Logos, typography, colour systems and guidelines for use across print and digital.",
+      "description": "Logo design and visual identity systems, including typography, colour and brand guidelines.",
       "items": [
         "Logo design",
+        "Identity systems",
         "Typography and colour",
-        "Brand guidelines",
-        "Identity applications"
+        "Brand guidelines"
       ]
     },
     {
       "title": "Art direction",
-      "description": "Visual direction for photography, imagery, campaigns and editorial work.",
+      "description": "Visual direction for campaigns, imagery, social content and presentations.",
       "items": [
-        "Visual direction",
-        "Image and photography direction",
-        "Campaign visuals",
-        "Presentations"
+        "Campaign artwork",
+        "Image direction",
+        "Social content",
+        "Presentation design"
       ]
     },
     {
-      "title": "Web design",
-      "description": "Website design and development for portfolios and creative studios.",
+      "title": "Illustration",
+      "description": "Illustration and visual development, including character design and book covers.",
       "items": [
-        "Page structure",
-        "Layout and typography",
-        "Website development",
-        "Content management"
+        "Illustration",
+        "Character design",
+        "Book covers",
+        "Concept development"
+      ]
+    },
+    {
+      "title": "Motion and digital",
+      "description": "Motion for identities and digital content, alongside website design.",
+      "items": [
+        "Logo animation",
+        "Social motion and reels",
+        "Web design",
+        "Digital layouts"
       ]
     }
   ],
@@ -88,7 +98,7 @@
   ],
   "aboutSections": [],
   "aboutClosing": "",
-  "aboutIntro": "I’m Kasun, an independent designer working across brand identity, art direction and web design. My experience includes agency, in-house and independent design roles.",
+  "aboutIntro": "I’m an independent designer with 12+ years of experience across advertising and design. My work includes brand identity, art direction, illustration, motion and web design.",
   "facts": [
     {
       "value": "12+",
@@ -99,5 +109,5 @@
       "label": "Art direction at Ogilvy"
     }
   ],
-  "metaDescription": "Portfolio of Kasun Ranawake, independent designer working across brand identity, art direction and web design."
+  "metaDescription": "Selected work by Kasun Ranawake across brand identity, art direction, illustration, motion and web design."
 }
