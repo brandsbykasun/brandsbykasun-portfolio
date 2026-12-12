@@ -416,3 +416,22 @@ button{font:inherit;color:inherit}
   }
 }
 
+/* Centre the About statement after removing the section labels. */
+#about .about-statement{
+  grid-column:1/-1;
+  max-width:25em;
+  margin-inline:auto;
+  text-align:center;
+}
+@media (max-width:900px){
+  #about .about-statement{
+    grid-column:1/-1;
+    max-width:26em;
+  }
+}
+@media (max-width:600px){
+  #about .about-statement{
+    max-width:100%;
+    text-align:center;
+  }
+}
