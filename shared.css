@@ -1,5 +1,5 @@
 /* Design tokens: every margin, gap and row uses these, so spacing stays consistent */
-:root{color-scheme:light;--paper:#FAFAFA;--panel:#FAFAFA;--ink:#171717;--muted:#777;--line:rgba(23,23,23,.18);--gutter:clamp(22px,5.2vw,78px);--gap:clamp(14px,2vw,28px);--space:clamp(80px,10vw,144px);--row:16px;--pad:clamp(16px,2.4vw,36px);--mono:"Inter",Arial,sans-serif}
+:root{color-scheme:light;--paper:#FAFAFA;--panel:#FAFAFA;--ink:#171717;--muted:#666666;--line:rgba(23,23,23,.18);--gutter:clamp(22px,5.2vw,78px);--gap:clamp(14px,2vw,28px);--space:clamp(80px,10vw,144px);--row:16px;--pad:clamp(16px,2.4vw,36px);--mono:"Inter",Arial,sans-serif}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:64px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.5 "Inter",Arial,sans-serif;-webkit-font-smoothing:antialiased}
@@ -72,3 +72,15 @@ body.page{display:flex;flex-direction:column;min-height:100svh}body.page>main{fl
 .site-header a,.site-header button{text-transform:uppercase!important;letter-spacing:.035em!important}
 .site-footer a,.site-footer span{text-transform:none;letter-spacing:inherit}
 .site-header .header-name{letter-spacing:0!important;text-transform:none!important}
+
+/* Larger, easier-to-use navigation and social targets. */
+.header-name,.header-nav>a,.menu-btn {
+  display:inline-flex;
+  align-items:center;
+  min-height:32px;
+}
+.sf-social a {
+  display:inline-flex;
+  align-items:center;
+  min-height:28px;
+}
