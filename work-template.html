@@ -257,7 +257,7 @@
       const cards = Array.from(document.querySelectorAll('.project'));
       const filters = Array.from(document.querySelectorAll('.filter'));
       const pager = document.getElementById('pager'), previous = document.getElementById('previous-page'), next = document.getElementById('next-page'), count = document.getElementById('pager-count');
-      const pageSize = 4;
+      const pageSize = 3;
       let activeFilter = 'all', page = 0, visible = cards;
       if (filters.length < 3) document.getElementById('filters').hidden = true;
       function update() {
