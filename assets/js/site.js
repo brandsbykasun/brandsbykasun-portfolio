@@ -1,5 +1,27 @@
 /* Kasun Ranawake — site script. Project filters and clean in-page scrolling. No dependencies. */
 (() => {
+
+  /* Type the homepage About statement once, then leave it fully visible. */
+  const typingStatement = document.querySelector('[data-typing-once]');
+  if (typingStatement) {
+    const statementText = typingStatement.textContent.trim();
+    const reduceTypingMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceTypingMotion) {
+      typingStatement.textContent = statementText;
+    } else {
+      typingStatement.textContent = '';
+      let characterIndex = 0;
+      const typeNextCharacter = () => {
+        characterIndex += 1;
+        typingStatement.textContent = statementText.slice(0, characterIndex);
+        if (characterIndex >= statementText.length) {
+          window.clearInterval(typingTimer);
+        }
+      };
+      const typingTimer = window.setInterval(typeNextCharacter, 28);
+    }
+  }
+
   /* Project filters (homepage) */
   const buttons = [...document.querySelectorAll('[data-filter]')];
   const cards = [...document.querySelectorAll('.project-card[data-category]')];
