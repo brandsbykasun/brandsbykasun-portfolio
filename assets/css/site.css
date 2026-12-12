@@ -1990,3 +1990,8 @@ body,
   .availability-dot{animation:none}
 }
 
+/* Softer corners on the service panel hover surface. */
+.services-list .service-row::before{
+  border-radius:18px;
+}
+
