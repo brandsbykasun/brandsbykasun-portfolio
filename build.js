@@ -326,10 +326,10 @@ function main() {
       </a>
       <div class="home-project-info"><span>${title}</span><span>${discipline}</span></div>
     </article>`;
-  }).join('\\n');
+  }).join('\n');
   const homeCategories = [...new Set(projects.slice(0, 4).map((project) => project.category || 'other'))];
   const homeFilters = ['<button class="work-filter" type="button" data-home-filter="all" aria-pressed="true">All</button>',
-    ...homeCategories.map((category) => `<button class="work-filter" type="button" data-home-filter="${escapeHTML(category)}" aria-pressed="false">${escapeHTML(categoryLabel(category))}</button>`)].join('\\n');
+    ...homeCategories.map((category) => `<button class="work-filter" type="button" data-home-filter="${escapeHTML(category)}" aria-pressed="false">${escapeHTML(categoryLabel(category))}</button>`)].join('\n');
   let home = homeTemplate
     .replaceAll('{{EMAIL}}', escapeHTML(site.email || ''))
     .replace('{{SOCIAL_INLINE}}', socialInlineLinks(site))
@@ -340,7 +340,7 @@ function main() {
   assertNoPlaceholders(home, 'homepage');
   write('index.html', home);
 
-  out('work/index.html', render({  out('work/index.html', render({
+  out('work/index.html', render({
     title: 'Work | Kasun', description: 'Selected brand identity projects for furniture, hospitality and architecture brands by Kasun.',
     canonical: `${BASE_URL}/work/`, current: '/work/',
     main: `<div class="page-head"><h1 class="page-title">Work</h1><p class="lead">Selected identities for furniture, hospitality and architecture brands.</p></div>
