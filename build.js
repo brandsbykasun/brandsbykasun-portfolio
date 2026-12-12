@@ -170,15 +170,16 @@ const headAssets = () => `<link rel="preconnect" href="https://fonts.googleapis.
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/site.css?v=${ASSET_VERSION}">`;
 const headerHTML = () => `<a class="skip-link" href="#main">Skip to content</a>
+    <div class="scroll-progress" aria-hidden="true"><span></span></div>
     <header class="site-header">
       <a class="wordmark" href="/" aria-label="@brandsbykasun, home">@brandsbykasun</a>
-      <nav class="main-nav" aria-label="Main navigation"><a href="/#work">Work</a><a href="/about/">About</a><a href="/#services">Services</a></nav>
-      <a class="header-contact" href="#contact">Contact</a>
+      <nav class="main-nav" aria-label="Main navigation"><a href="/#work" data-nav="work">Work</a><a href="/about/" data-nav="about">About</a><a href="/#services" data-nav="services">Services</a></nav>
+      <a class="header-contact" href="#contact" data-nav="contact">Contact</a>
     </header>`;
 const footerHTML = (site, compact = false) => `<footer class="site-footer${compact ? ' site-footer-compact' : ''}" id="contact">
       ${compact ? '' : '<div class="footer-invite"><h2>Have a project in mind?</h2><p>Tell me what you’re working on and what you need help with.</p></div>'}
       <div class="footer-lower">
-        <a class="footer-email" href="mailto:${escapeHTML(site.email || '')}">${escapeHTML(site.email || '')}</a>
+        <div class="footer-email-group"><a class="footer-email" href="mailto:${escapeHTML(site.email || '')}">${escapeHTML(site.email || '')}</a><button class="copy-email" type="button" data-copy-email="${escapeHTML(site.email || '')}" aria-label="Copy email address">Copy</button></div>
         <nav class="footer-social" aria-label="Social links">${socialLinks(site)}</nav>
       </div>
       <div class="footer-bottom"><span>© ${new Date().getFullYear()} Kasun Ranawake</span></div>
