@@ -52,7 +52,18 @@
     .intro-panel p{max-width:1050px;margin:0 auto;font:500 clamp(30px,4.1vw,54px)/1.12 "Inter",Arial,sans-serif;letter-spacing:-.055em}
     .services-section{margin:clamp(56px,7vw,88px) calc(var(--gutter)*-1) 0;padding:clamp(30px,4vw,52px) var(--gutter) clamp(64px,8vw,100px);background:transparent}
     .services-inner{width:100%;max-width:1320px;margin:0 auto}
-    .services-kicker{display:none}
+    .services-heading{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(320px,.75fr);gap:clamp(40px,9vw,140px);align-items:start;margin:0 0 clamp(46px,6vw,76px)}
+    .services-intro{max-width:620px}
+    .services-label{font:500 12px/1.3 "Inter",Arial,sans-serif;color:#777;text-transform:uppercase;margin:0 0 22px}
+    .services-description{font:400 clamp(24px,3.2vw,42px)/1.13 "Inter",Arial,sans-serif;letter-spacing:-.055em;margin:0}
+    .process-list{list-style:none;padding:0;margin:0;position:relative;display:grid;gap:0}
+    .process-list:before{content:"";position:absolute;left:13px;top:14px;bottom:14px;width:1px;background:#c9c9c6}
+    .process-step{position:relative;display:grid;grid-template-columns:28px 1fr;gap:18px;align-items:center;min-height:48px;opacity:.24;transition:opacity .45s ease}
+    .process-step.is-active{opacity:1}
+    .process-step.is-passed{opacity:.48}
+    .process-marker{position:relative;z-index:1;width:27px;height:27px;border-radius:50%;background:#a8a8a6;color:#171717;display:grid;place-items:center;font:400 13px/1 "Inter",Arial,sans-serif;transition:background .35s ease,color .35s ease}
+    .process-step.is-active .process-marker{background:#171717;color:#fff}
+    .process-name{font:500 clamp(14px,1.25vw,17px)/1.2 "Inter",Arial,sans-serif;text-transform:uppercase;letter-spacing:-.02em}
     .service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch;width:100%;margin:0 auto}
     .service-card{min-height:390px;padding:clamp(30px,3.2vw,48px);border:1px solid transparent;border-radius:14px;background:#F2F2F0;display:flex;flex-direction:column;justify-content:flex-end;transition:background-color .28s ease,border-color .28s ease,transform .28s ease}
     .service-card:nth-child(2){background:#F0F0EE}
@@ -77,6 +88,9 @@
       .home-project-info{font-size:12px;flex-direction:column;gap:5px}
       .home-project-info span:last-child{text-align:left}
       .intro-panel{margin-top:42px;padding:34px 5%}
+      .services-heading{grid-template-columns:1fr;gap:38px;margin-bottom:38px}
+      .services-description{font-size:clamp(26px,6vw,36px)}
+      .process-list{max-width:420px}
       .service-grid{grid-template-columns:1fr}
       .service-card,.service-card:first-child{min-height:300px;padding:28px;background:#F2F2F0;border:1px solid transparent}
       .service-card:nth-child(2){background:#F0F0EE}.service-card:nth-child(3){background:#EEEEEC}
@@ -145,6 +159,19 @@ button,.filter,.work-filter,.pager button{
 
       <section class="services-section" aria-label="Services">
         <div class="services-inner">
+        <div class="services-heading">
+          <div class="services-intro">
+            <p class="services-label">A considered process</p>
+            <p class="services-description">Every project moves through a clear process, from the first conversation to the final files.</p>
+          </div>
+          <ol class="process-list" aria-label="Project process">
+            <li class="process-step is-active"><span class="process-marker">1</span><span class="process-name">Brief</span></li>
+            <li class="process-step"><span class="process-marker">2</span><span class="process-name">Research</span></li>
+            <li class="process-step"><span class="process-marker">3</span><span class="process-name">First draft</span></li>
+            <li class="process-step"><span class="process-marker">4</span><span class="process-name">Revisions</span></li>
+            <li class="process-step"><span class="process-marker">5</span><span class="process-name">Delivered</span></li>
+          </ol>
+        </div>
         <div class="service-grid">
           <article class="service-card">
             <div><h2 class="service-title">Art Direction</h2><p class="service-copy">Clear visual direction that brings ideas, imagery and design together.</p></div>
