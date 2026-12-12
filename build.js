@@ -294,12 +294,12 @@ const FOOTER_HTML = `<footer class="site-footer" id="contact">
         <p class="sf-note">Send a short note about what you’re building and when you need it.</p>
       </div>
       <div class="sf-bottom">
-        <nav class="sf-nav" aria-label="Footer navigation"><a href="/">Home</a><a href="/work/">Work</a></nav>
+        <nav class="sf-nav" aria-label="Footer navigation"><a href="/">Home</a><a href="/work/">Work</a><a href="/services/">Services</a></nav>
         <nav class="sf-social" aria-label="Social profiles">{{SOCIAL_LINKS}}</nav>
         <span class="sf-credit">© 2026 Kasun · Independent designer</span>
       </div>
     </footer>`;
-const HEADER_HTML = `<div class="top-inner"><a class="brand" href="/" aria-label="Kasun Ranawake home">Kasun Ranawake</a><nav class="top-nav" aria-label="Main"><a href="/work/">Work</a><a href="/work/#about">About</a><a href="/contact/">Contact</a></nav><button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme" aria-pressed="false"></button></div>`;
+const HEADER_HTML = `<div class="top-inner"><a class="brand" href="/" aria-label="Kasun Ranawake home">Kasun Ranawake</a><nav class="top-nav" aria-label="Main"><a href="/work/">Work</a><a href="/work/#about">About</a><a href="/services/">Services</a><a href="/contact/">Contact</a></nav><button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme" aria-pressed="false"></button></div>`;
 const HASH_JS = `<script>
     // Keeps URLs clean: scrolls to in-page sections without leaving #hashes in the address bar.
     (() => {
@@ -328,6 +328,7 @@ function main() {
   const workTemplate = shared(read('work-template.html'));
   const projectTemplate = shared(read('project-template.html'));
   const contactTemplate = read('contact-template.html');
+  const servicesTemplate = read('services-template.html');
   if (!Array.isArray(projects) || projects.length === 0) throw new Error('data/projects.json must contain at least one project.');
   const slugs = new Set();
   projects.forEach((project) => {
@@ -376,6 +377,12 @@ function main() {
   assertNoPlaceholders(contact, 'contact/index.html');
   write('contact/index.html', contact);
 
+  let services = servicesTemplate
+    .replaceAll('{{EMAIL}}', escapeHTML(site.email || ''));
+  assertNoPlaceholders(services, 'services/index.html');
+  write('services/index.html', services);
+
+
   // Standalone 404 page. The Approach page has been removed from the site,
   // so the build must not depend on approach.html for its error page.
   const notFound = `<!doctype html>
@@ -408,12 +415,13 @@ function main() {
     `${BASE_URL}/`,
     `${BASE_URL}/work/`,
     `${BASE_URL}/contact/`,
+    `${BASE_URL}/services/`,
     ...projects.map((project) => `${BASE_URL}/projects/${project.slug}/`)
   ];
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `  <url><loc>${url}</loc></url>`).join('\n')}\n</urlset>\n`;
   write('sitemap.xml', sitemap);
   write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${BASE_URL}/sitemap.xml\n`);
-  console.log(`Built homepage, work page, contact page and ${projects.length} project pages into dist/`);
+  console.log(`Built homepage, work page, contact page, services page and ${projects.length} project pages into dist/`);
 }
 
 main();
