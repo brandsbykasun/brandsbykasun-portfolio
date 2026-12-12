@@ -1894,3 +1894,12 @@ body,
     gap:8px 12px;
   }
 }
+
+
+/* The About experience section follows the intro without an extra divider. */
+.about-block[aria-label="Experience"]{
+  border-top:0;
+}
+.about-block[aria-label="Experience"] .experience-row:first-child{
+  border-top:0;
+}
