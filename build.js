@@ -397,13 +397,13 @@ const FOOTER_HTML = `<footer class="global-footer" aria-label="Site footer">
     </footer>`;
 const HEADER_HTML = `<header class="site-header">
       <nav class="header-left-nav" aria-label="Main navigation">
+        <a href="/">STUDIO</a>
         <a href="/work/">CASES</a>
         <a href="/services/">SERVICES</a>
       </nav>
       <a class="header-name" href="/" aria-label="Kasun Ranawake home">KASUN RANAWAKE</a>
       <div class="header-right">
         <a class="header-about" href="/work/#about">ABOUT</a>
-        <a class="header-studio" href="/">STUDIO</a>
         <a class="header-contact" href="/contact/">CONTACT</a>
         <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">SWITCH</button>
       </div>
