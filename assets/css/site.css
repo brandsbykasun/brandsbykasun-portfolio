@@ -513,3 +513,13 @@ body,
   }
 }
 
+/* Enlarge service descriptions and detail labels by 1.5x. */
+.services-list .service-description{
+  font-size:21px;
+  line-height:1.5;
+}
+.services-list .service-items{
+  font-size:16.5px;
+  line-height:1.5;
+}
+
