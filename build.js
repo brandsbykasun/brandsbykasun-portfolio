@@ -179,10 +179,16 @@ const headerHTML = () => `<a class="skip-link" href="#main">Skip to content</a>
       <nav class="main-nav" aria-label="Main navigation"><a href="/#work">Work</a><a href="/about/">About</a><a href="/#services">Services</a></nav>
       <a class="header-contact" href="#contact">Contact</a>
     </header>`;
-const footerHTML = (site) => `<footer class="contact-section" id="contact">
-      <h2 class="contact-heading">${escapeHTML(site.contactHeading || 'Have a project in mind?')}</h2>
-      <div class="contact-main"><a href="mailto:${escapeHTML(site.email || '')}">${escapeHTML(site.email || '')}</a>${site.phone ? `<a href="${phoneTel(site.phone)}">${escapeHTML(site.phone)}</a>` : ''}</div>
-      <div class="footer-bottom"><span>© ${new Date().getFullYear()} Kasun Ranawake</span><nav class="footer-social" aria-label="Social links">${socialLinks(site)}</nav></div>
+const footerHTML = (site) => `<footer class="site-footer-frame" id="contact">
+      <div class="site-footer-card">
+        <div class="footer-topline"><span>Kasun Ranawake</span><span>© ${new Date().getFullYear()}</span></div>
+        <h2 class="contact-heading">Contact</h2>
+        <div class="footer-rule"></div>
+        <div class="footer-lower">
+          <div class="footer-email-group"><span class="footer-label">Email</span><a class="footer-email" href="mailto:${escapeHTML(site.email || '')}">${escapeHTML(site.email || '')}</a></div>
+          <nav class="footer-social" aria-label="Social links">${socialLinks(site)}</nav>
+        </div>
+      </div>
     </footer>`;
 const shell = (html, site) => html
   .replaceAll('{{HEAD_ASSETS}}', () => headAssets())
