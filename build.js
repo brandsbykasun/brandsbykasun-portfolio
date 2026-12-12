@@ -250,7 +250,7 @@ function main() {
   fs.cpSync(path.join(ROOT, 'assets'), path.join(OUT, 'assets'), { recursive: true, filter: (src) => !src.includes(`${path.sep}assets${path.sep}fonts`) });
 
   const personLD = { '@context': 'https://schema.org', '@graph': [
-    { '@type': 'Person', '@id': `${BASE_URL}/#person`, name: 'Kasun Ranawake', url: `${BASE_URL}/`, jobTitle: 'Independent Brand Identity Designer', sameAs: (site.socials || []).map((s) => s.url) },
+    { '@type': 'Person', '@id': `${BASE_URL}/#person`, name: 'Kasun Ranawake', url: `${BASE_URL}/`, jobTitle: 'Independent Designer', sameAs: (site.socials || []).map((s) => s.url) },
     { '@type': 'WebSite', '@id': `${BASE_URL}/#website`, url: `${BASE_URL}/`, name: 'Kasun Ranawake', publisher: { '@id': `${BASE_URL}/#person` } }] };
   const out = (file, html) => { assertNoPlaceholders(html, file); write(file, html); };
 
