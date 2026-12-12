@@ -311,7 +311,7 @@ function main() {
     .replace('{{MAIN}}', () => main), site);
   const out = (file, html) => { assertNoPlaceholders(html, file); write(file, html); };
   const homeTemplate = read('index.html');
-  const homeProjectMarkup = (project) => {
+  const homeProjectMarkup = (project, index) => {
     const dimensions = imageSize(project.cover);
     const srcset = responsiveSrcset(project.cover);
     const cover = publicPath(project.cover);
@@ -340,7 +340,7 @@ function main() {
     .replaceAll('{{HOMEPAGE_IMAGE}}', absoluteURL(projects[0].cover))
     .replace('{{PERSON_SCHEMA}}', JSON.stringify(personLD).replace(/</g, '\\u003c'))
     .replace('{{INTRO_HEADLINE}}', esc(site.introHeadline || site.introCopy || 'Independent design across brand identity and visual storytelling.'))
-    .replace('{{PROJECT_COUNT}}', String(projects.length).padStart(2, '0'))
+    .replaceAll('{{PROJECT_COUNT}}', String(projects.length).padStart(2, '0'))
     .replace('{{PROJECT_GRID}}', projects.map(homeProjectMarkup).join('\n'))
     .replace('{{ABOUT_STATEMENT}}', esc(site.statement || 'Thoughtful identities, built with clarity and character.'))
     .replace('{{JOURNEY_LIST}}', journeyMarkup)
