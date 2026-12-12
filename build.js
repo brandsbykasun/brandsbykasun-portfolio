@@ -328,8 +328,8 @@ function main() {
       </a>
     </article>`;
   };
-  const homeProjectsTop = projects.slice(0, 2).map((project, index) => homeProjectHTML(project, index)).join('\\n');
-  const homeProjectsBottom = projects.slice(2, 4).map((project, index) => homeProjectHTML(project, index + 2)).join('\\n');
+  const homeProjectsTop = projects.slice(0, 2).map((project, index) => homeProjectHTML(project, index)).join('\n');
+  const homeProjectsBottom = projects.slice(2, 4).map((project, index) => homeProjectHTML(project, index + 2)).join('\n');
   let home = homeTemplate
     .replaceAll('{{EMAIL}}', escapeHTML(site.email || ''))
     .replace('{{SOCIAL_INLINE}}', socialInlineLinks(site))
