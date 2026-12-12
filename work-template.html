@@ -71,9 +71,9 @@
     .case-title-link:focus-visible{outline:1px solid currentColor;outline-offset:5px;cursor:auto}
     .case-discipline,.case-year{font:400 12px/1.35 "JetBrains Mono",monospace;text-transform:uppercase;color:var(--muted)}
     .case-year{text-align:right;white-space:nowrap}
-    .case-hover-preview{position:fixed;z-index:50;top:0;left:0;width:clamp(160px,16vw,224px);aspect-ratio:1/1.05;overflow:hidden;background:var(--paper);opacity:0;visibility:hidden;pointer-events:none;will-change:transform;transition:opacity .14s ease,visibility .14s ease}
+    .case-hover-preview{position:fixed;z-index:50;top:0;left:0;width:max-content;height:max-content;max-width:min(280px,24vw);max-height:min(260px,32vh);overflow:visible;background:transparent;opacity:0;visibility:hidden;pointer-events:none;will-change:transform;transition:opacity .14s ease,visibility .14s ease}
     .case-hover-preview.is-visible{opacity:1;visibility:visible}
-    .case-hover-preview img{display:block;width:100%;height:100%;object-fit:cover}
+    .case-hover-preview img{display:block;width:auto;height:auto;max-width:min(280px,24vw);max-height:min(260px,32vh);object-fit:contain}
     @media(hover:hover) and (pointer:fine){.case-title-link{cursor:none}}
     @media(max-width:760px){
       .shell{padding:16px 16px 0}
@@ -198,14 +198,14 @@ body{height:100svh}
 main{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 .cases-hero{padding-top:clamp(42px,6vh,74px)!important}
 .case-intro{margin:clamp(62px,7.5vh,88px) 0 clamp(32px,4vh,48px)!important}
-.case-intro p{font-size:clamp(24px,3.4vw,46px)!important}
+.case-intro p{font-size:clamp(22px,3vw,40px)!important}
 .case-row{min-height:clamp(66px,7.5vh,92px)!important}
 .global-footer{margin-top:auto!important;flex:none}
 @media(max-width:760px){
  .cases-hero{padding-top:clamp(24px,4vh,38px)!important;gap:14px!important}
  .cases-title h1{font-size:clamp(52px,12vw,76px)!important}
  .case-intro{margin:clamp(38px,5.5vh,52px) 0 clamp(20px,3vh,28px)!important}
- .case-intro p{font-size:clamp(20px,5vw,30px)!important}
+ .case-intro p{font-size:clamp(18px,4.5vw,27px)!important}
  .case-row{padding:12px 0!important;min-height:0!important}
  .case-title-link{font-size:clamp(19px,4.5vw,26px)!important}
 }
@@ -328,26 +328,51 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
       const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
       if (!preview || !image || !links.length || !canHover) return;
 
-      const movePreview = (event) => {
+      let activeLink = null;
+      let pointer = { x: 0, y: 0 };
+
+      const positionPreview = () => {
         const width = preview.offsetWidth || 210;
-        const height = preview.offsetHeight || 190;
-        let left = event.clientX + 22;
-        let top = event.clientY + 22;
-        if (left + width > window.innerWidth - 14) left = event.clientX - width - 22;
-        if (top + height > window.innerHeight - 14) top = event.clientY - height - 22;
-        preview.style.transform = 'translate3d(' + left + 'px,' + top + 'px,0)';
+        const height = preview.offsetHeight || 160;
+        let left = pointer.x + 22;
+        let top = pointer.y + 22;
+        if (left + width > window.innerWidth - 14) left = pointer.x - width - 22;
+        if (top + height > window.innerHeight - 14) top = pointer.y - height - 22;
+        preview.style.transform = 'translate3d(' + Math.max(8, left) + 'px,' + Math.max(8, top) + 'px,0)';
+      };
+
+      const rememberPointer = (event) => {
+        pointer = { x: event.clientX, y: event.clientY };
+        if (preview.classList.contains('is-visible')) positionPreview();
       };
 
       links.forEach((link) => {
         link.addEventListener('pointerenter', (event) => {
+          activeLink = link;
+          pointer = { x: event.clientX, y: event.clientY };
+          preview.classList.remove('is-visible');
+          image.onload = () => {
+            if (activeLink !== link) return;
+            preview.classList.add('is-visible');
+            positionPreview();
+          };
+          image.onerror = () => {
+            if (activeLink === link) preview.classList.remove('is-visible');
+          };
           image.src = link.dataset.previewSrc;
           image.alt = '';
-          preview.classList.add('is-visible');
-          movePreview(event);
+          if (image.complete && image.naturalWidth > 0) {
+            preview.classList.add('is-visible');
+            positionPreview();
+          }
         });
-        link.addEventListener('pointermove', movePreview);
+        link.addEventListener('pointermove', rememberPointer);
         link.addEventListener('pointerleave', () => {
+          if (activeLink !== link) return;
+          activeLink = null;
           preview.classList.remove('is-visible');
+          image.onload = null;
+          image.onerror = null;
           image.removeAttribute('src');
         });
       });

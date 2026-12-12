@@ -129,7 +129,7 @@ function renderGalleryItem(item, index, project) {
   }
   const srcset = responsiveSrcset(source);
   const imageSrcset = srcset ? ` srcset="${escapeHTML(srcset)}"` : '';
-  const sizes = layout === 'full' ? '100vw' : '(max-width: 760px) 100vw, 50vw';
+  const sizes = layout === 'full' ? '100vw' : '(max-width: 760px) 100vw, 74vw';
   return `<figure class="gallery-item ${layout}"><div class="gallery-media"><img src="${escapeHTML(src)}"${imageSrcset} sizes="${sizes}" alt="${escapeHTML(item.alt || project.title)}" loading="lazy" decoding="async"></div>${caption}</figure>`;
 }
 
