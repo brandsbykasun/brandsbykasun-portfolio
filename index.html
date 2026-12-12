@@ -50,32 +50,6 @@
     .text-link{font:500 14px/1.2 "Inter",Arial,sans-serif;text-transform:uppercase;border-bottom:1px solid currentColor;padding-bottom:6px}
     .intro-panel{margin:clamp(54px,7vw,88px) 0 0;padding:clamp(36px,5vw,64px) 8%;background:transparent;text-align:center}
     .intro-panel p{max-width:1050px;margin:0 auto;font:500 clamp(30px,4.1vw,54px)/1.12 "Inter",Arial,sans-serif;letter-spacing:-.055em}
-    .services-section{margin:clamp(56px,7vw,88px) calc(var(--gutter)*-1) 0;padding:clamp(30px,4vw,52px) var(--gutter) clamp(42px,4.7vw,62px);background:transparent}
-    .services-inner{width:100%;max-width:1320px;margin:0 auto}
-    .services-heading{display:grid;grid-template-columns:1fr;gap:clamp(34px,4vw,54px);align-items:start;margin:clamp(128px,14vw,184px) 0 0}
-    .services-intro{max-width:620px}
-    .services-label{font:500 12px/1.3 "Inter",Arial,sans-serif;color:#777;text-transform:uppercase;margin:0 0 22px}
-    .services-description{font:400 clamp(24px,3.2vw,42px)/1.13 "Inter",Arial,sans-serif;letter-spacing:-.055em;margin:0}
-    .process-list{list-style:none;padding:0;margin:0;position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;width:100%;max-width:none}
-    .process-list:before{content:"";position:absolute;left:13px;right:13px;top:13px;height:1px;background:#c9c9c6;z-index:0}
-    .process-step{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:18px;min-width:0;min-height:78px}
-    .process-step.is-active{z-index:2}\n    .process-step.is-active .process-name{transform:scale(1.45);color:#171717;opacity:1}
-    .process-step.is-passed .process-name{opacity:.34}
-    .process-marker{position:relative;z-index:1;width:27px;height:27px;border-radius:50%;background:#a8a8a6;color:#171717;display:grid;place-items:center;font:400 13px/1 "Inter",Arial,sans-serif;isolation:isolate;box-shadow:0 0 0 2px var(--paper);transition:background .55s ease,color .55s ease,transform .65s cubic-bezier(.2,.75,.25,1),font-size .55s ease}
-    .process-step.is-active .process-marker{background:#171717;color:#fff;transform:scale(1.65);font-size:17px}
-    .process-name{display:block;white-space:nowrap;font:500 clamp(12px,1.15vw,16px)/1.2 "Inter",Arial,sans-serif;text-transform:uppercase;letter-spacing:-.02em;opacity:.2;transform:scale(1);transform-origin:left center;transition:transform .65s cubic-bezier(.2,.75,.25,1),color .55s ease,opacity .55s ease}
-    .service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch;width:100%;margin:0 auto}
-    .service-card{position:relative;min-height:450px;padding:clamp(30px,3.2vw,48px);border:1px solid transparent;border-radius:14px;background:#F2F2F0;display:flex;flex-direction:column;justify-content:flex-end;transition:background-color .28s ease,border-color .28s ease,transform .28s ease}
-    .service-card:nth-child(2){background:#F0F0EE}
-    .service-card:nth-child(3){background:#EEEEEC}
-    .service-card > div{margin-top:auto}
-    .service-card-meta{position:absolute;top:clamp(22px,2.5vw,34px);left:clamp(30px,3.2vw,48px);right:clamp(30px,3.2vw,48px);display:flex;justify-content:space-between;font:500 11px/1.3 "Inter",Arial,sans-serif;letter-spacing:.02em;color:#858585;text-transform:uppercase}
-    .service-illustration{position:absolute;top:23%;left:50%;width:clamp(150px,14vw,165px);height:clamp(150px,14vw,165px);object-fit:contain;transform:translate(-50%,-50%);pointer-events:none}
-    .service-title{font:700 clamp(25px,2.2vw,34px)/1.08 "Inter",Arial,sans-serif;letter-spacing:-.045em;text-transform:none;margin:0 0 13px;transition:color .2s ease}
-    .service-copy{max-width:300px;color:#666;font:400 clamp(15px,1.2vw,18px)/1.5 "Inter",Arial,sans-serif;margin:0}
-    .service-details{border-top:1px solid #d8d8d5;margin-top:22px;padding-top:13px;color:#777;font:500 11px/1.5 "Inter",Arial,sans-serif;letter-spacing:.015em;text-transform:uppercase}
-    .service-card:has(.service-title:hover),.service-card:focus-within{background:#fff;border-color:#D5D5D2;transform:translateY(-3px)}
-    @media(hover:hover){.service-card:hover{background:#fff;border-color:#D5D5D2;transform:translateY(-3px)}}
     .home-footer{margin:clamp(60px,9vw,120px) calc(var(--gutter)*-1) 0;padding:clamp(32px,5vw,64px) var(--gutter);background:#fff;color:var(--ink)}
     .footer-panel{padding:clamp(30px,4.5vw,58px);background:#fff}
     .footer-top{display:flex;justify-content:space-between;align-items:flex-start;gap:32px;padding-bottom:clamp(44px,6vw,76px)}
@@ -93,15 +67,6 @@
       .home-project-info{font-size:12px;flex-direction:column;gap:5px}
       .home-project-info span:last-child{text-align:left}
       .intro-panel{margin-top:42px;padding:34px 5%}
-      .services-heading{grid-template-columns:1fr;gap:38px;margin-bottom:38px}
-      .services-description{font-size:clamp(26px,6vw,36px)}
-      .process-list{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0}\n      .process-step{gap:14px;min-height:70px}\n      .process-name{font-size:10px;white-space:normal}
-      .service-grid{grid-template-columns:1fr}
-      .service-card,.service-card:first-child{min-height:390px;padding:28px;background:#F2F2F0;border:1px solid transparent}\n      .service-card-meta{top:22px;left:28px;right:28px}
-      .service-illustration{top:23%;width:132px;height:132px}
-      .service-card:nth-child(2){background:#F0F0EE}.service-card:nth-child(3){background:#EEEEEC}
-      .service-title{font-size:27px;margin:0 0 12px}
-      .service-details{margin-top:18px}
       .footer-top{display:block;padding-bottom:42px}
       .footer-note{text-align:left;margin-top:28px}
       .footer-meta{grid-template-columns:1fr;gap:22px}
@@ -150,7 +115,7 @@ button,.filter,.work-filter,.pager button{
 
     <main>
       <section class="hero" aria-label="Introduction">
-        <h1>Independent design for distinctive ideas, thoughtful brands and meaningful visual stories.</h1>
+        <h1>I’m Kasun, an independent designer working across brand identity, illustration and visual storytelling.</h1>
       </section>
 
       <section class="work-section" id="work" aria-label="Selected work">
@@ -166,40 +131,6 @@ button,.filter,.work-filter,.pager button{
         <p>{{HOME_INTRO}}</p>
       </section>
 
-      <section class="services-section" aria-label="Services">
-        <div class="services-inner">
-        <div class="service-grid">
-          <article class="service-card">
-            <div class="service-card-meta"><span>01</span></div>
-            <img class="service-illustration" src="/assets/art-direction.svg" alt="" aria-hidden="true">
-            <div><h2 class="service-title">Art direction</h2><p class="service-copy">Clear visual direction that brings ideas, imagery and design together.</p><p class="service-details">Visual systems · Campaigns · Creative direction</p></div>
-          </article>
-          <article class="service-card">
-            <div class="service-card-meta"><span>02</span></div>
-            <img class="service-illustration" src="/assets/brand-identity.svg" alt="" aria-hidden="true">
-            <div><h2 class="service-title">Brand identity</h2><p class="service-copy">Distinctive visual identities built around the character of each brand.</p><p class="service-details">Strategy · Identity systems · Guidelines</p></div>
-          </article>
-          <article class="service-card">
-            <div class="service-card-meta"><span>03</span></div>
-            <img class="service-illustration" src="/assets/web-design.svg" alt="" aria-hidden="true">
-            <div><h2 class="service-title">Web design</h2><p class="service-copy">Thoughtful, functional websites with a clear visual system and considered details.</p><p class="service-details">Structure · UI design · Responsive layouts</p></div>
-          </article>
-        </div>
-        <div class="services-heading">
-          <div class="services-intro">
-            <p class="services-label">A considered process</p>
-            <p class="services-description">Every project moves through a clear process, from the first conversation to the final files.</p>
-          </div>
-          <ol class="process-list" aria-label="Project process">
-            <li class="process-step is-active"><span class="process-marker">1</span><span class="process-name">Brief</span></li>
-            <li class="process-step"><span class="process-marker">2</span><span class="process-name">Research</span></li>
-            <li class="process-step"><span class="process-marker">3</span><span class="process-name">First draft</span></li>
-            <li class="process-step"><span class="process-marker">4</span><span class="process-name">Revisions</span></li>
-            <li class="process-step"><span class="process-marker">5</span><span class="process-name">Delivered</span></li>
-          </ol>
-        </div>
-        </div>
-      </section>
     </main>
 
     <footer class="home-footer">
@@ -227,23 +158,6 @@ button,.filter,.work-filter,.pager button{
       }));
     })();
   </script>
-  <script>
-    (() => {
-      const steps = Array.from(document.querySelectorAll('.process-step'));
-      if (!steps.length) return;
-      let activeIndex = 0;
-      const showStep = (index) => {
-        steps.forEach((step, i) => {
-          step.classList.toggle('is-active', i === index);
-          step.classList.toggle('is-passed', i < index);
-        });
-      };
-      showStep(activeIndex);
-      window.setInterval(() => {
-        activeIndex = (activeIndex + 1) % steps.length;
-        showStep(activeIndex);
-      }, 1400);
-    })();
-  </script>
+t>
 </body>
 </html>
