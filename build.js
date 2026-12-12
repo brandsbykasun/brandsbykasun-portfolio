@@ -312,13 +312,26 @@ body{background:var(--paper);color:var(--ink)}
 }
 
 
-/* Site-wide labels: slightly larger with medium weight. */
+
+/* Site-wide metadata labels: one mono face and size. */
 .case-small-label,.pager-count,.case-discipline,.case-year,.row-label,
 .project-details-heading,.detail-label,.caption,.nav-label,.contact-meta,
-.experience-date,.experience-role,.case-feature-index,.service-number{
-  font:500 17px/1.25 "Inter",Arial,sans-serif!important;
+.experience-date,.experience-role,.case-feature-index,.case-feature-meta,
+.service-number,.page-footer,.global-footer,.eyebrow,.section-label,
+.home-project-info,.footer-column-label,.footer-bottom{
+  font:400 12px/1.25 "IBM Plex Mono",monospace!important;
   text-transform:uppercase!important;letter-spacing:0!important;
 }
+button,.filter,.work-filter,.pager button{
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.filter[aria-pressed="true"],.work-filter[aria-pressed="true"]{
+  background:transparent!important;
+  text-decoration:underline;
+  text-underline-offset:4px;
+}
+
 
 
 `;
