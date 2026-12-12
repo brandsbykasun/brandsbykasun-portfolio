@@ -35,14 +35,14 @@ button{font:inherit;color:inherit}
 .site-header a:hover,.contact-main a:hover,.footer-social a:hover{opacity:.65}
 
 /* Home */
-.hero{row-gap:40px;padding:clamp(40px,5vw,72px) 0 0}
-.hero-main{grid-column:1/-1;display:grid;grid-template-columns:var(--cols);gap:var(--gap)}
-.hero h1{grid-column:2/-1;font-size:var(--big);line-height:1;letter-spacing:-.035em}
-.hero-aside{grid-column:3/-1;max-width:34em}
+.hero{row-gap:0;padding:clamp(48px,6vw,84px) 0 clamp(44px,5.5vw,76px)}
+.hero-main{grid-column:1/-1;display:block;min-width:0}
+.hero h1{grid-column:auto;max-width:1120px;font-size:clamp(44px,7.6vw,96px);font-weight:500;line-height:.98;letter-spacing:-.065em}
+.hero-main .eyebrow{margin-bottom:clamp(16px,2vw,24px);font-size:var(--small);}
 .section{margin-top:var(--space)}
 .section-head{align-items:baseline;border-top:1px solid var(--ink);padding-top:12px;margin-bottom:20px}
 .section-head h2,.about-section>.eyebrow,.about-block>.eyebrow,.about-hero>.eyebrow{color:var(--ink);font-size:14px;font-weight:500}
-.work-filters{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:4px 24px}
+.work-filters{grid-column:2/-1;justify-self:end;display:flex;justify-content:flex-end;flex-wrap:wrap;gap:4px 24px;text-align:right}
 .work-filters button{min-height:32px;padding:6px 0;border:0;background:none;font-size:14px;color:var(--muted);cursor:pointer}
 .work-filters button:hover,.work-filters button[aria-pressed=true]{color:var(--ink)}
 .work-filters button[aria-pressed=true]{text-decoration:underline;text-underline-offset:6px}
@@ -108,11 +108,19 @@ button{font:inherit;color:inherit}
 /* 404 and footer */
 .not-found{padding-top:128px}
 .not-found h1{font-size:var(--big)}
-.contact-section{margin-top:var(--space);padding-top:12px;border-top:1px solid var(--ink)}
-.contact-heading{grid-column:2/-1;font-size:var(--big);line-height:1.02;letter-spacing:-.035em}
-.contact-main{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:8px 40px;margin:20px 0 40px;font-size:var(--mid);overflow-wrap:anywhere}
-.footer-bottom{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding:16px 0 24px;border-top:1px solid var(--line)}
-.footer-social{display:flex;flex-wrap:wrap;gap:20px}
+.site-footer-frame{margin:var(--space) calc(-1 * var(--edge)) 0;padding:clamp(12px,2.2vw,30px);background:#292627}
+.site-footer-card{min-height:clamp(320px,38vw,500px);display:flex;flex-direction:column;padding:clamp(24px,4vw,58px);border-radius:clamp(12px,1.4vw,20px);background:#f5f4f1;color:#171717}
+.footer-topline{display:flex;justify-content:space-between;align-items:center;gap:20px;font-size:12px;line-height:1.3}
+.footer-topline span:last-child{color:#777}
+.contact-heading{grid-column:auto;margin:clamp(48px,7vw,92px) 0 clamp(34px,5vw,64px);font-size:clamp(54px,8vw,108px);font-weight:500;line-height:.96;letter-spacing:-.065em}
+.footer-rule{border-top:1px solid #d5d4d0;margin-bottom:clamp(24px,3.5vw,44px)}
+.footer-lower{display:flex;justify-content:space-between;align-items:flex-end;gap:28px;margin-top:auto}
+.footer-email-group{display:grid;gap:9px;min-width:0}
+.footer-label{color:#777;font-size:11px;line-height:1.3;letter-spacing:.045em;text-transform:uppercase}
+.footer-email{display:inline-block;max-width:100%;font-size:clamp(21px,2.4vw,32px);font-weight:500;line-height:1.2;letter-spacing:-.035em;overflow-wrap:anywhere}
+.footer-social{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px 22px}
+.footer-social a{font-size:13px;line-height:1.4}
+.footer-social a:hover,.footer-email:hover{opacity:.6}
 
 /* Keep the layout stable: no scroll-triggered fades or image zooms. */
 
@@ -127,11 +135,17 @@ button{font:inherit;color:inherit}
 .services-list{grid-template-columns:1fr}
 }
 @media (max-width:900px) and (min-width:601px){.project-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){
+.hero h1{max-width:100%;font-size:clamp(44px,8vw,72px);line-height:1}
+}
 @media (max-width:600px){
 .site-header{grid-template-columns:1fr auto;padding:8px 0}
 .header-contact{grid-column:2;grid-row:1}
 .main-nav{grid-column:1/-1;grid-row:2}
 .project-grid,.facts,.experience-row{grid-template-columns:1fr}
+.contact-heading{font-size:clamp(48px,12vw,68px)}
+.footer-lower{align-items:flex-start;flex-direction:column;gap:26px}
+.footer-social{justify-content:flex-start}
 .experience-row{gap:2px}
 .experience-row span:last-child{grid-column:1}
 .project-navigation a{grid-column:span 2}
