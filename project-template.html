@@ -71,55 +71,17 @@ a{color:inherit;text-decoration:none}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
-/* Site-wide label system: match the homepage's 16px mono label scale. */
-.case-small-label,
-.pager-count,
-.case-discipline,
-.case-year,
-.row-label,
-.project-details-heading,
-.detail-label,
-.caption,
-.nav-label,
-.contact-meta{
-  font:400 16px/1.25 "Inter",Arial,sans-serif!important;
-  text-transform:uppercase!important;
-  letter-spacing:0!important;
-}
-
-
-/* Site-wide metadata labels: one mono face and size. */
-.case-small-label,.pager-count,.case-discipline,.case-year,.row-label,
-.project-details-heading,.detail-label,.caption,.nav-label,.contact-meta,
-.experience-date,.experience-role,.case-feature-index,.case-feature-meta,
-.service-number,.page-footer,.global-footer,.eyebrow,.section-label,
-.home-project-info,.footer-column-label,.footer-bottom{
-  font:500 12px/1.3 "Inter",Arial,sans-serif!important;
-  text-transform:uppercase!important;letter-spacing:0!important;
-}
-button,.filter,.work-filter,.pager button{
-  background:transparent!important;
-  box-shadow:none!important;
-}
-.filter[aria-pressed="true"],.work-filter[aria-pressed="true"]{
-  background:transparent!important;
-  text-decoration:underline;
-  text-underline-offset:4px;
-}
-
-  
-/* Shared label scale and colour across project pages. */
+/* One restrained label system for project pages. */
 .case-small-label,.pager-count,.case-discipline,.case-year,.row-label,
 .project-details-heading,.detail-label,.caption,.nav-label,.contact-meta,
 .experience-date,.experience-role,.case-feature-index,.case-feature-meta,
 .service-number,.page-footer,.global-footer,.eyebrow,.section-label,
 .home-project-info,.footer-column-label,.footer-bottom {
-  font:500 13px/1.3 "Inter",Arial,sans-serif!important;
+  font:500 10px/1.35 "Inter",Arial,sans-serif!important;
   color:var(--muted)!important;
   text-transform:uppercase!important;
-  letter-spacing:0!important;
+  letter-spacing:.035em!important;
 }
-
 </style>
 {{FOOTER_CSS}}
 </head>
@@ -151,58 +113,8 @@ button,.filter,.work-filter,.pager button{
   </div>
   
 
-  <script>
-    (() => {
-      const summary = document.querySelector('.contact-panel summary');
-      const text = summary && summary.querySelector('.typing-text');
-      const cursor = summary && summary.querySelector('.typing-cursor');
-      if (!summary || !text || !cursor) return;
 
-      const phrase = text.textContent.trim();
-      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (reducedMotion || !('IntersectionObserver' in window)) return;
-
-      let started = false;
-      const reveal = () => {
-        if (started) return;
-        started = true;
-        text.textContent = '';
-        summary.classList.add('is-typing');
-        let index = 0;
-        const typeNext = () => {
-          if (index < phrase.length) {
-            text.textContent += phrase.charAt(index++);
-            window.setTimeout(typeNext, 48);
-          } else {
-            summary.classList.remove('is-typing');
-            cursor.remove();
-          }
-        };
-        typeNext();
-      };
-
-      const observer = new IntersectionObserver(entries => {
-        if (entries.some(entry => entry.isIntersecting)) {
-          reveal();
-          observer.disconnect();
-        }
-      }, { threshold: 0.35 });
-      observer.observe(summary);
-    })();
-  </script>
 
 {{HASH_CLEANER}}
 </body>
 </html>
-
-<style>
-/* Uppercase treatment for every small label and navigation item. */
-.case-small-label,.pager-count,.case-discipline,.case-year,.row-label,
-.project-details-heading,.detail-label,.caption,.nav-label,.contact-meta,
-.experience-date,.experience-role,.case-feature-index,.case-feature-meta,
-.service-number,.page-footer,.global-footer,.eyebrow,.section-label,
-.home-project-info,.footer-column-label,.footer-bottom,
-.header-nav a,.sf-label,.sf-nav a,.sf-social a,.sf-explore a {
-  text-transform:uppercase!important;
-}
-</style>
