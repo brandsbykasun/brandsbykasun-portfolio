@@ -904,8 +904,9 @@ body,
   background:#d9dddd;
 }
 .process-steps::after{
-  height:calc((100% - 42px) * var(--process-progress));
+  height:calc(100% - 42px);
   background:#319b80;
+  transform:scaleY(var(--process-progress));
   transform-origin:top;
 }
 .process-step{
