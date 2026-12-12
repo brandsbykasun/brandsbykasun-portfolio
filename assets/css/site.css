@@ -539,3 +539,61 @@ body,
   }
 }
 
+/* Align all service detail lists to a shared baseline. */
+.services-list{
+  counter-reset:service-card;
+}
+.services-list .service-row{
+  counter-increment:service-card;
+}
+.services-list .service-description>p{
+  min-height:4.5em;
+}
+.services-list .service-heading{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:16px;
+}
+.services-list .service-heading::after{
+  content:"0" counter(service-card);
+  flex:none;
+  padding-top:.48em;
+  color:var(--muted);
+  font-family:var(--mono);
+  font-size:12px;
+  line-height:1.4;
+  letter-spacing:0;
+}
+.services-list .service-row{
+  border-top:1px solid #cfcfca;
+  transition:border-color 180ms ease;
+}
+.services-list .service-row:hover,
+.services-list .service-row:focus-within{
+  border-top-color:#777772;
+}
+.services-list .service-row::before{
+  inset:-18px -20px;
+  border-radius:14px;
+  background:#EEEEEE;
+  box-shadow:0 1px 0 rgba(20,20,20,.025);
+}
+@media (max-width:900px){
+  .services-list .service-description>p{
+    min-height:4.5em;
+  }
+}
+@media (max-width:600px){
+  .services-list .service-description>p{
+    min-height:0;
+  }
+  .services-list .service-heading::after{
+    font-size:11px;
+  }
+  .services-list .service-row::before{
+    inset:-12px -12px;
+    border-radius:12px;
+  }
+}
+
