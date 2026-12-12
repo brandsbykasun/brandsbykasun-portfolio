@@ -175,7 +175,7 @@ const headAssets = () => `<link rel="preconnect" href="https://fonts.googleapis.
   <link rel="stylesheet" href="/assets/css/site.css?v=${ASSET_VERSION}">`;
 const headerHTML = () => `<a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
-      <a class="wordmark" href="/" aria-label="Kasun Ranawake, home">Kasun Ranawake</a>
+      <a class="wordmark" href="/" aria-label="@brandsbykasun, home">@brandsbykasun</a>
       <nav class="main-nav" aria-label="Main navigation"><a href="/#work">Work</a><a href="/about/">About</a><a href="/#services">Services</a></nav>
       <a class="header-contact" href="#contact">Contact</a>
     </header>`;
