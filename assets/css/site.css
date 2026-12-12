@@ -373,3 +373,46 @@ button{font:inherit;color:inherit}
   }
 }
 
+/* More breathing room between the work, About and services sections. */
+#about.section,
+#services.section{
+  margin-top:clamp(96px,9vw,132px);
+}
+.services-list{
+  column-gap:clamp(22px,2.2vw,33px);
+  row-gap:clamp(42px,4.5vw,60px);
+}
+.services-list .service-row{
+  padding-top:27px;
+}
+.services-list .service-heading{
+  margin-bottom:24px;
+}
+.services-list .service-description{
+  line-height:1.6;
+}
+.services-list .service-items{
+  margin-top:30px;
+}
+.services-list .service-items li{
+  padding:13px 0;
+}
+@media (max-width:600px){
+  #about.section,
+  #services.section{
+    margin-top:clamp(64px,12vw,84px);
+  }
+  .services-list{
+    row-gap:42px;
+  }
+  .services-list .service-row{
+    padding-top:22px;
+  }
+  .services-list .service-items{
+    margin-top:24px;
+  }
+  .services-list .service-items li{
+    padding:11px 0;
+  }
+}
+
