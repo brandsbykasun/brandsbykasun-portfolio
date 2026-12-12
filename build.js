@@ -366,8 +366,8 @@ body{background:var(--paper);color:var(--ink)}
 }
 
 
-/* Match CONTACT and SWITCH separator to the shared navigation comma spacing. */
-.header-contact + .theme-toggle::before{
+/* Match comma spacing between every item in the right-side header group. */
+.header-right > * + *::before{
   content:" , ";
   white-space:pre;
 }
@@ -399,10 +399,11 @@ const HEADER_HTML = `<header class="site-header">
       <nav class="header-left-nav" aria-label="Main navigation">
         <a href="/work/">CASES</a>
         <a href="/services/">SERVICES</a>
-        <a href="/work/#about">ABOUT</a>
       </nav>
       <a class="header-name" href="/" aria-label="Kasun Ranawake home">KASUN RANAWAKE</a>
       <div class="header-right">
+        <a class="header-about" href="/work/#about">ABOUT</a>
+        <a class="header-studio" href="/">STUDIO</a>
         <a class="header-contact" href="/contact/">CONTACT</a>
         <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">SWITCH</button>
       </div>
