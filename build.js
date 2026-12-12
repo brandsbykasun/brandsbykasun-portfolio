@@ -177,7 +177,7 @@ const headerHTML = () => `<a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <a class="wordmark" href="/" aria-label="Kasun Ranawake, home">Kasun Ranawake</a>
       <nav class="main-nav" aria-label="Main navigation"><a href="/#work">Work</a><a href="/about/">About</a><a href="/#services">Services</a></nav>
-      <a class="header-contact" href="#contact">Get in touch</a>
+      <a class="header-contact" href="#contact">Contact</a>
     </header>`;
 const footerHTML = (site) => `<footer class="contact-section" id="contact">
       <h2 class="contact-heading">${escapeHTML(site.contactHeading || 'Have a project in mind?')}</h2>
