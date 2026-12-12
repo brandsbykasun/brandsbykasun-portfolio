@@ -65,10 +65,10 @@
     .process-step.is-active .process-marker{background:#171717;color:#fff;transform:scale(1.65);font-size:17px}
     .process-name{display:block;white-space:nowrap;font:500 clamp(12px,1.15vw,16px)/1.2 "Inter",Arial,sans-serif;text-transform:uppercase;letter-spacing:-.02em;opacity:.2;transform:scale(1);transform-origin:left center;transition:transform .65s cubic-bezier(.2,.75,.25,1),color .55s ease,opacity .55s ease}
     .service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch;width:100%;margin:0 auto}
-    .service-card{min-height:390px;padding:clamp(30px,3.2vw,48px);border:1px solid transparent;border-radius:14px;background:#F2F2F0;display:flex;flex-direction:column;justify-content:flex-end;transition:background-color .28s ease,border-color .28s ease,transform .28s ease}
+    .service-card{position:relative;min-height:430px;padding:clamp(30px,3.2vw,48px);border:1px solid transparent;border-radius:14px;background:#F2F2F0;display:flex;flex-direction:column;justify-content:flex-end;transition:background-color .28s ease,border-color .28s ease,transform .28s ease}
     .service-card:nth-child(2){background:#F0F0EE}
     .service-card:nth-child(3){background:#EEEEEC}
-    .service-card > div{margin-top:auto}
+    .service-card > div{margin-top:auto}\n    .service-illustration{position:absolute;top:24px;left:50%;width:clamp(150px,16vw,190px);height:clamp(150px,16vw,190px);object-fit:contain;transform:translateX(-50%);pointer-events:none}
     .service-title{font:500 clamp(26px,2.35vw,36px)/1.08 "Inter",Arial,sans-serif;text-transform:uppercase;margin:0 0 16px;transition:color .2s ease}
     .service-copy{max-width:300px;color:#777;font:400 clamp(15px,1.2vw,18px)/1.45 "Inter",Arial,sans-serif;margin:0}
     .service-card:has(.service-title:hover),.service-card:focus-within{background:#fff;border-color:#D5D5D2;transform:translateY(-3px)}
@@ -94,7 +94,7 @@
       .services-description{font-size:clamp(26px,6vw,36px)}
       .process-list{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0}\n      .process-step{gap:14px;min-height:70px}\n      .process-name{font-size:10px;white-space:normal}
       .service-grid{grid-template-columns:1fr}
-      .service-card,.service-card:first-child{min-height:300px;padding:28px;background:#F2F2F0;border:1px solid transparent}
+      .service-card,.service-card:first-child{min-height:360px;padding:28px;background:#F2F2F0;border:1px solid transparent}\n      .service-illustration{top:22px;width:158px;height:158px}
       .service-card:nth-child(2){background:#F0F0EE}.service-card:nth-child(3){background:#EEEEEC}
       .service-title{font-size:28px;margin:0 0 14px}
       .footer-top{display:block;padding-bottom:42px}
