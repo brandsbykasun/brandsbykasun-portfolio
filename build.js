@@ -210,7 +210,7 @@ function renderProjectCard(project, index) {
 }
 const renderServices = (site) => (site.services || []).map((s, i) => `<article class="service-row">
       <div class="service-heading"><h3>${escapeHTML(s.title)}</h3></div>
-      <div class="service-description"><p>${escapeHTML(s.description)}</p>${(s.items || []).length ? `<p class="service-items">${s.items.map(escapeHTML).join(' <span aria-hidden="true">·</span> ')}</p>` : ''}</div>
+      <div class="service-description"><p>${escapeHTML(s.description)}</p>${(s.items || []).length ? `<ul class="service-items">${s.items.map((i) => `<li>${escapeHTML(i)}</li>`).join('')}</ul>` : ''}</div>
     </article>`).join('\n');
 const renderFacts = (site) => (site.facts || []).map((f) => `<div class="fact"><span class="fact-value">${escapeHTML(f.value)}</span><span class="fact-label">${escapeHTML(f.label)}</span></div>`).join('\n');
 const renderExperience = (site) => (site.experience || []).map((e) => `<div class="experience-row"><span class="experience-period">${escapeHTML(e.period)}</span><span>${escapeHTML(e.role)}</span></div>`).join('\n');
