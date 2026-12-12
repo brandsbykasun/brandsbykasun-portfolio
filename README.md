@@ -11,6 +11,14 @@ Static portfolio site with content managed through Pages CMS.
 
 The site reads the JSON files during the build. Pages CMS commits edits to the connected GitHub branch; Cloudflare Pages builds and deploys those commits.
 
+## Structure
+
+- `index.html`, `project-template.html` and `layout.html` (404) are templates filled by `build.js`.
+- `assets/css/site.css` and `assets/js/site.js` are the only stylesheet and script, used by every page.
+- Header and footer are generated once in `build.js`, so every page always matches.
+- Homepage text, experience, services, contact details and social links are all editable in Pages CMS (Site information).
+- `assets/fonts/` is not published (trial font files).
+
 ## Important
 
 Keep `index.html`, `data/` and `assets/` at the repository root. Do not put them inside an extra enclosing folder.

@@ -9,7 +9,7 @@
   {{ROBOTS}}
   <link rel="canonical" href="{{CANONICAL}}">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Kasun">
+  <meta property="og:site_name" content="Kasun Ranawake">
   <meta property="og:title" content="{{TITLE}}">
   <meta property="og:description" content="{{DESCRIPTION}}">
   <meta property="og:url" content="{{CANONICAL}}">
@@ -19,17 +19,16 @@
   <meta name="twitter:description" content="{{DESCRIPTION}}">
   <meta name="twitter:image" content="{{OG_IMAGE}}">
   <script type="application/ld+json">{{JSON_LD}}</script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  {{FOOTER_CSS}}
+  {{HEAD_ASSETS}}
 </head>
-<body class="page">
-  {{HEADER}}
-  <main id="main">
+<body>
+  <div class="shell">
+    {{HEADER}}
+    <main id="main">
 {{MAIN}}
-  </main>
-  {{FOOTER}}
-  {{HASH_CLEANER}}
+    </main>
+    {{FOOTER}}
+  </div>
+  <script src="/assets/js/site.js?v={{ASSET_VERSION}}" defer></script>
 </body>
 </html>

@@ -23,5 +23,70 @@
       "url": "https://www.upwork.com/freelancers/~01ab696ff3befb77c8?mp_source=share"
     }
   ],
-  "phone": "+94 777 23 13 79"
+  "phone": "+94 777 23 13 79",
+  "heroEyebrow": "Brand identity & visual design",
+  "heroTitle": "I build brand identities.",
+  "contactHeading": "Have a project in mind?",
+  "services": [
+    {
+      "title": "Brand identity",
+      "description": "Logo, typography, colour and the rules that hold them together. I usually show 5 to 6 logo directions, each with the idea behind it, then refine one with you.",
+      "items": [
+        "Logo directions",
+        "Typography and colour",
+        "Brand guidelines",
+        "Organised final files"
+      ]
+    },
+    {
+      "title": "Art direction",
+      "description": "Photography, imagery and layout that give the identity its atmosphere.",
+      "items": [
+        "Visual direction",
+        "Image and photography direction",
+        "Campaign and social visuals",
+        "Presentations and decks"
+      ]
+    },
+    {
+      "title": "Web design",
+      "description": "Clear, considered websites that give the identity a consistent place to live.",
+      "items": [
+        "Portfolio and studio websites",
+        "Layout and typography",
+        "Build and launch",
+        "Content you can edit yourself"
+      ]
+    }
+  ],
+  "experience": [
+    {
+      "role": "Freelance, brand identity designer",
+      "period": "Present"
+    },
+    {
+      "role": "Ogilvy Sri Lanka, art director",
+      "period": "2021 to 2026"
+    },
+    {
+      "role": "Woodalls Lanka, creative consultant",
+      "period": "2020 to 2021"
+    },
+    {
+      "role": "SAS Sport, senior creative designer",
+      "period": "2019 to 2020"
+    },
+    {
+      "role": "Codeways Digital Agency, senior creative designer",
+      "period": "2018 to 2019"
+    },
+    {
+      "role": "Crystald Digital Agency, creative designer",
+      "period": "2017 to 2018"
+    },
+    {
+      "role": "Inmarc Advertising, graphic designer",
+      "period": "2016"
+    }
+  ]
 }

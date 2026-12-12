@@ -116,17 +116,6 @@ content:
           - name: caption
             label: Caption
             type: string
-          - name: layout
-            label: Gallery layout
-            type: select
-            options:
-              values:
-                - label: Wide
-                  value: wide
-                - label: Tall
-                  value: tall
-                - label: Full width
-                  value: full
 
   - name: site
     label: Site information
@@ -134,20 +123,52 @@ content:
     path: data/site.json
     format: json
     fields:
+      - name: heroEyebrow
+        label: Homepage small label
+        type: string
+      - name: heroTitle
+        label: Homepage headline (large)
+        type: string
       - name: introHeadline
-        label: Homepage headline
+        label: Homepage intro paragraph
         type: text
       - name: statement
         label: About statement
         type: text
-      - name: about
-        label: About copy
-        type: text
-      - name: availability
-        label: Availability
-        type: text
+      - name: experience
+        label: Experience
+        type: object
+        list: true
+        fields:
+          - name: role
+            label: Role and company
+            type: string
+          - name: period
+            label: Period
+            type: string
+      - name: services
+        label: Services
+        type: object
+        list: true
+        fields:
+          - name: title
+            label: Service name
+            type: string
+          - name: description
+            label: Description
+            type: text
+          - name: items
+            label: What is included
+            type: string
+            list: true
+      - name: contactHeading
+        label: Contact heading
+        type: string
       - name: email
         label: Contact email
+        type: string
+      - name: phone
+        label: Contact phone
         type: string
       - name: socials
         label: Social links
@@ -160,6 +181,9 @@ content:
           - name: url
             label: Profile URL
             type: string
+      - name: metaDescription
+        label: Homepage search description (SEO)
+        type: text
 
 settings:
   content:

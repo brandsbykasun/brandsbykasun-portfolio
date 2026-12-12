@@ -4,7 +4,6 @@ const path = require('path');
 const ROOT = __dirname;
 const OUT = path.join(ROOT, 'dist');
 const BASE_URL = 'https://brandsbykasun.com';
-const PAGE_SIZE = 4;
 
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 const write = (file, content) => {
@@ -41,19 +40,6 @@ const socialLinks = (site) => (site.socials || []).map((item) =>
   `<a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(item.label)}</a>`
 ).join('');
 
-const socialContactLinks = (site) => (site.socials || []).map((item) =>
-  `<a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(item.label)}</a>`
-).join('');
-const socialInlineLinks = (site) => (site.socials || []).map((item) =>
-  `<a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(item.label)}</a>`
-).join('');
-const emailDisplay = (email = '') => {
-  const parts = String(email).split('@');
-  return parts.length === 2
-    ? `${escapeHTML(parts[0].toUpperCase())}@<br>${escapeHTML(parts[1].toUpperCase())}`
-    : escapeHTML(String(email).toUpperCase());
-};
-
 function assertAssetExists(value, context) {
   const file = path.join(ROOT, cleanPath(value));
   if (!fs.existsSync(file)) throw new Error(`Missing asset for ${context}: ${value}`);
@@ -81,47 +67,6 @@ function imageSize(value) {
     }
   } catch (error) { /* fall back below */ }
   return { w: 2048, h: 1536 };
-}
-
-function renderCard(project, index, total) {
-  const cover = publicPath(project.cover);
-  const discipline = project.discipline || categoryLabel(project.category);
-  const year = project.year || '';
-  const title = escapeHTML(project.title);
-  const slug = escapeHTML(project.slug);
-  const categories = ['brand-identity'];
-    if (/art direction/i.test(project.scope || '') || /art direction/i.test(project.discipline || '')) categories.push('art-direction');
-    if (/digital applications|web design|website/i.test(project.scope || '') || /web design|website/i.test(project.discipline || '')) categories.push('web-design');
-    const category = categories.join(' ');
-  if (index === 0) {
-    const summary = escapeHTML(project.summary || project.overview || '');
-    const alt = escapeHTML(project.coverAlt || project.title || 'Project cover');
-    return `
-    <article class="project case-feature" data-category="${category}">
-      <div class="case-feature-copy">
-        <span class="case-feature-index">${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}</span>
-        <a class="case-title-link case-feature-title" href="/projects/${slug}/" data-preview-src="${escapeHTML(cover)}" aria-label="View ${title} project">
-          <span>${title}</span>
-        </a>
-        <p class="case-feature-summary">${summary}</p>
-        <div class="case-feature-meta">
-          <span class="case-discipline">${escapeHTML(discipline)}</span>
-          <span class="case-year">${escapeHTML(year)}</span>
-        </div>
-      </div>
-      <a class="case-feature-image" href="/projects/${slug}/" aria-label="View ${title} project">
-        <img src="${escapeHTML(cover)}" alt="${alt}" loading="lazy">
-      </a>
-    </article>`;
-  }
-  return `
-    <article class="project case-row" data-category="${category}">
-      <a class="case-title-link" href="/projects/${slug}/" data-preview-src="${escapeHTML(cover)}" aria-label="View ${title} project">
-        <span class="case-title">${title}</span>
-      </a>
-      <span class="case-discipline">${escapeHTML(discipline)}</span>
-      <span class="case-year">${escapeHTML(year)}</span>
-    </article>`;
 }
 
 function renderMetadata(project) {
@@ -173,8 +118,8 @@ function renderProjectNavigation(projects, index) {
 }
 
 function buildProjectPage(project, index, projects, site, template) {
-  const title = project.seoTitle || `${project.title} | Brand Identity Project by Kasun`;
-  const description = project.seoDescription || project.summary || `${project.title} project by Kasun, independent brand identity and visual designer.`;
+  const title = project.seoTitle || `${project.title} | Brand Identity by Kasun Ranawake`;
+  const description = project.seoDescription || project.summary || `${project.title} project by Kasun Ranawake, independent brand identity and visual designer.`;
   const overview = project.overview || project.summary || '';
   const jsonLD = {
     '@context': 'https://schema.org',
@@ -183,7 +128,7 @@ function buildProjectPage(project, index, projects, site, template) {
     description,
     url: `${BASE_URL}/projects/${project.slug}/`,
     image: absoluteURL(project.cover),
-    creator: { '@type': 'Person', name: 'Kasun', url: `${BASE_URL}/` },
+    creator: { '@type': 'Person', name: 'Kasun Ranawake', url: `${BASE_URL}/` },
     ...(project.client ? { about: project.client } : {}),
     ...(project.year ? { dateCreated: String(project.year) } : {})
   };
@@ -209,7 +154,7 @@ function buildProjectPage(project, index, projects, site, template) {
     EMAIL: escapeHTML(site.email || ''),
     SOCIAL_LINKS: socialLinks(site)
   };
-  for (const [key, value] of Object.entries(replacements)) html = html.replaceAll(`{{${key}}}`, value);
+  for (const [key, value] of Object.entries(replacements)) html = html.replaceAll(`{{${key}}}`, () => value);
   assertNoPlaceholders(html, `projects/${project.slug}`);
   write(`projects/${project.slug}/index.html`, html);
 }
@@ -219,60 +164,63 @@ function assertNoPlaceholders(html, page) {
   if (left) throw new Error(`Unresolved placeholder(s) in ${page}: ${[...new Set(left)].join(', ')}`);
 }
 
-const SHARED_CSS = fs.readFileSync(path.join(ROOT, 'shared.css'), 'utf8');
-let SITE = {};
-const SERVICES = [
-  ['brand-identity', 'Brand identity', 'Logo, typography, colour and the rules that hold them together. I usually show 5 to 6 logo directions, each with the idea behind it, then refine one with you.', ['Logo directions', 'Typography and colour', 'Brand guidelines', 'Organised final files']],
-  ['art-direction', 'Art direction', 'Photography, imagery and layout that give the identity its atmosphere.', ['Visual direction', 'Image and photography direction', 'Campaign and social visuals', 'Presentations and decks']],
-  ['web-design', 'Web design', 'Clear, considered websites that give the identity a consistent place to live.', ['Portfolio and studio websites', 'Layout and typography', 'Build and launch', 'Content you can edit yourself']]];
-const JOURNEY = [
-  ['Freelance, brand identity designer', 'Present'],
-  ['Ogilvy Sri Lanka, art director', '2021 to 2026'],
-  ['Woodalls Lanka, creative consultant', '2020 to 2021'],
-  ['SAS Sport, senior creative designer', '2019 to 2020'],
-  ['Codeways Digital Agency, senior creative designer', '2018 to 2019'],
-  ['Crystald Digital Agency, creative designer', '2017 to 2018'],
-  ['Inmarc Advertising, graphic designer', '2016']];
-const headerHTML = () => `<header class="site-header"><a class="header-name" href="/" aria-label="Kasun Ranawake, home">Kasun Ranawake</a><nav class="header-nav" aria-label="Main"><a href="/#work">Work</a><a href="/#about">About</a><a href="/#services">Services</a><a href="/#contact">Contact</a></nav></header>`;
+
+const ASSET_VERSION = Date.now().toString(36);
 const phoneTel = (p = '') => 'tel:' + String(p).replace(/[^+\d]/g, '');
-const footerHTML = () => `<footer class="site-footer" id="contact"><div class="sf-row sf-big"><a href="mailto:{{EMAIL}}">{{EMAIL}}</a><a href="{{PHONE_TEL}}">{{PHONE}}</a></div><div class="sf-row sf-small"><span>© ${new Date().getFullYear()} Kasun Ranawake</span><nav class="sf-social" aria-label="Social profiles">{{SOCIAL_LINKS}}</nav></div></footer>`;
-const HASH_JS = `<script>
-    // Keeps URLs clean: scrolls to in-page sections without leaving #hashes in the address bar.
-    (() => {
-      const go = (id, smooth) => { const t = document.getElementById(id); if (!t) return; if (t.tagName === 'DETAILS') t.open = true; t.scrollIntoView({ block: 'start', behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' }); };
-      document.addEventListener('click', (e) => {
-        const a = e.target.closest && e.target.closest('a[href*="#"]');
-        if (!a) return;
-        const u = new URL(a.href, location.href);
-        if (u.origin !== location.origin || u.pathname !== location.pathname || !u.hash) return;
-        e.preventDefault();
-        go(decodeURIComponent(u.hash.slice(1)), true);
-      });
-      if (location.hash) {
-        const id = decodeURIComponent(location.hash.slice(1));
-        window.addEventListener('load', () => { go(id); history.replaceState(null, '', location.pathname + location.search); });
-      }
-    })();
-    (() => {
-      const btn = document.querySelector('.menu-btn'), list = document.getElementById('svc-menu');
-      if (!btn || !list) return;
-      const close = () => { list.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
-      btn.addEventListener('click', (e) => { e.stopPropagation(); const open = list.hidden; list.hidden = !open; btn.setAttribute('aria-expanded', String(open)); });
-      document.addEventListener('click', (e) => { if (!e.target.closest('.menu')) close(); });
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
-      list.addEventListener('click', close);
-    })();
-  </script>`;
-const fillShared = (html, site) => html
-  .replaceAll('{{EMAIL}}', escapeHTML(site.email || '')).replaceAll('{{PHONE}}', escapeHTML(site.phone || '')).replaceAll('{{PHONE_TEL}}', phoneTel(site.phone))
-  .replaceAll('{{SOCIAL_LINKS}}', socialLinks(site));
-const shared = (t) => fillShared(t.replaceAll('{{FOOTER_CSS}}', `<style>${SHARED_CSS}</style>`).replaceAll('{{FOOTER}}', footerHTML()).replaceAll('{{HEADER}}', headerHTML()).replaceAll('{{HASH_CLEANER}}', HASH_JS), SITE);
+const headAssets = () => `<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/site.css?v=${ASSET_VERSION}">`;
+const headerHTML = () => `<a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="wordmark" href="/" aria-label="Kasun Ranawake, home">Kasun Ranawake</a>
+      <nav class="main-nav" aria-label="Main navigation"><a href="/#work">Work</a><a href="/#about">About</a><a href="/#services">Services</a></nav>
+      <a class="header-contact" href="#contact">Get in touch</a>
+    </header>`;
+const footerHTML = (site) => `<footer class="contact-section" id="contact">
+      <h2 class="contact-heading">${escapeHTML(site.contactHeading || 'Have a project in mind?')}</h2>
+      <div class="contact-main"><a href="mailto:${escapeHTML(site.email || '')}">${escapeHTML(site.email || '')}</a>${site.phone ? `<a href="${phoneTel(site.phone)}">${escapeHTML(site.phone)}</a>` : ''}</div>
+      <div class="footer-bottom"><span>© ${new Date().getFullYear()} Kasun Ranawake</span><nav class="footer-social" aria-label="Social links">${socialLinks(site)}</nav></div>
+    </footer>`;
+const shell = (html, site) => html
+  .replaceAll('{{HEAD_ASSETS}}', () => headAssets())
+  .replaceAll('{{HEADER}}', () => headerHTML())
+  .replaceAll('{{FOOTER}}', () => footerHTML(site))
+  .replaceAll('{{ASSET_VERSION}}', ASSET_VERSION);
+
+function renderFilters(projects) {
+  const categories = [...new Set(projects.map((p) => p.category || 'other'))];
+  if (categories.length < 2) return '';
+  const buttons = categories.map((c) => `<button type="button" data-filter="${escapeHTML(c)}" aria-pressed="false">${escapeHTML(categoryLabel(c))}</button>`).join('');
+  return `<nav class="work-filters" aria-label="Filter projects"><button type="button" data-filter="all" aria-pressed="true">All</button>${buttons}</nav>`;
+}
+function renderProjectCard(project, index) {
+  const esc = escapeHTML;
+  const dims = imageSize(project.cover);
+  const srcset = responsiveSrcset(project.cover);
+  const title = esc(project.title);
+  const href = `/projects/${esc(project.slug)}/`;
+  return `<article class="project-card" data-category="${esc(project.category || 'other')}">
+      <a class="project-media" href="${href}" aria-label="View ${title}">
+        <img src="${esc(publicPath(project.cover))}"${srcset ? ` srcset="${esc(srcset)}"` : ''} sizes="(max-width: 520px) 100vw, (max-width: 760px) 50vw, 33vw" width="${dims.w}" height="${dims.h}" alt="${esc(project.coverAlt || project.title)}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
+      </a>
+      <div class="project-card-copy">
+        <div class="project-card-top"><a class="project-title" href="${href}">${title}</a><span class="project-year">${esc(project.year || '')}</span></div>
+        <span class="project-discipline">${esc(project.discipline || categoryLabel(project.category))}</span>
+      </div>
+    </article>`;
+}
+const renderServices = (site) => (site.services || []).map((s, i) => `<article class="service-row">
+      <div class="service-heading"><span class="service-index">${String(i + 1).padStart(2, '0')}</span><h3>${escapeHTML(s.title)}</h3></div>
+      <div class="service-description"><p>${escapeHTML(s.description)}</p>${(s.items || []).length ? `<ul>${s.items.map((item) => `<li>${escapeHTML(item)}</li>`).join('')}</ul>` : ''}</div>
+    </article>`).join('\n');
+const renderExperience = (site) => (site.experience || []).map((e) => `<div class="journey-row"><span>${escapeHTML(e.role)}</span><span>${escapeHTML(e.period)}</span></div>`).join('\n');
 
 function main() {
   const projects = JSON.parse(read('data/projects.json'));
   const site = JSON.parse(read('data/site.json'));
-  SITE = site;
-  const projectTemplate = shared(read('project-template.html'));
+  const esc = escapeHTML;
   if (!Array.isArray(projects) || projects.length === 0) throw new Error('data/projects.json must contain at least one project.');
   const slugs = new Set();
   projects.forEach((project) => {
@@ -287,85 +235,48 @@ function main() {
       if (item.poster) assertAssetExists(item.poster, `${project.title} video poster`);
     });
   });
+
   fs.rmSync(OUT, { recursive: true, force: true });
   fs.mkdirSync(OUT, { recursive: true });
-  fs.cpSync(path.join(ROOT, 'assets'), path.join(OUT, 'assets'), { recursive: true });
+  // Trial/unlicensed font files in assets/fonts are not published.
+  fs.cpSync(path.join(ROOT, 'assets'), path.join(OUT, 'assets'), { recursive: true, filter: (src) => !src.includes(`${path.sep}assets${path.sep}fonts`) });
 
-  const esc = escapeHTML;
-  const layout = read('layout.html');
-  const cardHTML = (p, i) => {
-    const d = imageSize(p.cover);
-    const set = responsiveSrcset(p.cover);
-    return `<article class="card"><a href="/projects/${esc(p.slug)}/" aria-label="View ${esc(p.title)}"><div class="card-img"><img src="${esc(publicPath(p.cover))}"${set ? ` srcset="${esc(set)}"` : ''} sizes="(max-width: 640px) 100vw, 50vw" width="${d.w}" height="${d.h}" alt="${esc(p.coverAlt || p.title)}" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div><div class="card-meta"><span class="card-title">${esc(p.title)}</span><span class="card-type">${esc(p.discipline || '')}</span></div></a></article>`;
-  };
   const personLD = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'Person', '@id': `${BASE_URL}/#person`, name: 'Kasun Ranawake', url: `${BASE_URL}/`, jobTitle: 'Independent Brand Identity Designer', sameAs: (site.socials || []).map((s) => s.url) },
-    { '@type': 'WebSite', '@id': `${BASE_URL}/#website`, url: `${BASE_URL}/`, name: 'Kasun', publisher: { '@id': `${BASE_URL}/#person` } }] };
-  const render = ({ title, description, canonical, main, noindex = false, jsonld }) => fillShared(layout
-    .replaceAll('{{TITLE}}', esc(title)).replaceAll('{{DESCRIPTION}}', esc(description)).replaceAll('{{CANONICAL}}', canonical)
-    .replaceAll('{{OG_IMAGE}}', absoluteURL(projects[0].cover))
-    .replace('{{ROBOTS}}', noindex ? '<meta name="robots" content="noindex">' : '')
-    .replace('{{JSON_LD}}', () => JSON.stringify(jsonld || { '@context': 'https://schema.org', '@type': 'WebPage', name: title, url: canonical }).replace(/</g, '\\u003c'))
-    .replace('{{FOOTER_CSS}}', () => `<style>${SHARED_CSS}</style>`)
-    .replace('{{HEADER}}', () => headerHTML())
-    .replace('{{FOOTER}}', () => footerHTML())
-    .replace('{{HASH_CLEANER}}', () => HASH_JS)
-    .replace('{{MAIN}}', () => main), site);
+    { '@type': 'WebSite', '@id': `${BASE_URL}/#website`, url: `${BASE_URL}/`, name: 'Kasun Ranawake', publisher: { '@id': `${BASE_URL}/#person` } }] };
   const out = (file, html) => { assertNoPlaceholders(html, file); write(file, html); };
-  const homeTemplate = read('index.html');
-  const homeProjectMarkup = (project, index) => {
-    const dimensions = imageSize(project.cover);
-    const srcset = responsiveSrcset(project.cover);
-    const cover = publicPath(project.cover);
-    const title = esc(project.title);
-    const discipline = esc(project.discipline || categoryLabel(project.category));
-    const year = esc(project.year || '');
-    const alt = esc(project.coverAlt || project.title);
-    const category = esc(project.category || 'identity');
-    return `<article class="project-card" data-category="${category}">
-      <a class="project-media" href="/projects/${esc(project.slug)}/" aria-label="View ${title}">
-        <img src="${esc(cover)}"${srcset ? ` srcset="${esc(srcset)}"` : ''} sizes="(max-width: 520px) 50vw, (max-width: 760px) 50vw, 33vw" width="${dimensions.w}" height="${dimensions.h}" alt="${alt}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
-      </a>
-      <div class="project-card-copy">
-        <div class="project-card-top">
-          <a class="project-title" href="/projects/${esc(project.slug)}/">${title}</a>
-          <span class="project-year">${year}</span>
-        </div>
-        <div class="project-meta"><span class="project-discipline">${discipline}</span></div>
-      </div>
-    </article>`;
-  };
-  const socialFooter = socialLinks(site);
-  const journeyMarkup = JOURNEY.map(([role, period]) => `<div class="journey-row"><span>${esc(role)}</span><span>${esc(period)}</span></div>`).join('\n');
-  const home = homeTemplate
-    .replaceAll('{{HOMEPAGE_DESCRIPTION}}', esc('Selected brand identity, art direction and visual design projects by Kasun Ranawake, an independent designer with more than 12 years of experience.'))
+
+  const home = shell(read('index.html'), site)
+    
+    .replaceAll('{{HOMEPAGE_DESCRIPTION}}', () => esc(site.metaDescription || 'Selected brand identity, art direction and visual design projects by Kasun Ranawake, an independent designer with more than 12 years of experience.'))
     .replaceAll('{{HOMEPAGE_IMAGE}}', absoluteURL(projects[0].cover))
-    .replace('{{PERSON_SCHEMA}}', JSON.stringify(personLD).replace(/</g, '\\u003c'))
-    .replace('{{INTRO_HEADLINE}}', esc(site.introHeadline || site.introCopy || 'Independent design across brand identity and visual storytelling.'))
+    .replace('{{PERSON_SCHEMA}}', () => JSON.stringify(personLD).replace(/</g, '\\u003c'))
+    .replace('{{HERO_EYEBROW}}', () => esc(site.heroEyebrow || 'Brand identity & visual design'))
+    .replace('{{HERO_TITLE}}', () => esc(site.heroTitle || 'I build brand identities.'))
+    .replace('{{INTRO_HEADLINE}}', () => esc(site.introHeadline || ''))
     .replaceAll('{{PROJECT_COUNT}}', String(projects.length).padStart(2, '0'))
-    .replace('{{PROJECT_GRID}}', projects.map(homeProjectMarkup).join('\n'))
-    .replace('{{ABOUT_STATEMENT}}', esc(site.statement || 'Thoughtful identities, built with clarity and character.'))
-    .replace('{{JOURNEY_LIST}}', journeyMarkup)
-    .replace('{{SERVICES_LIST}}', SERVICES.map(([id, title, description, items], i) => `<article class="service-row" id="services-${id}">
-      <div class="service-heading"><span class="service-index">${String(i + 1).padStart(2, '0')}</span><h3>${esc(title)}</h3></div>
-      <div class="service-description"><p>${esc(description)}</p><ul>${items.map((item) => `<li>${esc(item)}</li>`).join('')}</ul></div>
-    </article>`).join('\n'))
-    .replaceAll('{{EMAIL}}', esc(site.email || ''))
-    .replace('{{PHONE}}', esc(site.phone || ''))
-    .replace('{{PHONE_TEL}}', phoneTel(site.phone))
-    .replace('{{SOCIAL_LINKS}}', socialFooter)
-    .replace('{{YEAR}}', String(new Date().getFullYear()));
+    .replace('{{FILTERS}}', renderFilters(projects))
+    .replace('{{PROJECT_GRID}}', () => projects.map(renderProjectCard).join('\n'))
+    .replace('{{ABOUT_STATEMENT}}', () => esc(site.statement || ''))
+    .replace('{{JOURNEY_LIST}}', () => renderExperience(site))
+    .replace('{{SERVICES_LIST}}', () => renderServices(site));
   out('index.html', home);
 
-  out('404.html', render({
-    title: 'Page not found | Kasun', description: 'This page could not be found.', canonical: `${BASE_URL}/`, noindex: true,
-    main: `<section class="intro"><h1>Page not found.</h1><p class="status"><a href="/">Back to the homepage ↗</a></p></section>`
-  }));
+  const layout = shell(read('layout.html'), site);
+  out('404.html', layout
+    .replaceAll('{{TITLE}}', 'Page not found | Kasun Ranawake').replaceAll('{{DESCRIPTION}}', 'This page could not be found.')
+    .replaceAll('{{CANONICAL}}', `${BASE_URL}/`).replaceAll('{{OG_IMAGE}}', absoluteURL(projects[0].cover))
+    .replace('{{ROBOTS}}', '<meta name="robots" content="noindex">')
+    .replace('{{JSON_LD}}', '{}')
+    .replace('{{MAIN}}', '<section class="not-found"><h1>Page not found.</h1><a href="/">Back to the homepage ↗</a></section>'));
+
+  const projectTemplate = shell(read('project-template.html'), site);
   projects.forEach((project, index) => buildProjectPage(project, index, projects, site, projectTemplate));
+
   write('_redirects', '/work/ /#work 301\n/services/ /#services 301\n/about/ /#about 301\n/contact/ /#contact 301\n');
+  write('_headers', '/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n');
   const urls = [`${BASE_URL}/`, ...projects.map((project) => `${BASE_URL}/projects/${project.slug}/`)];
-  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `  <url><loc>${url}</loc></url>`).join('\n')}\n</urlset>\n`;
-  write('sitemap.xml', sitemap);
+  write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `  <url><loc>${url}</loc></url>`).join('\n')}\n</urlset>\n`);
   write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${BASE_URL}/sitemap.xml\n`);
   console.log(`Built homepage and ${projects.length} project pages into dist/`);
 }
