@@ -180,28 +180,36 @@ function assertNoPlaceholders(html, page) {
 }
 
 const FOOTER_CSS = `
-.site-footer{background:#0b0b0a;color:#fff;margin:clamp(80px,11vw,160px) calc(var(--gutter)*-1) 0;padding:clamp(28px,3vw,48px) var(--gutter) 0;overflow:hidden}
+:root{--paper:#efeeeb;--ink:#111110;--muted:#6f706a;--line:rgba(17,17,16,.28);--white:#fff}
+[data-theme="dark"]{--paper:#111110;--ink:#ecebe6;--muted:#9b9b93;--line:rgba(236,235,230,.28);--white:#1a1a18}
+body{background:var(--paper);color:var(--ink)}
+.top-inner{display:grid;grid-template-columns:1fr auto auto;gap:clamp(18px,3vw,48px);align-items:start;margin-bottom:clamp(28px,3vw,48px)}
+.top-inner .brand{font:500 clamp(14px,1.05vw,18px)/1.15 "Inter",Arial,sans-serif}
+.top-nav{display:flex;gap:clamp(16px,2vw,32px);font:400 clamp(14px,1vw,17px)/1.2 "Inter",Arial,sans-serif}
+.theme-toggle{width:clamp(18px,1.5vw,26px);height:clamp(18px,1.5vw,26px);background:var(--ink);border:0;padding:0;cursor:pointer}
+.site-footer{background:#0b0b0a;color:#fff;margin:clamp(80px,11vw,160px) calc(var(--gutter)*-1) 0;padding:clamp(24px,2.4vw,40px) var(--gutter) 0;overflow:hidden}
 .site-footer a{color:inherit;text-decoration:none}
-.sf-top{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:24px;align-items:start}
-.sf-lead{font:400 clamp(17px,1.5vw,22px)/1.35 "Inter",Arial,sans-serif;max-width:430px;margin:0}
-.sf-nav,.sf-social{display:flex;flex-direction:column;gap:6px;font:400 clamp(15px,1.15vw,18px)/1.3 "Inter",Arial,sans-serif}
-.sf-social{align-items:flex-end;text-align:right}
-.sf-nav a:hover,.sf-social a:hover,.sf-email:hover{opacity:.6}
-.sf-email{display:inline-block;margin-top:clamp(40px,6vw,90px);font:400 clamp(20px,2.4vw,34px)/1.2 "Inter",Arial,sans-serif;border-bottom:1px solid rgba(255,255,255,.45);padding-bottom:4px}
-.sf-bottom{display:flex;justify-content:space-between;gap:20px;margin-top:clamp(40px,6vw,90px);font:400 11px/1.4 "JetBrains Mono",monospace;text-transform:uppercase;color:rgba(255,255,255,.6)}
-.sf-wordmark{display:flex;justify-content:space-between;font:400 clamp(90px,27vw,520px)/.78 "Special Gothic Condensed One",Arial,sans-serif;text-transform:uppercase;margin-top:clamp(10px,2vw,30px);padding-bottom:0;user-select:none}
-@media(max-width:760px){.sf-top{grid-template-columns:1fr 1fr}.sf-lead{grid-column:1/-1}.sf-social{align-items:flex-start;text-align:left}}
+.sf-top{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:24px;align-items:start}
+.sf-lead{font:400 clamp(17px,1.5vw,24px)/1.3 "Inter",Arial,sans-serif;max-width:420px;margin:0}
+.sf-col{display:flex;flex-direction:column;gap:4px;font:400 clamp(14px,1.05vw,17px)/1.35 "Inter",Arial,sans-serif;align-items:flex-end;text-align:right}
+.sf-col:nth-child(2){align-items:center;text-align:center}
+.sf-col a:hover,.sf-social a:hover{opacity:.6}
+.sf-bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-top:clamp(120px,18vw,300px);font:400 clamp(13px,.95vw,16px)/1.3 "Inter",Arial,sans-serif}
+.sf-social{display:flex;flex-wrap:wrap;gap:6px 16px}
+.sf-credit{font:400 11px/1.4 "JetBrains Mono",monospace;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.sf-wordmark{display:flex;justify-content:space-between;font:400 clamp(120px,36vw,700px)/.74 "Special Gothic Condensed One",Arial,sans-serif;text-transform:uppercase;margin:clamp(14px,2vw,30px) 0 -.06em;user-select:none}
+@media(max-width:760px){.sf-top{grid-template-columns:1fr 1fr}.sf-lead{grid-column:1/-1}.sf-col,.sf-col:nth-child(2){align-items:flex-start;text-align:left}.sf-bottom{flex-direction:column;align-items:flex-start}}
 `;
 const FOOTER_HTML = `<footer class="site-footer" id="contact">
       <div class="sf-top">
-        <p class="sf-lead">{{AVAILABILITY}}</p>
-        <nav class="sf-nav" aria-label="Footer navigation"><a href="/">Home</a><a href="/#projects">Work</a><a href="mailto:{{EMAIL}}">Contact</a></nav>
-        <nav class="sf-social" aria-label="Social profiles">{{SOCIAL_LINKS}}</nav>
+        <p class="sf-lead">Always open to new projects. Drop a line if you’d like to connect.</p>
+        <nav class="sf-col" aria-label="Footer navigation"><a href="/">Home</a><a href="/#projects">Work</a><a href="mailto:{{EMAIL}}">Contact</a></nav>
+        <div class="sf-col"><a href="mailto:{{EMAIL}}">{{EMAIL}}</a></div>
       </div>
-      <a class="sf-email" href="mailto:{{EMAIL}}">{{EMAIL}} ↗</a>
-      <div class="sf-bottom"><span>© 2026 Kasun</span><span>Independent designer</span></div>
+      <div class="sf-bottom"><nav class="sf-social" aria-label="Social profiles">{{SOCIAL_LINKS}}</nav><span class="sf-credit">© 2026 Kasun</span></div>
       <div class="sf-wordmark" aria-hidden="true"><span>K</span><span>A</span><span>S</span><span>U</span><span>N</span></div>
     </footer>`;
+const HEADER_HTML = `<div class="top-inner"><a class="brand" href="/" aria-label="Kasun Ranawake home">Kasun<br>Ranawake</a><nav class="top-nav" aria-label="Main"><a href="/#projects">Work</a><a href="#contact">Contact</a></nav><button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme" aria-pressed="false"></button></div>`;
 const HASH_JS = `<script>
     // Keeps URLs clean: scrolls to in-page sections without leaving #hashes in the address bar.
     (() => {
@@ -220,7 +228,7 @@ const HASH_JS = `<script>
       }
     })();
   </script>`;
-const shared = (t) => t.replaceAll('{{FOOTER_CSS}}', `<style>${FOOTER_CSS}</style>`).replaceAll('{{FOOTER}}', FOOTER_HTML).replaceAll('{{HASH_CLEANER}}', HASH_JS);
+const shared = (t) => t.replaceAll('{{FOOTER_CSS}}', `<style>${FOOTER_CSS}</style>`).replaceAll('{{FOOTER}}', FOOTER_HTML).replaceAll('{{HEADER}}', HEADER_HTML).replaceAll('{{HASH_CLEANER}}', HASH_JS);
 const categoryButtons = (projects) => [...new Set(projects.map((p) => p.category || 'other'))].map((c) => `<button class="filter" type="button" data-filter="${escapeHTML(c)}" aria-pressed="false">${escapeHTML(categoryLabel(c))}</button>`).join('\n            ');
 
 function main() {
