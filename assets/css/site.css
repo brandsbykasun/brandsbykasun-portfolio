@@ -1557,3 +1557,22 @@ body,
   }
 }
 
+/* Give the process section generous separation from services and the footer. */
+.process-section{
+  margin-top:clamp(160px,15vw,220px);
+  margin-bottom:clamp(150px,14vw,200px);
+}
+@media (max-width:900px){
+  .process-section{
+    margin-top:140px;
+    margin-bottom:140px;
+  }
+}
+@media (max-width:600px){
+  .process-section{
+    margin-top:104px;
+    margin-bottom:104px;
+    row-gap:34px;
+  }
+}
+
