@@ -315,29 +315,26 @@ function main() {
 
   // Build the hand-authored homepage template, preserving its current design.
   const homeTemplate = read('index.html');
-  const homeProjects = projects.slice(0, 4).map((project, index) => {
+  const homeProjectHTML = (project, index) => {
     const dimensions = imageSize(project.cover);
     const srcset = responsiveSrcset(project.cover);
     const category = escapeHTML(project.category || 'other');
     const title = escapeHTML(project.title);
-    const discipline = escapeHTML(project.discipline || categoryLabel(project.category));
     const cover = escapeHTML(publicPath(project.cover));
     const alt = escapeHTML(project.coverAlt || project.title || 'Project image');
     return `<article class="home-project" data-category="${category}">
       <a class="home-project-image" href="/projects/${escapeHTML(project.slug)}/" aria-label="View ${title}">
         <img src="${cover}"${srcset ? ` srcset="${escapeHTML(srcset)}"` : ''} sizes="(max-width: 700px) 100vw, 50vw" width="${dimensions.w}" height="${dimensions.h}" alt="${alt}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
       </a>
-      <div class="home-project-info"><span>${title}</span><span>${discipline}</span></div>
     </article>`;
-  }).join('\\n');
-  const homeCategories = [...new Set(projects.slice(0, 4).map((project) => project.category || 'other'))];
-  const homeFilters = ['<button class="work-filter" type="button" data-home-filter="all" aria-pressed="true">All</button>',
-    ...homeCategories.map((category) => `<button class="work-filter" type="button" data-home-filter="${category}" aria-pressed="false">${categoryLabel(category)}</button>`)].join('\n');
+  };
+  const homeProjectsTop = projects.slice(0, 2).map((project, index) => homeProjectHTML(project, index)).join('\\n');
+  const homeProjectsBottom = projects.slice(2, 4).map((project, index) => homeProjectHTML(project, index + 2)).join('\\n');
   let home = homeTemplate
     .replaceAll('{{EMAIL}}', escapeHTML(site.email || ''))
     .replace('{{SOCIAL_INLINE}}', socialInlineLinks(site))
-    .replace('{{HOME_PROJECTS}}', homeProjects)
-    .replace('{{HOME_FILTERS}}', homeFilters)
+    .replace('{{HOME_PROJECTS_TOP}}', homeProjectsTop)
+    .replace('{{HOME_PROJECTS_BOTTOM}}', homeProjectsBottom)
     .replace('{{HOME_INTRO}}', escapeHTML(site.statement || site.introCopy || 'Independent design shaped by curiosity, care and a clear sense of purpose.'))
     .replaceAll('{{OG_IMAGE}}', absoluteURL(projects[0].cover));
   assertNoPlaceholders(home, 'homepage');
