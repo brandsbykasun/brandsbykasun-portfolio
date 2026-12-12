@@ -180,6 +180,7 @@ const headerHTML = () => `<a class="skip-link" href="#main">Skip to content</a>
       <a class="header-contact" href="#contact">Contact</a>
     </header>`;
 const footerHTML = (site) => `<footer class="site-footer" id="contact">
+      <div class="footer-invite"><h2>Have a project in mind?</h2><p>Tell me what you’re working on and what you need help with.</p></div>
       <div class="footer-lower">
         <a class="footer-email" href="mailto:${escapeHTML(site.email || '')}">${escapeHTML(site.email || '')}</a>
         <nav class="footer-social" aria-label="Social links">${socialLinks(site)}</nav>
