@@ -168,9 +168,6 @@ function assertNoPlaceholders(html, page) {
 const ASSET_VERSION = Date.now().toString(36);
 const phoneTel = (p = '') => 'tel:' + String(p).replace(/[^+\d]/g, '');
 const headAssets = () => `<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/site.css?v=${ASSET_VERSION}">`;
 const headerHTML = () => `<a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
@@ -203,7 +200,7 @@ function renderProjectCard(project, index) {
   const href = `/projects/${esc(project.slug)}/`;
   return `<article class="project-card" data-category="${esc(project.category || 'other')}">
       <a class="project-media" href="${href}" aria-label="View ${title}">
-        <img src="${esc(publicPath(project.cover))}"${srcset ? ` srcset="${esc(srcset)}"` : ''} sizes="(max-width: 520px) 100vw, (max-width: 760px) 50vw, 33vw" width="${dims.w}" height="${dims.h}" alt="${esc(project.coverAlt || project.title)}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
+        <img src="${esc(publicPath(project.cover))}"${srcset ? ` srcset="${esc(srcset)}"` : ''} sizes="(max-width: 600px) 100vw, 50vw" width="${dims.w}" height="${dims.h}" alt="${esc(project.coverAlt || project.title)}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
       </a>
       <div class="project-card-copy">
         <div class="project-card-top"><a class="project-title" href="${href}">${title}</a><span class="project-year">${esc(project.year || '')}</span></div>
@@ -212,7 +209,7 @@ function renderProjectCard(project, index) {
     </article>`;
 }
 const renderServices = (site) => (site.services || []).map((s, i) => `<article class="service-row">
-      <div class="service-heading"><span class="service-index">${String(i + 1).padStart(2, '0')}</span><h3>${escapeHTML(s.title)}</h3></div>
+      <div class="service-heading"><h3>${escapeHTML(s.title)}</h3></div>
       <div class="service-description"><p>${escapeHTML(s.description)}</p>${(s.items || []).length ? `<p class="service-items">${s.items.map(escapeHTML).join(' <span aria-hidden="true">·</span> ')}</p>` : ''}</div>
     </article>`).join('\n');
 const renderFacts = (site) => (site.facts || []).map((f) => `<div class="fact"><span class="fact-value">${escapeHTML(f.value)}</span><span class="fact-label">${escapeHTML(f.label)}</span></div>`).join('\n');
