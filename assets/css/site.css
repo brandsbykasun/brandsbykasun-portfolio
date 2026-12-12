@@ -1461,3 +1461,40 @@ body,
   }
 }
 
+/* Prevent the process section from changing height as active descriptions switch. */
+.process-step{
+  align-content:start;
+}
+.process-step p{
+  display:block;
+  height:6.4em;
+  min-height:6.4em;
+  max-height:none;
+  margin-top:5px;
+  overflow:hidden;
+  opacity:0;
+  visibility:hidden;
+  transition:opacity 280ms ease, visibility 280ms ease;
+}
+.process-step[data-state="active"] p{
+  height:6.4em;
+  min-height:6.4em;
+  max-height:none;
+  margin-top:5px;
+  opacity:1;
+  visibility:visible;
+}
+@media (max-width:600px){
+  .process-step p,
+  .process-step[data-state="active"] p{
+    height:7.2em;
+    min-height:7.2em;
+    max-height:none;
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  .process-step p{
+    transition:none!important;
+  }
+}
+
