@@ -1,0 +1,2 @@
+Delete this file from the repo root on GitHub (it is no longer used):
+index.html

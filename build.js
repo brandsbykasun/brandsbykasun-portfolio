@@ -165,10 +165,10 @@ function renderProjectNavigation(projects, index) {
   const next = index < projects.length - 1 ? projects[index + 1] : null;
   const left = previous
     ? `<a href="/projects/${escapeHTML(previous.slug)}/"><div class="nav-label">← Previous project</div><div class="nav-title">${escapeHTML(previous.title)}</div></a>`
-    : `<a href="/work/"><div class="nav-label">← Back to projects</div><div class="nav-title">All selected work</div></a>`;
+    : `<a href="/#work"><div class="nav-label">← Back to projects</div><div class="nav-title">All selected work</div></a>`;
   const right = next
     ? `<a href="/projects/${escapeHTML(next.slug)}/"><div class="nav-label">Next project →</div><div class="nav-title">${escapeHTML(next.title)}</div></a>`
-    : `<a href="/work/"><div class="nav-label">More work →</div><div class="nav-title">All selected work</div></a>`;
+    : `<a href="/#work"><div class="nav-label">More work →</div><div class="nav-title">All selected work</div></a>`;
   return left + right;
 }
 
@@ -219,23 +219,25 @@ function assertNoPlaceholders(html, page) {
 
 const SHARED_CSS = fs.readFileSync(path.join(ROOT, 'shared.css'), 'utf8');
 let SITE = {};
-const NAV = [['Work', '/work/'], ['About', '/about/'], ['Contact', '/contact/']];
-const headerHTML = (current = '') => `<header class="site-header"><a class="header-name" href="/" aria-label="Kasun Ranawake, home">@brandsbykasun</a><nav class="header-nav" aria-label="Main">${NAV.map(([label, href]) => `<a href="${href}"${href === current ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</nav></header>`;
-const footerHTML = (cta = true) => `<footer class="site-footer${cta ? '' : ' no-cta'}" id="contact"><div class="sf-panel">${cta ? `<div class="sf-top"><a class="sf-email" href="mailto:{{EMAIL}}">{{EMAIL}}</a><p class="sf-note">Have a project in mind?<br>Let’s make something meaningful.</p></div>` : ''}<div class="sf-bottom"><nav class="sf-nav" aria-label="Footer"><span class="sf-label">Navigation</span><a href="/">Home</a>${NAV.map(([l, h]) => `<a href="${h}">${l}</a>`).join('')}</nav><nav class="sf-social" aria-label="Social profiles"><span class="sf-label">Social</span>{{SOCIAL_LINKS}}</nav><span class="sf-explore"><span class="sf-label">Explore</span><a href="/services/">Services</a><a href="/work/">Selected work</a></span></div></div></footer>`;
-const FILTER_JS = `<script>
-    (() => {
-      const buttons = Array.from(document.querySelectorAll('.filter'));
-      const cards = Array.from(document.querySelectorAll('.card[data-category]'));
-      buttons.forEach((button) => button.addEventListener('click', () => {
-        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
-        cards.forEach((card) => { card.hidden = button.dataset.filter !== 'all' && card.dataset.category !== button.dataset.filter; });
-      }));
-    })();
-  </script>`;
+const SERVICES = [
+  ['brand-identity', 'Brand identity', 'Logo, typography, colour and the rules that hold them together. I usually show 5 to 6 logo directions, each with the idea behind it, then refine one with you.', ['Logo directions', 'Typography and colour', 'Brand guidelines', 'Organised final files']],
+  ['art-direction', 'Art direction', 'Photography, imagery and layout that give the identity its atmosphere.', ['Visual direction', 'Image and photography direction', 'Campaign and social visuals', 'Presentations and decks']],
+  ['web-design', 'Web design', 'Clear, considered websites that give the identity a consistent place to live.', ['Portfolio and studio websites', 'Layout and typography', 'Build and launch', 'Content you can edit yourself']]];
+const JOURNEY = [
+  ['Freelance, brand identity designer', 'Present'],
+  ['Ogilvy Sri Lanka, art director', '2021 to 2026'],
+  ['Woodalls Lanka, creative consultant', '2020 to 2021'],
+  ['SAS Sport, senior creative designer', '2019 to 2020'],
+  ['Codeways Digital Agency, senior creative designer', '2018 to 2019'],
+  ['Crystald Digital Agency, creative designer', '2017 to 2018'],
+  ['Inmarc Advertising, graphic designer', '2016']];
+const headerHTML = () => `<header class="site-header"><a class="header-name" href="/" aria-label="Kasun Ranawake, home">Kasun Ranawake</a><nav class="header-nav" aria-label="Main"><div class="menu"><button class="menu-btn" type="button" aria-expanded="false" aria-controls="svc-menu">Services</button><ul class="menu-list" id="svc-menu" hidden>${SERVICES.map(([id, t]) => `<li><a href="/#services-${id}">${t}</a></li>`).join('')}</ul></div><a href="/#contact">Contact</a></nav></header>`;
+const phoneTel = (p = '') => 'tel:' + String(p).replace(/[^+\d]/g, '');
+const footerHTML = () => `<footer class="site-footer" id="contact"><div class="sf-row sf-big"><a href="mailto:{{EMAIL}}">{{EMAIL}}</a><a href="{{PHONE_TEL}}">{{PHONE}}</a></div><div class="sf-row sf-small"><span>Brand identity and art direction</span><span>Open to new projects</span><a href="mailto:{{EMAIL}}">Say hello</a></div><div class="sf-row sf-small"><span>© ${new Date().getFullYear()} Kasun Ranawake</span><nav class="sf-social" aria-label="Social profiles">{{SOCIAL_LINKS}}</nav></div></footer>`;
 const HASH_JS = `<script>
     // Keeps URLs clean: scrolls to in-page sections without leaving #hashes in the address bar.
     (() => {
-      const go = (id, smooth) => { const t = document.getElementById(id); if (!t) return; t.scrollIntoView({ block: 'start', behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' }); };
+      const go = (id, smooth) => { const t = document.getElementById(id); if (!t) return; if (t.tagName === 'DETAILS') t.open = true; t.scrollIntoView({ block: 'start', behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' }); };
       document.addEventListener('click', (e) => {
         const a = e.target.closest && e.target.closest('a[href*="#"]');
         if (!a) return;
@@ -249,8 +251,20 @@ const HASH_JS = `<script>
         window.addEventListener('load', () => { go(id); history.replaceState(null, '', location.pathname + location.search); });
       }
     })();
+    (() => {
+      const btn = document.querySelector('.menu-btn'), list = document.getElementById('svc-menu');
+      if (!btn || !list) return;
+      const close = () => { list.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+      btn.addEventListener('click', (e) => { e.stopPropagation(); const open = list.hidden; list.hidden = !open; btn.setAttribute('aria-expanded', String(open)); });
+      document.addEventListener('click', (e) => { if (!e.target.closest('.menu')) close(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+      list.addEventListener('click', close);
+    })();
   </script>`;
-const shared = (t) => t.replaceAll('{{FOOTER_CSS}}', `<style>${SHARED_CSS}</style>`).replaceAll('{{FOOTER}}', footerHTML(true)).replaceAll('{{HEADER}}', headerHTML()).replaceAll('{{HASH_CLEANER}}', HASH_JS).replaceAll('{{EMAIL}}', escapeHTML(SITE.email || '')).replaceAll('{{SOCIAL_LINKS}}', socialLinks(SITE));
+const fillShared = (html, site) => html
+  .replaceAll('{{EMAIL}}', escapeHTML(site.email || '')).replaceAll('{{PHONE}}', escapeHTML(site.phone || '')).replaceAll('{{PHONE_TEL}}', phoneTel(site.phone))
+  .replaceAll('{{SOCIAL_LINKS}}', socialLinks(site));
+const shared = (t) => fillShared(t.replaceAll('{{FOOTER_CSS}}', `<style>${SHARED_CSS}</style>`).replaceAll('{{FOOTER}}', footerHTML()).replaceAll('{{HEADER}}', headerHTML()).replaceAll('{{HASH_CLEANER}}', HASH_JS), SITE);
 
 function main() {
   const projects = JSON.parse(read('data/projects.json'));
@@ -271,138 +285,62 @@ function main() {
       if (item.poster) assertAssetExists(item.poster, `${project.title} video poster`);
     });
   });
-
   fs.rmSync(OUT, { recursive: true, force: true });
   fs.mkdirSync(OUT, { recursive: true });
   fs.cpSync(path.join(ROOT, 'assets'), path.join(OUT, 'assets'), { recursive: true });
 
   const esc = escapeHTML;
   const layout = read('layout.html');
-  const labelFor = (c) => ({ identity: 'Brand identity', architecture: 'Architecture', hospitality: 'Hospitality', furniture: 'Furniture', other: 'Other' }[c] || (c ? c.charAt(0).toUpperCase() + c.slice(1) : 'Other'));
   const cardHTML = (p, i) => {
     const d = imageSize(p.cover);
     const set = responsiveSrcset(p.cover);
-    return `<article class="card" data-category="${esc(p.category || 'other')}"><a href="/projects/${esc(p.slug)}/" aria-label="View ${esc(p.title)}"><div class="card-img"><img src="${esc(publicPath(p.cover))}"${set ? ` srcset="${esc(set)}"` : ''} sizes="(max-width: 700px) 100vw, 50vw" width="${d.w}" height="${d.h}" alt="${esc(p.coverAlt || p.title)}" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div><div class="card-meta"><span class="card-title">${esc(p.title)}</span><span class="card-type">${esc(p.discipline || labelFor(p.category))}</span></div></a></article>`;
+    return `<article class="card"><a href="/projects/${esc(p.slug)}/" aria-label="View ${esc(p.title)}"><div class="card-img"><img src="${esc(publicPath(p.cover))}"${set ? ` srcset="${esc(set)}"` : ''} sizes="(max-width: 640px) 100vw, 50vw" width="${d.w}" height="${d.h}" alt="${esc(p.coverAlt || p.title)}" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div><div class="card-meta"><span class="card-title">${esc(p.title)}</span><span class="card-type">${esc(p.discipline || '')}</span></div></a></article>`;
   };
-  const sameAs = (site.socials || []).map((s) => s.url);
   const personLD = { '@context': 'https://schema.org', '@graph': [
-    { '@type': 'Person', '@id': `${BASE_URL}/#person`, name: 'Kasun Ranawake', url: `${BASE_URL}/`, jobTitle: 'Independent Brand Identity Designer', sameAs },
+    { '@type': 'Person', '@id': `${BASE_URL}/#person`, name: 'Kasun Ranawake', url: `${BASE_URL}/`, jobTitle: 'Independent Brand Identity Designer', sameAs: (site.socials || []).map((s) => s.url) },
     { '@type': 'WebSite', '@id': `${BASE_URL}/#website`, url: `${BASE_URL}/`, name: 'Kasun', publisher: { '@id': `${BASE_URL}/#person` } }] };
-  const render = ({ title, description, canonical, main, current = '', cta = true, noindex = false, jsonld }) => {
-    let html = layout
-      .replaceAll('{{TITLE}}', esc(title)).replaceAll('{{DESCRIPTION}}', esc(description)).replaceAll('{{CANONICAL}}', canonical)
-      .replaceAll('{{OG_IMAGE}}', absoluteURL(projects[0].cover))
-      .replace('{{ROBOTS}}', noindex ? '<meta name="robots" content="noindex">' : '')
-      .replace('{{JSON_LD}}', () => JSON.stringify(jsonld || { '@context': 'https://schema.org', '@type': 'WebPage', name: title, url: canonical }).replace(/</g, '\\u003c'))
-      .replace('{{FOOTER_CSS}}', () => `<style>${SHARED_CSS}</style>`)
-      .replace('{{HEADER}}', () => headerHTML(current))
-      .replace('{{FOOTER}}', () => footerHTML(cta))
-      .replace('{{FILTER_JS}}', () => (main.includes('class="filter"') ? FILTER_JS : ''))
-      .replace('{{HASH_CLEANER}}', () => HASH_JS)
-      .replace('{{MAIN}}', () => main);
-    html = html.replaceAll('{{EMAIL}}', esc(site.email || '')).replace('{{SOCIAL_LINKS}}', () => socialLinks(site));
-    return html;
-  };
+  const render = ({ title, description, canonical, main, noindex = false, jsonld }) => fillShared(layout
+    .replaceAll('{{TITLE}}', esc(title)).replaceAll('{{DESCRIPTION}}', esc(description)).replaceAll('{{CANONICAL}}', canonical)
+    .replaceAll('{{OG_IMAGE}}', absoluteURL(projects[0].cover))
+    .replace('{{ROBOTS}}', noindex ? '<meta name="robots" content="noindex">' : '')
+    .replace('{{JSON_LD}}', () => JSON.stringify(jsonld || { '@context': 'https://schema.org', '@type': 'WebPage', name: title, url: canonical }).replace(/</g, '\\u003c'))
+    .replace('{{FOOTER_CSS}}', () => `<style>${SHARED_CSS}</style>`)
+    .replace('{{HEADER}}', () => headerHTML())
+    .replace('{{FOOTER}}', () => footerHTML())
+    .replace('{{HASH_CLEANER}}', () => HASH_JS)
+    .replace('{{MAIN}}', () => main), site);
   const out = (file, html) => { assertNoPlaceholders(html, file); write(file, html); };
-  const rows = [
-    ['Brand identity', 'Logo, typography, colour and the rules that hold them together.'],
-    ['Art direction', 'Photography, imagery and layout that give the identity its atmosphere.'],
-    ['Web design', 'Clear, considered websites that give the identity a consistent place to live.']];
-  const categories = [...new Set(projects.map((p) => p.category || 'other'))];
-  const filterBar = categories.length > 1
-    ? `<div class="filters" role="group" aria-label="Filter projects"><button class="filter" type="button" data-filter="all" aria-pressed="true">All</button>${categories.map((c) => `<button class="filter" type="button" data-filter="${esc(c)}" aria-pressed="false">${esc(labelFor(c))}</button>`).join('')}</div>`
-    : '<span></span>';
+  const updated = new Date().toLocaleString('en-GB', { month: 'long', year: 'numeric' });
+  const lead = (site.socials || []).slice(0, 4).map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)}</a>`).join('');
 
-  // Build the hand-authored homepage template, preserving its current design.
-  const homeTemplate = read('index.html');
-  const homeProjectHTML = (project, index) => {
-    const dimensions = imageSize(project.cover);
-    const srcset = responsiveSrcset(project.cover);
-    const category = escapeHTML(project.category || 'other');
-    const title = escapeHTML(project.title);
-    const cover = escapeHTML(publicPath(project.cover));
-    const alt = escapeHTML(project.coverAlt || project.title || 'Project image');
-    const discipline = escapeHTML(project.discipline || categoryLabel(project.category));
-    const year = escapeHTML(project.year || '');
-    return `<article class="home-project" data-category="${category}">
-      <a class="home-project-image" href="/projects/${escapeHTML(project.slug)}/" aria-label="View ${title}">
-        <img src="${cover}"${srcset ? ` srcset="${escapeHTML(srcset)}"` : ''} sizes="(max-width: 700px) 50vw" width="${dimensions.w}" height="${dimensions.h}" alt="${alt}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
-      </a>
-      <div class="home-project-meta">
-        <span class="home-project-title">${title}</span>
-        <span class="home-project-detail">${discipline}${year ? ` · ${year}` : ''}</span>
-      </div>
-    </article>`;
-  };
-  const homeProjectsTop = projects.slice(0, 2).map((project, index) => homeProjectHTML(project, index)).join('\n');
-  const homeProjectsBottom = projects.slice(2, 4).map((project, index) => homeProjectHTML(project, index + 2)).join('\n');
-  let home = homeTemplate
-    .replaceAll('{{EMAIL}}', escapeHTML(site.email || ''))
-    .replace('{{SOCIAL_INLINE}}', socialInlineLinks(site))
-    .replace('{{HOME_PROJECTS_TOP}}', homeProjectsTop)
-    .replace('{{HOME_PROJECTS_BOTTOM}}', homeProjectsBottom)
-    .replace('{{HOME_INTRO}}', escapeHTML(site.statement || site.introCopy || 'Independent design shaped by curiosity, care and a clear sense of purpose.'))
-    .replace('{{LAST_UPDATED}}', new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }))
-    .replaceAll('{{OG_IMAGE}}', absoluteURL(projects[0].cover));
-  assertNoPlaceholders(home, 'homepage');
-  write('index.html', home);
-
-  out('work/index.html', render({
-    title: 'Work | Kasun', description: 'Selected brand identity projects for furniture, hospitality and architecture brands by Kasun.',
-    canonical: `${BASE_URL}/work/`, current: '/work/',
-    main: `<div class="page-head"><h1 class="page-title">Work</h1><p class="lead">Selected identities for furniture, hospitality and architecture brands.</p></div>
-    <section class="block" aria-label="Projects"><div class="row-head"><span class="label">Projects ${String(projects.length).padStart(2, '0')}</span>${filterBar}</div><div class="grid">${projects.map(cardHTML).join('\n')}</div></section>`
+  out('index.html', render({
+    title: 'Kasun | Brand Identity & Visual Designer',
+    description: 'Independent brand identity designer for hospitality, furniture and architecture brands, with 12+ years of experience.',
+    canonical: `${BASE_URL}/`, jsonld: personLD,
+    main: `<section class="intro" aria-label="Introduction"><h1>${esc(site.introHeadline || '')}</h1><p class="status"><span class="dot" aria-hidden="true"></span>Open to new projects</p></section>
+    <div class="meta-rows">
+      <div class="meta-row"><span class="label">Services</span><span class="meta-mid">${SERVICES.map((s) => s[1]).join(', ')}</span><nav class="meta-links" aria-label="Quick links"><a href="#contact">Contact</a>${lead}</nav></div>
+      <div class="meta-row"><span class="label">Scroll down for the selected work ↓</span><span class="label">Last updated ${updated}</span></div>
+    </div>
+    <section class="section" id="work" aria-label="Selected work"><div class="grid">${projects.slice(0, 4).map(cardHTML).join('\n')}</div></section>
+    <section class="section panel" id="about" aria-label="About">
+      <div class="panel-row"><span class="label">( Beliefs )</span><p class="belief">${esc(site.statement || '')}</p></div>
+      <div class="panel-row"><span class="label">( Journey )</span><ul class="journey">${JOURNEY.map(([r, y]) => `<li><span>${r}</span><span class="label">${y}</span></li>`).join('')}</ul></div>
+    </section>
+    <section class="section" id="services" aria-label="Services">${SERVICES.map(([id, t, d, l], i) => `<details class="svc" id="services-${id}"><summary><span class="label">/ ${String(i + 1).padStart(2, '0')}</span><span class="svc-title">${t}</span><span class="plus" aria-hidden="true"></span></summary><div class="svc-body"><p>${d}</p><ul>${l.map((x) => `<li>${x}</li>`).join('')}</ul></div></details>`).join('')}</section>`
   }));
-
-  const svc = [
-    ['01', 'Brand identity', 'Logo, typography, colour and the rules that hold them together.', ['5 to 6 logo directions', 'Typography and colour', 'Brand guidelines', 'Organised final files']],
-    ['02', 'Art direction', 'Photography, imagery and layout that give the identity its atmosphere.', ['Visual direction', 'Image and photography direction', 'Campaign and social visuals', 'Presentations and decks']],
-    ['03', 'Web design', 'Clear, considered websites that give the identity a consistent place to live.', ['Portfolio and studio websites', 'Layout and typography', 'Build and launch', 'Content you can edit yourself']]];
-  const steps = [['Day 1', 'A short call', 'What you’re building, who it’s for and your timeline. Then a written scope and fixed price.'], ['Week 1', 'Directions', 'Five to six directions, each with the idea behind it. You pick one.'], ['Week 2', 'Refine', 'We develop the chosen direction. Two rounds of revisions are included.'], ['Weeks 2 to 4', 'Build the system', 'Type, colour, layouts and real examples, plus a simple guide.'], ['Weeks 3 to 5', 'Final files', 'Everything named and organised, in the formats we agreed.']];
-  out('services/index.html', render({
-    title: 'Services | Kasun', description: 'Brand identity, art direction and web design for hospitality, furniture and architecture brands.',
-    canonical: `${BASE_URL}/services/`, current: '/services/',
-    main: `<div class="page-head"><h1 class="page-title">Services</h1><p class="lead">Brand identity and art direction for hotels, restaurants, cafes, furniture brands and architecture studios, plus websites that carry the identity forward.</p></div>
-    <section class="rows" style="margin-top:0" aria-label="Services">${svc.map(([n, t, d, l]) => `<article class="svc"><div><span class="label">${n}</span><h2>${t}</h2></div><div><p>${d}</p><ul>${l.map((x) => `<li>${x}</li>`).join('')}</ul></div></article>`).join('')}</section>
-    <section class="steps" aria-label="How a project works"><span class="label">How a project works</span><ol style="margin-top:16px">${steps.map(([w, t, d]) => `<li><span class="label">${w}</span><h3>${t}</h3><p>${d}</p></li>`).join('')}</ol></section>`
-  }));
-
-  const exp = [
-    ['Present', 'Freelance', 'Brand identity designer', ['Design logos and brand identity systems for international clients, from initial concepts through to final files.']],
-    ['2021–2026', 'Ogilvy', 'Art director', ['Art directed campaign artwork for brands including Nescafé.', 'Developed visual direction for digital campaigns, social creatives and web banners.', 'Worked with copywriters, account teams and clients from brief to approval.', 'Presented concepts, managed revisions and reviewed junior designers’ work.']],
-    ['2020–2021', 'Woodalls', 'Creative consultant'], ['2019–2020', 'SAS Sport Ltd', 'Senior creative designer'],
-    ['2018–2019', 'Codeways Digital Agency', 'Senior creative designer'], ['2017–2018', 'Crystald Digital Agency', 'Creative designer'], ['2016', 'Inmarc Advertising', 'Graphic designer']];
-  out('about/index.html', render({
-    title: 'About | Kasun', description: 'Kasun is an independent brand identity designer with 12+ years of experience, including five years as an Art Director at Ogilvy.',
-    canonical: `${BASE_URL}/about/`, current: '/about/',
-    main: `<div class="page-head"><h1 class="page-title">About</h1><p class="lead">${esc(site.about || '').replace(/\n/g, '<br>')}</p></div>
-    <section class="exp" aria-label="Experience">${exp.map(([y, c, r, pts]) => `<div class="exp-row"><span class="label">${y}</span>${pts ? `<details><summary><b>${c}</b></summary><ul>${pts.map((x) => `<li>${x}</li>`).join('')}</ul></details>` : `<b>${c}</b>`}<span>${r}</span></div>`).join('')}</section>`
-  }));
-
-  out('contact/index.html', render({
-    title: 'Contact | Kasun', description: 'Get in touch with Kasun about a brand identity, art direction or web design project.',
-    canonical: `${BASE_URL}/contact/`, current: '/contact/', cta: false,
-    main: `<div class="page-head"><h1 class="page-title">Contact</h1><p class="lead">${esc(site.availability || '')}</p></div>
-    <section class="contact-list" aria-label="Contact details">
-      <div class="contact-row"><span class="label">Email</span><span class="v"><a href="mailto:${esc(site.email || '')}">${esc(site.email || '')}</a></span></div>
-      <div class="contact-row"><span class="label">Phone</span><span class="v sm"><a href="tel:+94777231379">0777 23 13 79</a></span></div>
-      <div class="contact-row"><span class="label">Elsewhere</span><span class="v sm">${(site.socials || []).map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)} ↗</a>`).join(' &nbsp; ')}</span></div>
-    </section>`
-  }));
-
 
   out('404.html', render({
-    title: 'Page not found | Kasun', description: 'This page could not be found.', canonical: `${BASE_URL}/`, noindex: true, cta: false,
-    main: `<div class="page-head"><h1 class="page-title">Page not found</h1><p class="lead"><a class="underline" style="margin:0" href="/">Back to the homepage</a></p></div>`
+    title: 'Page not found | Kasun', description: 'This page could not be found.', canonical: `${BASE_URL}/`, noindex: true,
+    main: `<section class="intro"><h1>Page not found.</h1><p class="status"><a href="/">Back to the homepage ↗</a></p></section>`
   }));
-
   projects.forEach((project, index) => buildProjectPage(project, index, projects, site, projectTemplate));
-
-  const urls = [`${BASE_URL}/`, `${BASE_URL}/work/`, `${BASE_URL}/services/`, `${BASE_URL}/about/`, `${BASE_URL}/contact/`, ...projects.map((project) => `${BASE_URL}/projects/${project.slug}/`)];
+  write('_redirects', '/work/ /#work 301\n/services/ /#services 301\n/about/ /#about 301\n/contact/ /#contact 301\n');
+  const urls = [`${BASE_URL}/`, ...projects.map((project) => `${BASE_URL}/projects/${project.slug}/`)];
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `  <url><loc>${url}</loc></url>`).join('\n')}\n</urlset>\n`;
   write('sitemap.xml', sitemap);
   write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${BASE_URL}/sitemap.xml\n`);
-  console.log(`Built homepage, Work, Services, About, Contact and ${projects.length} project pages into dist/`);
+  console.log(`Built homepage and ${projects.length} project pages into dist/`);
 }
 
 main();
