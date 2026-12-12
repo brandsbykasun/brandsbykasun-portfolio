@@ -57,11 +57,11 @@
     .services-label{font:500 12px/1.3 "Inter",Arial,sans-serif;color:#777;text-transform:uppercase;margin:0 0 22px}
     .services-description{font:400 clamp(24px,3.2vw,42px)/1.13 "Inter",Arial,sans-serif;letter-spacing:-.055em;margin:0}
     .process-list{list-style:none;padding:0;margin:0 0 0 clamp(90px,12vw,180px);position:relative;display:grid;gap:8px;max-width:360px}
-    .process-list:before{content:"";position:absolute;left:13px;top:14px;bottom:14px;width:1px;background:#c9c9c6}
+    .process-list:before{content:"";position:absolute;left:13px;top:14px;bottom:14px;width:1px;background:#c9c9c6;z-index:0}
     .process-step{position:relative;display:grid;grid-template-columns:28px 1fr;gap:18px;align-items:center;min-height:54px;opacity:.2;transition:opacity .55s ease}
     .process-step.is-active{opacity:1;z-index:2}\n    .process-step.is-active .process-name{transform:scale(1.6);color:#171717}
     .process-step.is-passed{opacity:.34}
-    .process-marker{position:relative;z-index:1;width:27px;height:27px;border-radius:50%;background:#a8a8a6;color:#171717;display:grid;place-items:center;font:400 13px/1 "Inter",Arial,sans-serif;transition:background .55s ease,color .55s ease,transform .65s cubic-bezier(.2,.75,.25,1),font-size .55s ease}
+    .process-marker{position:relative;z-index:1;width:27px;height:27px;border-radius:50%;background:#a8a8a6;color:#171717;display:grid;place-items:center;font:400 13px/1 "Inter",Arial,sans-serif;isolation:isolate;box-shadow:0 0 0 2px var(--paper);transition:background .55s ease,color .55s ease,transform .65s cubic-bezier(.2,.75,.25,1),font-size .55s ease}
     .process-step.is-active .process-marker{background:#171717;color:#fff;transform:scale(1.65);font-size:17px}
     .process-name{display:block;white-space:nowrap;font:500 clamp(14px,1.25vw,17px)/1.2 "Inter",Arial,sans-serif;text-transform:uppercase;letter-spacing:-.02em;transform:scale(1);transform-origin:left center;transition:transform .65s cubic-bezier(.2,.75,.25,1),color .55s ease,opacity .55s ease}
     .service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch;width:100%;margin:0 auto}
