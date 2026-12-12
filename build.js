@@ -35,7 +35,7 @@ const responsiveSrcset = (value = '') => {
   return entries.join(', ');
 };
 const categoryLabel = (category = '') => ({
-  'brand-identity': 'Brand identity', 'art-direction': 'Art Direction', 'web-design': 'Web Design'
+  identity: 'Brand identity', architecture: 'Architecture', hospitality: 'Hospitality', furniture: 'Furniture', other: 'Other'
 }[category] || 'Visual design');
 const socialLinks = (site) => (site.socials || []).map((item) =>
   `<a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(item.label)}</a>`
@@ -330,7 +330,7 @@ function main() {
       <div class="home-project-info"><span>${title}</span><span>${discipline}</span></div>
     </article>`;
   }).join('\n');
-  const homeCategories = ['brand-identity', 'art-direction', 'web-design'];
+  const homeCategories = [...new Set(projects.slice(0, 4).map((project) => project.category || 'other'))];
   const homeFilters = ['<button class="work-filter" type="button" data-home-filter="all" aria-pressed="true">All</button>',
     ...homeCategories.map((category) => `<button class="work-filter" type="button" data-home-filter="${category}" aria-pressed="false">${categoryLabel(category)}</button>`)].join('\n');
   let home = homeTemplate
