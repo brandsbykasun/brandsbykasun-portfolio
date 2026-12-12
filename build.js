@@ -233,7 +233,7 @@ const JOURNEY = [
   ['Inmarc Advertising, graphic designer', '2016']];
 const headerHTML = () => `<header class="site-header"><a class="header-name" href="/" aria-label="Kasun Ranawake, home">Kasun Ranawake</a><nav class="header-nav" aria-label="Main"><a href="/#work">Work</a><a href="/#about">About</a><a href="/#services">Services</a><a href="/#contact">Contact</a></nav></header>`;
 const phoneTel = (p = '') => 'tel:' + String(p).replace(/[^+\d]/g, '');
-const footerHTML = () => `<footer class="site-footer" id="contact"><div class="sf-row sf-big"><a href="mailto:{{EMAIL}}">{{EMAIL}}</a><a href="{{PHONE_TEL}}">{{PHONE}}</a></div><div class="sf-row sf-small"><span>Brand identity and art direction</span><span>Open to new projects</span><a href="mailto:{{EMAIL}}">Say hello</a></div><div class="sf-row sf-small"><span>© ${new Date().getFullYear()} Kasun Ranawake</span><nav class="sf-social" aria-label="Social profiles">{{SOCIAL_LINKS}}</nav></div></footer>`;
+const footerHTML = () => `<footer class="site-footer" id="contact"><div class="sf-row sf-big"><a href="mailto:{{EMAIL}}">{{EMAIL}}</a><a href="{{PHONE_TEL}}">{{PHONE}}</a></div><div class="sf-row sf-small"><span>© ${new Date().getFullYear()} Kasun Ranawake</span><nav class="sf-social" aria-label="Social profiles">{{SOCIAL_LINKS}}</nav></div></footer>`;
 const HASH_JS = `<script>
     // Keeps URLs clean: scrolls to in-page sections without leaving #hashes in the address bar.
     (() => {
@@ -334,27 +334,24 @@ function main() {
     </article>`;
   };
   const socialFooter = socialLinks(site);
-  const journeyMarkup = JOURNEY.map(([role, period]) => `<div class="journey-row"><span>${esc(role)}</span><span>${esc(period)}</span></div>`).join('\\n');
+  const journeyMarkup = JOURNEY.map(([role, period]) => `<div class="journey-row"><span>${esc(role)}</span><span>${esc(period)}</span></div>`).join('\n');
   const home = homeTemplate
     .replaceAll('{{HOMEPAGE_DESCRIPTION}}', esc('Selected brand identity, art direction and visual design projects by Kasun Ranawake, an independent designer with more than 12 years of experience.'))
     .replaceAll('{{HOMEPAGE_IMAGE}}', absoluteURL(projects[0].cover))
     .replace('{{PERSON_SCHEMA}}', JSON.stringify(personLD).replace(/</g, '\\u003c'))
     .replace('{{INTRO_HEADLINE}}', esc(site.introHeadline || site.introCopy || 'Independent design across brand identity and visual storytelling.'))
-    .replace('{{PROJECT_COUNT}}', String(projects.length).padStart(2, '0'))
-    .replace('{{PROJECT_GRID}}', projects.map(homeProjectMarkup).join('\\n'))
+    .replace('{{PROJECT_GRID}}', projects.map(homeProjectMarkup).join('\n'))
     .replace('{{ABOUT_STATEMENT}}', esc(site.statement || 'Thoughtful identities, built with clarity and character.'))
-    .replace('{{ABOUT_DETAIL}}', esc(site.about || '').replace(/\\n/g, '<br><br>'))
     .replace('{{JOURNEY_LIST}}', journeyMarkup)
     .replace('{{SERVICES_LIST}}', SERVICES.map(([id, title, description, items], i) => `<article class="service-row" id="services-${id}">
       <div class="service-heading"><span class="service-index">${String(i + 1).padStart(2, '0')}</span><h3>${esc(title)}</h3></div>
       <div class="service-description"><p>${esc(description)}</p><ul>${items.map((item) => `<li>${esc(item)}</li>`).join('')}</ul></div>
-    </article>`).join('\\n'))
+    </article>`).join('\n'))
     .replaceAll('{{EMAIL}}', esc(site.email || ''))
     .replace('{{PHONE}}', esc(site.phone || ''))
     .replace('{{PHONE_TEL}}', phoneTel(site.phone))
     .replace('{{SOCIAL_LINKS}}', socialFooter)
     .replace('{{YEAR}}', String(new Date().getFullYear()))
-    .replace('{{LAST_UPDATED}}', new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }));
   out('index.html', home);
 
   out('404.html', render({
