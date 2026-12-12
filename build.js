@@ -349,8 +349,8 @@ function main() {
   };
   const socialFooter = socialLinks(site);
   const home = homeTemplate
-    .replace('{{HOMEPAGE_DESCRIPTION}}', esc('Selected brand identity, art direction and visual design projects by Kasun Ranawake, an independent designer with 12+ years of experience.'))
-    .replace('{{HOMEPAGE_IMAGE}}', absoluteURL(projects[0].cover))
+    .replaceAll('{{HOMEPAGE_DESCRIPTION}}', esc('Selected brand identity, art direction and visual design projects by Kasun Ranawake, an independent designer with 12+ years of experience.'))
+    .replaceAll('{{HOMEPAGE_IMAGE}}', absoluteURL(projects[0].cover))
     .replace('{{PERSON_SCHEMA}}', JSON.stringify(personLD).replace(/</g, '\\u003c'))
     .replace('{{INTRO_HEADLINE}}', esc(site.introHeadline || 'Independent design across brand identity, art direction and visual storytelling.'))
     .replace('{{PROJECT_COUNT}}', String(projects.length).padStart(2, '0'))
@@ -362,7 +362,7 @@ function main() {
       <div class="service-heading"><span class="service-index">${String(i + 1).padStart(2, '0')}</span><h3>${esc(title)}</h3></div>
       <div class="service-description"><p>${esc(description)}</p><ul>${items.map((item) => `<li>${esc(item)}</li>`).join('')}</ul></div>
     </article>`).join('\n'))
-    .replace('{{EMAIL}}', esc(site.email || ''))
+    .replaceAll('{{EMAIL}}', esc(site.email || ''))
     .replace('{{PHONE}}', esc(site.phone || ''))
     .replace('{{PHONE_TEL}}', phoneTel(site.phone))
     .replace('{{SOCIAL_LINKS}}', socialFooter)
