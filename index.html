@@ -222,6 +222,7 @@
     /* Homepage header: name left, navigation right. */
     .site-header{
       display:flex!important;
+      flex-direction:row!important;
       justify-content:space-between!important;
       align-items:flex-start!important;
       gap:16px!important;
@@ -229,7 +230,9 @@
     }
     .header-spacer{display:none!important}
     .header-name{
+      order:0;
       display:block;
+      flex:0 0 auto;
       margin:0;
       padding:0;
       font:500 17px/1.25 "Inter",Arial,sans-serif!important;
@@ -239,24 +242,29 @@
       white-space:nowrap;
     }
     .home-nav{
-      margin-left:auto;
-      display:flex;
-      justify-content:flex-end;
-      align-items:flex-start;
-      flex-wrap:nowrap;
-      gap:0;
+      order:1;
+      display:flex!important;
+      flex:0 0 auto;
+      justify-content:flex-end!important;
+      align-items:flex-start!important;
+      margin-left:auto!important;
+      gap:0!important;
       font:500 17px/1.25 "Inter",Arial,sans-serif!important;
       letter-spacing:0!important;
       text-transform:uppercase;
       white-space:nowrap;
     }
-    .home-nav a{transition:opacity .15s ease}
+    .home-nav a{display:inline-block;transition:opacity .15s ease}
     .home-nav a:hover{opacity:.55}
     .home-nav a+a::before{content:" , ";white-space:pre}
     @media(max-width:620px){
-      .site-header{display:flex!important;flex-direction:row;align-items:flex-start!important;gap:10px!important}
-      .header-name,.home-nav{font-size:clamp(12px,3.8vw,16px)!important}
-      .home-nav{margin-left:auto;justify-content:flex-end}
+      .site-header{display:flex!important;flex-direction:row!important;justify-content:space-between!important;align-items:flex-start!important;gap:8px!important}
+      .header-name,.home-nav{font-size:clamp(12px,3.5vw,16px)!important}
+      .header-name{white-space:nowrap}
+      .home-nav{margin-left:auto!important;justify-content:flex-end!important}
+    }
+    @media(max-width:380px){
+      .header-name,.home-nav{font-size:12px!important}
     }
 </style>
 </head>
