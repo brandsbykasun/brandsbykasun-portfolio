@@ -190,7 +190,7 @@ button{font:inherit;color:inherit}
   letter-spacing:-.06em;
 }
 #work.section{
-  margin-top:clamp(36px,4vw,56px);
+  margin-top:clamp(54px,6vw,84px);
 }
 .section-head{
   padding-top:16px;
@@ -332,7 +332,7 @@ button{font:inherit;color:inherit}
     line-height:1.02;
   }
   #work.section{
-    margin-top:40px;
+    margin-top:60px;
   }
   .section-head{
     margin-bottom:18px;
