@@ -435,3 +435,42 @@ button{font:inherit;color:inherit}
     text-align:center;
   }
 }
+
+/* One continuous paper background across every page surface. */
+:root{
+  --paper:#FAFAFA;
+}
+html,
+body,
+.shell,
+.shell>main,
+.site-header,
+.site-footer{
+  background-color:#FAFAFA;
+}
+
+/* Three independent, quiet hover panels for the service columns. */
+.services-list .service-row{
+  position:relative;
+  isolation:isolate;
+}
+.services-list .service-row::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  background:#EEEEEE;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 180ms ease;
+}
+.services-list .service-row:hover::before,
+.services-list .service-row:focus-within::before{
+  opacity:1;
+}
+@media (prefers-reduced-motion:reduce){
+  .services-list .service-row::before{
+    transition:none;
+  }
+}
+
