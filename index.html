@@ -55,7 +55,22 @@
       .email-link{margin-top:28px}
       .contact-meta{font-size:10px}
     }
-  </style>
+  
+    /* One consistent size for every small label, nav item and the homepage name. */
+    .identity,.primary-nav,.contact-meta,.page-footer,.social-links{
+      font-family:"JetBrains Mono",monospace!important;
+      font-size:16px!important;
+      line-height:1.25!important;
+      letter-spacing:0!important;
+    }
+    @media(max-width:520px){
+      .identity,.primary-nav,.contact-meta,.page-footer,.social-links{
+        font-size:16px!important;
+        line-height:1.25!important;
+      }
+    }
+
+</style>
 </head>
 <body>
   <div class="viewport" id="top">

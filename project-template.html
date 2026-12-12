@@ -214,6 +214,27 @@
     .contact-panel-label,.contact-social-label {
       font-family:"JetBrains Mono",monospace;
     }
+
+    /* Site-wide label scale: Mono, 16px on desktop and mobile. */
+    .header-left,.header-right,.header-switch,.nav a,.back,
+    .project-number,.meta-label,.meta-value,.caption,.nav-label,
+    .footer,.contact-panel-label,.contact-social-label,
+    .contact-panel-email,.contact-socials,.contact-socials a{
+      font-family:"JetBrains Mono",monospace!important;
+      font-size:16px!important;
+      line-height:1.25!important;
+      letter-spacing:0!important;
+    }
+    @media(max-width:760px){
+      .header-left,.header-right,.header-switch,.nav a,.back,
+      .project-number,.meta-label,.meta-value,.caption,.nav-label,
+      .footer,.contact-panel-label,.contact-social-label,
+      .contact-panel-email,.contact-socials,.contact-socials a{
+        font-size:16px!important;
+        line-height:1.25!important;
+      }
+    }
+
 </style>
 {{FOOTER_CSS}}
 </head>
