@@ -527,6 +527,7 @@ body,
 /* Keep the personal wordmark in its requested lowercase form. */
 .site-header .wordmark{
   text-transform:none;
+  font-weight:600;
 }
 
 /* Increase the gap between the hero headline and the selected work grid. */
