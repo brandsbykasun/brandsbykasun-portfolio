@@ -246,7 +246,7 @@ function main() {
 
   fs.rmSync(OUT, { recursive: true, force: true });
   fs.mkdirSync(OUT, { recursive: true });
-  // Trial/unlicensed font files in assets/fonts are not published.
+  // Keep local font assets out of the public build.
   fs.cpSync(path.join(ROOT, 'assets'), path.join(OUT, 'assets'), { recursive: true, filter: (src) => !src.includes(`${path.sep}assets${path.sep}fonts`) });
 
   const personLD = { '@context': 'https://schema.org', '@graph': [
