@@ -28,7 +28,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&family=Special+Gothic+Condensed+One&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <script>
     (() => {
       try { if (localStorage.getItem('kasun-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; }
@@ -44,7 +44,7 @@
     .shell{padding:14px var(--gutter) 0}
     .top{display:grid;grid-template-columns:clamp(72px,9vw,170px) minmax(0,1fr) auto;gap:clamp(14px,2vw,40px);align-items:start;padding-bottom:clamp(70px,12vw,210px)}
     .brand{font:500 clamp(14px,1.05vw,18px)/1.15 "Inter",Arial,sans-serif}
-    .intro h1{font:300 clamp(26px,3.7vw,72px)/1.1 "Inter",Arial,sans-serif;letter-spacing:-.03em;margin:0;max-width:21em;text-wrap:balance}
+    .intro h1{font:700 clamp(26px,3.7vw,72px)/1.08 "Inter",Arial,sans-serif;letter-spacing:-.04em;margin:0;max-width:21em;text-wrap:balance}
     .grid-top{display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid var(--line);padding-top:8px;margin-bottom:14px;font:400 11px/1.4 "JetBrains Mono",monospace;text-transform:uppercase}
     .filters{display:flex;flex-wrap:wrap;gap:6px 18px}.filter{border:0;background:none;padding:0;cursor:pointer;font:inherit;text-transform:uppercase}.filter[aria-pressed="true"]{text-decoration:underline;text-underline-offset:3px}
     .pager{display:flex;align-items:center;gap:14px}.pager button{border:0;background:none;padding:0 4px;cursor:pointer;font-size:18px;line-height:1}.pager button:disabled{opacity:.25;cursor:default}.pager-count{color:var(--muted)}
@@ -53,7 +53,7 @@
     .project-indexline{display:flex;justify-content:space-between;padding-bottom:5px;font:400 10px/1.4 "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase}
     .project-image img{display:block;width:100%;height:auto}
     .project-meta{display:flex;justify-content:space-between;gap:10px;padding-top:8px}
-    .project-title{font:400 clamp(16px,1.25vw,21px)/1.1 "Special Gothic Condensed One",Arial,sans-serif;text-transform:uppercase;letter-spacing:.01em}
+    .project-title{font:700 clamp(16px,1.25vw,21px)/1.1 "Inter",Arial,sans-serif;text-transform:uppercase;letter-spacing:0}
     .project-type,.project-year{font:400 10px/1.4 "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;margin-top:3px}
     .collab{background:var(--white);margin:clamp(90px,12vw,190px) calc(var(--gutter)*-1) 0;padding:clamp(36px,5vw,84px) var(--gutter);display:grid;grid-template-columns:minmax(110px,26%) minmax(0,1fr);gap:24px}
     .label{font:400 11px/1.4 "JetBrains Mono",monospace;text-transform:uppercase}
@@ -62,11 +62,11 @@
     .services{margin-top:clamp(40px,5vw,84px)}
     .service-row{display:grid;grid-template-columns:1fr 1fr auto;align-items:center;gap:20px;border-top:1px solid var(--line);padding:clamp(18px,2vw,32px) 0}
     .service-row:last-child{border-bottom:1px solid var(--line)}
-    .service-row h3{font:400 clamp(36px,4.8vw,92px)/.95 "Special Gothic Condensed One",Arial,sans-serif;text-transform:uppercase;margin:0}
+    .service-row h3{font:700 clamp(32px,4.2vw,80px)/1 "Inter",Arial,sans-serif;text-transform:uppercase;margin:0}
     .service-row p{font:400 clamp(16px,1.4vw,22px)/1.45 "Inter",Arial,sans-serif;color:var(--muted);margin:0;max-width:24em}
     .service-row span{font-size:clamp(22px,2vw,32px);line-height:1}
     .service-row:hover h3{opacity:.55}
-    @media(max-width:620px){.top{grid-template-columns:auto 1fr auto;row-gap:20px}.intro{grid-column:1/-1;grid-row:2}.projects{grid-template-columns:1fr}.collab{grid-template-columns:1fr}.service-row{grid-template-columns:1fr auto}.service-row p{grid-column:1/-1}}
+    @media(max-width:620px){.grid-top{flex-wrap:wrap}.filters{order:3;width:100%}.pager{white-space:nowrap}.service-row span{grid-row:1;grid-column:2}.service-row h3{grid-column:1}.top{grid-template-columns:auto 1fr auto;row-gap:20px}.intro{grid-column:1/-1;grid-row:2}.projects{grid-template-columns:1fr}.collab{grid-template-columns:1fr}.service-row{grid-template-columns:1fr auto}.service-row p{grid-column:1/-1}}
   </style>
 {{FOOTER_CSS}}
 </head>
