@@ -231,7 +231,7 @@ const JOURNEY = [
   ['Codeways Digital Agency, senior creative designer', '2018 to 2019'],
   ['Crystald Digital Agency, creative designer', '2017 to 2018'],
   ['Inmarc Advertising, graphic designer', '2016']];
-const headerHTML = () => `<header class="site-header"><a class="header-name" href="/" aria-label="Kasun Ranawake, home">Kasun Ranawake</a><nav class="header-nav" aria-label="Main"><div class="menu"><button class="menu-btn" type="button" aria-expanded="false" aria-controls="svc-menu">Services</button><ul class="menu-list" id="svc-menu" hidden>${SERVICES.map(([id, t]) => `<li><a href="/#services-${id}">${t}</a></li>`).join('')}</ul></div><a href="/#contact">Contact</a></nav></header>`;
+const headerHTML = () => `<header class="site-header"><a class="header-name" href="/" aria-label="Kasun Ranawake, home">Kasun Ranawake</a><nav class="header-nav" aria-label="Main"><a href="/#work">Work</a><a href="/#about">About</a><a href="/#services">Services</a><a href="/#contact">Contact</a></nav></header>`;
 const phoneTel = (p = '') => 'tel:' + String(p).replace(/[^+\d]/g, '');
 const footerHTML = () => `<footer class="site-footer" id="contact"><div class="sf-row sf-big"><a href="mailto:{{EMAIL}}">{{EMAIL}}</a><a href="{{PHONE_TEL}}">{{PHONE}}</a></div><div class="sf-row sf-small"><span>Brand identity and art direction</span><span>Open to new projects</span><a href="mailto:{{EMAIL}}">Say hello</a></div><div class="sf-row sf-small"><span>© ${new Date().getFullYear()} Kasun Ranawake</span><nav class="sf-social" aria-label="Social profiles">{{SOCIAL_LINKS}}</nav></div></footer>`;
 const HASH_JS = `<script>
@@ -355,13 +355,13 @@ function main() {
     .replace('{{INTRO_HEADLINE}}', esc(site.introHeadline || 'Independent design across brand identity, art direction and visual storytelling.'))
     .replace('{{PROJECT_COUNT}}', String(projects.length).padStart(2, '0'))
     .replace('{{FEATURED_PROJECT}}', homeProjectMarkup(projects[0], 0, true))
-    .replace('{{OTHER_PROJECTS}}', projects.slice(1).map((project, i) => homeProjectMarkup(project, i + 1)).join('\\n'))
+    .replace('{{OTHER_PROJECTS}}', projects.slice(1).map((project, i) => homeProjectMarkup(project, i + 1)).join('\n'))
     .replace('{{ABOUT_STATEMENT}}', esc(site.statement || 'Thoughtful identities, built with clarity and character.'))
-    .replace('{{ABOUT_DETAIL}}', esc(site.about || '').replace(/\\n/g, '<br><br>'))
+    .replace('{{ABOUT_DETAIL}}', esc(site.about || '').replace(/\n/g, '<br><br>'))
     .replace('{{SERVICES_LIST}}', SERVICES.map(([id, title, description, items], i) => `<article class="service-row" id="services-${id}">
       <div class="service-heading"><span class="service-index">${String(i + 1).padStart(2, '0')}</span><h3>${esc(title)}</h3></div>
       <div class="service-description"><p>${esc(description)}</p><ul>${items.map((item) => `<li>${esc(item)}</li>`).join('')}</ul></div>
-    </article>`).join('\\n'))
+    </article>`).join('\n'))
     .replace('{{EMAIL}}', esc(site.email || ''))
     .replace('{{PHONE}}', esc(site.phone || ''))
     .replace('{{PHONE_TEL}}', phoneTel(site.phone))
