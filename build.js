@@ -187,27 +187,30 @@ body{background:var(--paper);color:var(--ink)}
 .top-inner .brand{font:500 clamp(14px,1.05vw,18px)/1.15 "Inter",Arial,sans-serif}
 .top-nav{display:flex;gap:clamp(16px,2vw,32px);font:400 clamp(14px,1vw,17px)/1.2 "Inter",Arial,sans-serif}
 .theme-toggle{width:clamp(18px,1.5vw,26px);height:clamp(18px,1.5vw,26px);background:var(--ink);border:0;padding:0;cursor:pointer}
-.site-footer{background:#0b0b0a;color:#fff;margin:clamp(80px,11vw,160px) calc(var(--gutter)*-1) 0;padding:clamp(24px,2.4vw,40px) var(--gutter) 0;overflow:hidden}
+.site-footer{background:#0b0b0a;color:#fff;margin:clamp(90px,12vw,180px) calc(var(--gutter)*-1) 0;padding:clamp(40px,6vw,100px) var(--gutter) clamp(20px,2vw,32px)}
 .site-footer a{color:inherit;text-decoration:none}
-.sf-top{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:24px;align-items:start}
-.sf-lead{font:400 clamp(17px,1.5vw,24px)/1.3 "Inter",Arial,sans-serif;max-width:420px;margin:0}
-.sf-col{display:flex;flex-direction:column;gap:4px;font:400 clamp(14px,1.05vw,17px)/1.35 "Inter",Arial,sans-serif;align-items:flex-end;text-align:right}
-.sf-col:nth-child(2){align-items:center;text-align:center}
-.sf-col a:hover,.sf-social a:hover{opacity:.6}
-.sf-bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-top:clamp(120px,18vw,300px);font:400 clamp(13px,.95vw,16px)/1.3 "Inter",Arial,sans-serif}
-.sf-social{display:flex;flex-wrap:wrap;gap:6px 16px}
-.sf-credit{font:400 11px/1.4 "JetBrains Mono",monospace;text-transform:uppercase;color:rgba(255,255,255,.55)}
-.sf-wordmark{display:flex;justify-content:space-between;font:400 clamp(120px,36vw,700px)/.74 "Special Gothic Condensed One",Arial,sans-serif;text-transform:uppercase;margin:clamp(14px,2vw,30px) 0 -.06em;user-select:none}
-@media(max-width:760px){.sf-top{grid-template-columns:1fr 1fr}.sf-lead{grid-column:1/-1}.sf-col,.sf-col:nth-child(2){align-items:flex-start;text-align:left}.sf-bottom{flex-direction:column;align-items:flex-start}}
+.sf-cta{font:400 clamp(52px,9.5vw,190px)/.9 "Special Gothic Condensed One",Arial,sans-serif;text-transform:uppercase;letter-spacing:-.005em;margin:0;max-width:11em}
+.sf-contact{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px 48px;margin-top:clamp(36px,5vw,80px)}
+.sf-email{font:400 clamp(22px,2.6vw,44px)/1.1 "Inter",Arial,sans-serif;letter-spacing:-.02em;border-bottom:1px solid rgba(255,255,255,.5);padding-bottom:6px}
+.sf-note{font:400 clamp(15px,1.1vw,18px)/1.5 "Inter",Arial,sans-serif;color:rgba(255,255,255,.65);max-width:26em;margin:0}
+.sf-email:hover,.sf-nav a:hover,.sf-social a:hover{opacity:.6}
+.sf-bottom{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;border-top:1px solid rgba(255,255,255,.25);margin-top:clamp(60px,9vw,150px);padding-top:16px;font:400 clamp(13px,.95vw,16px)/1.4 "Inter",Arial,sans-serif}
+.sf-nav,.sf-social{display:flex;flex-wrap:wrap;gap:4px 18px}
+.sf-social{justify-content:center}
+.sf-credit{text-align:right;color:rgba(255,255,255,.6)}
+@media(max-width:700px){.sf-bottom{grid-template-columns:1fr;gap:12px}.sf-social{justify-content:flex-start}.sf-credit{text-align:left}}
 `;
 const FOOTER_HTML = `<footer class="site-footer" id="contact">
-      <div class="sf-top">
-        <p class="sf-lead">Always open to new projects. Drop a line if you’d like to connect.</p>
-        <nav class="sf-col" aria-label="Footer navigation"><a href="/">Home</a><a href="/#projects">Work</a><a href="mailto:{{EMAIL}}">Contact</a></nav>
-        <div class="sf-col"><a href="mailto:{{EMAIL}}">{{EMAIL}}</a></div>
+      <h2 class="sf-cta">Building something meant to last?</h2>
+      <div class="sf-contact">
+        <a class="sf-email" href="mailto:{{EMAIL}}">{{EMAIL}} ↗</a>
+        <p class="sf-note">Send a short note about what you’re building and when you need it.</p>
       </div>
-      <div class="sf-bottom"><nav class="sf-social" aria-label="Social profiles">{{SOCIAL_LINKS}}</nav><span class="sf-credit">© 2026 Kasun</span></div>
-      <div class="sf-wordmark" aria-hidden="true"><span>K</span><span>A</span><span>S</span><span>U</span><span>N</span></div>
+      <div class="sf-bottom">
+        <nav class="sf-nav" aria-label="Footer navigation"><a href="/">Home</a><a href="/#projects">Work</a><a href="mailto:{{EMAIL}}">Contact</a></nav>
+        <nav class="sf-social" aria-label="Social profiles">{{SOCIAL_LINKS}}</nav>
+        <span class="sf-credit">© 2026 Kasun · Independent designer</span>
+      </div>
     </footer>`;
 const HEADER_HTML = `<div class="top-inner"><a class="brand" href="/" aria-label="Kasun Ranawake home">Kasun<br>Ranawake</a><nav class="top-nav" aria-label="Main"><a href="/#projects">Work</a><a href="#contact">Contact</a></nav><button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme" aria-pressed="false"></button></div>`;
 const HASH_JS = `<script>
