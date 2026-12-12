@@ -61,7 +61,7 @@ button{font:inherit;color:inherit}
 .fact{display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--line);padding-top:10px}
 .fact-value{font-size:var(--mid);line-height:1.2}
 .not-found a{display:inline-block;margin-top:24px;text-decoration:underline;text-underline-offset:6px}
-.services-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px var(--gap)}
+.services-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px var(--gap)}
 .services-list .service-row{display:block;min-width:0;border-top:1px solid var(--line);padding-top:12px}
 .services-list .service-heading{display:block;margin:0 0 12px}
 .services-list .service-heading h3{margin:0;font-size:var(--mid);line-height:1.2}
