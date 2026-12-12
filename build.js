@@ -215,6 +215,11 @@ body{background:var(--paper);color:var(--ink)}
 @media(max-width:700px){.sf-bottom{grid-template-columns:1fr;gap:12px}.sf-social{justify-content:flex-start}.sf-credit{text-align:left}}
 @media(max-width:700px){.top-inner .brand{font-size:18px}.theme-toggle{width:24px;height:24px}.top-nav{gap:14px;font-size:13px}}
 .top-nav,.sf-nav,.sf-social,.sf-credit{font-family:"JetBrains Mono",monospace;font-size:16px!important;line-height:1.25!important;letter-spacing:0!important}
+
+.top-inner .brand,.top-nav,.sf-nav,.sf-social,.sf-credit{
+  text-transform:uppercase!important;
+}
+
 `;
 const FOOTER_HTML = `<footer class="site-footer" id="contact">
       <h2 class="sf-cta">Building something meant to last?</h2>
