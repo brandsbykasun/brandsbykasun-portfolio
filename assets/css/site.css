@@ -46,11 +46,12 @@ button{font:inherit;color:inherit}
 .site-header a:hover,.contact-main a:hover,.footer-social a:hover{opacity:.65}
 
 /* Home */
-.hero{min-height:calc(100svh - 56px);display:flex;flex-direction:column;justify-content:flex-start;row-gap:0;padding:clamp(40px,6vh,72px) 0 clamp(28px,3.7vw,50px)}
+.hero{min-height:0;display:flex;flex-direction:column;justify-content:flex-start;row-gap:0;padding:clamp(28px,3.5vh,44px) 0 0}
 .hero-main{width:100%;min-width:0}
 .hero h1{width:100%;max-width:1120px;font-size:clamp(44px,7.6vw,96px);font-weight:500;line-height:1.02;letter-spacing:-.065em}
 .hero-main .eyebrow{margin-bottom:clamp(16px,2vw,24px);font-size:var(--small);}
 .section{margin-top:var(--space)}
+#work.section{margin-top:clamp(24px,2.4vw,34px)}
 /* Remove only the two heavy section dividers above About and Services. */
 #about .section-head,#services .section-head{border-top:0;padding-top:0}
 .section-head{align-items:baseline;border-top:1px solid var(--ink);padding-top:24px;margin-bottom:40px}
@@ -152,7 +153,7 @@ button{font:inherit;color:inherit}
 .header-contact{grid-column:2;grid-row:1;font-size:14px}
 .main-nav{grid-column:1/-1;grid-row:2;gap:24px}
 .main-nav a{font-size:14px}
-.hero{min-height:calc(100svh - 72px);padding:40px 0}
+.hero{min-height:0;padding:28px 0 0}
 .hero h1{font-size:clamp(42px,10vw,60px);line-height:1.03}
 .project-grid,.facts,.experience-row{grid-template-columns:1fr}
 .footer-lower{align-items:flex-start;flex-direction:column;gap:18px}
