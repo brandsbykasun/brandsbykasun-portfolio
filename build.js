@@ -367,7 +367,7 @@ function main() {
   const exp = [
     ['Present', 'Freelance', 'Brand identity designer', ['Design logos and brand identity systems for international clients, from initial concepts through to final files.']],
     ['2021–2026', 'Ogilvy', 'Art director', ['Art directed campaign artwork for brands including Nescafé.', 'Developed visual direction for digital campaigns, social creatives and web banners.', 'Worked with copywriters, account teams and clients from brief to approval.', 'Presented concepts, managed revisions and reviewed junior designers’ work.']],
-    ['2020–2021', 'Woodalls Lanka (Pvt) Ltd', 'Creative consultant'], ['2019–2020', 'SAS Sport Ltd', 'Senior creative designer'],
+    ['2020–2021', 'Woodalls', 'Creative consultant'], ['2019–2020', 'SAS Sport Ltd', 'Senior creative designer'],
     ['2018–2019', 'Codeways Digital Agency', 'Senior creative designer'], ['2017–2018', 'Crystald Digital Agency', 'Creative designer'], ['2016', 'Inmarc Advertising', 'Graphic designer']];
   out('about/index.html', render({
     title: 'About | Kasun', description: 'Kasun is an independent brand identity designer with 12+ years of experience, including five years as an Art Director at Ogilvy.',
@@ -382,7 +382,7 @@ function main() {
     main: `<div class="page-head"><h1 class="page-title">Contact</h1><p class="lead">${esc(site.availability || '')}</p></div>
     <section class="contact-list" aria-label="Contact details">
       <div class="contact-row"><span class="label">Email</span><span class="v"><a href="mailto:${esc(site.email || '')}">${esc(site.email || '')}</a></span></div>
-      <div class="contact-row"><span class="label">Phone</span><span class="v sm"><a href="tel:+94777231379">+94 777 23 13 79</a></span></div>
+      <div class="contact-row"><span class="label">Phone</span><span class="v sm"><a href="tel:+94777231379">0777 23 13 79</a></span></div>
       <div class="contact-row"><span class="label">Elsewhere</span><span class="v sm">${(site.socials || []).map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)} ↗</a>`).join(' &nbsp; ')}</span></div>
     </section>`
   }));
