@@ -598,3 +598,14 @@ body,
   }
 }
 
+
+
+/* Slightly enlarge the top-left wordmark. */
+.site-header .wordmark{
+  font-size:21px;
+}
+@media (max-width:600px){
+  .site-header .wordmark{
+    font-size:18px;
+  }
+}
