@@ -458,7 +458,8 @@ body,
   content:"";
   position:absolute;
   z-index:-1;
-  inset:0;
+  inset:-12px -12px;
+  border-radius:10px;
   background:#EEEEEE;
   opacity:0;
   pointer-events:none;
