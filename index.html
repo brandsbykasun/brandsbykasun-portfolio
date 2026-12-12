@@ -328,7 +328,7 @@
     /* Compact editorial system */
     :root {
       --gutter: clamp(24px, 5.1vw, 76px);
-      --section-space: clamp(48px, 5.8vw, 84px);
+      --section-space: clamp(42px, 4.8vw, 68px);
       --line: #d7d7d3;
     }
     body { font-size: 14px; }
@@ -365,8 +365,8 @@
     .hero-aside p { font-size: 14px; line-height: 1.55; letter-spacing: -.01em; }
     .hero-foot { padding-top: 11px; }
     .eyebrow,.meta-label,.project-index,.project-discipline,.project-year,.service-index,.footer-label {
-      font-size: 9px;
-      letter-spacing: .045em;
+      font-size: 10px;
+      letter-spacing: .04em;
     }
     .section { margin-top: var(--section-space); }
     .section-head {
@@ -374,7 +374,7 @@
       padding-bottom: 10px;
       margin-bottom: 16px;
     }
-    .section-head h2 { font-size: 10px; letter-spacing: .06em; }
+    .section-head h2 { font-size: 11px; letter-spacing: .045em; }
     .section-head p { font-size: 10px; }
     .project-grid {
       display: grid;
@@ -457,8 +457,8 @@
       font-weight: 500;
       letter-spacing: -.045em;
     }
-    .service-description p { font-size: 12px; line-height: 1.5; }
-    .service-description ul { margin-top: 8px; gap: 4px 12px; font-size: 9px; }
+    .service-description p { font-size: 13px; line-height: 1.55; }
+    .service-description ul { margin-top: 7px; gap: 4px 12px; font-size: 10px; }
     .contact-section {
       margin-top: var(--section-space);
       padding-top: 16px;
@@ -472,7 +472,7 @@
     }
     .contact-main { padding: 12px 0 16px; }
     .contact-main a { font-size: clamp(16px, 2vw, 25px); }
-    .footer-bottom { padding: 10px 0 18px; font-size: 9px; }
+    .footer-bottom { padding: 10px 0 18px; font-size: 10px; }
     @media (max-width: 760px) {
       .hero { grid-template-columns: 1fr; gap: 20px; padding: 56px 0 28px; }
       .hero h1 { max-width: 12ch; font-size: clamp(48px, 10vw, 72px); }
@@ -521,10 +521,10 @@
       grid-template-columns: minmax(0, 1.5fr) minmax(270px, .5fr);
       align-items: center;
       gap: clamp(38px, 6vw, 90px);
-      padding: clamp(52px, 6.4vw, 92px) 0 clamp(38px, 4vw, 58px);
+      padding: clamp(44px, 5.4vw, 76px) 0 clamp(30px, 3.5vw, 46px);
     }
     .hero-main { max-width: 850px; }
-    .hero-main .eyebrow { margin: 0 0 16px; font-size: 9px; }
+    .hero-main .eyebrow { margin: 0 0 15px; font-size: 10px; }
     .hero h1 {
       max-width: 16ch;
       font-size: clamp(44px, 4.35vw, 64px);
@@ -533,7 +533,7 @@
       letter-spacing: -.065em;
     }
     .hero-aside { max-width: 350px; justify-self: end; padding: 0 0 2px; }
-    .hero-aside p { margin: 0; font-size: 14px; line-height: 1.5; letter-spacing: -.018em; }
+    .hero-aside p { margin: 0; font-size: 15px; line-height: 1.48; letter-spacing: -.018em; }
     .section { margin-top: var(--section-space); }
     .section-head {
       display: flex;
@@ -591,7 +591,7 @@
     .project-card .project-title {
       display: block;
       min-width: 0;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 400;
       line-height: 1.35;
       letter-spacing: -.02em;
@@ -615,7 +615,7 @@
       display: block;
       margin-top: 1px;
       color: var(--muted);
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 400;
       letter-spacing: -.01em;
       text-transform: none;
@@ -630,11 +630,11 @@
     @media (max-width: 760px) {
       .site-header { min-height: 58px; }
       .main-nav { gap: 16px; }
-      .main-nav a,.header-contact { font-size: 11px; }
+      .main-nav a,.header-contact { font-size: 12px; }
       .hero { grid-template-columns: 1fr; gap: 22px; padding: 52px 0 34px; }
       .hero h1 { max-width: 14ch; font-size: clamp(44px, 8vw, 58px); }
       .hero-aside { justify-self: start; max-width: 470px; }
-      .section { margin-top: 46px; }
+      .section { margin-top: 42px; }
       .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 12px; }
     }
     @media (max-width: 520px) {
@@ -647,8 +647,8 @@
       .section-head { align-items: flex-start; flex-direction: column; gap: 12px; }
       .work-filters { gap: 18px; flex-wrap: wrap; }
       .project-grid { grid-template-columns: 1fr 1fr; gap: 24px 10px; }
-      .project-card .project-title { font-size: 12px; }
-      .project-card .project-discipline { font-size: 10px; }
+      .project-card .project-title { font-size: 13px; }
+      .project-card .project-discipline { font-size: 11px; }
     }
 
   </style>
