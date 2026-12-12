@@ -1082,3 +1082,116 @@ body,
   display:none;
 }
 
+
+
+/* Process section: no extra labels or divider, with a more compact stepper. */
+.process-section{
+  border-top:0;
+  padding-top:0;
+}
+.process-intro h2{
+  margin-top:clamp(28px,3vw,42px);
+}
+.process-note,
+.process-kicker,
+.process-status{
+  display:none!important;
+}
+.process-visual{
+  padding-top:8px;
+}
+.process-step{
+  grid-template-columns:30px minmax(0,1fr);
+  column-gap:15px;
+  min-height:82px;
+  padding-bottom:15px;
+}
+.process-steps::before,
+.process-steps::after{
+  top:15px;
+  left:14px;
+  height:calc(100% - 30px);
+}
+.process-marker{
+  width:30px;
+  height:30px;
+}
+.process-marker::after{
+  width:6px;
+  height:6px;
+}
+.process-step[data-state="active"] .process-marker::after{
+  width:8px;
+  height:8px;
+}
+.process-step-copy{
+  grid-template-columns:28px minmax(0,1fr);
+  column-gap:10px;
+  padding-top:2px;
+}
+.process-step-index{
+  font-size:10px;
+  padding-top:4px;
+}
+.process-step h3{
+  font-size:clamp(17px,1.55vw,21px);
+}
+.process-step p{
+  font-size:12px;
+  line-height:1.5;
+  max-width:27em;
+  transition:max-height 420ms ease, opacity 320ms ease, margin-top 320ms ease;
+}
+.process-step[data-state="active"] p{
+  max-height:4.5em;
+  margin-top:5px;
+}
+.process-marker,
+.process-marker::after,
+.process-step h3{
+  transition:background-color 360ms ease, border-color 360ms ease, box-shadow 360ms ease, color 360ms ease, transform 360ms ease;
+}
+.process-steps::after{
+  transition:transform 650ms cubic-bezier(.22,.7,.25,1);
+}
+@media (max-width:900px){
+  .process-step{
+    min-height:78px;
+    padding-bottom:13px;
+  }
+}
+@media (max-width:600px){
+  .process-section{
+    border-top:0;
+    padding-top:0;
+    row-gap:28px;
+  }
+  .process-intro h2{
+    margin-top:0;
+  }
+  .process-step{
+    min-height:74px;
+    grid-template-columns:28px minmax(0,1fr);
+    column-gap:12px;
+    padding-bottom:12px;
+  }
+  .process-marker{
+    width:28px;
+    height:28px;
+  }
+  .process-steps::before,
+  .process-steps::after{
+    left:13px;
+    top:14px;
+    height:calc(100% - 28px);
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  .process-steps::after,
+  .process-step p,
+  .process-marker,
+  .process-marker::after,
+  .process-step h3{
+    transition:none!important;
+  }
+}
