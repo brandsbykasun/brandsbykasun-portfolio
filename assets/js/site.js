@@ -58,4 +58,77 @@
     }
   }
 
+
+  /* Thin reading-progress line. */
+  const progressBar = document.querySelector('.scroll-progress span');
+  if (progressBar) {
+    let ticking = false;
+    const updateProgress = () => {
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+      progressBar.style.transform = `scaleX(${progress})`;
+      ticking = false;
+    };
+    const requestProgress = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(updateProgress);
+      }
+    };
+    window.addEventListener('scroll', requestProgress, { passive: true });
+    window.addEventListener('resize', requestProgress);
+    updateProgress();
+  }
+
+  /* Active navigation state for the current page and homepage sections. */
+  const navLinks = [...document.querySelectorAll('[data-nav]')];
+  const setCurrentNav = (key) => {
+    navLinks.forEach((link) => {
+      if (link.dataset.nav === key) link.setAttribute('aria-current', key === 'contact' ? 'location' : 'page');
+      else link.removeAttribute('aria-current');
+    });
+  };
+  const path = window.location.pathname.replace(/\\/+$/, '') || '/';
+  if (path === '/about') setCurrentNav('about');
+  else if (path === '/') {
+    const sections = [
+      ['work', document.getElementById('work')],
+      ['services', document.getElementById('services')],
+      ['contact', document.getElementById('contact')]
+    ].filter(([, element]) => element);
+    if (sections.length && 'IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        const visible = entries.filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (visible) setCurrentNav(visible.target.id);
+      }, { rootMargin: '-18% 0px -62% 0px', threshold: [0, .15, .35, .6] });
+      sections.forEach(([, element]) => observer.observe(element));
+    } else {
+      setCurrentNav('work');
+    }
+  }
+
+  /* Copy email without replacing the normal mailto link. */
+  document.querySelectorAll('[data-copy-email]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const email = button.dataset.copyEmail;
+      if (!email) return;
+      try {
+        await navigator.clipboard.writeText(email);
+        button.textContent = 'Copied';
+        button.dataset.copied = 'true';
+        button.setAttribute('aria-label', 'Email address copied');
+        window.setTimeout(() => {
+          button.textContent = 'Copy';
+          button.dataset.copied = 'false';
+          button.setAttribute('aria-label', 'Copy email address');
+        }, 1800);
+      } catch {
+        button.textContent = 'Select email';
+        button.setAttribute('aria-label', 'Select the email address to copy it');
+      }
+    });
+  });
+
+
 })();
