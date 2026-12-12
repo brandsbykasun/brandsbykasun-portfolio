@@ -445,10 +445,11 @@
       line-height: 1.4;
     }
     .journey-row span:last-child { color: var(--muted); white-space: nowrap; font-size: 11px; }
+    /* Shared content column: matches About statement and Experience list. */
     .services .service-row {
       display: grid;
-      grid-template-columns: minmax(160px, .72fr) minmax(0, 1.28fr);
-      gap: 24px;
+      grid-template-columns: minmax(140px, .28fr) minmax(0, 1fr);
+      gap: clamp(24px, 4vw, 60px);
       padding: 15px 0;
     }
     .service-heading { gap: 14px; }
