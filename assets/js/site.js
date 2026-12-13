@@ -183,8 +183,17 @@
       });
       processTrack.style.setProperty('--process-progress', String(safeIndex / (processButtons.length - 1)));
       const selected = processButtons[safeIndex];
-      if (processDetailTitle) processDetailTitle.textContent = selected.dataset.title || '';
-      if (processDetailCopy) processDetailCopy.textContent = selected.dataset.description || '';
+      const processDetail = document.querySelector('.process-detail');
+      if (processDetail) {
+        processDetail.classList.remove('is-changing');
+        void processDetail.offsetWidth;
+        if (processDetailTitle) processDetailTitle.textContent = selected.dataset.title || '';
+        if (processDetailCopy) processDetailCopy.textContent = selected.dataset.description || '';
+        processDetail.classList.add('is-changing');
+      } else {
+        if (processDetailTitle) processDetailTitle.textContent = selected.dataset.title || '';
+        if (processDetailCopy) processDetailCopy.textContent = selected.dataset.description || '';
+      }
       if (processDetailKicker) processDetailKicker.textContent = `CURRENT STAGE / ${String(safeIndex + 1).padStart(2, '0')}`;
       if (moveFocus) selected.focus();
     };
