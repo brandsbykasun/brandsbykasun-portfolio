@@ -6895,3 +6895,90 @@ body:not(.home-page) .work-archive .project-media img{
     gap:26px 12px!important;
   }
 }
+
+
+/* Work page footer: mirror the homepage footer row and its four aligned groups. */
+body:not(.home-page) .site-footer{
+  position:relative!important;
+  width:100vw!important;
+  max-width:100vw!important;
+  left:50%!important;
+  margin:clamp(64px,9vh,110px) 0 0 -50vw!important;
+  padding:0!important;
+  border:0!important;
+}
+body:not(.home-page) .site-footer>.footer-invite,
+body:not(.home-page) .site-footer>.footer-lower{display:none!important}
+body:not(.home-page) .footer-signature-row{
+  position:relative!important;
+  display:grid!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-height:54px!important;
+  margin:0!important;
+  padding:0 clamp(10px,1vw,20px)!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto!important;
+  align-items:center!important;
+  gap:18px!important;
+  border-top:1px solid currentColor!important;
+  border-bottom:0!important;
+  font:700 11px/1.2 var(--font)!important;
+  letter-spacing:-.025em!important;
+  text-transform:uppercase!important;
+  color:var(--ink,#171715)!important;
+}
+body:not(.home-page) .footer-signature-row>span:first-child,
+body:not(.home-page) .footer-signature-row>span:last-child{display:none!important}
+body:not(.home-page) .footer-signature-row>span:nth-child(2){
+  display:block!important;
+  grid-column:2!important;
+  justify-self:center!important;
+  text-align:center!important;
+}
+body:not(.home-page) .footer-signature-row nav{
+  grid-column:3!important;
+  justify-self:end!important;
+  display:flex!important;
+  justify-content:flex-end!important;
+  gap:14px!important;
+  white-space:nowrap!important;
+}
+body:not(.home-page) .footer-signature-row::before,
+body:not(.home-page) .footer-signature-row::after{
+  position:absolute!important;
+  bottom:clamp(58px,7vh,76px)!important;
+  font:700 10px/1.12 var(--font)!important;
+  letter-spacing:-.025em!important;
+  text-transform:uppercase!important;
+  color:var(--ink,#171715)!important;
+  pointer-events:none!important;
+}
+body:not(.home-page) .footer-signature-row::before{
+  content:"INDEPENDENT\\A CREATIVE PRACTICE"!important;
+  white-space:pre!important;
+  left:clamp(10px,1vw,20px)!important;
+}
+body:not(.home-page) .footer-signature-row::after{
+  content:"IDENTITY · IMAGE\\A ILLUSTRATION · DIGITAL"!important;
+  white-space:pre!important;
+  right:clamp(10px,1vw,20px)!important;
+  text-align:right!important;
+}
+body:not(.home-page) .footer-signature-row a{
+  color:inherit!important;
+  text-decoration:none!important;
+}
+@media(max-width:760px){
+  body:not(.home-page) .site-footer{margin-top:64px!important}
+  body:not(.home-page) .footer-signature-row{
+    min-height:64px!important;
+    padding:8px 10px!important;
+    grid-template-columns:minmax(0,1fr) auto!important;
+    gap:8px 12px!important;
+    font-size:9px!important;
+  }
+  body:not(.home-page) .footer-signature-row>span:nth-child(2){display:none!important}
+  body:not(.home-page) .footer-signature-row nav{grid-column:2!important;gap:10px!important}
+  body:not(.home-page) .footer-signature-row::before,
+  body:not(.home-page) .footer-signature-row::after{bottom:72px!important;font-size:8px!important}
+}
