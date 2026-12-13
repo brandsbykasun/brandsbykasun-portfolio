@@ -1,6 +1,14 @@
 # CLAUDE.md
 
-This file is the working guide for Claude on this repository. Read it before making any change. Update the **Change log** and **Status** sections after every change you ship.
+This file is the permanent project memory for Claude on this repository. It holds the decisions, completed work, technical changes and established appearance of the site.
+
+## Working agreement (from the owner)
+
+- **Start here.** Treat this file as the main reference. Continue the existing work; don't start over after a context reset.
+- **Don't re-investigate.** Don't reread the whole project or reopen issues logged here as resolved, unless there's a real reason. Use what's recorded, then open only the files the current task needs.
+- **Keep it current, briefly.** After an important change or decision, add a short entry to **Change log** and **Status**. Skip minor actions, don't duplicate, keep it concise.
+- **Improve, but keep the look.** The owner trusts Claude's technical judgment. Keep improving the site, but preserve the established appearance unless the owner asks for a design change. Show visible changes on a branch preview first (see the About redesign entry).
+- **Communicate plainly.** The owner is a designer, not a developer: explain in plain language and do the uploading for them.
 
 ## Project
 
