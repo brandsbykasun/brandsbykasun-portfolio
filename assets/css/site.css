@@ -6274,3 +6274,37 @@ html[data-theme="dark"] body.home-page .home-statement h1,
 html[data-theme="dark"] body.home-page .home-statement h1 .home-headline-line{
   color:#fff!important;
 }
+
+
+/* Shared signature wordmark across every page. The home page alone
+   retains its fixed viewport navigation and corner labels. */
+@font-face{
+  font-family:"Malissta Signature";
+  src:url("/assets/fonts/Malissta%20Signature.ttf") format("truetype");
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+}
+.site-header .wordmark,
+body.home-page .site-header .wordmark{
+  font-family:"Malissta Signature",cursive!important;
+  font-size:30px!important;
+  font-style:normal!important;
+  font-weight:400!important;
+  letter-spacing:0!important;
+  line-height:1.05!important;
+  text-transform:none!important;
+}
+@media(max-width:760px){
+  .site-header .wordmark,
+  body.home-page .site-header .wordmark{
+    font-size:24px!important;
+  }
+}
+
+/* Keep non-home pages in normal document flow; only the landing page
+   uses the fixed, non-scrolling navigation and corner information. */
+body:not(.home-page) .site-header{
+  position:relative!important;
+  inset:auto!important;
+}
