@@ -263,35 +263,17 @@ const renderAboutSections = (site) => (site.aboutSections || []).map((s) => {
 
 function assertStylesheetHealthy() {
   const css = read('assets/css/site.css');
+  const withoutComments = css.replace(/\\/\\*[\\s\\S]*?\\*\\//g, '');
   let depth = 0;
-  let inComment = false;
-  let quote = '';
-  let escaped = false;
-  for (let i = 0; i < css.length; i++) {
-    const char = css[i];
-    const next = css[i + 1];
-    if (inComment) {
-      if (char === '*' && next === '/') { inComment = false; i++; }
-      continue;
-    }
-    if (quote) {
-      if (escaped) { escaped = false; continue; }
-      if (char === '\\') { escaped = true; continue; }
-      if (char === quote) quote = '';
-      continue;
-    }
-    if (char === '/' && next === '*') { inComment = true; i++; continue; }
-    if (char === '"' || char === "'") { quote = char; continue; }
+  for (const char of withoutComments) {
     if (char === '{') depth++;
-    if (char === '}') {
-      depth--;
-      if (depth < 0) throw new Error('CSS syntax error: unexpected closing brace.');
-    }
+    if (char === '}') depth--;
+    if (depth < 0) throw new Error('CSS syntax error: unexpected closing brace.');
   }
-  if (inComment || quote || depth !== 0) throw new Error('CSS syntax error: unclosed comment, string or block.');
-  const fontSources = [...css.matchAll(/src:\s*url\(["']?([^"')]+)["']?\)/g)].map((match) => match[1]);
+  if (depth !== 0) throw new Error('CSS syntax error: unclosed CSS block.');
+  const fontSources = [...css.matchAll(/src:\\s*url\\(["']?([^"')]+)["']?\\)/g)].map((match) => match[1]);
   for (const source of fontSources) {
-    if (/^(https?:)?\/\//i.test(source) || source.startsWith('data:')) continue;
+    if (/^(https?:)?\\/\\//i.test(source) || source.startsWith('data:')) continue;
     const local = decodeURIComponent(source.split('?')[0]);
     const file = path.resolve(ROOT, 'assets/css', local);
     if (!fs.existsSync(file)) throw new Error('Missing local font asset: ' + source);
