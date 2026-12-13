@@ -6770,12 +6770,26 @@ body.contact-panel-active{overflow:hidden}
 }
 
 
-/* Homepage slideshow: subtle CRT screen treatment. */
-body.home-page .home-reel::after{
+/* CRT texture is clipped to the displayed image, not the slideshow frame. */
+body.home-page .home-reel-image{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+}
+body.home-page .home-reel-screen{
+  position:relative;
+  display:block;
+  width:fit-content;
+  height:fit-content;
+  max-width:100%;
+  max-height:100%;
+  overflow:hidden;
+}
+body.home-page .home-reel-screen::after{
   content:"";
   position:absolute;
-  z-index:5;
   inset:0;
+  z-index:2;
   pointer-events:none;
   background:
     repeating-linear-gradient(
@@ -6794,16 +6808,18 @@ body.home-page .home-reel::after{
       transparent 2px,
       transparent 4px
     ),
-    radial-gradient(
-      ellipse at center,
-      transparent 58%,
-      rgba(0,0,0,.18) 100%
-    );
+    radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.18) 100%);
   opacity:.72;
   mix-blend-mode:multiply;
 }
+body.home-page .home-reel-screen img{
+  display:block!important;
+  width:auto!important;
+  height:auto!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  object-fit:contain!important;
+}
 @media(max-width:760px){
-  body.home-page .home-reel::after{
-    opacity:.58;
-  }
+  body.home-page .home-reel-screen::after{opacity:.58}
 }
