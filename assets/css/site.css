@@ -6251,3 +6251,19 @@ body.home-page .site-header .wordmark{
     font-size:24px!important;
   }
 }
+
+
+/* Align the fixed corner labels and the scrolling footer content to one text baseline. */
+body.home-page .home-footer-row{
+  align-items:baseline!important;
+}
+body.home-page .home-footer-row nav{
+  align-items:baseline!important;
+}
+body.home-page .home-footer-corners{
+  align-items:flex-end!important;
+  bottom:16px!important;
+}
+body.home-page .home-footer-corners span{
+  line-height:1.12!important;
+}
