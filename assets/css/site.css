@@ -6209,6 +6209,7 @@ body:not(.home-page) .site-header .theme-toggle{
     gap:clamp(14px,3vw,28px)!important;
   }
   body:not(.home-page) .site-header .header-group a,
+  body:not(.home-page) .site-header .header-contact,
   body:not(.home-page) .site-header .theme-toggle{
     font-size:18px!important;
     min-height:40px!important;
@@ -6365,22 +6366,32 @@ body:not(.home-page) .site-header .header-group-left{
 @media(max-width:760px){
   .shared-footer{
     grid-template-columns:minmax(0,1fr) auto;
-    row-gap:0;
-    min-height:64px;
+    grid-template-rows:auto auto;
+    row-gap:10px;
+    min-height:0;
     margin-top:64px;
-    padding:32px 10px 14px;
+    padding:14px 10px;
     font-size:22px;
     line-height:1.12;
   }
   .shared-footer__left,.shared-footer__right{
-    position:absolute;
-    top:auto;
-    bottom:72px;
+    position:static;
     font-size:8px;
     line-height:1.12;
   }
-  .shared-footer__left{left:10px}
-  .shared-footer__right{right:10px}
+  .shared-footer__left{
+    grid-column:1;
+    grid-row:2;
+    justify-self:start;
+    align-self:end;
+  }
+  .shared-footer__right{
+    grid-column:2;
+    grid-row:2;
+    justify-self:end;
+    align-self:end;
+    text-align:right;
+  }
   .shared-footer__copyright{
     grid-column:1;
     grid-row:1;
@@ -6395,9 +6406,13 @@ body:not(.home-page) .site-header .header-group-left{
     gap:9px;
     position:static;
   }
-  .shared-footer--home{margin-top:0;min-height:64px}
+  .shared-footer--home{margin-top:0;min-height:0}
   .shared-footer--home .shared-footer__left,
-  .shared-footer--home .shared-footer__right{bottom:72px;top:auto}
+  .shared-footer--home .shared-footer__right{
+    position:static;
+    top:auto;
+    bottom:auto;
+  }
 }
 
 /* Prevent interior pages from creating horizontal overflow.
@@ -6501,7 +6516,11 @@ body:not(.home-page) .site-header{
   max-width:100%!important;
   margin-left:0!important;
   margin-right:0!important;
-  grid-template-columns:minmax(0,1fr) repeat(4,minmax(0,calc((min(100%,1480px) - 2 * clamp(10px,1vw,20px))/4))) minmax(0,1fr)!important;
+}
+@media(min-width:761px){
+  .shared-footer{
+    grid-template-columns:minmax(0,1fr) repeat(4,minmax(0,calc((min(100%,1480px) - 2 * clamp(10px,1vw,20px))/4))) minmax(0,1fr)!important;
+  }
 }
 @media(max-width:760px){
   .site-header{
