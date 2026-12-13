@@ -141,7 +141,7 @@ content:
         list: true
         fields:
           - name: value
-            label: Big text (for example 12+)
+            label: Big text (for example 10+)
             type: string
           - name: label
             label: Small text

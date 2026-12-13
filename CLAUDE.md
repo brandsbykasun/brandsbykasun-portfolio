@@ -88,6 +88,7 @@ Because there is no local Node.js, `build.js` can't be run locally; the Cloudfla
     - Dropped Printwell, Inmarc, the tools list and the languages.
     - Grouped SAS Sport, Codeways and Crystald into one entry.
     - Never publish the phone number or home address.
+  - Follow-up (2026-12-14, the owner's request): the site-wide years claim is now "over ten years" / "10+". That covers the homepage meta description, the `facts`, the `build.js` fallback and the CMS label example. Keep it consistent everywhere.
   - Preview method: push a non-main branch, and Cloudflare builds it at `https://<branch>.brandsbykasun-portfolio.pages.dev`. That gives a real build without local Node. Use it for any visible change and let the owner approve before going to `main`.
 
 ## Status
@@ -98,6 +99,5 @@ Known issues, deliberately left alone unless the owner asks:
 - `assets/css/site.css` (~87KB after the cleanup) still has 815 `!important` and stacked override blocks for the same elements in different selectors. A deeper rewrite (merging blocks, removing `!important`) would change specificity and needs a page-by-page computed-style comparison like the cleanup's. Only do it if asked.
 - Some CSS comments are stale. For example, one says Bebas Neue is "locally hosted", but it is loaded from Google Fonts.
 - `aria-current` styles target `.main-nav`, which no longer exists, so there's no active-page highlight in the menu. Adding one would change the look.
-- The homepage meta description and the `facts` in `data/site.json` still say "12+ years", while the About page says "over ten years", matching the CV. The owner hasn't decided whether to align them yet.
 - `/favicon.ico` returns 404. The SVG favicon works.
 - The `Stduio-00.mp4` filename typo (see rule 8).

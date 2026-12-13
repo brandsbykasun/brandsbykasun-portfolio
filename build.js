@@ -372,7 +372,7 @@ function main() {
   const homeReelImages = getHomeReelImages();
   const home = shell(read('index.html'), site)
     
-    .replaceAll('{{HOMEPAGE_DESCRIPTION}}', () => esc(site.metaDescription || 'Selected brand identity, art direction and visual design projects by Kasun Ranawake, an independent designer with more than 12 years of experience.'))
+    .replaceAll('{{HOMEPAGE_DESCRIPTION}}', () => esc(site.metaDescription || 'Selected brand identity, art direction and visual design projects by Kasun Ranawake, an independent designer with over ten years of experience.'))
     .replaceAll('{{HOMEPAGE_IMAGE}}', absoluteURL(projects[0].cover))
     .replace('{{PERSON_SCHEMA}}', () => JSON.stringify(personLD).replace(/</g, '\\u003c'))
     .replace('{{HERO_EYEBROW}}', () => esc(site.heroEyebrow || 'Brand identity & visual design'))
