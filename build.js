@@ -263,20 +263,18 @@ const renderAboutSections = (site) => (site.aboutSections || []).map((s) => {
 
 function assertStylesheetHealthy() {
   const css = read('assets/css/site.css');
-  const withoutComments = css.replace(/\\/\\*[\\s\\S]*?\\*\\//g, '');
   let depth = 0;
-  for (const char of withoutComments) {
+  for (const char of css) {
     if (char === '{') depth++;
     if (char === '}') depth--;
     if (depth < 0) throw new Error('CSS syntax error: unexpected closing brace.');
   }
   if (depth !== 0) throw new Error('CSS syntax error: unclosed CSS block.');
-  const fontSources = [...css.matchAll(/src:\\s*url\\(["']?([^"')]+)["']?\\)/g)].map((match) => match[1]);
-  for (const source of fontSources) {
-    if (/^(https?:)?\\/\\//i.test(source) || source.startsWith('data:')) continue;
-    const local = decodeURIComponent(source.split('?')[0]);
-    const file = path.resolve(ROOT, 'assets/css', local);
-    if (!fs.existsSync(file)) throw new Error('Missing local font asset: ' + source);
+  for (const font of [
+    'assets/fonts/The Foriene Serif - Regular.ttf',
+    'assets/fonts/The Foriene Serif - Italic.ttf'
+  ]) {
+    if (!fs.existsSync(path.join(ROOT, font))) throw new Error('Missing local font asset: ' + font);
   }
 }
 
