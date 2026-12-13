@@ -6449,6 +6449,7 @@ body:not(.home-page) .site-header{
   transform:translate(-50%,-50%)!important;
 }
 .site-header .header-group a,
+.site-header .header-contact,
 .site-header .theme-toggle{
   font-family:"Bebas Neue",Arial,sans-serif!important;
   font-size:22px!important;
@@ -6461,6 +6462,14 @@ body:not(.home-page) .site-header{
   display:inline-flex!important;
   align-items:center!important;
   padding:8px 0!important;
+}
+.site-header .header-contact{
+  appearance:none!important;
+  border:0!important;
+  background:transparent!important;
+  color:inherit!important;
+  font:inherit!important;
+  cursor:pointer!important;
 }
 .site-header .theme-toggle{
   gap:7px!important;
@@ -6488,6 +6497,7 @@ body:not(.home-page) .site-header{
     gap:14px!important;
   }
   .site-header .header-group a,
+  .site-header .header-contact,
   .site-header .theme-toggle{
     font-size:16px!important;
     min-height:40px!important;
