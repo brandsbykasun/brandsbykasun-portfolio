@@ -4159,3 +4159,10 @@ a:hover,.work-filters button:hover,
 .services-list .service-items li{
   font-family:"Inter",Arial,sans-serif!important;
 }
+
+
+/* Process section supporting descriptions use Inter, not the display serif. */
+.process-intro .process-summary,
+.process-detail .process-detail-copy{
+  font-family:"Inter",Arial,sans-serif!important;
+}
