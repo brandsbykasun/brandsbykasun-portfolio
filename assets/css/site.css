@@ -3399,3 +3399,13 @@ a{color:inherit}
     -webkit-text-fill-color:#343636!important;
   }
 }
+
+
+/* Keep footer social links and copyright name at the same type size. */
+.site-footer .footer-social a,
+.site-footer .footer-credit{
+  font-size:13px!important;
+  line-height:1.4!important;
+  font-weight:400!important;
+  letter-spacing:0!important;
+}
