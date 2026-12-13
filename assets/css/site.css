@@ -3167,3 +3167,119 @@ body,
   .process-detail-copy.is-changing{animation:none!important}
   .process-step-label,.process-step-node,.process-steps::after{transition:none!important}
 }
+
+
+/* About experience: minimal profile-style career record. */
+.about-block[aria-label="Experience"]{
+  align-items:start;
+  margin-top:24px;
+  padding-top:20px;
+}
+.about-block[aria-label="Experience"]>.eyebrow{
+  grid-column:1;
+  position:sticky;
+  top:24px;
+}
+.about-block[aria-label="Experience"] .experience{
+  grid-column:2/-1;
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  border:1px solid var(--line);
+  border-radius:10px;
+  overflow:hidden;
+  background:color-mix(in srgb,var(--ink) 1.2%,var(--bg,#fafafa));
+}
+.experience-row{
+  display:grid!important;
+  grid-template-columns:42px minmax(0,1fr) minmax(130px,auto)!important;
+  gap:18px!important;
+  align-items:center!important;
+  min-height:104px;
+  padding:22px 24px!important;
+  border:0!important;
+  border-bottom:1px solid var(--line)!important;
+  background:transparent;
+  transition:background-color 220ms ease;
+}
+.experience-row:last-child{border-bottom:0!important}
+.experience-row:hover{background:color-mix(in srgb,var(--ink) 3%,var(--bg,#fafafa))}
+.experience-index{
+  display:grid;
+  place-items:center;
+  width:34px;height:34px;
+  border:1px solid var(--line);
+  border-radius:7px;
+  color:var(--muted);
+  font-family:var(--mono);
+  font-size:10px;
+  line-height:1;
+}
+.experience-main{min-width:0}
+.experience-main h2{
+  margin:0 0 5px;
+  font-size:17px!important;
+  line-height:1.25!important;
+  font-weight:500;
+  letter-spacing:-.025em;
+}
+.experience-company{
+  margin:0;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.4;
+}
+.experience-meta{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:7px;
+  text-align:right;
+}
+.experience-period{
+  color:var(--muted);
+  font-family:var(--mono);
+  font-size:10px;
+  line-height:1.4;
+  text-transform:uppercase;
+  letter-spacing:.025em;
+}
+.experience-status{
+  padding:4px 7px;
+  border:1px solid var(--line);
+  border-radius:3px;
+  color:var(--ink);
+  font-family:var(--mono);
+  font-size:9px;
+  line-height:1;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+}
+.experience-row.is-current .experience-index{
+  color:var(--ink);
+  border-color:var(--ink);
+}
+@media(max-width:700px){
+  .about-block[aria-label="Experience"]{grid-template-columns:1fr;row-gap:14px}
+  .about-block[aria-label="Experience"]>.eyebrow{grid-column:1;position:static}
+  .about-block[aria-label="Experience"] .experience{grid-column:1}
+  .experience-row{
+    grid-template-columns:30px minmax(0,1fr)!important;
+    gap:12px!important;
+    min-height:88px;
+    padding:17px 14px!important;
+  }
+  .experience-index{width:28px;height:28px;font-size:9px}
+  .experience-main h2{font-size:15px!important}
+  .experience-company{font-size:12px}
+  .experience-meta{
+    grid-column:2;
+    flex-direction:row;
+    align-items:center;
+    justify-content:flex-start;
+    gap:9px;
+    text-align:left;
+  }
+  .experience-period{font-size:9px}
+  .experience-status{font-size:8px}
+}
