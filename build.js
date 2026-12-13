@@ -219,7 +219,7 @@ const footerHTML = (modifier = '') => `<footer class="shared-footer${modifier}" 
 const shell = (html, site, compactFooter = false) => html
   .replaceAll('{{HEAD_ASSETS}}', () => headAssets())
   .replaceAll('{{HEADER}}', () => headerHTML(site))
-  .replaceAll('{{FOOTER}}', () => footerHTML(html.includes('class="home-page"') ? ' shared-footer--home' : ''))
+  .replaceAll('{{FOOTER}}', () => footerHTML(' shared-footer--home'))
   .replaceAll('{{ASSET_VERSION}}', ASSET_VERSION);
 
 function renderFilters(projects) {
