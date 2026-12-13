@@ -6788,3 +6788,34 @@ body.contact-panel-active{overflow:hidden}
   body.home-page .site-header .theme-toggle{font-size:18px!important;line-height:18px!important}
   body.home-page .site-header .header-group-left{gap:clamp(28px,3vw,44px)!important}
 }
+
+/* Contact panel: height fits its content (no clipped last line), smaller
+   type, Oswald for the description paragraphs, Bebas for titles and labels,
+   and the email stays on one line on desktop. */
+.contact-panel{height:auto;min-height:0;max-height:100svh;padding-bottom:clamp(24px,3vw,40px)}
+.contact-panel-top{min-height:44px}
+body .contact-panel .contact-panel-top span,
+body .contact-panel .contact-panel-close{font-size:22px!important;line-height:1!important}
+.contact-panel-content{padding-top:12px;align-items:start}
+body .contact-panel .contact-panel-intro{max-width:520px}
+body .contact-panel .contact-panel-intro p{
+  font-family:"Oswald",Arial,sans-serif!important;
+  font-size:19px;line-height:1.5;font-weight:400!important;
+  letter-spacing:0;text-transform:none;
+}
+.contact-panel-intro p+p{margin-top:14px}
+.contact-panel-details{width:min(100%,440px);padding-top:4px;font-size:24px;line-height:1.25}
+.contact-panel-row,.contact-panel-follow{grid-template-columns:90px minmax(0,1fr);gap:16px}
+.contact-panel-row a{white-space:nowrap;overflow-wrap:normal}
+.contact-panel-follow{margin-top:22px}
+.contact-panel-follow nav{gap:4px 14px}
+@media(max-width:760px){
+  .contact-panel-top{min-height:42px}
+  body .contact-panel .contact-panel-top span,
+  body .contact-panel .contact-panel-close{font-size:16px!important}
+  .contact-panel-content{padding-top:20px;row-gap:22px}
+  body .contact-panel .contact-panel-intro p{font-size:15px;line-height:1.5}
+  .contact-panel-details{font-size:18px;width:100%}
+  .contact-panel-row,.contact-panel-follow{grid-template-columns:72px minmax(0,1fr);gap:12px}
+  .contact-panel-row a{white-space:normal;overflow-wrap:anywhere}
+}
