@@ -3965,3 +3965,19 @@ body,html{background-color:#FFFFFF!important}
   font-weight:400!important;
   letter-spacing:-.035em!important;
 }
+
+
+/* Remove the dark frame around homepage project thumbnails. */
+.project-card .project-media,
+.project-card .project-media:hover,
+.project-card .project-media:focus-visible{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+.project-card .project-media img{
+  display:block;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
