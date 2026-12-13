@@ -7443,6 +7443,11 @@ body:not(.home-page) .footer-signature-row::after{
   }
 }
 
+/* Keep the Work/About header spacing previously used on the Work page. */
+body.work-page .site-header .header-group-left{
+  gap:clamp(18px,2vw,30px)!important;
+}
+
 /* Work page: the homepage footer system, adapted to normal document flow.
    Both pages share the same middle row and corner-label components. */
 body:has(.work-archive) .site-footer{
