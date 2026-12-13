@@ -289,7 +289,7 @@ function assertStylesheetHealthy() {
     }
   }
   if (inComment || quote || depth !== 0) throw new Error('CSS syntax error: unclosed comment, string or block.');
-  const fontSources = [...css.matchAll(/src:\s*url\\(["']?([^"')]+)["']?\\)/g)].map((match) => match[1]);
+  const fontSources = [...css.matchAll(/src:\s*url\(["']?([^"')]+)["']?\)/g)].map((match) => match[1]);
   for (const source of fontSources) {
     if (/^(https?:)?\/\//i.test(source) || source.startsWith('data:')) continue;
     const local = decodeURIComponent(source.split('?')[0]);
