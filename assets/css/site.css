@@ -6237,6 +6237,14 @@ body.home-page .home-reel-screen img{
   }
   body.home-page .home-reel-screen::after{opacity:.58}
 }
+@font-face{
+  font-family:"Smith Signature";
+  src:url("/assets/fonts/SmithSignature.ttf") format("truetype");
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+}
+
 /* =========================================================
    SHARED COMPONENT CONTRACT
    Single source of truth for the header and footer.
