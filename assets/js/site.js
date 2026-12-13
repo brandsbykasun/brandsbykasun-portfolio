@@ -67,40 +67,33 @@
     });
   }
 
-  /* Keep the five-step process animation looping continuously. */
-  const process = document.querySelector('[data-process-stepper]');
-  if (process) {
-    const steps = [...process.querySelectorAll('.process-step')];
-    const progress = process.querySelector('.process-steps');
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (steps.length && progress) {
-      const activateStep = (activeIndex) => {
-        steps.forEach((step, index) => {
-          const state = index < activeIndex ? 'complete' : index === activeIndex ? 'active' : 'upcoming';
-          step.dataset.state = state;
-          if (index === activeIndex) step.setAttribute('aria-current', 'step');
-          else step.removeAttribute('aria-current');
-        });
-        progress.style.setProperty('--process-progress', String(activeIndex / Math.max(1, steps.length - 1)));
-      };
-      let activeIndex = 0;
-      activateStep(activeIndex);
-      if (!reduceMotion && steps.length > 1) {
-        const stepTimer = window.setInterval(() => {
-          if (activeIndex >= steps.length - 1) {
-            window.clearInterval(stepTimer);
-            return;
-          }
-          activeIndex += 1;
-          activateStep(activeIndex);
-          if (activeIndex === steps.length - 1) {
-            window.clearInterval(stepTimer);
-          }
-        }, 2700);
-      }
-    }
-  }
-
+  /* Mobile service accordion. Desktop panels remain open through CSS. */
+  const serviceRows = [...document.querySelectorAll('.service-row')];
+  const mobileServices = window.matchMedia('(max-width: 600px)');
+  const setServiceState = (row, expanded) => {
+    const button = row.querySelector('.service-toggle');
+    const panel = row.querySelector('.service-description');
+    if (!button || !panel) return;
+    button.setAttribute('aria-expanded', String(expanded));
+    panel.hidden = !expanded;
+  };
+  const syncServicePanels = () => {
+    serviceRows.forEach((row, index) => {
+      setServiceState(row, !mobileServices.matches || index === 0);
+    });
+  };
+  serviceRows.forEach((row) => {
+    const button = row.querySelector('.service-toggle');
+    if (button) button.addEventListener('click', () => {
+      if (!mobileServices.matches) return;
+      const isExpanded = button.getAttribute('aria-expanded') === 'true';
+      serviceRows.forEach((item) => setServiceState(item, false));
+      setServiceState(row, !isExpanded);
+    });
+  });
+  if (mobileServices.addEventListener) mobileServices.addEventListener('change', syncServicePanels);
+  else mobileServices.addListener(syncServicePanels);
+  syncServicePanels();
 
   /* Thin reading-progress line. */
   const progressBar = document.querySelector('.scroll-progress span');
