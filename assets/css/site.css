@@ -3472,3 +3472,109 @@ a{color:inherit}
 @media(hover:hover) and (pointer:fine){
   .hero h1{cursor:none!important}
 }
+
+
+/* About career history: open year-led timeline, no enclosing card or row backgrounds. */
+.about-block[aria-label="Experience"] .experience{
+  display:block!important;
+  width:100%;
+  border:0!important;
+  border-radius:0!important;
+  overflow:visible!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.about-block[aria-label="Experience"] .experience-row{
+  position:relative;
+  display:grid!important;
+  grid-template-columns:190px minmax(0,1fr) auto!important;
+  align-items:center!important;
+  gap:28px!important;
+  min-height:126px;
+  padding:25px 0!important;
+  border:0!important;
+  border-bottom:1px solid #30312f!important;
+  background:transparent!important;
+}
+.about-block[aria-label="Experience"] .experience-row:first-child{
+  border-top:1px solid #30312f!important;
+}
+.about-block[aria-label="Experience"] .experience-row:hover{
+  background:transparent!important;
+}
+.experience-year{
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  min-width:0;
+}
+.experience-year::before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:50%;
+  width:7px;height:7px;
+  border-radius:50%;
+  background:#A18D68;
+  transform:translateY(-50%);
+  opacity:.55;
+}
+.experience-year>span{
+  padding-left:22px;
+  color:#A18D68;
+  font-size:clamp(23px,2.5vw,34px);
+  line-height:1;
+  font-weight:500;
+  letter-spacing:-.055em;
+  font-variant-numeric:tabular-nums;
+}
+.experience-year small{
+  color:#77766f;
+  font-size:10px;
+  line-height:1;
+  letter-spacing:.08em;
+  font-variant-numeric:tabular-nums;
+}
+.experience-main{min-width:0}
+.experience-main h2{
+  margin:0 0 7px!important;
+  color:#ededeb;
+  font-size:18px!important;
+  line-height:1.25!important;
+  font-weight:500;
+  letter-spacing:-.025em;
+}
+.experience-company{
+  margin:0!important;
+  color:#999994;
+  font-size:14px;
+  line-height:1.45;
+}
+.experience-status{
+  align-self:center;
+  padding:5px 8px!important;
+  border:1px solid rgba(161,141,104,.55)!important;
+  border-radius:2px!important;
+  background:transparent!important;
+  color:#A18D68!important;
+  font-size:9px!important;
+  line-height:1!important;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.experience-row.is-current .experience-year::before{opacity:1;box-shadow:0 0 0 4px rgba(161,141,104,.12)}
+@media(max-width:700px){
+  .about-block[aria-label="Experience"] .experience-row{
+    grid-template-columns:1fr auto!important;
+    gap:10px 14px!important;
+    min-height:0;
+    padding:22px 0!important;
+  }
+  .experience-year{grid-column:1;grid-row:1}
+  .experience-year>span{font-size:25px}
+  .experience-main{grid-column:1/-1;grid-row:2;padding-left:22px}
+  .experience-main h2{font-size:16px!important}
+  .experience-company{font-size:13px}
+  .experience-status{grid-column:2;grid-row:1;justify-self:end}
+}
