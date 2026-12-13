@@ -6288,7 +6288,7 @@ html[data-theme="dark"] body.home-page .home-statement h1 .home-headline-line{
 .site-header{
   position:relative!important;
   display:grid!important;
-  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
   align-items:center!important;
   height:56px!important;
   min-height:56px!important;
@@ -6299,7 +6299,7 @@ html[data-theme="dark"] body.home-page .home-statement h1 .home-headline-line{
 .site-header .wordmark,
 body.home-page .site-header .wordmark{
   position:absolute!important;
-  left:50%!important;
+  left:50vw!important;
   top:50%!important;
   right:auto!important;
   transform:translate(-50%,-50%)!important;
@@ -6309,7 +6309,7 @@ body.home-page .site-header .wordmark{
   font-size:106px!important;
   font-style:normal!important;
   font-weight:400!important;
-  letter-spacing:0!important;
+  letter-spacing:-1.5px!important;
   line-height:1!important;
   text-transform:none!important;
   white-space:nowrap!important;
