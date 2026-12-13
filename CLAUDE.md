@@ -1,0 +1,80 @@
+# CLAUDE.md
+
+This file is the working guide for Claude on this repository. Read it before making any change. Update the **Change log** and **Status** sections after every change you ship.
+
+## Project
+
+- This is the portfolio site of Kasun Ranawake, an independent brand identity designer and art director. Live at https://brandsbykasun.com/.
+- It is a static site built by `node build.js` from `data/*.json` and the HTML templates into `dist/`. There are no dependencies.
+- Cloudflare Pages builds and deploys `main` automatically. Two Pages projects run on each commit: `brandsbykasun-portfolio` (production) and `brandsbykasun-preview`.
+- Content is edited through Pages CMS (`.pages.yml`), which writes `data/site.json`, `data/projects.json` and `assets/uploads/`.
+- Design reference the owner admires: https://www.dominony.com/ (Domino New York).
+
+## Rules (do not break)
+
+1. **Do not change the site's appearance unless the owner explicitly asks.** Fix bugs only, as narrowly as possible: scope fixes to phones (`@media(max-width:760px)`) or to one page type when you can, so everything else stays pixel-identical. Ask before any visible change, however small.
+2. **Test on the live site before editing.** Inject the CSS/JS into https://brandsbykasun.com in a browser and measure before and after at 320, 360 and 375px and at desktop (1024, 1440, 1890). Then commit.
+3. **Add CSS fixes as a separate, commented block at the end of `assets/css/site.css`.** Don't rewrite the existing stacked rules. Many use `!important` and high specificity, so check what you're overriding first. For example, `body:not(.home-page) main#main` beats `body.project-page #main`.
+4. **The header and footer markup lives only in `build.js`** (`headerHTML`, `footerHTML`). Never add page-specific header or footer markup.
+5. **Typography:** titles and labels use Bebas Neue; description and body paragraphs use Oswald (currently applied only in the contact panel). The wordmark uses `assets/fonts/SmithSignature.ttf`, which is in use; don't delete it. Fonts load from Google Fonts in `build.js` (`headAssets`).
+6. **Dark mode** is `html[data-theme="dark"]` and swaps the CSS variables `--ink` and `--paper` (plus `--muted`). Use those variables rather than hard-coded `#111` or `#fff`.
+7. **Keep CSS braces balanced.** `build.js` (`assertStylesheetHealthy`) fails the build otherwise. Keep `data/*.json` valid JSON.
+8. Don't rename or delete media based only on the filename. `assets/Stduio-00.mp4` is misspelled, but `data/projects.json` references it; rename both together or not at all.
+
+## How changes are shipped
+
+On the owner's Windows PC there is no git, no Node.js and no winget. GitHub CLI is unpacked at `%USERPROFILE%\tools\gh\bin\gh.exe` (not on PATH) and signed in as the repo owner. The owner has authorised direct pushes to `main` for requested fixes.
+
+To commit without git, use the GitHub Git Data API via `gh api`:
+
+1. Read `main`'s sha with `gh api repos/brandsbykasun/brandsbykasun-portfolio/git/ref/heads/main`. Confirm it is the sha you based your edits on, and stop if `main` has moved.
+2. Create a blob for each changed file (`POST git/blobs`, base64).
+3. Create a tree with `base_tree` set to the current commit's tree (`POST git/trees`).
+4. Create a commit with `parent` set to the current `main` (`POST git/commits`).
+5. Update the ref with `PATCH git/refs/heads/main` and `force:false`.
+6. Watch `commits/<sha>/check-runs` until both Cloudflare Pages checks show `success`, then verify on the live site.
+
+Because there is no local Node.js, `build.js` can't be run locally; the Cloudflare build is the check. If that build fails, Cloudflare keeps serving the previous deployment.
+
+**Testing gotcha:** header links have a 180ms colour transition. In a background browser tab it doesn't advance, so computed colours read stale. Confirm colours with a screenshot.
+
+## Site map
+
+- `/`: home. It has a fixed header, the hero, an auto-cycling project reel (built from every top-level image in `assets/` except the `-1440` and `-1920` variants), a typing "belief" line and the footer. Its scroll container is `main.home-main`.
+- `/work/`: project grid.
+- `/about/`: about page and experience list.
+- `/projects/<slug>/`: Aterra, Formwork and Gudfellas, built from `project-template.html`. The body has class `project-page`.
+- The contact panel is the `#contact-panel` slide-down dialog, opened by `[data-contact-open]`.
+
+## Change log
+
+- **91df271 (2026-12-14), bug fixes, no design change**
+  - Mobile footer overflow: on screens 760px or narrower, `.shared-footer` has `width:100%` and no negative margin.
+  - Wordmark: `clamp(64px,21vw,88px)` on screens 420px or narrower, and 56px at 340px or narrower, so it clears About and Contact.
+  - Home page phone header: Contact and Switch are 18px, with the Work/About gap matching the other pages.
+  - `site.js`: a reopen during the close animation now cancels the pending hide (`contactCloseTimer`).
+- **d434128 (2026-12-14), contact panel redesign, requested by the owner**
+  - The panel height is auto, so content is no longer clipped.
+  - The type is smaller. The intro paragraphs are in Oswald (19px, 15px on phones); titles stay Bebas. The email doesn't wrap on desktop.
+- **663bf7f (2026-12-14), site audit fixes, approved by the owner**
+  - Dark mode: the header Contact button and the contact panel use theme variables, so they are no longer invisible.
+  - Project pages:
+    - The header is fixed and `main` has top padding.
+    - Text is inset to the header's edge.
+    - On desktop, the corner labels are anchored to the footer instead of sitting over the images.
+    - On phones, captions are inset.
+  - Home reel: a hairline `drop-shadow` frames light (cream) slides.
+  - `/work/` has a visually hidden `h1`.
+  - Project SEO titles end in "| Kasun Ranawake".
+  - Project videos autoplay, muted and looped, without controls. With reduced motion they stay paused and show controls.
+
+## Status
+
+The owner's requests are all shipped and verified live, and nothing is pending.
+
+Known issues, deliberately left alone unless the owner asks:
+- `assets/css/site.css` (~190KB) has about 1,650 `!important` rules and many contradictory stacked override blocks, from earlier edits. A cleanup would be risky; only do it if asked, and test it visually.
+- Some CSS comments are stale. For example, one says Bebas Neue is "locally hosted", but it is loaded from Google Fonts.
+- `aria-current` styles target `.main-nav`, which no longer exists, so there's no active-page highlight in the menu. Adding one would change the look.
+- `/favicon.ico` returns 404. The SVG favicon works.
+- The `Stduio-00.mp4` filename typo (see rule 8).
