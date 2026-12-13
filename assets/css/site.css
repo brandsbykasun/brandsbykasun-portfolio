@@ -2498,3 +2498,31 @@ body,
 @media(prefers-reduced-motion:reduce){
   .project-media::after{transition:none}
 }
+
+
+/* Unified process module: timeline and selected stage live in one shared surface. */
+.process-section{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:start;column-gap:clamp(32px,6vw,88px)}
+.process-intro{grid-column:1}
+.process-widget{
+  grid-column:2;min-width:0;margin:0;padding:26px 26px 24px;
+  border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 1.5%,var(--bg,#fafafa));
+}
+.process-steps{grid-column:auto;margin:0;padding:0 0 22px}
+.process-detail{
+  grid-column:auto;margin:0;padding:18px 0 0;
+  border:0;border-top:1px solid var(--line);min-height:0;
+}
+.process-detail-title{margin-bottom:5px}
+.process-detail-copy{max-width:44em}
+@media(max-width:900px){
+  .process-section{grid-template-columns:1fr;gap:24px}
+  .process-intro,.process-widget{grid-column:1}
+}
+@media(max-width:600px){
+  .process-widget{padding:20px 18px 18px}
+  .process-steps{padding:0 0 16px 1px}
+  .process-steps::before{top:7px;bottom:7px;left:6px;right:auto;width:1px;height:auto}
+  .process-steps::after{top:7px;bottom:auto;left:6px;right:auto;width:1px;height:calc(100% - 14px);transform:scaleY(var(--process-progress));transform-origin:top center}
+  .process-step-button{min-height:44px;padding:6px 0}
+  .process-detail{margin:0;padding:15px 0 0}
+}
