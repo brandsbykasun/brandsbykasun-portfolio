@@ -6475,27 +6475,40 @@ body.home-page .site-header .wordmark{
 }
 
 
-/* Work archive: carry the homepage's type scale, header proportions and image ratio
-   into the scrollable Work page without making its navigation fixed. */
+
+/* Work page: mirror the homepage's masthead, spacing system and typography.
+   The page remains in normal document flow so the project grid can scroll. */
+body:not(.home-page) .shell{
+  display:flex!important;
+  flex-direction:column!important;
+  width:100%!important;
+  max-width:none!important;
+  min-height:100svh!important;
+  margin:0!important;
+  padding:0!important;
+}
 body:not(.home-page) .site-header{
   position:relative!important;
-  display:flex!important;
+  inset:auto!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
   align-items:center!important;
-  justify-content:space-between!important;
   width:100%!important;
   height:56px!important;
   min-height:56px!important;
-  padding:0 clamp(10px,1vw,20px)!important;
   margin:0!important;
+  padding:0 clamp(20px,3.2vw,64px)!important;
   border:0!important;
   transform:none!important;
+  flex:none!important;
 }
-body:not(.home-page) .site-header .header-group-left,
+body:not(.home-page) .site-header .header-group-left{
+  grid-column:1!important;
+  justify-self:start!important;
+}
 body:not(.home-page) .site-header .header-group-right{
-  display:flex!important;
-  align-items:center!important;
-  gap:clamp(22px,2.2vw,36px)!important;
-  min-width:0!important;
+  grid-column:3!important;
+  justify-self:end!important;
 }
 body:not(.home-page) .site-header .wordmark{
   position:absolute!important;
@@ -6503,19 +6516,22 @@ body:not(.home-page) .site-header .wordmark{
   top:50%!important;
   right:auto!important;
   transform:translate(-50%,-50%)!important;
+  width:max-content!important;
+  margin:0!important;
   font-family:"Smith Signature",cursive!important;
   font-size:106px!important;
   font-weight:400!important;
+  font-style:normal!important;
   line-height:1!important;
   letter-spacing:-1.5px!important;
   text-transform:none!important;
   white-space:nowrap!important;
-  z-index:2!important;
+  padding:0!important;
+  z-index:5!important;
 }
-body:not(.home-page) .site-header .header-group-left a,
-body:not(.home-page) .site-header .header-group-right a,
+body:not(.home-page) .site-header .header-group a,
 body:not(.home-page) .site-header .theme-toggle{
-  font-family:"Bebas Neue",sans-serif!important;
+  font-family:"Bebas Neue",Arial,sans-serif!important;
   font-size:22px!important;
   font-weight:400!important;
   line-height:1!important;
@@ -6523,96 +6539,199 @@ body:not(.home-page) .site-header .theme-toggle{
   text-transform:uppercase!important;
   color:var(--ink)!important;
 }
+body:not(.home-page) .site-header .header-group{
+  display:flex!important;
+  align-items:center!important;
+  gap:clamp(22px,2.2vw,36px)!important;
+}
 body:not(.home-page) .site-header .theme-toggle{
+  display:inline-flex!important;
+  align-items:center!important;
+  gap:6px!important;
   padding:8px 0!important;
   border:0!important;
   background:transparent!important;
 }
-body:not(.home-page) .work-archive{
-  margin-top:clamp(28px,3.5vh,44px)!important;
-}
-body:not(.home-page) .work-archive .section-head{
-  align-items:baseline!important;
-  margin-bottom:clamp(22px,2.4vw,34px)!important;
+body:not(.home-page) main#main{
+  display:block!important;
+  flex:1 0 auto!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0!important;
   padding:0!important;
 }
-body:not(.home-page) .work-archive .section-head h1{
-  font-family:"Bebas Neue",sans-serif!important;
-  font-size:clamp(28px,3vw,42px)!important;
-  font-weight:400!important;
-  line-height:1!important;
-  letter-spacing:0!important;
-  text-transform:uppercase!important;
+body:not(.home-page) .work-archive{
+  width:100%!important;
+  max-width:none!important;
+  margin:clamp(16px,2.1vh,24px) 0 0!important;
+  padding:0 0 clamp(48px,7vh,88px)!important;
 }
-body:not(.home-page) .work-archive .work-filters button{
-  font-family:"Bebas Neue",sans-serif!important;
-  font-size:22px!important;
+body:not(.home-page) .work-page-heading{
+  width:100%!important;
+  margin:0 0 clamp(20px,2.4vh,30px)!important;
+  padding:0!important;
+  text-align:center!important;
+}
+body:not(.home-page) .work-page-label{
+  margin:0!important;
+  font-family:"Bebas Neue",Arial,sans-serif!important;
+  font-size:11px!important;
   font-weight:400!important;
-  line-height:1!important;
+  line-height:1.2!important;
+  letter-spacing:.04em!important;
+  text-transform:uppercase!important;
+  color:var(--ink)!important;
 }
 body:not(.home-page) .work-archive .project-grid{
+  display:grid!important;
+  width:min(82vw,1600px)!important;
+  max-width:none!important;
   grid-template-columns:repeat(2,minmax(0,1fr))!important;
-  column-gap:var(--gap)!important;
-  row-gap:clamp(28px,3.2vw,44px)!important;
+  column-gap:clamp(16px,1.2vw,24px)!important;
+  row-gap:clamp(30px,4vh,48px)!important;
+  margin:0 auto!important;
+  padding:0!important;
+}
+body:not(.home-page) .work-archive .project-card{
+  min-width:0!important;
 }
 body:not(.home-page) .work-archive .project-media{
-  aspect-ratio:1.48!important;
+  display:block!important;
+  width:100%!important;
+  height:clamp(250px,34vh,410px)!important;
+  aspect-ratio:auto!important;
   overflow:hidden!important;
+  border:0!important;
+  background:var(--tile)!important;
 }
 body:not(.home-page) .work-archive .project-media img{
+  display:block!important;
   width:100%!important;
   height:100%!important;
   object-fit:cover!important;
 }
+body:not(.home-page) .work-archive .project-card-copy{
+  display:grid!important;
+  gap:4px!important;
+  padding:8px 0 0!important;
+}
+body:not(.home-page) .work-archive .project-card-top{
+  display:flex!important;
+  justify-content:space-between!important;
+  align-items:baseline!important;
+  gap:12px!important;
+  min-height:0!important;
+}
 body:not(.home-page) .work-archive .project-title{
-  font-family:"Bebas Neue",sans-serif!important;
+  margin:0!important;
+  font-family:"Bebas Neue",Arial,sans-serif!important;
   font-size:22px!important;
   font-weight:400!important;
-  line-height:1.05!important;
+  line-height:1!important;
+  letter-spacing:0!important;
+  text-transform:uppercase!important;
+  color:var(--ink)!important;
 }
 body:not(.home-page) .work-archive .project-year,
 body:not(.home-page) .work-archive .project-discipline{
-  font-family:"Bebas Neue",sans-serif!important;
-  font-size:14px!important;
+  margin:0!important;
+  font-family:"Bebas Neue",Arial,sans-serif!important;
+  font-size:12px!important;
   font-weight:400!important;
-  line-height:1.1!important;
+  line-height:1.2!important;
+  letter-spacing:0!important;
+  text-transform:uppercase!important;
+  color:var(--muted)!important;
 }
+body:not(.home-page) .site-footer{
+  width:100%!important;
+  margin:clamp(48px,8vh,100px) 0 0!important;
+  padding:0!important;
+  border:0!important;
+  flex:none!important;
+}
+body:not(.home-page) .site-footer>.footer-invite,
+body:not(.home-page) .site-footer>.footer-lower{
+  display:none!important;
+}
+body:not(.home-page) .footer-signature-row{
+  display:grid!important;
+  grid-template-columns:1fr 1fr 1fr 1fr!important;
+  align-items:end!important;
+  gap:0!important;
+  width:100%!important;
+  margin:0!important;
+  padding:0 clamp(20px,3.2vw,64px) clamp(16px,2.2vh,28px)!important;
+  border:0!important;
+  font-family:"Bebas Neue",Arial,sans-serif!important;
+  font-size:16px!important;
+  font-weight:400!important;
+  line-height:1.05!important;
+  text-transform:uppercase!important;
+  color:var(--ink)!important;
+}
+body:not(.home-page) .footer-signature-row>span:first-child{
+  grid-column:1!important;
+  justify-self:start!important;
+}
+body:not(.home-page) .footer-signature-row>span:nth-child(2){display:none!important}
+body:not(.home-page) .footer-signature-row nav{
+  grid-column:2/4!important;
+  justify-self:center!important;
+  display:flex!important;
+  gap:clamp(18px,2vw,30px)!important;
+  white-space:nowrap!important;
+}
+body:not(.home-page) .footer-signature-row>span:last-child{
+  grid-column:4!important;
+  justify-self:end!important;
+  text-align:right!important;
+}
+body:not(.home-page) .footer-signature-row a{
+  color:inherit!important;
+  text-decoration:none!important;
+}
+body:not(.home-page) .footer-signature-row a:hover{opacity:.6!important}
 @media(max-width:760px){
   body:not(.home-page) .site-header{
     height:58px!important;
     min-height:58px!important;
-    padding-inline:14px!important;
+    padding:0 18px!important;
   }
   body:not(.home-page) .site-header .wordmark{font-size:88px!important}
-  body:not(.home-page) .site-header .header-group-left,
-  body:not(.home-page) .site-header .header-group-right{gap:12px!important}
-  body:not(.home-page) .site-header .header-group-left a,
-  body:not(.home-page) .site-header .header-group-right a,
-  body:not(.home-page) .site-header .theme-toggle{font-size:18px!important}
-  body:not(.home-page) .work-archive .section-head{row-gap:14px!important}
-  body:not(.home-page) .work-archive .work-filters{gap:4px 16px!important}
-  body:not(.home-page) .work-archive .work-filters button{font-size:18px!important}
+  body:not(.home-page) .site-header .header-group{gap:14px!important}
+  body:not(.home-page) .site-header .header-group a,
+  body:not(.home-page) .site-header .theme-toggle{font-size:16px!important}
+  body:not(.home-page) .work-archive{margin-top:18px!important}
+  body:not(.home-page) .work-page-heading{margin-bottom:18px!important}
   body:not(.home-page) .work-archive .project-grid{
+    width:calc(100% - 36px)!important;
     grid-template-columns:repeat(2,minmax(0,1fr))!important;
     gap:24px 12px!important;
   }
-  body:not(.home-page) .work-archive .project-title{font-size:18px!important}
+  body:not(.home-page) .work-archive .project-media{height:clamp(150px,30vw,260px)!important}
+  body:not(.home-page) .work-archive .project-title{font-size:16px!important}
   body:not(.home-page) .work-archive .project-year,
-  body:not(.home-page) .work-archive .project-discipline{font-size:12px!important}
+  body:not(.home-page) .work-archive .project-discipline{font-size:10px!important}
+  body:not(.home-page) .site-footer{margin-top:48px!important}
+  body:not(.home-page) .footer-signature-row{
+    grid-template-columns:1fr auto!important;
+    row-gap:14px!important;
+    padding:0 18px 16px!important;
+    font-size:10px!important;
+  }
+  body:not(.home-page) .footer-signature-row>span:first-child{grid-column:1!important;grid-row:1!important}
+  body:not(.home-page) .footer-signature-row nav{grid-column:1!important;grid-row:2!important;justify-self:start!important;gap:12px!important}
+  body:not(.home-page) .footer-signature-row>span:last-child{grid-column:2!important;grid-row:1!important}
 }
-
-
-/* Keep every typed character in its final layout position while revealing it. */
+ 
+/* Stable typing reveal for the homepage belief statement. */
 body.home-page .home-belief h2 .typing-live .typing-character{
   display:inline!important;
   visibility:hidden!important;
 }
-body.home-page .home-belief h2 .typing-live .typing-character.is-visible{
-  visibility:visible!important;
-}
-
-
-/* Subtle blinking cursor for the homepage statement typing effect. */
+body.home-page .home-belief h2 .typing-live .typing-character.is-visible{visibility:visible!important}
 body.home-page .home-belief h2 .typing-live .typing-cursor{
   display:inline-block!important;
   width:0!important;
@@ -6622,259 +6741,10 @@ body.home-page .home-belief h2 .typing-live .typing-cursor{
   vertical-align:-.06em!important;
   animation:home-typing-cursor-blink 850ms steps(2,end) infinite!important;
 }
-@keyframes home-typing-cursor-blink{
-  0%,49%{opacity:1}
-  50%,100%{opacity:0}
-}
+@keyframes home-typing-cursor-blink{0%,49%{opacity:1}50%,100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){
   body.home-page .home-belief h2 .typing-live .typing-cursor{animation:none!important;opacity:1!important}
 }
-
-
-/* Give the homepage belief statement a little more breathing room between lines. */
 body.home-page .home-belief h2,
 body.home-page .home-belief h2 .typing-reserve,
-body.home-page .home-belief h2 .typing-live{
-  line-height:1.12!important;
-}
-
-
-/* Work page: use the same full-width frame and scale as the homepage. */
-body:not(.home-page).shell{
-  width:100%!important;
-  max-width:none!important;
-  margin-inline:0!important;
-  padding-left:clamp(18px,1vw,24px)!important;
-  padding-right:clamp(18px,1vw,24px)!important;
-}
-body:not(.home-page) .site-header{
-  width:100%!important;
-  min-height:56px!important;
-  padding:0!important;
-}
-body:not(.home-page) .work-archive{
-  width:100%!important;
-  max-width:none!important;
-  margin-top:clamp(24px,3.5vh,42px)!important;
-}
-body:not(.home-page) .work-archive .section-head{
-  grid-template-columns:minmax(0,1fr) auto!important;
-  align-items:end!important;
-  column-gap:24px!important;
-  margin-bottom:clamp(24px,2.4vw,38px)!important;
-}
-body:not(.home-page) .work-archive .section-head h1{
-  font-size:clamp(44px,7.6vw,96px)!important;
-  line-height:.96!important;
-  letter-spacing:-.025em!important;
-}
-body:not(.home-page) .work-archive .work-filters{
-  grid-column:2!important;
-  justify-self:end!important;
-  gap:4px clamp(18px,2vw,32px)!important;
-}
-body:not(.home-page) .work-archive .work-filters button{
-  font-size:clamp(18px,1.15vw,22px)!important;
-}
-body:not(.home-page) .work-archive .project-grid{
-  grid-template-columns:repeat(2,minmax(0,1fr))!important;
-  column-gap:var(--gap)!important;
-  row-gap:clamp(30px,3vw,48px)!important;
-}
-body:not(.home-page) .work-archive .project-media{
-  aspect-ratio:1.48!important;
-}
-body:not(.home-page) .work-archive .project-title{
-  font-size:clamp(20px,1.4vw,26px)!important;
-  line-height:1.05!important;
-}
-body:not(.home-page) .work-archive .project-year,
-body:not(.home-page) .work-archive .project-discipline{
-  font-size:clamp(12px,.8vw,15px)!important;
-}
-@media(max-width:760px){
-  body:not(.home-page).shell{
-    padding-left:14px!important;
-    padding-right:14px!important;
-  }
-  body:not(.home-page) .work-archive .section-head{
-    grid-template-columns:1fr!important;
-    row-gap:14px!important;
-  }
-  body:not(.home-page) .work-archive .section-head h1{
-    font-size:clamp(38px,10vw,60px)!important;
-  }
-  body:not(.home-page) .work-archive .work-filters{
-    grid-column:1!important;
-    justify-self:start!important;
-    justify-content:flex-start!important;
-  }
-  body:not(.home-page) .work-archive .project-grid{
-    grid-template-columns:repeat(2,minmax(0,1fr))!important;
-    gap:24px 12px!important;
-  }
-  body:not(.home-page) .work-archive .project-title{font-size:18px!important}
-}
-
-
-/* Work page rebuild: same centred site frame as the homepage, with a simple project grid. */
-body:not(.home-page) .shell{
-  width:100%!important;
-  max-width:1480px!important;
-  min-height:100svh!important;
-  margin-inline:auto!important;
-  padding-left:var(--edge)!important;
-  padding-right:var(--edge)!important;
-}
-body:not(.home-page) main#main{
-  width:100%!important;
-  min-width:0!important;
-}
-body:not(.home-page) .work-archive{
-  width:100%!important;
-  max-width:none!important;
-  margin:clamp(18px,2.2vw,32px) 0 0!important;
-  padding:0 0 clamp(48px,7vh,88px)!important;
-}
-body:not(.home-page) .work-page-heading{
-  width:100%!important;
-  margin:0 0 clamp(18px,2vw,28px)!important;
-  padding:0!important;
-  text-align:center!important;
-}
-body:not(.home-page) .work-page-label{
-  margin:0!important;
-  font-family:"Bebas Neue",sans-serif!important;
-  font-size:clamp(12px,.9vw,15px)!important;
-  font-weight:400!important;
-  line-height:1!important;
-  letter-spacing:.045em!important;
-  text-transform:uppercase!important;
-  color:var(--ink)!important;
-}
-body:not(.home-page) .work-archive .project-grid{
-  display:grid!important;
-  width:min(82vw,1600px)!important;
-  max-width:100%!important;
-  grid-template-columns:repeat(2,minmax(0,1fr))!important;
-  gap:clamp(28px,3vw,48px) var(--gap)!important;
-  margin:0 auto!important;
-}
-body:not(.home-page) .work-archive .project-media{
-  display:block!important;
-  width:100%!important;
-  aspect-ratio:1.48!important;
-  overflow:hidden!important;
-}
-body:not(.home-page) .work-archive .project-media img{
-  display:block!important;
-  width:100%!important;
-  height:100%!important;
-  object-fit:cover!important;
-}
-body:not(.home-page) .work-archive .project-card-copy{
-  padding-top:9px!important;
-}
-body:not(.home-page) .work-archive .project-title{
-  font-family:"Bebas Neue",sans-serif!important;
-  font-size:clamp(18px,1.2vw,22px)!important;
-  font-weight:400!important;
-  line-height:1.05!important;
-}
-body:not(.home-page) .work-archive .project-year,
-body:not(.home-page) .work-archive .project-discipline{
-  font-family:"Bebas Neue",sans-serif!important;
-  font-size:clamp(11px,.72vw,13px)!important;
-  font-weight:400!important;
-  line-height:1.1!important;
-}
-@media(max-width:760px){
-  body:not(.home-page) .work-archive{
-    margin-top:18px!important;
-  }
-  body:not(.home-page) .work-archive .project-grid{
-    width:100%!important;
-    grid-template-columns:repeat(2,minmax(0,1fr))!important;
-    gap:24px 12px!important;
-  }
-  body:not(.home-page) .work-page-heading{
-    margin-bottom:16px!important;
-  }
-  body:not(.home-page) .work-page-label{font-size:12px!important}
-  body:not(.home-page) .work-archive .project-title{font-size:16px!important}
-  body:not(.home-page) .work-archive .project-year,
-  body:not(.home-page) .work-archive .project-discipline{font-size:10px!important}
-}
-
-
-/* Work page: remove the capped inner shell. Match the homepage's viewport-wide frame. */
-body:not(.home-page) .shell{
-  display:block!important;
-  width:100%!important;
-  max-width:none!important;
-  min-height:100svh!important;
-  margin:0!important;
-  padding:0!important;
-}
-body:not(.home-page) .site-header{
-  position:relative!important;
-  display:grid!important;
-  grid-template-columns:1fr auto 1fr!important;
-  align-items:center!important;
-  width:100%!important;
-  max-width:none!important;
-  min-height:58px!important;
-  margin:0!important;
-  padding:0 clamp(20px,3.2vw,64px)!important;
-}
-body:not(.home-page) .site-header .header-group-left{justify-self:start!important}
-body:not(.home-page) .site-header .header-group-right{justify-self:end!important}
-body:not(.home-page) .site-header .wordmark{
-  position:relative!important;
-  left:auto!important;
-  top:auto!important;
-  transform:none!important;
-  justify-self:center!important;
-}
-body:not(.home-page) main#main{
-  display:block!important;
-  width:100%!important;
-  max-width:none!important;
-  margin:0!important;
-  padding:0 clamp(5px,.3vw,8px)!important;
-}
-body:not(.home-page) .work-archive{
-  width:100%!important;
-  max-width:none!important;
-  margin:clamp(14px,1.6vw,24px) 0 0!important;
-  padding:0 0 clamp(48px,7vh,88px)!important;
-}
-body:not(.home-page) .work-page-heading{
-  width:100%!important;
-  margin:0 0 clamp(18px,1.6vw,26px)!important;
-  text-align:center!important;
-}
-body:not(.home-page) .work-archive .project-grid{
-  display:grid!important;
-  width:100%!important;
-  max-width:none!important;
-  grid-template-columns:repeat(2,minmax(0,1fr))!important;
-  column-gap:clamp(16px,1.1vw,22px)!important;
-  row-gap:clamp(28px,3vw,48px)!important;
-  margin:0!important;
-}
-body:not(.home-page) .work-archive .project-media{
-  width:100%!important;
-  aspect-ratio:1.48!important;
-}
-@media(max-width:760px){
-  body:not(.home-page) .site-header{
-    min-height:58px!important;
-    padding:0 14px!important;
-  }
-  body:not(.home-page) main#main{padding:0 10px!important}
-  body:not(.home-page) .work-archive .project-grid{
-    grid-template-columns:repeat(2,minmax(0,1fr))!important;
-    gap:24px 12px!important;
-  }
-}
+body.home-page .home-belief h2 .typing-live{line-height:1.12!important}
