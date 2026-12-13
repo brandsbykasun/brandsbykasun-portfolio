@@ -6600,3 +6600,13 @@ body:not(.home-page) .work-archive .project-discipline{
   body:not(.home-page) .work-archive .project-year,
   body:not(.home-page) .work-archive .project-discipline{font-size:12px!important}
 }
+
+
+/* Keep every typed character in its final layout position while revealing it. */
+body.home-page .home-belief h2 .typing-live .typing-character{
+  display:inline!important;
+  visibility:hidden!important;
+}
+body.home-page .home-belief h2 .typing-live .typing-character.is-visible{
+  visibility:visible!important;
+}
