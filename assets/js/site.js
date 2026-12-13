@@ -36,6 +36,26 @@
     }
   }
 
+  /* Persistent light/dark theme switch. */
+  const themeToggle = document.querySelector('.theme-toggle');
+  const root = document.documentElement;
+  let savedTheme = 'light';
+  try { savedTheme = localStorage.getItem('kasun-theme') || 'light'; } catch {}
+  const applyTheme = (theme) => {
+    const dark = theme === 'dark';
+    root.dataset.theme = dark ? 'dark' : 'light';
+    if (themeToggle) {
+      themeToggle.setAttribute('aria-pressed', String(dark));
+      themeToggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+      themeToggle.innerHTML = dark ? 'Switch <span class="theme-toggle-mark" aria-hidden="true">☼</span>' : 'Switch <span class="theme-toggle-mark" aria-hidden="true">◐</span>';
+    }
+    try { localStorage.setItem('kasun-theme', dark ? 'dark' : 'light'); } catch {}
+  };
+  applyTheme(savedTheme);
+  themeToggle?.addEventListener('click', () => {
+    applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+  });
+
   /* Project filters (homepage) */
   const buttons = [...document.querySelectorAll('[data-filter]')];
   const cards = [...document.querySelectorAll('.project-card[data-category]')];
