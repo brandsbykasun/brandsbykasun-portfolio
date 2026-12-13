@@ -7404,3 +7404,41 @@ body:not(.home-page) .footer-signature-row::after{
   }
   body:not(.home-page) .footer-signature-row nav{gap:9px!important}
 }
+
+/* Work footer: use real two-line corner labels like the homepage. */
+body:not(.home-page) .footer-signature-row::before{
+  content:"INDEPENDENT\A CREATIVE PRACTICE"!important;
+  white-space:pre!important;
+  position:absolute!important;
+  left:clamp(10px,1vw,20px)!important;
+  right:auto!important;
+  bottom:16px!important;
+  text-align:left!important;
+  font-family:"Bebas Neue",Arial,sans-serif!important;
+  font-size:22px!important;
+  font-weight:400!important;
+  line-height:1.12!important;
+  letter-spacing:0!important;
+}
+body:not(.home-page) .footer-signature-row::after{
+  content:"IDENTITY · IMAGE\A ILLUSTRATION · DIGITAL"!important;
+  white-space:pre!important;
+  position:absolute!important;
+  right:clamp(10px,1vw,20px)!important;
+  left:auto!important;
+  bottom:16px!important;
+  text-align:right!important;
+  font-family:"Bebas Neue",Arial,sans-serif!important;
+  font-size:22px!important;
+  font-weight:400!important;
+  line-height:1.12!important;
+  letter-spacing:0!important;
+}
+@media(max-width:760px){
+  body:not(.home-page) .footer-signature-row::before,
+  body:not(.home-page) .footer-signature-row::after{
+    bottom:72px!important;
+    font-size:8px!important;
+    line-height:1.12!important;
+  }
+}
