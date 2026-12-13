@@ -3440,3 +3440,29 @@ a{color:inherit}
     -webkit-text-fill-color:#484848!important;
   }
 }
+
+
+/* Keep the full headline visible beneath the solid white spotlight. */
+.hero h1,
+.hero h1.spotlight-active{
+  color:#484848!important;
+  background-image:
+    radial-gradient(
+      circle 160px at var(--spot-x,50%) var(--spot-y,50%),
+      #FAFAFA 0 99.5%,
+      transparent 100%
+    ),
+    linear-gradient(#484848,#484848)!important;
+  background-size:100% 100%,100% 100%!important;
+  background-repeat:no-repeat!important;
+  -webkit-background-clip:text!important;
+  background-clip:text!important;
+  -webkit-text-fill-color:transparent!important;
+}
+@media(hover:none), (prefers-reduced-motion:reduce){
+  .hero h1{
+    background-image:none!important;
+    color:#484848!important;
+    -webkit-text-fill-color:#484848!important;
+  }
+}
