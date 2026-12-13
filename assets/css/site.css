@@ -3288,3 +3288,52 @@ html body.home-page .site-header .wordmark,html body:not(.home-page) .site-heade
   html body .shared-footer .shared-footer__left,html body .shared-footer .shared-footer__right{font-size:11px!important;line-height:1.25!important}
   html body:not(.home-page) .work-archive .project-card .project-year,html body:not(.home-page) .work-archive .project-card .project-discipline,html body .project-card .project-number,html body .project-year,html body .project-discipline,html body .project-number,html body .project-overview-label,html body .nav-label{font-size:11px!important}
 }
+
+/* Project pages redesign (2026-12-14, requested by the owner, after dominony.com/selected-works/*).
+   At the top: [NN] / [NN], a big title, then one hairline index row of [Discipline] [Scope]
+   [Year] [About] in the Studio page's bracket style, with the overview in larger Oswald. A thin
+   info bar (project, scope, year) pins under the fixed header while the full-width gallery
+   scrolls. At the end, a large centred [Next project] with room above the footer. All pj-* classes. */
+body.project-page .pj-intro{padding:clamp(44px,6vw,104px) clamp(10px,1vw,20px) 0;box-sizing:border-box;color:var(--ink)}
+body.project-page .pj-index{font-size:16px!important;line-height:1!important;margin:0 0 clamp(14px,1.6vw,24px)}
+body.project-page .pj-title{font-family:"Bebas Neue",sans-serif!important;font-weight:400!important;font-size:clamp(56px,10vw,176px)!important;line-height:.86!important;letter-spacing:-.005em!important;text-transform:uppercase!important;margin:0;color:var(--ink)}
+body.project-page .pj-meta{display:flex;gap:clamp(20px,3vw,56px);margin-top:clamp(36px,5vw,84px);padding-top:clamp(14px,1.2vw,20px);border-top:1px solid var(--ink)}
+body.project-page .pj-meta-col{flex:1 1 0;min-width:0}
+body.project-page .pj-meta-col--about{flex:2.4 1 0}
+body.project-page .pj-label{font-size:15px!important;line-height:1!important;letter-spacing:.04em;margin:0 0 clamp(12px,1.2vw,18px)!important;color:var(--ink)}
+body.project-page .pj-value{font-size:clamp(20px,1.5vw,26px)!important;line-height:1.12!important;text-transform:uppercase;color:var(--ink)}
+body.project-page .pj-value span{display:block}
+body.project-page .pj-overview{font-family:"Oswald",Arial,sans-serif!important;font-weight:400!important;font-size:clamp(17px,1.3vw,21px)!important;line-height:1.55!important;letter-spacing:0!important;text-transform:none!important;margin:0;max-width:36em;color:var(--ink)}
+body.project-page .pj-bar{position:sticky;top:56px;z-index:150;display:flex;justify-content:space-between;align-items:center;gap:20px;margin-top:clamp(40px,5vw,80px);padding:10px clamp(10px,1vw,20px);background:var(--paper,#fff);border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);font-size:16px;line-height:1;text-transform:uppercase;color:var(--ink)}
+body.project-page .pj-bar-scope{flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.project-page .pj-gallery{display:grid;gap:clamp(12px,1.4vw,24px);padding:clamp(12px,1.4vw,24px) clamp(10px,1vw,20px) 0;box-sizing:border-box}
+html body.project-page .pj-gallery .gallery-item{width:100%!important;max-width:none!important;margin:0!important;grid-column:auto!important}
+html body.project-page .pj-gallery .gallery-media img,html body.project-page .pj-gallery .gallery-media video{display:block;width:100%!important;height:auto!important;max-height:none!important}
+html body.project-page .pj-gallery .gallery-item .caption{font-size:14px!important;padding:8px 0 0!important}
+body.project-page .pj-next{padding:clamp(96px,12vw,200px) clamp(10px,1vw,20px) clamp(72px,9vw,150px);text-align:center}
+body.project-page .pj-next-link{display:inline-flex;flex-direction:column;align-items:center;color:var(--ink);text-decoration:none}
+body.project-page .pj-next-title{font-size:clamp(44px,8vw,140px)!important;line-height:.9!important;text-transform:uppercase;transition:opacity .2s ease}
+@media(hover:hover){body.project-page .pj-next-link:hover .pj-next-title{opacity:.55}}
+@media(max-width:1024px){
+  body.project-page .pj-meta{flex-wrap:wrap;row-gap:28px}
+  body.project-page .pj-meta-col{flex:1 1 28%}
+  body.project-page .pj-meta-col--about{flex:1 1 100%}
+}
+@media(max-width:760px){
+  body.project-page .pj-intro{padding-top:36px}
+  body.project-page .pj-title{font-size:clamp(48px,15vw,80px)!important}
+  body.project-page .pj-meta{column-gap:20px;row-gap:24px}
+  body.project-page .pj-meta-col{flex:1 1 40%}
+  body.project-page .pj-meta-col--about{flex:1 1 100%}
+  body.project-page .pj-value{font-size:20px!important}
+  body.project-page .pj-overview{font-size:17px!important}
+  body.project-page .pj-bar{top:58px;font-size:14px}
+  body.project-page .pj-bar-scope{display:none}
+  body.project-page .pj-gallery{padding-left:0;padding-right:0}
+  html body.project-page .pj-gallery .gallery-item .caption{padding:8px 10px 0!important}
+  body.project-page .pj-next{padding-top:96px;padding-bottom:64px}
+}
+/* Phone footer, all pages: a quieter row, closer to Domino's small mobile footer. */
+@media(max-width:760px){
+  html body .shared-footer .shared-footer__copyright,html body .shared-footer .shared-footer__nav,html body .shared-footer .shared-footer__nav a{font-size:16px!important;line-height:1.2!important}
+}
