@@ -5797,3 +5797,24 @@ body.home-page .home-statement h1 .home-headline-line{
   font-weight:400!important;
   font-style:normal!important;
 }
+
+
+/* Keep the homepage display heading centred across its full available width. */
+body.home-page .home-statement h1{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+  text-align:center!important;
+}
+body.home-page .home-statement h1 .home-headline-line{
+  display:block!important;
+  width:100%!important;
+  margin-left:0!important;
+  margin-right:0!important;
+  text-align:center!important;
+  transform-origin:center center!important;
+}
