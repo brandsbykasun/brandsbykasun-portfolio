@@ -278,7 +278,7 @@ function assertStylesheetHealthy() {
     }
     if (quote) {
       if (escaped) { escaped = false; continue; }
-      if (char === '\\\\') { escaped = true; continue; }
+      if (char === '\\') { escaped = true; continue; }
       if (char === quote) quote = '';
       continue;
     }
@@ -330,7 +330,7 @@ function main() {
 
   fs.rmSync(OUT, { recursive: true, force: true });
   fs.mkdirSync(OUT, { recursive: true });
-  // Keep local font assets out of the public build.
+  // Copy the complete asset directory, including local font files.
   fs.cpSync(path.join(ROOT, 'assets'), path.join(OUT, 'assets'), { recursive: true });
 
   const personLD = { '@context': 'https://schema.org', '@graph': [
