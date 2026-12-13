@@ -31,11 +31,30 @@
         <h1>A brand should feel <span>distinct.</span><br>And stay recognisable wherever it appears.</h1>
         <p class="home-statement-support">Working across identity, image, illustration and digital experiences.</p>
       </section>
-      <div class="home-bottomline" aria-label="Practice details">
-        <span>INDEPENDENT CREATIVE PRACTICE</span>
-        <span>IDENTITY · IMAGE · ILLUSTRATION · DIGITAL</span>
-      </div>
+      <section class="home-project-reel" aria-label="Selected projects">
+        <div class="home-reel-heading">
+          <span>SELECTED WORK</span>
+          <a href="/work/">VIEW ALL WORK ↗</a>
+        </div>
+        <div class="home-reel" data-home-reel>
+          {{HOME_SLIDES}}
+          <div class="home-reel-controls">
+            <button type="button" data-reel-prev aria-label="Previous project">←</button>
+            <span data-reel-count>01 / {{PROJECT_COUNT}}</span>
+            <button type="button" data-reel-next aria-label="Next project">→</button>
+          </div>
+        </div>
+      </section>
+      <section class="home-belief" aria-label="Personal belief">
+        <p class="home-statement-kicker">A PERSONAL NOTE</p>
+        <h2>I believe the best creative work starts with <span>curiosity,</span> clear thinking and the courage to leave things out.</h2>
+        <p>Good work should have a reason behind every choice. It should feel considered, communicate clearly and remain meaningful beyond the first impression.</p>
+      </section>
     </main>
+    <div class="home-bottomline" aria-label="Practice details">
+      <span>INDEPENDENT CREATIVE PRACTICE</span>
+      <span>IDENTITY · IMAGE · ILLUSTRATION · DIGITAL</span>
+    </div>
     {{FOOTER}}
   </div>
   <script src="/assets/js/site.js?v={{ASSET_VERSION}}" defer></script>
