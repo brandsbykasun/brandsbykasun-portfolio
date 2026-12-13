@@ -6102,3 +6102,11 @@ body.home-page .home-belief{
     padding-top:clamp(28px,5vh,52px)!important;
   }
 }
+
+
+/* Reduce the personal belief statement by one third while preserving its layout. */
+body.home-page .home-belief h2,
+body.home-page .home-belief h2 .typing-reserve,
+body.home-page .home-belief h2 .typing-live{
+  font-size:clamp(25px,4vw,58.7px)!important;
+}
