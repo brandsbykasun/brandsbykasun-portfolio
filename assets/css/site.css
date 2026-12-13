@@ -7,10 +7,10 @@
   --line:#D5D5D2;
   --tile:#F4F4F1;
   --accent:#8D744E;
-  --font:"Inter",Arial,sans-serif;
-  --serif:"The Foriene Serif",Georgia,serif;
-  --mono:"Inter",Arial,sans-serif;
-  --label-font:"Inter",Arial,sans-serif;
+  --font:"Bebas Neue",Arial,sans-serif;
+  --serif:"Bebas Neue",sans-serif,serif;
+  --mono:"Bebas Neue",Arial,sans-serif;
+  --label-font:"Bebas Neue",Arial,sans-serif;
   --small:11px;
   --text:15px;
   --mid:clamp(19px,1.6vw,24px);
@@ -2170,7 +2170,7 @@ body,
 }
 
 
-/* Interactive project process: clean horizontal desktop track, vertical mobile track. */
+/* Bebas Neueactive project process: clean horizontal desktop track, vertical mobile track. */
 .process-section{
   display:grid;
   grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);
@@ -3889,7 +3889,7 @@ h1,h2,h3,h4,h5,h6,
 }
 
 
-/* Final type hierarchy: Newsreader titles, Inter labels and interface text. */
+/* Final type hierarchy: Newsreader titles, Bebas Neue labels and interface text. */
 
 html,body,.shell,main,
 .site-header,.site-footer,
@@ -3909,7 +3909,7 @@ h1,h2,h3,h4,h5,h6,
   font-style:normal;
   font-weight:400!important;
 }
-/* Labels, navigation, metadata, filters and controls stay in Inter. */
+/* Labels, navigation, metadata, filters and controls stay in Bebas Neue. */
 .eyebrow,.caption,.nav-label,
 .project-details-heading,.detail-label,.detail-value,
 .section-head h2,.about-section>.eyebrow,.about-block>.eyebrow,
@@ -3983,26 +3983,9 @@ body,html{background-color:#FFFFFF!important}
 }
 
 
-/* The Foriene Serif: locally hosted licensed display typeface. */
-@font-face{
-  font-family:"The Foriene Serif";
-  src:url("../fonts/The%20Foriene%20Serif%20-%20Regular.ttf") format("truetype");
-  font-style:normal;
-  font-weight:400;
-  font-display:swap;
-}
-@font-face{
-  font-family:"The Foriene Serif";
-  src:url("../fonts/The%20Foriene%20Serif%20-%20Italic.ttf") format("truetype");
-  font-style:italic;
-  font-weight:400;
-  font-display:swap;
-}
-
-
-
+/* Bebas Neue: locally hosted licensed display typeface. */
 /* Site-wide typography: Libre Caslon Condensed for all content and titles.
-   Inter is reserved for labels, metadata and navigation controls. */
+   Bebas Neue is reserved for labels, metadata and navigation controls. */
 
 html,body,button,input,textarea,select{
   font-family:var(--font)!important;
@@ -4023,7 +4006,7 @@ h1,h2,h3,h4,h5,h6,
 .cv-skill-grid p,.fact-value,.footer-email{
   font-family:var(--serif)!important;
 }
-/* Only labels, metadata and compact interface controls remain Inter. */
+/* Only labels, metadata and compact interface controls remain Bebas Neue. */
 .eyebrow,.caption,.nav-label,
 .project-details-heading,.detail-label,
 .about-section>.eyebrow,.about-block>.eyebrow,.about-hero>.eyebrow,
@@ -4085,7 +4068,7 @@ p,.project-overview,.service-description,.service-items,
 .work-filters button,.footer-social a,
 .service-toggle-icon,.process-step-label,
 .project-meta,.project-client,.project-category,.skip-link{
-  font-family:"Inter",Arial,sans-serif!important;
+  font-family:"Bebas Neue",Arial,sans-serif!important;
   font-weight:500!important;
   color:#555555!important;
 }
@@ -4111,27 +4094,27 @@ a:hover,.work-filters button:hover,
 }
 
 
-/* Service list rows use Inter; service titles and descriptions keep Libre Caslon. */
+/* Service list rows use Bebas Neue; service titles and descriptions keep Libre Caslon. */
 .services-list .service-items,
 .services-list .service-items li{
-  font-family:"Inter",Arial,sans-serif!important;
+  font-family:"Bebas Neue",Arial,sans-serif!important;
 }
 
 
-/* Process section supporting descriptions use Inter, not the display serif. */
+/* Process section supporting descriptions use Bebas Neue, not the display serif. */
 .process-intro .process-summary,
 .process-detail .process-detail-copy{
-  font-family:"Inter",Arial,sans-serif!important;
+  font-family:"Bebas Neue",Arial,sans-serif!important;
 }
 
 
-/* Header wordmark uppercase; primary navigation uses Inter. */
+/* Header wordmark uppercase; primary navigation uses Bebas Neue. */
 .site-header .wordmark{
   text-transform:uppercase!important;
 }
 .site-header .main-nav a,
 .site-header .header-contact{
-  font-family:"Inter",Arial,sans-serif!important;
+  font-family:"Bebas Neue",Arial,sans-serif!important;
   font-weight:500!important;
   letter-spacing:0!important;
   text-transform:uppercase;
@@ -4389,7 +4372,7 @@ a:hover,.work-filters button:hover,
 }
 .header-group-right{grid-column:3;justify-self:end}
 .header-group a,.theme-toggle{
-  font-family:"Inter",Arial,sans-serif!important;
+  font-family:"Bebas Neue",Arial,sans-serif!important;
   font-size:11px!important;
   font-weight:600!important;
   line-height:1.2!important;
@@ -4413,7 +4396,7 @@ a:hover,.work-filters button:hover,
 .home-statement h1{
   margin:0 auto;
   max-width:100%;
-  font-family:"Inter",Arial,sans-serif!important;
+  font-family:"Bebas Neue",Arial,sans-serif!important;
   font-size:clamp(48px,9.1vw,150px)!important;
   font-weight:700!important;
   line-height:.94!important;
@@ -4558,7 +4541,7 @@ html[data-theme="dark"] .process-step.is-active .process-step-node{
   padding:8px 0!important;
   border-radius:0!important;
   box-shadow:none!important;
-  font-family:"Inter",Arial,sans-serif!important;
+  font-family:"Bebas Neue",Arial,sans-serif!important;
   font-size:11px!important;
   font-weight:600!important;
   letter-spacing:0!important;
@@ -4575,7 +4558,7 @@ html[data-theme="dark"] .process-step.is-active .process-step-node{
 }
 .home-statement-kicker{
   margin:0 0 clamp(24px,3vw,38px)!important;
-  font-family:"Inter",Arial,sans-serif!important;
+  font-family:"Bebas Neue",Arial,sans-serif!important;
   font-size:11px!important;
   font-weight:600!important;
   letter-spacing:.04em!important;
@@ -4585,7 +4568,7 @@ html[data-theme="dark"] .process-step.is-active .process-step-node{
 .home-statement h1{
   max-width:1200px;
   margin:0 auto!important;
-  font-family:"Inter",Arial,sans-serif!important;
+  font-family:"Bebas Neue",Arial,sans-serif!important;
   font-size:clamp(44px,6.4vw,100px)!important;
   font-weight:700!important;
   line-height:.98!important;
@@ -4600,7 +4583,7 @@ html[data-theme="dark"] .process-step.is-active .process-step-node{
 .home-statement-support{
   max-width:620px;
   margin:clamp(24px,3vw,36px) auto 0!important;
-  font-family:"Inter",Arial,sans-serif!important;
+  font-family:"Bebas Neue",Arial,sans-serif!important;
   font-size:clamp(14px,1.15vw,16px)!important;
   font-weight:400!important;
   line-height:1.65!important;
@@ -4699,7 +4682,7 @@ body.home-page .home-bottomline{
   align-items:flex-end;
   justify-content:space-between;
   gap:24px;
-  font-family:"Inter",Arial,sans-serif;
+  font-family:"Bebas Neue",Arial,sans-serif;
   font-size:10px;
   line-height:1.25;
   font-weight:600;
@@ -4816,7 +4799,7 @@ body.home-page .home-project-reel{
 .home-reel-heading{
   display:flex;justify-content:space-between;align-items:center;
   margin-bottom:14px;
-  font:600 10px/1.2 "Inter",Arial,sans-serif;
+  font:600 10px/1.2 "Bebas Neue",Arial,sans-serif;
   letter-spacing:.02em;text-transform:uppercase;
 }
 .home-reel-heading a{color:var(--ink);text-decoration:none}
@@ -4850,7 +4833,7 @@ body.home-page .home-project-reel{
 .home-reel-caption{
   display:flex;justify-content:space-between;align-items:baseline;
   gap:18px;padding-top:10px;
-  font-family:"Inter",Arial,sans-serif;
+  font-family:"Bebas Neue",Arial,sans-serif;
   font-size:11px;line-height:1.4;
 }
 .home-reel-caption a{color:var(--ink);text-decoration:none;font-weight:600}
@@ -4861,7 +4844,7 @@ body.home-page .home-project-reel{
   padding:8px 10px;
   background:rgba(255,255,255,.92);
   color:#171715;
-  font:600 10px/1 "Inter",Arial,sans-serif;
+  font:600 10px/1 "Bebas Neue",Arial,sans-serif;
 }
 .home-reel-controls button{
   border:0;background:none;padding:4px 6px;
@@ -4876,7 +4859,7 @@ body.home-page .home-belief{
 body.home-page .home-belief h2{
   margin:0 auto;
   max-width:1060px;
-  font-family:"Inter",Arial,sans-serif;
+  font-family:"Bebas Neue",Arial,sans-serif;
   font-size:clamp(36px,5.4vw,76px);
   font-weight:600;
   line-height:1.06;
@@ -4887,7 +4870,7 @@ body.home-page .home-belief h2 span{color:var(--accent)}
 body.home-page .home-belief>p:last-child{
   max-width:620px;
   margin:26px auto 0;
-  font:400 clamp(14px,1.1vw,16px)/1.65 "Inter",Arial,sans-serif;
+  font:400 clamp(14px,1.1vw,16px)/1.65 "Bebas Neue",Arial,sans-serif;
   color:var(--muted);
 }
 body.home-page .home-bottomline{
@@ -4903,7 +4886,7 @@ body.home-page .home-bottomline{
   gap:20px;
   padding:0;
   background:var(--paper,#fff);
-  font:600 10px/1.25 "Inter",Arial,sans-serif;
+  font:600 10px/1.25 "Bebas Neue",Arial,sans-serif;
   letter-spacing:-.01em;
   text-transform:uppercase;
   color:var(--ink);
@@ -5363,7 +5346,7 @@ body.home-page .home-footer-row nav{justify-self:end!important}
 .site-header .wordmark,
 body.home-page .home-statement h1,
 body.home-page .home-belief h2{
-  font-family:"Grinnola",Georgia,serif!important;
+  font-family:"Bebas Neue",sans-serif,serif!important;
   font-weight:400!important;
 }
 body.home-page .home-statement h1,
@@ -5377,7 +5360,7 @@ body.home-page .home-statement{
 }
 
 
-/* Homepage type spacing: protect Grinnola's ascenders and descenders from clipping. */
+/* Homepage type spacing: protect Bebas Neue's ascenders and descenders from clipping. */
 body.home-page .home-statement{
   box-sizing:border-box!important;
   height:auto!important;
@@ -5392,7 +5375,7 @@ body.home-page .home-statement h1{
   width:100%!important;
   margin:0!important;
   padding:.10em 0 .14em!important;
-  font-family:"Grinnola",Georgia,serif!important;
+  font-family:"Bebas Neue",sans-serif,serif!important;
   font-size:clamp(38px,7.1vw,132px)!important;
   font-weight:400!important;
   line-height:1.12!important;
@@ -5422,7 +5405,7 @@ input[type="reset"],
 label,
 .label,
 .form-label{
-  font-family:"Grinnola",Georgia,serif!important;
+  font-family:"Bebas Neue",sans-serif,serif!important;
   font-weight:400!important;
   letter-spacing:0!important;
 }
@@ -5447,11 +5430,11 @@ label,
 }
 
 
-/* Metadata and small interface labels use JetBrains Mono.
+/* Metadata and small interface labels use Bebas Neue.
    Display titles retain the existing condensed/editorial title face. */
 :root{
-  --mono:"JetBrains Mono","SFMono-Regular",Consolas,monospace;
-  --label-font:"JetBrains Mono","SFMono-Regular",Consolas,monospace;
+  --mono:"Bebas Neue","sans-serif",sans-serif,sans-serif;
+  --label-font:"Bebas Neue","sans-serif",sans-serif,sans-serif;
 }
 .eyebrow,.caption,.nav-label,
 .project-details-heading,.detail-label,.detail-value,
@@ -5494,10 +5477,10 @@ body.home-page .home-statement h1 .home-headline-line{
 }
 
 
-/* Homepage typography: use the same condensed Grinnola face everywhere. */
+/* Homepage typography: use the same condensed Bebas Neue face everywhere. */
 body.home-page,
 body.home-page *{
-  font-family:"Grinnola",Georgia,serif!important;
+  font-family:"Bebas Neue",sans-serif,serif!important;
 }
 body.home-page .site-header .wordmark,
 body.home-page .site-header .main-nav a,
@@ -5511,7 +5494,7 @@ body.home-page textarea,
 body.home-page select,
 body.home-page label,
 body.home-page [role="button"]{
-  font-family:"Grinnola",Georgia,serif!important;
+  font-family:"Bebas Neue",sans-serif,serif!important;
   font-weight:400!important;
   letter-spacing:0!important;
 }

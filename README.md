@@ -57,7 +57,7 @@ Do not delete project media based only on its filename. The JSON content and res
 
 ## Maintenance notes
 
-- Trial font files are intentionally not part of the published site and are not needed by the current Inter-based design.
+- The site uses Bebas Neue from Google Fonts. No local font files are required.
 - `assets/responsive/` contains generated image sizes used by responsive `srcset` output.
 - `dist/`, `node_modules/`, local environment files and operating-system metadata are excluded from Git.
 - Shared visual changes should be made in the common stylesheet or shared header/footer generator, rather than duplicated page by page.
