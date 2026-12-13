@@ -6305,7 +6305,7 @@ body:not(.home-page) .site-header .theme-toggle{
 
 /* Work page: use the same Work/About navigation gap as the homepage. */
 body:not(.home-page) .site-header .header-group-left{
-  gap:clamp(18px,2vw,30px)!important;
+  gap:clamp(28px,3vw,44px)!important;
 }
 
 
