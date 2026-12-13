@@ -7264,3 +7264,53 @@ body:not(.home-page) .footer-signature-row a{
     font-size:8px!important;
   }
 }
+
+
+/* Work archive: natural document scrolling as projects are added. */
+html:has(.work-archive),
+body:has(.work-archive){
+  height:auto!important;
+  min-height:100%!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+}
+body:has(.work-archive) .shell:has(.work-archive){
+  display:flex!important;
+  flex-direction:column!important;
+  height:auto!important;
+  min-height:100svh!important;
+  overflow:visible!important;
+}
+body:has(.work-archive) main#main{
+  display:block!important;
+  flex:1 0 auto!important;
+  min-height:0!important;
+  height:auto!important;
+  overflow:visible!important;
+}
+body:has(.work-archive) .work-archive{
+  display:block!important;
+  height:auto!important;
+  min-height:0!important;
+  overflow:visible!important;
+  padding-bottom:clamp(48px,7vh,88px)!important;
+}
+body:has(.work-archive) .work-archive .project-grid{
+  display:grid!important;
+  grid-auto-flow:row!important;
+  grid-auto-rows:auto!important;
+  align-content:start!important;
+  height:auto!important;
+  min-height:0!important;
+  overflow:visible!important;
+}
+body:has(.work-archive) .work-archive .project-card{
+  min-width:0!important;
+  height:auto!important;
+}
+body:has(.work-archive) .site-footer{
+  position:relative!important;
+  flex:0 0 auto!important;
+  height:auto!important;
+  margin-top:clamp(64px,9vh,110px)!important;
+}
