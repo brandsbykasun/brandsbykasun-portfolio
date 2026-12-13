@@ -101,21 +101,6 @@ button{font:inherit;color:inherit}
 .service-items{margin-top:32px}
 .service-items li{border-top:1px solid var(--line);padding:14px 0}
 
-/* About page */
-.about-hero{padding:48px 0 var(--space);row-gap:32px}
-.about-hero h1{grid-column:2/-1;max-width:24em;font-size:clamp(28px,3.4vw,52px);line-height:1.18;letter-spacing:-.025em}
-.about-hero .facts{grid-column:2/-1;margin:0}
-.about-block{border-top:1px solid var(--line);padding:16px 0 40px}
-.about-block-body{grid-column:2/-1;display:grid;gap:18px;align-content:start}
-.about-block-body h2{font-size:var(--mid);line-height:1.2;letter-spacing:-.015em}
-.about-block-body p{max-width:36em}
-.about-note{color:var(--muted)}
-.about-list li,.experience-row{padding:10px 0;border-bottom:1px solid var(--line)}
-.about-list li:first-child,.experience-row:first-child{border-top:1px solid var(--line)}
-.experience{grid-column:2/-1;gap:0}
-.experience-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);align-items:baseline}
-.experience-row span:last-child{grid-column:2/-1}
-
 /* Project pages */
 .project-lead{row-gap:28px;padding:48px 0 0}
 .project-lead h1{grid-column:1/3;font-size:var(--big);line-height:1;letter-spacing:-.035em}
@@ -138,8 +123,6 @@ button{font:inherit;color:inherit}
 /* 404 and footer */
 .not-found{padding-top:128px}
 .not-found h1{font-size:var(--big)}
-.site-footer{margin-top:var(--space);padding-top:18px;border-top:1px solid var(--line);background:var(--paper);color:var(--ink)}
-.footer-lower{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:24px;padding:20px 0 24px}
 .footer-email{display:inline-block;max-width:100%;font-size:clamp(19px,1.9vw,25px);font-weight:500;line-height:1.2;letter-spacing:-.035em;overflow-wrap:anywhere}
 .footer-social{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;white-space:nowrap}
 .footer-social a{font-size:13px;line-height:1.4}
@@ -164,7 +147,6 @@ button{font:inherit;color:inherit}
 .hero h1{max-width:100%;font-size:clamp(44px,8vw,72px);line-height:1}
 }
 @media (max-width:900px){
-  .footer-lower{grid-template-columns:minmax(0,1fr) auto;row-gap:18px}
   .footer-social{grid-column:1/-1;grid-row:2;justify-content:center;white-space:normal}
   .footer-credit{grid-column:2;grid-row:1}
 }
@@ -177,7 +159,6 @@ button{font:inherit;color:inherit}
 .hero{min-height:0;padding:28px 0 0}
 .hero h1{font-size:clamp(42px,10vw,60px);line-height:1.03}
 .project-grid,.facts,.experience-row{grid-template-columns:1fr}
-.footer-lower{grid-template-columns:1fr;gap:18px}
 .footer-email-group,.footer-social,.footer-credit{grid-column:1;justify-self:center;text-align:center}
 .footer-social{grid-row:auto}
 .experience-row{gap:2px}
@@ -304,13 +285,6 @@ button{font:inherit;color:inherit}
 .project-navigation{
   margin-top:var(--space);
 }
-.site-footer{
-  margin-top:var(--space);
-}
-.footer-lower{
-  gap:32px;
-  padding:16px 0 34px;
-}
 .footer-email{
   font-size:clamp(20px,2.1vw,28px);
 }
@@ -378,10 +352,6 @@ button{font:inherit;color:inherit}
   }
   .project-lead h1{
     font-size:36px;
-  }
-  .footer-lower{
-    gap:18px;
-    padding-bottom:24px;
   }
   .footer-email{
     font-size:21px;
@@ -457,8 +427,7 @@ html,
 body,
 .shell,
 .shell>main,
-.site-header,
-.site-footer{
+.site-header{
   background-color:#FAFAFA;
 }
 
@@ -793,9 +762,6 @@ body,
 .services-list .service-description,
 .services-list .service-items{
   letter-spacing:-.015em;
-}
-.site-footer{
-  border-top-color:#d9dddd;
 }
 .site-header .main-nav a::after,
 .site-header .header-contact::after{
@@ -1761,24 +1727,6 @@ body,
   font-size:clamp(18px,2vw,24px);
   line-height:1.2;
 }
-.site-footer-compact{
-  margin-top:clamp(44px,5vw,68px);
-  padding-top:14px;
-}
-.site-footer-compact .footer-lower{
-  align-items:center;
-  gap:24px;
-  padding:10px 0 22px;
-}
-.site-footer-compact .footer-email{
-  font-size:clamp(18px,1.8vw,24px);
-}
-.site-footer-compact .footer-social{
-  gap:8px 18px;
-}
-.site-footer-compact .footer-social a{
-  font-size:11px;
-}
 @media (max-width:600px){
   .project-navigation{
     margin-top:36px;
@@ -1786,20 +1734,6 @@ body,
   }
   .project-navigation .nav-title{
     font-size:19px;
-  }
-  .site-footer-compact{
-    margin-top:38px;
-    padding-top:12px;
-  }
-  .site-footer-compact .footer-lower{
-    grid-template-columns:1fr;
-    align-items:center;
-    gap:14px;
-    padding:8px 0 20px;
-  }
-  .site-footer-compact .footer-social{
-    justify-content:center;
-    gap:8px 14px;
   }
 }
 
@@ -3291,7 +3225,7 @@ body,
 
 /* Global dark palette, based on the supplied near-black reference. */
 
-html,body,.shell,.shell>main,.site-header,.site-footer{
+html,body,.shell,.shell>main,.site-header{
   background-color:var(--paper)!important;
   color:var(--ink);
 }
@@ -3300,7 +3234,6 @@ a{color:inherit}
 :focus-visible{outline-color:#bdbdbd}
 .skip-link{background:#f1f1f1;color:#050505}
 .site-header{border-color:var(--line)!important}
-.site-footer{border-top-color:var(--line)!important}
 .project-media,.gallery-media{
   border-color:#242424!important;
   background:#101010!important;
@@ -3395,16 +3328,6 @@ a{color:inherit}
     color:#343636!important;
     -webkit-text-fill-color:#343636!important;
   }
-}
-
-
-/* Keep footer social links and copyright name at the same type size. */
-.site-footer .footer-social a,
-.site-footer .footer-credit{
-  font-size:13px !important;
-  line-height:1.4!important;
-  font-weight:400!important;
-  letter-spacing:0!important;
 }
 
 
@@ -3577,200 +3500,19 @@ a{color:inherit}
 }
 
 
-/* About page: restrained CV structure, clear hierarchy, no decorative cards. */
-.about-hero.cv-header{
-  display:grid!important;
-  grid-template-columns:1fr!important;
-  gap:0!important;
-  padding-top:clamp(72px,10vw,132px)!important;
-  padding-bottom:clamp(54px,7vw,88px)!important;
-  border-bottom:1px solid #30312f;
-}
-.cv-header .eyebrow{margin-bottom:26px!important}
-.cv-header .eyebrow span{color:#A18D68;padding:0 6px}
-.cv-header h1{
-  max-width:900px!important;
-  margin:0!important;
-  font-size:clamp(48px,8vw,104px) !important;
-  line-height:.96!important;
-  letter-spacing:-.075em!important;
-  font-weight:500!important;
-  color:#f0f0ed!important;
-}
-.cv-role{
-  margin:18px 0 0!important;
-  color:#A18D68!important;
-  font-size:clamp(16px,2vw,21px) !important;
-  line-height:1.3!important;
-}
-.cv-summary{
-  max-width:650px;
-  margin:22px 0 0!important;
-  color:#aaa9a3!important;
-  font-size:15px !important;
-  line-height:1.7!important;
-}
-.cv-skills,.cv-experience{
-  display:grid!important;
-  grid-template-columns:minmax(150px,220px) minmax(0,1fr)!important;
-  column-gap:clamp(24px,5vw,76px)!important;
-  padding:44px 0!important;
-  border-bottom:1px solid #30312f;
-}
-.cv-skills>.eyebrow,.cv-experience>.eyebrow{
-  grid-column:1!important;
-  position:static!important;
-  align-self:start;
-  margin:5px 0 0!important;
-}
-.cv-skills .about-block-body,.cv-experience .about-block-body{
-  grid-column:2/-1!important;
-  min-width:0;
-}
-.cv-skill-grid{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:30px 42px;
-}
-.cv-skill-grid>div{
-  display:grid;
-  grid-template-columns:28px minmax(0,1fr);
-  column-gap:12px;
-  align-content:start;
-}
-.cv-skill-grid>div>span{
-  grid-row:1/3;
-  color:#A18D68;
-  font-size:10px;
-  line-height:1.6;
-  font-variant-numeric:tabular-nums;
-}
-.cv-skill-grid h2{
-  margin:0 0 7px!important;
-  color:#ecece9;
-  font-size:16px !important;
-  line-height:1.3!important;
-  font-weight:500;
-}
-.cv-skill-grid p{
-  grid-column:2;
-  margin:0!important;
-  color:#999994;
-  font-size:13px !important;
-  line-height:1.6!important;
-}
-.cv-experience .experience{
-  border:0!important;
-  border-radius:0!important;
-  background:transparent!important;
-  box-shadow:none!important;
-}
-.cv-experience .experience-row{
-  display:grid!important;
-  grid-template-columns:minmax(135px,190px) minmax(0,1fr) auto!important;
-  align-items:center!important;
-  gap:24px!important;
-  min-height:100px!important;
-  padding:22px 0!important;
-  border:0!important;
-  border-bottom:1px solid #30312f!important;
-  background:transparent!important;
-}
-.cv-experience .experience-row:first-child{border-top:1px solid #30312f!important}
-.cv-experience .experience-row:hover{background:transparent!important}
-.cv-experience .experience-year>span{
-  padding-left:0!important;
-  color:#A18D68!important;
-  font-size:clamp(21px,2.2vw,29px) !important;
-  font-weight:500;
-  letter-spacing:-.045em;
-}
-.cv-experience .experience-year::before{display:none!important}
-.cv-experience .experience-year small{display:none!important}
-.cv-experience .experience-main h2{
-  font-size:16px !important;
-  margin-bottom:5px!important;
-}
-.cv-experience .experience-company{font-size:13px!important}
-.cv-experience .experience-status{
-  border:0!important;
-  padding:0!important;
-  color:#A18D68!important;
-}
-@media(max-width:700px){
-  .about-hero.cv-header{
-    padding-top:64px!important;
-    padding-bottom:42px!important;
-  }
-  .cv-header h1{font-size:clamp(42px,12vw,64px)!important}
-  .cv-summary{font-size:14px!important}
-  .cv-skills,.cv-experience{
-    grid-template-columns:1fr!important;
-    row-gap:24px!important;
-    padding:32px 0!important;
-  }
-  .cv-skills>.eyebrow,.cv-experience>.eyebrow,
-  .cv-skills .about-block-body,.cv-experience .about-block-body{
-    grid-column:1!important;
-  }
-  .cv-skill-grid{grid-template-columns:1fr;gap:22px}
-  .cv-experience .experience-row{
-    grid-template-columns:1fr auto!important;
-    gap:8px 12px!important;
-    min-height:0!important;
-    padding:19px 0!important;
-  }
-  .cv-experience .experience-year{grid-column:1;grid-row:1}
-  .cv-experience .experience-year>span{font-size:23px!important}
-  .cv-experience .experience-main{grid-column:1/-1;grid-row:2;padding:0!important}
-  .cv-experience .experience-status{grid-column:2;grid-row:1}
-}
-
-
-.cv-experience .experience-details{
-  grid-column:2;
-  display:grid;
-  gap:6px;
-  margin:13px 0 0!important;
-  padding:0!important;
-  list-style:none!important;
-}
-.cv-experience .experience-details li{
-  position:relative;
-  margin:0!important;
-  padding-left:13px!important;
-  border:0!important;
-  color:#92928c;
-  font-size:12px;
-  line-height:1.55;
-}
-.cv-experience .experience-details li::before{
-  content:"";
-  position:absolute;
-  left:0;top:.65em;
-  width:4px;height:4px;
-  border-radius:50%;
-  background:#A18D68;
-}
-@media(max-width:700px){
-  .cv-experience .experience-details{grid-column:1;margin-top:10px!important}
-  .cv-experience .experience-details li{font-size:12px}
-}
-
-
 /* Global warm-light theme. */
 
 html,body,.shell{background:#FAFAFA!important;color:#171715!important}
 body{color:var(--ink)!important}
-.site-header,.site-footer,.section,.section-head,.about-hero,.about-block,
+.site-header,.section,.section-head,.about-hero,.about-block,
 .project-lead,.project-body,.project-navigation,.contact-section,
 .process-section,.service-row,.services-list,.project-details,
 .work-archive,.cv-header,.cv-skills,.cv-experience{
   background:transparent!important;
   color:var(--ink)!important;
 }
-.site-header,.site-footer{border-color:var(--line)!important}
-.wordmark,.main-nav a,.header-contact,.site-footer a,
+.site-header{border-color:var(--line)!important}
+.wordmark,.main-nav a,.header-contact,
 .hero h1,.about-hero h1,.project-lead h1,.work-archive h1,
 .process-intro h2,.about-body .about-statement{
   color:var(--ink)!important;
@@ -3849,13 +3591,13 @@ html,body,.shell,main{
 .project-gallery,.project-grid,.work-grid{
   background-color:#F7F7F5!important;
 }
-.site-header,.site-footer,.section,.section-head,.about-hero,.about-block,
+.site-header,.section,.section-head,.about-hero,.about-block,
 .project-lead,.project-body,.project-navigation,.contact-section,
 .process-section,.service-row,.services-list,.project-details,
 .work-archive,.cv-header,.cv-skills,.cv-experience{
   background-color:transparent!important;
 }
-.site-header,.site-footer,.service-row,.experience-row,.detail-row,
+.site-header,.service-row,.experience-row,.detail-row,
 .process-detail,.cv-header,.cv-skills,.cv-experience{
   border-color:#E9E9E6!important;
 }
@@ -3891,7 +3633,7 @@ h1,h2,h3,h4,h5,h6,
 /* Final type hierarchy: Bebas Neue is the only typeface used site-wide. */
 
 html,body,.shell,main,
-.site-header,.site-footer,
+.site-header,
 .section,.section-head,.about-hero,.about-block,
 .project-lead,.project-body,.project-navigation,.contact-section,
 .process-section,.service-row,.services-list,.project-details,
@@ -4027,7 +3769,7 @@ h1,h2,h3,h4,h5,h6,
 /* Stronger contrast and typography weight, without changing type sizes or layout. */
 
 html,body,.shell,.shell>main,main,
-.site-header,.site-footer,
+.site-header,
 .section,.section-head,.about-hero,.about-block,
 .project-lead,.project-body,.project-navigation,.contact-section,
 .process-section,.service-row,.services-list,.project-details,
@@ -4076,7 +3818,7 @@ p,.project-overview,.service-description,.service-items,
   font-weight:500!important;
   color:#111111!important;
 }
-.site-header,.site-footer,.service-row,.experience-row,.detail-row,
+.site-header,.service-row,.experience-row,.detail-row,
 .process-detail,.cv-header,.cv-skills,.cv-experience{
   border-color:#D5D5D2!important;
 }
@@ -4233,26 +3975,6 @@ a:hover,.work-filters button:hover,
   padding:8px 0!important;
 }
 
-/* About page: reduce the large gaps between profile sections. */
-.about-hero.cv-header{
-  padding-top:52px!important;
-  padding-bottom:34px!important;
-}
-.cv-skills,.cv-experience{
-  padding-top:26px!important;
-  padding-bottom:26px!important;
-  row-gap:18px!important;
-}
-.cv-skill-grid{
-  gap:24px 34px!important;
-}
-.cv-experience .experience-row{
-  padding:16px 0!important;
-}
-.cv-experience .experience-details{
-  margin-top:10px!important;
-}
-
 /* Project pages: bring the overview, details and gallery closer together. */
 .project-lead{
   padding-top:38px!important;
@@ -4273,16 +3995,6 @@ a:hover,.work-filters button:hover,
 .project-navigation{
   margin-top:clamp(42px,4.5vw,64px)!important;
   padding-top:16px!important;
-}
-.site-footer,.site-footer-compact{
-  margin-top:clamp(48px,5vw,72px)!important;
-}
-.site-footer{
-  padding-top:14px!important;
-}
-.footer-lower{
-  padding-top:16px!important;
-  padding-bottom:20px!important;
 }
 
 /* Process section: keep the larger type and timeline, trim excess blank space. */
@@ -4332,8 +4044,6 @@ a:hover,.work-filters button:hover,
   .project-lead{padding-top:28px!important}
   .project-body{margin-top:28px!important}
   .project-navigation{margin-top:38px!important}
-  .site-footer,.site-footer-compact{margin-top:42px!important}
-  .footer-lower{padding-top:14px!important;padding-bottom:18px!important}
   .process-section{
     margin-top:88px!important;
     margin-bottom:72px!important;
@@ -4421,7 +4131,6 @@ html[data-theme="dark"] .shell,
 html[data-theme="dark"] .shell>main,
 html[data-theme="dark"] main,
 html[data-theme="dark"] .site-header,
-html[data-theme="dark"] .site-footer,
 html[data-theme="dark"] .section,
 html[data-theme="dark"] .section-head,
 html[data-theme="dark"] .about-hero,
@@ -4486,7 +4195,6 @@ html[data-theme="dark"] .work-filters button{
   color:#AAA7A0!important;
 }
 html[data-theme="dark"] .site-header,
-html[data-theme="dark"] .site-footer,
 html[data-theme="dark"] .service-row,
 html[data-theme="dark"] .experience-row,
 html[data-theme="dark"] .detail-row,
@@ -4632,8 +4340,7 @@ body.home-page .site-header{
   padding:0 clamp(20px,3.2vw,64px)!important;
   border-bottom:0!important;
 }
-body.home-page .scroll-progress,
-body.home-page .site-footer{
+body.home-page .scroll-progress{
   display:none!important;
 }
 body.home-page #main.home-main{
@@ -4743,7 +4450,6 @@ body.home-page .site-header{
   padding:0 clamp(20px,3.2vw,64px)!important;
   background:var(--paper,#fff)!important;
 }
-body.home-page .site-footer,
 body.home-page .scroll-progress{display:none!important}
 body.home-page #main.home-main{
   position:absolute!important;
@@ -5092,70 +4798,6 @@ body.home-page .home-belief h2 .typing-live{
 }
 body.home-page .home-belief h2 span{color:inherit!important}
 
-/* Scrolling footer is the final item in the scroll area and spans edge to edge. */
-body.home-page .home-footer-row{
-  position:relative!important;
-  left:auto!important;
-  right:auto!important;
-  bottom:auto!important;
-  display:grid!important;
-  box-sizing:border-box!important;
-  width:100%!important;
-  max-width:none!important;
-  min-height:52px!important;
-  margin:0!important;
-  padding:0 clamp(10px,1vw,20px)!important;
-  grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto!important;
-  align-items:center!important;
-  gap:20px!important;
-  border-top:1px solid currentColor!important;
-  background:var(--paper,#fff)!important;
-  color:var(--ink,#171715)!important;
-  font:700 11px/1.2 var(--font)!important;
-  letter-spacing:-.025em!important;
-  text-transform:uppercase!important;
-}
-body.home-page .home-footer-row>span:first-child{justify-self:start!important}
-body.home-page .home-footer-row>span:nth-child(2),
-body.home-page .home-footer-row>span:nth-child(3){justify-self:center!important}
-body.home-page .home-footer-row nav{
-  display:flex!important;
-  justify-self:end!important;
-  justify-content:flex-end!important;
-  gap:14px!important;
-}
-body.home-page .home-footer-row a{
-  color:inherit!important;
-  text-decoration:none!important;
-  pointer-events:auto!important;
-}
-
-/* Fixed side labels stay outside the scrolling content, just above its footer. */
-body.home-page .home-fixed-footer{
-  position:fixed!important;
-  inset:0!important;
-  z-index:60!important;
-  pointer-events:none!important;
-  color:var(--ink,#171715)!important;
-  font-family:var(--font)!important;
-  text-transform:uppercase!important;
-}
-body.home-page .home-footer-corners{
-  position:absolute!important;
-  left:clamp(10px,1vw,20px)!important;
-  right:clamp(10px,1vw,20px)!important;
-  bottom:clamp(58px,7vh,76px)!important;
-  display:flex!important;
-  justify-content:space-between!important;
-  align-items:flex-end!important;
-  gap:24px!important;
-  font-size:10px!important;
-  line-height:1.12!important;
-  font-weight:700!important;
-  letter-spacing:-.025em!important;
-}
-body.home-page .home-footer-corners span:last-child{text-align:right!important}
-
 @media(max-width:760px){
   body.home-page .site-header{
     min-height:58px!important;
@@ -5180,20 +4822,6 @@ body.home-page .home-footer-corners span:last-child{text-align:right!important}
   }
   body.home-page .home-belief h2{
     font-size:clamp(34px,8.5vw,56px)!important;
-  }
-  body.home-page .home-footer-row{
-    min-height:64px!important;
-    padding:8px 10px!important;
-    grid-template-columns:minmax(0,1fr) auto!important;
-    gap:8px 12px!important;
-    font-size:9px!important;
-  }
-  body.home-page .home-footer-row>span:nth-child(2),
-  body.home-page .home-footer-row>span:nth-child(3){display:none!important}
-  body.home-page .home-footer-row nav{gap:10px!important}
-  body.home-page .home-footer-corners{
-    bottom:72px!important;
-    font-size:8px!important;
   }
 }
 @media(prefers-reduced-motion:reduce){
@@ -5233,26 +4861,6 @@ body.home-page .home-statement h1 .home-headline-line{
 body.home-page .home-statement h1 .home-headline-line:nth-child(2){
   font-size:.91em!important;
 }
-body.home-page .home-footer-row{
-  position:relative!important;
-  left:50%!important;
-  right:auto!important;
-  transform:translateX(-50%)!important;
-  width:100vw!important;
-  min-width:100vw!important;
-  max-width:none!important;
-  margin:0!important;
-  padding-left:clamp(20px,3.2vw,64px)!important;
-  padding-right:clamp(20px,3.2vw,64px)!important;
-  border-top:1px solid currentColor!important;
-  border-bottom:1px solid currentColor!important;
-  box-sizing:border-box!important;
-  grid-template-columns:1fr 1fr 1fr auto!important;
-}
-body.home-page .home-footer-row>span:first-child{justify-self:start!important}
-body.home-page .home-footer-row>span:nth-child(2),
-body.home-page .home-footer-row>span:nth-child(3){justify-self:center!important}
-body.home-page .home-footer-row nav{justify-self:end!important}
 @media(max-width:760px){
   body.home-page .home-statement{
     width:100vw!important;
@@ -5265,13 +4873,6 @@ body.home-page .home-footer-row nav{justify-self:end!important}
     line-height:1!important;
   }
   body.home-page .home-statement h1 .home-headline-line:nth-child(2){font-size:.91em!important}
-  body.home-page .home-footer-row{
-    left:50%!important;
-    width:100vw!important;
-    min-width:100vw!important;
-    padding-left:14px!important;
-    padding-right:14px!important;
-  }
 }
 
 
@@ -5299,33 +4900,6 @@ body.home-page .home-statement h1 .home-headline-line{
 body.home-page .home-statement h1 .home-headline-line:nth-child(2){
   font-size:1em!important;
 }
-
-/* Footer stays in the scrolling content, full width and aligned with fixed side labels. */
-body.home-page .home-footer-row{
-  position:relative!important;
-  inset:auto!important;
-  left:auto!important;
-  right:auto!important;
-  transform:none!important;
-  display:grid!important;
-  box-sizing:border-box!important;
-  width:100%!important;
-  min-width:0!important;
-  max-width:none!important;
-  margin:0!important;
-  padding:0 clamp(10px,1vw,20px)!important;
-  min-height:54px!important;
-  grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto!important;
-  align-items:center!important;
-  gap:18px!important;
-  border-top:1px solid currentColor!important;
-  border-bottom:0!important;
-  color:var(--ink,#171715)!important;
-}
-body.home-page .home-footer-row>span:first-child{justify-self:start!important}
-body.home-page .home-footer-row>span:nth-child(2),
-body.home-page .home-footer-row>span:nth-child(3){justify-self:center!important}
-body.home-page .home-footer-row nav{justify-self:end!important}
 @media(max-width:760px){
   body.home-page .home-statement h1{
     font-size:clamp(28px,7.5vw,64px)!important;
@@ -5333,11 +4907,6 @@ body.home-page .home-footer-row nav{justify-self:end!important}
   }
   body.home-page .home-statement h1 .home-headline-line{
     line-height:.9!important;
-  }
-  body.home-page .home-footer-row{
-    width:100%!important;
-    min-width:0!important;
-    padding:8px 10px!important;
   }
 }
 
@@ -5484,9 +5053,6 @@ body.home-page *{
 body.home-page .site-header .wordmark,
 body.home-page .site-header .main-nav a,
 body.home-page .site-header .header-contact,
-body.home-page .home-footer-row,
-body.home-page .home-footer-row a,
-body.home-page .home-footer-corners,
 body.home-page button,
 body.home-page input,
 body.home-page textarea,
@@ -5501,8 +5067,6 @@ body.home-page .site-header .main-nav a,
 body.home-page .site-header .header-contact{
   font-size:12px!important;
 }
-body.home-page .home-footer-row,
-body.home-page .home-footer-corners,
 body.home-page .home-statement-kicker,
 body.home-page .home-statement-support,
 body.home-page .home-reel-heading,
@@ -5521,8 +5085,6 @@ body.home-page [role="button"]{
 @media(max-width:760px){
   body.home-page .site-header .main-nav a,
   body.home-page .site-header .header-contact,
-  body.home-page .home-footer-row,
-  body.home-page .home-footer-corners,
   body.home-page button,
   body.home-page label,
   body.home-page [role="button"]{
@@ -5575,9 +5137,6 @@ body.home-page .home-statement h1 .home-headline-line{
 /* Homepage controls and labels: 2.5x the previous 12px size, consistently. */
 body.home-page .site-header .main-nav a,
 body.home-page .site-header .header-contact,
-body.home-page .home-footer-row,
-body.home-page .home-footer-row a,
-body.home-page .home-footer-corners,
 body.home-page .home-statement-kicker,
 body.home-page .home-statement-support,
 body.home-page .home-reel-heading,
@@ -5617,9 +5176,6 @@ body.home-page .home-statement h1 .home-headline-line{
 /* Homepage controls and links: use a more balanced 2x scale. */
 body.home-page .site-header .main-nav a,
 body.home-page .site-header .header-contact,
-body.home-page .home-footer-row,
-body.home-page .home-footer-row a,
-body.home-page .home-footer-corners,
 body.home-page .home-statement-kicker,
 body.home-page .home-statement-support,
 body.home-page .home-reel-heading,
@@ -5638,9 +5194,6 @@ body.home-page [role="button"]{
 /* Restore homepage controls and links to the original 1x size. */
 body.home-page .site-header .main-nav a,
 body.home-page .site-header .header-contact,
-body.home-page .home-footer-row,
-body.home-page .home-footer-row a,
-body.home-page .home-footer-corners,
 body.home-page .home-statement-kicker,
 body.home-page .home-statement-support,
 body.home-page .home-reel-heading,
@@ -5689,9 +5242,6 @@ body.home-page .home-statement h1 .home-headline-line{
 /* Restore homepage buttons, links and labels to the previous 2x size. */
 body.home-page .site-header .main-nav a,
 body.home-page .site-header .header-contact,
-body.home-page .home-footer-row,
-body.home-page .home-footer-row a,
-body.home-page .home-footer-corners,
 body.home-page .home-statement-kicker,
 body.home-page .home-statement-support,
 body.home-page .home-reel-heading,
@@ -5710,9 +5260,6 @@ body.home-page [role="button"]{
 /* Fine-tune homepage buttons, navigation links and labels to 22px. */
 body.home-page .site-header .main-nav a,
 body.home-page .site-header .header-contact,
-body.home-page .home-footer-row,
-body.home-page .home-footer-row a,
-body.home-page .home-footer-corners,
 body.home-page .home-statement-kicker,
 body.home-page .home-statement-support,
 body.home-page .home-reel-heading,
@@ -6144,60 +5691,6 @@ body.home-page .site-header nav a{
 }
 
 
-/* Align the fixed side labels with the scrolling footer's text baseline.
-   The fixed wrapper keeps them stationary while the footer content scrolls. */
-body.home-page .home-footer-corners{
-  bottom:18px!important;
-  align-items:flex-end!important;
-}
-@media(max-width:760px){
-  body.home-page .home-footer-corners{
-    bottom:72px!important;
-  }
-}
-
-
-/* Nudge fixed side labels a little lower to meet the footer baseline. */
-body.home-page .home-footer-corners{
-  bottom:12px!important;
-}
-
-
-/* Clean footer: remove divider and centre the copyright/navigation group. */
-body.home-page .home-footer-row{
-  border-top:0!important;
-  display:flex!important;
-  justify-content:center!important;
-  align-items:center!important;
-  gap:clamp(24px,3vw,44px)!important;
-  text-align:center!important;
-}
-body.home-page .home-footer-row>span:first-child{
-  justify-self:auto!important;
-  text-align:center!important;
-}
-body.home-page .home-footer-row nav{
-  justify-self:auto!important;
-  margin:0!important;
-  justify-content:center!important;
-}
-
-
-/* Double the breathing room between copyright and footer navigation. */
-body.home-page .home-footer-row{
-  gap:clamp(48px,6vw,88px)!important;
-}
-
-
-/* Give the copyright and navigation a much wider separation (3x previous). */
-body.home-page .home-footer-row{
-  gap:clamp(144px,18vw,264px)!important;
-}
-@media(max-width:760px){
-  body.home-page .home-footer-row{
-    gap:clamp(48px,12vw,96px)!important;
-  }
-}
 
 
 /* Extend the top navigation to the same outer edges as the fixed corner labels. */
@@ -6250,22 +5743,6 @@ body.home-page .site-header .wordmark{
   body.home-page .site-header .wordmark{
     font-size:24px!important;
   }
-}
-
-
-/* Align the fixed corner labels and the scrolling footer content to one text baseline. */
-body.home-page .home-footer-row{
-  align-items:baseline!important;
-}
-body.home-page .home-footer-row nav{
-  align-items:baseline!important;
-}
-body.home-page .home-footer-corners{
-  align-items:flex-end!important;
-  bottom:16px!important;
-}
-body.home-page .home-footer-corners span{
-  line-height:1.12!important;
 }
 
 
@@ -6342,93 +5819,6 @@ body.home-page .site-header .wordmark{
 }
 
 
-/* Shared four-part footer alignment on interior pages. All items scroll naturally. */
-body:not(.home-page) .footer-signature-row{
-  display:grid!important;
-  grid-template-columns:1fr 1fr 1fr 1fr!important;
-  align-items:baseline!important;
-  gap:16px!important;
-  width:100%!important;
-  box-sizing:border-box!important;
-  padding:22px clamp(10px,1vw,20px) 16px!important;
-  border-top:1px solid var(--line, currentColor)!important;
-  font-family:var(--font)!important;
-  font-size:clamp(12px,1vw,16px)!important;
-  line-height:1.05!important;
-  text-transform:uppercase!important;
-}
-body:not(.home-page) .footer-signature-row>span:first-child{grid-column:1;justify-self:start}
-body:not(.home-page) .footer-signature-row>span:nth-child(2){grid-column:2;justify-self:center}
-body:not(.home-page) .footer-signature-row nav{grid-column:3;justify-self:center;display:flex;gap:14px;white-space:nowrap}
-body:not(.home-page) .footer-signature-row>span:last-child{grid-column:4;justify-self:end;text-align:right}
-body:not(.home-page) .footer-signature-row a{color:inherit;text-decoration:none}
-body:not(.home-page) .footer-signature-row a:hover{text-decoration:underline}
-@media(max-width:760px){
-  body:not(.home-page) .footer-signature-row{
-    grid-template-columns:1fr auto!important;
-    row-gap:14px!important;
-    font-size:10px!important;
-    padding:18px 10px 14px!important;
-  }
-  body:not(.home-page) .footer-signature-row>span:first-child{grid-column:1;grid-row:1}
-  body:not(.home-page) .footer-signature-row>span:nth-child(2){grid-column:1;grid-row:2;justify-self:start}
-  body:not(.home-page) .footer-signature-row nav{grid-column:2;grid-row:2;gap:9px}
-  body:not(.home-page) .footer-signature-row>span:last-child{grid-column:2;grid-row:1}
-}
-
-/* Homepage: keep corner labels fixed, align the two scrolling footer groups
-   to the same four-column positions used by interior pages. */
-body.home-page .home-footer-row{
-  display:grid!important;
-  grid-template-columns:1fr 1fr 1fr 1fr!important;
-  align-items:baseline!important;
-  justify-content:stretch!important;
-  gap:0!important;
-  width:100%!important;
-  min-width:0!important;
-  box-sizing:border-box!important;
-  padding-left:clamp(10px,1vw,20px)!important;
-  padding-right:clamp(10px,1vw,20px)!important;
-  transform:none!important;
-  left:auto!important;
-}
-body.home-page .home-footer-row>span:first-child{
-  grid-column:2!important;
-  justify-self:center!important;
-  text-align:center!important;
-}
-body.home-page .home-footer-row nav{
-  grid-column:3!important;
-  justify-self:center!important;
-  justify-content:center!important;
-  gap:14px!important;
-}
-
-/* Align the actual text baselines, not the footer row box.
-   The corner labels stay fixed; only the scrolling copyright and nav move. */
-body.home-page .home-footer-row>span:first-child,
-body.home-page .home-footer-row nav{
-  position:relative!important;
-  top:11px!important;
-}
-@media(max-width:760px){
-  body.home-page .home-footer-row{
-    grid-template-columns:1fr auto!important;
-    gap:8px 12px!important;
-    padding-left:10px!important;
-    padding-right:10px!important;
-  }
-  body.home-page .home-footer-row>span:first-child{
-    grid-column:1!important;
-    justify-self:start!important;
-    text-align:left!important;
-  }
-  body.home-page .home-footer-row nav{
-    grid-column:2!important;
-    justify-self:end!important;
-    gap:9px!important;
-  }
-}
 
 
 /* Final header anchor fix: keep the homepage masthead viewport-based.
@@ -6644,55 +6034,6 @@ body:not(.home-page) .work-archive .project-discipline{
   text-transform:uppercase!important;
   color:var(--muted)!important;
 }
-body:not(.home-page) .site-footer{
-  width:100%!important;
-  margin:clamp(48px,8vh,100px) 0 0!important;
-  padding:0!important;
-  border:0!important;
-  flex:none!important;
-}
-body:not(.home-page) .site-footer>.footer-invite,
-body:not(.home-page) .site-footer>.footer-lower{
-  display:none!important;
-}
-body:not(.home-page) .footer-signature-row{
-  display:grid!important;
-  grid-template-columns:1fr 1fr 1fr 1fr!important;
-  align-items:end!important;
-  gap:0!important;
-  width:100%!important;
-  margin:0!important;
-  padding:0 clamp(10px,1vw,20px) 16px!important;
-  border:0!important;
-  font-family:"Bebas Neue",Arial,sans-serif!important;
-  font-size:16px!important;
-  font-weight:400!important;
-  line-height:1.05!important;
-  text-transform:uppercase!important;
-  color:var(--ink)!important;
-}
-body:not(.home-page) .footer-signature-row>span:first-child{
-  grid-column:1!important;
-  justify-self:start!important;
-}
-body:not(.home-page) .footer-signature-row>span:nth-child(2){display:none!important}
-body:not(.home-page) .footer-signature-row nav{
-  grid-column:2/4!important;
-  justify-self:center!important;
-  display:flex!important;
-  gap:clamp(18px,2vw,30px)!important;
-  white-space:nowrap!important;
-}
-body:not(.home-page) .footer-signature-row>span:last-child{
-  grid-column:4!important;
-  justify-self:end!important;
-  text-align:right!important;
-}
-body:not(.home-page) .footer-signature-row a{
-  color:inherit!important;
-  text-decoration:none!important;
-}
-body:not(.home-page) .footer-signature-row a:hover{opacity:.6!important}
 @media(max-width:760px){
   body:not(.home-page) .site-header{
     height:58px!important;
@@ -6714,16 +6055,6 @@ body:not(.home-page) .footer-signature-row a:hover{opacity:.6!important}
   body:not(.home-page) .work-archive .project-title{font-size:16px!important}
   body:not(.home-page) .work-archive .project-year,
   body:not(.home-page) .work-archive .project-discipline{font-size:10px!important}
-  body:not(.home-page) .site-footer{margin-top:48px!important}
-  body:not(.home-page) .footer-signature-row{
-    grid-template-columns:1fr auto!important;
-    row-gap:14px!important;
-    padding:0 18px 16px!important;
-    font-size:10px!important;
-  }
-  body:not(.home-page) .footer-signature-row>span:first-child{grid-column:1!important;grid-row:1!important}
-  body:not(.home-page) .footer-signature-row nav{grid-column:1!important;grid-row:2!important;justify-self:start!important;gap:12px!important}
-  body:not(.home-page) .footer-signature-row>span:last-child{grid-column:2!important;grid-row:1!important}
 }
  
 
@@ -6755,49 +6086,6 @@ body:not(.home-page) .site-header .theme-toggle{
   line-height:1.2!important;
   letter-spacing:-.015em!important;
 }
-body:not(.home-page) .footer-signature-row{
-  display:grid!important;
-  grid-template-columns:repeat(4,minmax(0,1fr))!important;
-  align-items:baseline!important;
-  gap:0!important;
-  width:100%!important;
-  margin:0!important;
-  padding:0 clamp(10px,1vw,20px) 16px!important;
-  border:0!important;
-  font-family:"Bebas Neue",Arial,sans-serif!important;
-  font-size:10px!important;
-  font-weight:700!important;
-  line-height:1.12!important;
-  letter-spacing:-.025em!important;
-}
-body:not(.home-page) .footer-signature-row>span:first-child{
-  grid-column:1!important;
-  display:block!important;
-  justify-self:start!important;
-}
-body:not(.home-page) .footer-signature-row>span:nth-child(2){
-  grid-column:2!important;
-  display:block!important;
-  justify-self:center!important;
-  text-align:center!important;
-}
-body:not(.home-page) .footer-signature-row nav{
-  grid-column:3!important;
-  justify-self:center!important;
-  display:flex!important;
-  justify-content:center!important;
-  gap:14px!important;
-  white-space:nowrap!important;
-}
-body:not(.home-page) .footer-signature-row>span:last-child{
-  grid-column:4!important;
-  justify-self:end!important;
-  text-align:right!important;
-}
-body:not(.home-page) .footer-signature-row a{
-  color:inherit!important;
-  text-decoration:none!important;
-}
 @media(max-width:760px){
   body:not(.home-page) .site-header{
     width:100vw!important;
@@ -6813,16 +6101,6 @@ body:not(.home-page) .footer-signature-row a{
   body:not(.home-page) .site-header .header-group{gap:14px!important}
   body:not(.home-page) .site-header .header-group a,
   body:not(.home-page) .site-header .theme-toggle{font-size:16px!important}
-  body:not(.home-page) .footer-signature-row{
-    grid-template-columns:1fr auto!important;
-    row-gap:14px!important;
-    padding:0 10px 16px!important;
-    font-size:10px!important;
-  }
-  body:not(.home-page) .footer-signature-row>span:first-child{grid-column:1!important;grid-row:1!important}
-  body:not(.home-page) .footer-signature-row>span:nth-child(2){display:none!important}
-  body:not(.home-page) .footer-signature-row nav{grid-column:1!important;grid-row:2!important;justify-self:start!important;gap:9px!important}
-  body:not(.home-page) .footer-signature-row>span:last-child{grid-column:2!important;grid-row:1!important}
 }
 
 /* Stable typing reveal for the homepage belief statement. */
@@ -6897,92 +6175,6 @@ body:not(.home-page) .work-archive .project-media img{
 }
 
 
-/* Work page footer: mirror the homepage footer row and its four aligned groups. */
-body:not(.home-page) .site-footer{
-  position:relative!important;
-  width:100vw!important;
-  max-width:100vw!important;
-  left:50%!important;
-  margin:clamp(64px,9vh,110px) 0 0 -50vw!important;
-  padding:0!important;
-  border:0!important;
-}
-body:not(.home-page) .site-footer>.footer-invite,
-body:not(.home-page) .site-footer>.footer-lower{display:none!important}
-body:not(.home-page) .footer-signature-row{
-  position:relative!important;
-  display:grid!important;
-  box-sizing:border-box!important;
-  width:100%!important;
-  min-height:54px!important;
-  margin:0!important;
-  padding:0 clamp(10px,1vw,20px)!important;
-  grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto!important;
-  align-items:center!important;
-  gap:18px!important;
-  border-top:1px solid currentColor!important;
-  border-bottom:0!important;
-  font:700 11px/1.2 var(--font)!important;
-  letter-spacing:-.025em!important;
-  text-transform:uppercase!important;
-  color:var(--ink,#171715)!important;
-}
-body:not(.home-page) .footer-signature-row>span:first-child,
-body:not(.home-page) .footer-signature-row>span:last-child{display:none!important}
-body:not(.home-page) .footer-signature-row>span:nth-child(2){
-  display:block!important;
-  grid-column:2!important;
-  justify-self:center!important;
-  text-align:center!important;
-}
-body:not(.home-page) .footer-signature-row nav{
-  grid-column:3!important;
-  justify-self:end!important;
-  display:flex!important;
-  justify-content:flex-end!important;
-  gap:14px!important;
-  white-space:nowrap!important;
-}
-body:not(.home-page) .footer-signature-row::before,
-body:not(.home-page) .footer-signature-row::after{
-  position:absolute!important;
-  bottom:clamp(58px,7vh,76px)!important;
-  font:700 10px/1.12 var(--font)!important;
-  letter-spacing:-.025em!important;
-  text-transform:uppercase!important;
-  color:var(--ink,#171715)!important;
-  pointer-events:none!important;
-}
-body:not(.home-page) .footer-signature-row::before{
-  content:"INDEPENDENT\\A CREATIVE PRACTICE"!important;
-  white-space:pre!important;
-  left:clamp(10px,1vw,20px)!important;
-}
-body:not(.home-page) .footer-signature-row::after{
-  content:"IDENTITY · IMAGE\\A ILLUSTRATION · DIGITAL"!important;
-  white-space:pre!important;
-  right:clamp(10px,1vw,20px)!important;
-  text-align:right!important;
-}
-body:not(.home-page) .footer-signature-row a{
-  color:inherit!important;
-  text-decoration:none!important;
-}
-@media(max-width:760px){
-  body:not(.home-page) .site-footer{margin-top:64px!important}
-  body:not(.home-page) .footer-signature-row{
-    min-height:64px!important;
-    padding:8px 10px!important;
-    grid-template-columns:minmax(0,1fr) auto!important;
-    gap:8px 12px!important;
-    font-size:9px!important;
-  }
-  body:not(.home-page) .footer-signature-row>span:nth-child(2){display:none!important}
-  body:not(.home-page) .footer-signature-row nav{grid-column:2!important;gap:10px!important}
-  body:not(.home-page) .footer-signature-row::before,
-  body:not(.home-page) .footer-signature-row::after{bottom:72px!important;font-size:8px!important}
-}
-
 
 /* Exact homepage navigation typography and spacing on the Work page. */
 body:not(.home-page) .site-header .header-group{
@@ -7024,120 +6216,6 @@ body:not(.home-page) .site-header .theme-toggle{
 }
 
 
-/* Final footer correction: use the real four footer items in one homepage-style row.
-   Do not simulate the fixed homepage corner labels with pseudo-elements. */
-body:not(.home-page) .site-footer{
-  width:100vw!important;
-  max-width:100vw!important;
-  left:50%!important;
-  margin:clamp(64px,9vh,110px) 0 0 -50vw!important;
-  padding:0!important;
-  border:0!important;
-}
-body:not(.home-page) .site-footer>.footer-invite,
-body:not(.home-page) .site-footer>.footer-lower{display:none!important}
-body:not(.home-page) .footer-signature-row{
-  position:relative!important;
-  display:grid!important;
-  box-sizing:border-box!important;
-  width:100%!important;
-  min-height:0!important;
-  margin:0!important;
-  padding:0 clamp(10px,1vw,20px) 16px!important;
-  grid-template-columns:repeat(4,minmax(0,1fr))!important;
-  align-items:baseline!important;
-  gap:0!important;
-  border:0!important;
-  font-family:"Bebas Neue",sans-serif!important;
-  font-size:10px!important;
-  font-weight:700!important;
-  line-height:1.12!important;
-  letter-spacing:-.025em!important;
-  text-transform:uppercase!important;
-  color:var(--ink,#171715)!important;
-}
-body:not(.home-page) .footer-signature-row>span:first-child{
-  display:block!important;
-  grid-column:1!important;
-  justify-self:start!important;
-  text-align:left!important;
-}
-body:not(.home-page) .footer-signature-row>span:nth-child(2){
-  display:block!important;
-  grid-column:2!important;
-  justify-self:center!important;
-  text-align:center!important;
-}
-body:not(.home-page) .footer-signature-row nav{
-  display:flex!important;
-  grid-column:3!important;
-  justify-self:center!important;
-  justify-content:center!important;
-  align-items:baseline!important;
-  gap:14px!important;
-  white-space:nowrap!important;
-}
-body:not(.home-page) .footer-signature-row>span:last-child{
-  display:block!important;
-  grid-column:4!important;
-  justify-self:end!important;
-  text-align:right!important;
-}
-body:not(.home-page) .footer-signature-row::before,
-body:not(.home-page) .footer-signature-row::after{content:none!important;display:none!important}
-body:not(.home-page) .footer-signature-row a{
-  color:inherit!important;
-  text-decoration:none!important;
-}
-@media(max-width:760px){
-  body:not(.home-page) .site-footer{margin-top:64px!important}
-  body:not(.home-page) .footer-signature-row{
-    min-height:0!important;
-    padding:0 10px 14px!important;
-    grid-template-columns:1fr auto!important;
-    row-gap:8px!important;
-    font-size:9px!important;
-  }
-  body:not(.home-page) .footer-signature-row>span:first-child{grid-column:1!important;grid-row:1!important}
-  body:not(.home-page) .footer-signature-row>span:nth-child(2){grid-column:1!important;grid-row:2!important;justify-self:start!important;text-align:left!important}
-  body:not(.home-page) .footer-signature-row nav{grid-column:2!important;grid-row:2!important;justify-self:end!important;gap:9px!important}
-  body:not(.home-page) .footer-signature-row>span:last-child{grid-column:2!important;grid-row:1!important}
-}
-
-
-/* Match the homepage footer's exact type scale, weight and tracking. */
-body:not(.home-page) .footer-signature-row{
-  font-family:var(--font)!important;
-  font-size:11px!important;
-  font-weight:700!important;
-  font-style:normal!important;
-  line-height:1.2!important;
-  letter-spacing:-.025em!important;
-  text-transform:uppercase!important;
-  padding:0 clamp(10px,1vw,20px) 16px!important;
-  grid-template-columns:repeat(4,minmax(0,1fr))!important;
-  column-gap:0!important;
-  row-gap:0!important;
-}
-body:not(.home-page) .footer-signature-row nav{
-  gap:14px!important;
-  font:inherit!important;
-  letter-spacing:inherit!important;
-  line-height:inherit!important;
-}
-body:not(.home-page) .footer-signature-row>span{
-  font:inherit!important;
-  letter-spacing:inherit!important;
-  line-height:inherit!important;
-}
-@media(max-width:760px){
-  body:not(.home-page) .footer-signature-row{
-    font-size:9px!important;
-    line-height:1.2!important;
-    padding:8px 10px 14px!important;
-  }
-  body:not(.home-page) .footer-signature-row nav{gap:10px!important}
-}
 
 
 /* Work project metadata only: restrained monospaced labels. */
@@ -7159,111 +6237,6 @@ body:not(.home-page) .work-archive .project-discipline{
   }
 }
 
-
-/* Work footer rebuilt to mirror the homepage's two-layer footer exactly:
-   copyright/navigation in the row; practice labels positioned independently. */
-body:not(.home-page) .site-footer{
-  position:relative!important;
-  display:block!important;
-  width:100vw!important;
-  max-width:100vw!important;
-  left:50%!important;
-  margin:clamp(64px,9vh,110px) 0 0 -50vw!important;
-  padding:0!important;
-  border:0!important;
-}
-body:not(.home-page) .site-footer>.footer-invite,
-body:not(.home-page) .site-footer>.footer-lower{display:none!important}
-body:not(.home-page) .footer-signature-row{
-  position:relative!important;
-  display:grid!important;
-  box-sizing:border-box!important;
-  width:100%!important;
-  min-height:52px!important;
-  margin:0!important;
-  padding:0 clamp(10px,1vw,20px)!important;
-  grid-template-columns:1fr 1fr 1fr 1fr!important;
-  align-items:baseline!important;
-  gap:0!important;
-  border:0!important;
-  background:transparent!important;
-  font:700 11px/1.2 var(--font)!important;
-  letter-spacing:-.025em!important;
-  text-transform:uppercase!important;
-  color:var(--ink,#171715)!important;
-}
-body:not(.home-page) .footer-signature-row>span:first-child,
-body:not(.home-page) .footer-signature-row>span:last-child{
-  display:none!important;
-}
-body:not(.home-page) .footer-signature-row>span:nth-child(2){
-  display:block!important;
-  grid-column:2!important;
-  justify-self:center!important;
-  position:relative!important;
-  top:11px!important;
-  text-align:center!important;
-  font:700 11px/1.2 var(--font)!important;
-}
-body:not(.home-page) .footer-signature-row nav{
-  display:flex!important;
-  grid-column:3!important;
-  justify-self:center!important;
-  align-items:baseline!important;
-  justify-content:center!important;
-  position:relative!important;
-  top:11px!important;
-  gap:14px!important;
-  white-space:nowrap!important;
-  font:700 11px/1.2 var(--font)!important;
-  letter-spacing:-.025em!important;
-}
-body:not(.home-page) .footer-signature-row::before,
-body:not(.home-page) .footer-signature-row::after{
-  position:absolute!important;
-  bottom:12px!important;
-  display:block!important;
-  font:700 10px/1.12 var(--font)!important;
-  letter-spacing:-.025em!important;
-  text-transform:uppercase!important;
-  color:var(--ink,#171715)!important;
-  pointer-events:none!important;
-}
-body:not(.home-page) .footer-signature-row::before{
-  content:"INDEPENDENT\\A CREATIVE PRACTICE"!important;
-  left:clamp(10px,1vw,20px)!important;
-  white-space:pre!important;
-}
-body:not(.home-page) .footer-signature-row::after{
-  content:"IDENTITY · IMAGE\\A ILLUSTRATION · DIGITAL"!important;
-  right:clamp(10px,1vw,20px)!important;
-  white-space:pre!important;
-  text-align:right!important;
-}
-body:not(.home-page) .footer-signature-row a{
-  color:inherit!important;
-  text-decoration:none!important;
-}
-@media(max-width:760px){
-  body:not(.home-page) .footer-signature-row{
-    min-height:64px!important;
-    padding:8px 10px!important;
-    grid-template-columns:1fr auto!important;
-    font-size:9px!important;
-  }
-  body:not(.home-page) .footer-signature-row>span:nth-child(2){display:none!important}
-  body:not(.home-page) .footer-signature-row nav{
-    grid-column:2!important;
-    top:0!important;
-    gap:10px!important;
-    font-size:9px!important;
-  }
-  body:not(.home-page) .footer-signature-row::before,
-  body:not(.home-page) .footer-signature-row::after{
-    bottom:72px!important;
-    font-size:8px!important;
-  }
-}
 
 
 /* Work archive: natural document scrolling as projects are added. */
@@ -7308,49 +6281,7 @@ body:has(.work-archive) .work-archive .project-card{
   min-width:0!important;
   height:auto!important;
 }
-body:has(.work-archive) .site-footer{
-  position:relative!important;
-  flex:0 0 auto!important;
-  height:auto!important;
-  margin-top:clamp(64px,9vh,110px)!important;
-}
 
-
-/* Match the homepage's final 22px footer scale.
-   The homepage has a later 22px override; the Work footer was still left at 11px. */
-body:not(.home-page) .footer-signature-row{
-  font-family:"Bebas Neue",Arial,sans-serif!important;
-  font-size:22px!important;
-  font-weight:400!important;
-  line-height:1.05!important;
-  letter-spacing:0!important;
-  text-transform:uppercase!important;
-}
-body:not(.home-page) .footer-signature-row>span:nth-child(2),
-body:not(.home-page) .footer-signature-row nav,
-body:not(.home-page) .footer-signature-row nav a{
-  font-family:"Bebas Neue",Arial,sans-serif!important;
-  font-size:22px!important;
-  font-weight:400!important;
-  line-height:1.05!important;
-  letter-spacing:0!important;
-}
-body:not(.home-page) .footer-signature-row::before,
-body:not(.home-page) .footer-signature-row::after{
-  font-family:"Bebas Neue",Arial,sans-serif!important;
-  font-size:22px!important;
-  font-weight:400!important;
-  line-height:1.05!important;
-  letter-spacing:0!important;
-}
-@media(max-width:760px){
-  body:not(.home-page) .footer-signature-row,
-  body:not(.home-page) .footer-signature-row>span:nth-child(2),
-  body:not(.home-page) .footer-signature-row nav,
-  body:not(.home-page) .footer-signature-row nav a{font-size:9px!important;line-height:1.2!important}
-  body:not(.home-page) .footer-signature-row::before,
-  body:not(.home-page) .footer-signature-row::after{font-size:8px!important;line-height:1.12!important}
-}
 
 
 /* Work page: mirror the homepage navigation gaps and footer typography only. */
@@ -7363,187 +6294,12 @@ body:not(.home-page) .site-header .header-group-right{
 body:not(.home-page) .site-header .theme-toggle{
   gap:7px!important;
 }
-
-body:not(.home-page) .footer-signature-row,
-body:not(.home-page) .footer-signature-row>span:nth-child(2),
-body:not(.home-page) .footer-signature-row nav,
-body:not(.home-page) .footer-signature-row nav a{
-  font-family:"Bebas Neue",Arial,sans-serif!important;
-  font-size:22px!important;
-  font-weight:400!important;
-  font-style:normal!important;
-  line-height:1.2!important;
-  letter-spacing:0!important;
-}
-body:not(.home-page) .footer-signature-row nav{gap:14px!important}
-body:not(.home-page) .footer-signature-row::before,
-body:not(.home-page) .footer-signature-row::after{
-  font-family:"Bebas Neue",Arial,sans-serif!important;
-  font-size:22px!important;
-  font-weight:400!important;
-  font-style:normal!important;
-  line-height:1.12!important;
-  letter-spacing:0!important;
-  bottom:16px!important;
-}
 @media(max-width:760px){
   body:not(.home-page) .site-header .header-group-left,
   body:not(.home-page) .site-header .header-group-right{gap:14px!important}
-  body:not(.home-page) .footer-signature-row,
-  body:not(.home-page) .footer-signature-row>span:nth-child(2),
-  body:not(.home-page) .footer-signature-row nav,
-  body:not(.home-page) .footer-signature-row nav a{
-    font-size:9px!important;
-    line-height:1.2!important;
-  }
-  body:not(.home-page) .footer-signature-row::before,
-  body:not(.home-page) .footer-signature-row::after{
-    bottom:72px!important;
-    font-size:8px!important;
-    line-height:1.12!important;
-  }
-  body:not(.home-page) .footer-signature-row nav{gap:9px!important}
 }
 
-/* Work footer: use real two-line corner labels like the homepage. */
-body:not(.home-page) .footer-signature-row::before{
-  content:"INDEPENDENT\A CREATIVE PRACTICE"!important;
-  white-space:pre!important;
-  position:absolute!important;
-  left:clamp(10px,1vw,20px)!important;
-  right:auto!important;
-  bottom:16px!important;
-  text-align:left!important;
-  font-family:"Bebas Neue",Arial,sans-serif!important;
-  font-size:22px!important;
-  font-weight:400!important;
-  line-height:1.12!important;
-  letter-spacing:0!important;
-}
-body:not(.home-page) .footer-signature-row::after{
-  content:"IDENTITY · IMAGE\A ILLUSTRATION · DIGITAL"!important;
-  white-space:pre!important;
-  position:absolute!important;
-  right:clamp(10px,1vw,20px)!important;
-  left:auto!important;
-  bottom:16px!important;
-  text-align:right!important;
-  font-family:"Bebas Neue",Arial,sans-serif!important;
-  font-size:22px!important;
-  font-weight:400!important;
-  line-height:1.12!important;
-  letter-spacing:0!important;
-}
-@media(max-width:760px){
-  body:not(.home-page) .footer-signature-row::before,
-  body:not(.home-page) .footer-signature-row::after{
-    bottom:72px!important;
-    font-size:8px!important;
-    line-height:1.12!important;
-  }
-}
 
-/* Work footer: keep all four real sections together in normal page flow.
-   The homepage keeps its separate fixed-corner footer behaviour unchanged. */
-body:has(.work-archive) .site-footer{
-  position:relative!important;
-  display:block!important;
-  height:auto!important;
-  min-height:0!important;
-  overflow:visible!important;
-}
-body:has(.work-archive) .footer-signature-row{
-  position:relative!important;
-  display:grid!important;
-  grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)!important;
-  align-items:end!important;
-  gap:0!important;
-  width:100%!important;
-  min-height:52px!important;
-  height:auto!important;
-  margin:0!important;
-  padding:0 clamp(10px,1vw,20px) 16px!important;
-  box-sizing:border-box!important;
-  font-family:"Bebas Neue",Arial,sans-serif!important;
-  font-size:22px!important;
-  font-weight:400!important;
-  font-style:normal!important;
-  line-height:1.12!important;
-  letter-spacing:0!important;
-  text-transform:uppercase!important;
-}
-body:has(.work-archive) .footer-signature-row>span:first-child{
-  display:block!important;
-  position:static!important;
-  grid-column:1!important;
-  justify-self:start!important;
-  text-align:left!important;
-}
-body:has(.work-archive) .footer-signature-row>span:nth-child(2){
-  display:block!important;
-  position:static!important;
-  grid-column:2!important;
-  justify-self:center!important;
-  text-align:center!important;
-}
-body:has(.work-archive) .footer-signature-row nav{
-  display:flex!important;
-  position:static!important;
-  grid-column:3!important;
-  justify-self:center!important;
-  align-items:baseline!important;
-  justify-content:center!important;
-  gap:14px!important;
-  white-space:nowrap!important;
-}
-body:has(.work-archive) .footer-signature-row>span:last-child{
-  display:block!important;
-  position:static!important;
-  grid-column:4!important;
-  justify-self:end!important;
-  text-align:right!important;
-}
-body:has(.work-archive) .footer-signature-row::before,
-body:has(.work-archive) .footer-signature-row::after{
-  content:none!important;
-  display:none!important;
-}
-@media(max-width:760px){
-  body:has(.work-archive) .footer-signature-row{
-    grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
-    align-items:end!important;
-    row-gap:12px!important;
-    min-height:0!important;
-    padding:8px 10px 14px!important;
-    font-size:9px!important;
-    line-height:1.2!important;
-  }
-  body:has(.work-archive) .footer-signature-row>span:first-child{
-    grid-column:1!important;
-    grid-row:1!important;
-    justify-self:start!important;
-    text-align:left!important;
-  }
-  body:has(.work-archive) .footer-signature-row>span:nth-child(2){
-    grid-column:2!important;
-    grid-row:1!important;
-    justify-self:end!important;
-    text-align:right!important;
-  }
-  body:has(.work-archive) .footer-signature-row nav{
-    grid-column:1!important;
-    grid-row:2!important;
-    justify-self:start!important;
-    gap:9px!important;
-    font-size:9px!important;
-  }
-  body:has(.work-archive) .footer-signature-row>span:last-child{
-    grid-column:2!important;
-    grid-row:2!important;
-    justify-self:end!important;
-    text-align:right!important;
-  }
-}
 
 
 /* Work page: use the same Work/About navigation gap as the homepage. */
@@ -7552,17 +6308,463 @@ body:not(.home-page) .site-header .header-group-left{
 }
 
 
-/* Work footer: match the homepage middle-group typography and baseline.
-   The Work footer's four real sections already use the same four-column positions;
-   unlike the homepage, its corner labels are in this same row, so no 11px offset is needed. */
-body:has(.work-archive) .footer-signature-row>span:nth-child(2),
-body:has(.work-archive) .footer-signature-row nav,
-body:has(.work-archive) .footer-signature-row nav a{
-  position:static!important;
-  top:auto!important;
+/* SITE-WIDE FOOTER INVARIANT
+   All pages use this one component and this one layout.
+   Corner labels: 16px from the bottom on desktop; 72px on mobile.
+   Copyright and navigation: same grid positions and vertical offset on every page.
+   The home modifier may anchor corner labels to the viewport, but must preserve
+   their size, horizontal insets and bottom offsets. Never add page-scoped footer
+   selectors, duplicate footer markup, or per-page spacing overrides.
+*/
+/* One shared four-part footer used by every page. */
+.shared-footer{
+  position:relative;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) repeat(4,minmax(0,calc((min(100vw,1480px) - 2 * clamp(10px,1vw,20px))/4))) minmax(0,1fr);
+  align-items:baseline;
+  box-sizing:border-box;
+  width:100vw;
+  min-height:54px;
+  margin:clamp(64px,9vh,110px) 0 0 calc(50% - 50vw);
+  padding:0 clamp(10px,1vw,20px) 16px;
+  color:var(--ink,#171715);
+  font-family:"Bebas Neue",Arial,sans-serif;
+  font-size:22px;
+  font-weight:400;
+  font-style:normal;
+  line-height:1.12;
+  letter-spacing:0;
+  text-transform:uppercase;
+}
+.shared-footer__left{position:absolute;left:clamp(10px,1vw,20px);top:auto;bottom:16px;text-align:left}
+.shared-footer__copyright{grid-column:3;justify-self:center;text-align:center;position:relative;top:11px}
+.shared-footer__nav{
+  grid-column:4;
+  justify-self:center;
+  display:flex;
+  align-items:baseline;
+  justify-content:center;
+  gap:14px;
+  position:relative;
+  top:11px;
+  white-space:nowrap;
+}
+.shared-footer__right{position:absolute;right:clamp(10px,1vw,20px);top:auto;bottom:16px;text-align:right}
+.shared-footer__nav a{color:inherit;font:inherit;text-decoration:none}
+.shared-footer--home{margin-top:0}
+.shared-footer--home .shared-footer__left,
+.shared-footer--home .shared-footer__right{
+  position:fixed;
+  top:auto;
+  bottom:16px;
+  z-index:60;
+  pointer-events:none;
+}
+.shared-footer--home .shared-footer__left{left:clamp(10px,1vw,20px)}
+.shared-footer--home .shared-footer__right{right:clamp(10px,1vw,20px)}
+@media(max-width:760px){
+  .shared-footer{
+    grid-template-columns:minmax(0,1fr) auto;
+    row-gap:0;
+    min-height:64px;
+    margin-top:64px;
+    padding:32px 10px 14px;
+    font-size:22px;
+    line-height:1.12;
+  }
+  .shared-footer__left,.shared-footer__right{
+    position:absolute;
+    top:auto;
+    bottom:72px;
+    font-size:8px;
+    line-height:1.12;
+  }
+  .shared-footer__left{left:10px}
+  .shared-footer__right{right:10px}
+  .shared-footer__copyright{
+    grid-column:1;
+    grid-row:1;
+    justify-self:start;
+    text-align:left;
+    position:static;
+  }
+  .shared-footer__nav{
+    grid-column:2;
+    grid-row:1;
+    justify-self:end;
+    gap:9px;
+    position:static;
+  }
+  .shared-footer--home{margin-top:0;min-height:64px}
+  .shared-footer--home .shared-footer__left,
+  .shared-footer--home .shared-footer__right{bottom:72px;top:auto}
+}
+
+/* Prevent interior pages from creating horizontal overflow.
+   Full-bleed elements stay within the shell's available layout width;
+   100vw includes the vertical scrollbar width and creates a bottom scrollbar. */
+body:not(.home-page) .site-header{
+  left:auto!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin-left:0!important;
+  margin-right:0!important;
+}
+body:not(.home-page) .work-archive{
+  left:auto!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin-left:0!important;
+  margin-right:0!important;
+}
+body:not(.home-page) .shared-footer{
+  width:100%;
+  max-width:100%;
+  margin-left:0;
+}
+
+/* SITE-WIDE VIEWPORT ALIGNMENT RULE
+   Keep the native vertical scrollbar when content needs it. Reserve its gutter
+   on every page so Home, Work, About and project pages share the same layout
+   width. Never size shared navigation or footer elements with 100vw.
+   Header and footer use the available containing-block width instead.
+*/
+html{
+  scrollbar-gutter:stable;
+  overflow-x:clip;
+}
+body{
+  overflow-x:clip;
+}
+.site-header{
+  box-sizing:border-box!important;
+  width:auto!important;
+  max-width:none!important;
+  margin-left:0!important;
+  margin-right:0!important;
+  padding-left:clamp(10px,1vw,20px)!important;
+  padding-right:clamp(10px,1vw,20px)!important;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
+}
+body.home-page .site-header{
+  left:0!important;
+  right:0!important;
+  width:auto!important;
+}
+body:not(.home-page) .site-header{
+  left:auto!important;
+  right:auto!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin:0!important;
+}
+.site-header .header-group-left{
+  grid-column:1!important;
+  justify-self:start!important;
+  gap:clamp(28px,3vw,44px)!important;
+}
+.site-header .header-group-right{
+  grid-column:3!important;
+  justify-self:end!important;
+  gap:clamp(18px,2vw,30px)!important;
+}
+.site-header .wordmark{
+  position:absolute!important;
+  left:50%!important;
+  top:50%!important;
+  right:auto!important;
+  transform:translate(-50%,-50%)!important;
+}
+.site-header .header-group a,
+.site-header .theme-toggle{
   font-family:"Bebas Neue",Arial,sans-serif!important;
   font-size:22px!important;
   font-weight:400!important;
-  line-height:1.12!important;
+  font-style:normal!important;
+  line-height:1!important;
   letter-spacing:0!important;
+  text-transform:uppercase!important;
+  min-height:44px!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  padding:8px 0!important;
+}
+.site-header .theme-toggle{
+  gap:7px!important;
+  border:0!important;
+  background:transparent!important;
+}
+.shared-footer{
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin-left:0!important;
+  margin-right:0!important;
+  grid-template-columns:minmax(0,1fr) repeat(4,minmax(0,calc((min(100%,1480px) - 2 * clamp(10px,1vw,20px))/4))) minmax(0,1fr)!important;
+}
+@media(max-width:760px){
+  .site-header{
+    padding-left:14px!important;
+    padding-right:14px!important;
+  }
+  .site-header .header-group-left,
+  .site-header .header-group-right{
+    gap:14px!important;
+  }
+  .site-header .header-group a,
+  .site-header .theme-toggle{
+    font-size:16px!important;
+    min-height:40px!important;
+  }
+}
+
+/* Work archive refinements: numbered cards, larger section label and more top space. */
+.project-card .project-number{
+  display:block!important;
+  margin:0 0 6px!important;
+  padding:0!important;
+  font-family:"IBM Plex Mono",monospace!important;
+  font-size:11px!important;
+  font-weight:400!important;
+  line-height:1!important;
+  letter-spacing:0!important;
+  color:var(--ink)!important;
+  text-transform:none!important;
+}
+body:not(.home-page) .work-archive{
+  margin-top:clamp(40px,5vh,64px)!important;
+}
+body:not(.home-page) .work-page-heading{
+  margin-bottom:clamp(28px,3vh,40px)!important;
+}
+body:not(.home-page) .work-page-label{
+  font-size:33px!important;
+  line-height:1!important;
+  letter-spacing:0!important;
+}
+@media(max-width:760px){
+  body:not(.home-page) .work-archive{
+    margin-top:clamp(32px,5vh,48px)!important;
+  }
+  body:not(.home-page) .work-page-heading{
+    margin-bottom:24px!important;
+  }
+  body:not(.home-page) .work-page-label{
+    font-size:28px!important;
+  }
+  .project-card .project-number{
+    margin-bottom:5px!important;
+    font-size:10px!important;
+  }
+}
+
+
+
+   Keep all CV sections inside the same horizontal edges as the shared header/footer.
+   Reset inherited four-column placements in the single-column CV hero so its
+   heading and introduction cannot create implicit columns outside the viewport.
+*/
+.cv-header,
+.cv-skills,
+.cv-experience{
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  margin-left:0!important;
+  margin-right:0!important;
+  padding-left:clamp(10px,1vw,20px)!important;
+  padding-right:clamp(10px,1vw,20px)!important;
+}
+.cv-header{
+  grid-template-columns:minmax(0,1fr)!important;
+}
+.cv-header>*{
+  grid-column:1/-1!important;
+  min-width:0!important;
+  max-width:100%!important;
+}
+.cv-header h1{
+  width:100%!important;
+  max-width:900px!important;
+  overflow-wrap:anywhere;
+}
+.cv-role,
+.cv-summary{
+  width:100%!important;
+  max-width:min(100%,650px)!important;
+  overflow-wrap:anywhere;
+}
+.cv-skills,
+.cv-experience{
+  grid-template-columns:minmax(150px,220px) minmax(0,1fr)!important;
+}
+.cv-skills .about-block-body,
+.cv-experience .about-block-body{
+  grid-column:2!important;
+  min-width:0!important;
+  width:100%!important;
+  max-width:100%!important;
+}
+.cv-skill-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  min-width:0!important;
+  width:100%!important;
+}
+.cv-skill-grid>*,
+.cv-experience .experience-row>*{
+  min-width:0!important;
+  overflow-wrap:anywhere;
+}
+@media(max-width:700px){
+  .cv-header,
+  .cv-skills,
+  .cv-experience{
+    width:100%!important;
+    max-width:100%!important;
+    padding-left:14px!important;
+    padding-right:14px!important;
+  }
+  .cv-skills,
+  .cv-experience{
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+  .cv-skills .about-block-body,
+  .cv-experience .about-block-body{
+    grid-column:1!important;
+  }
+  .cv-skill-grid{
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+}
+
+/* About page */
+.about-page{width:100%;max-width:1480px;margin:0 auto}
+.about-intro,.about-experience{
+  display:grid;
+  grid-template-columns:minmax(150px,220px) minmax(0,1fr);
+  column-gap:clamp(24px,5vw,76px);
+  padding:clamp(28px,4vw,54px) clamp(10px,1vw,20px);
+  border-bottom:1px solid var(--line);
+}
+.about-intro{padding-top:clamp(52px,7vw,88px);padding-bottom:clamp(44px,6vw,72px)}
+.about-intro-content,.about-experience-list{min-width:0}
+.about-intro h1{
+  max-width:900px;margin:0;color:var(--ink);
+  font-family:var(--font);font-size:clamp(48px,8vw,104px);
+  font-weight:400;line-height:.96;letter-spacing:-.045em;
+}
+.about-role{margin:18px 0 0;color:var(--accent);font-size:clamp(16px,2vw,21px);line-height:1.3}
+.about-summary{max-width:650px;margin:18px 0 0;color:var(--muted);font-size:15px;line-height:1.7}
+.about-experience{padding-top:32px;padding-bottom:32px}
+.about-experience>.eyebrow{margin:5px 0 0}
+.about-experience-item{
+  display:grid;grid-template-columns:minmax(120px,180px) minmax(0,1fr);
+  gap:clamp(18px,3vw,42px);padding:22px 0;border-bottom:1px solid var(--line);
+}
+.about-experience-item:first-child{padding-top:0}
+.about-experience-item:last-child{padding-bottom:0;border-bottom:0}
+.about-experience-period{margin:0;color:var(--accent);font-size:13px;line-height:1.5}
+.about-experience-copy{min-width:0}
+.about-experience-copy h2{margin:0;color:var(--ink);font-family:var(--font);font-size:19px;font-weight:400;line-height:1.2}
+.about-experience-company{margin:5px 0 0;color:var(--muted);font-size:13px}
+.about-experience-detail{max-width:620px;margin:10px 0 0;color:var(--muted);font-size:13px;line-height:1.6}
+@media(max-width:700px){
+  .about-intro,.about-experience{grid-template-columns:minmax(0,1fr);row-gap:18px;padding-left:14px;padding-right:14px}
+  .about-intro{padding-top:44px;padding-bottom:40px}
+  .about-intro h1{font-size:clamp(42px,12vw,64px)}
+  .about-experience{padding-top:26px;padding-bottom:26px}
+  .about-experience-item{grid-template-columns:minmax(0,1fr);gap:8px;padding:18px 0}
+}
+
+/* Full-screen contact panel */
+body.contact-panel-active{overflow:hidden}
+.header-contact{
+  appearance:none;border:0;background:none;padding:8px 0;cursor:pointer;
+}
+.contact-panel{
+  position:fixed;inset:0;z-index:1000;
+  display:grid;grid-template-rows:auto 1fr auto;
+  width:100%;height:100vh;height:100svh;
+  padding:0 clamp(20px,2.8vw,42px);
+  overflow-y:auto;overflow-x:hidden;
+  color:#111;background:#fff;
+  border-top:2px solid #111;
+  transform:translateY(-102%);
+  transition:transform .42s cubic-bezier(.77,0,.18,1);
+  overscroll-behavior:contain;
+}
+.contact-panel[hidden]{display:none}
+.contact-panel.is-open{transform:translateY(0)}
+.contact-panel-top{
+  display:flex;align-items:center;justify-content:space-between;
+  min-height:38px;
+  color:#777;font-size:14px;line-height:1;
+}
+.contact-panel-top span,.contact-panel-close{
+  font-family:var(--font);font-size:14px;font-weight:500;
+}
+.contact-panel-close{
+  border:0;background:none;padding:6px 0;cursor:pointer;color:#777;
+}
+.contact-panel-content{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,1fr);
+  column-gap:clamp(40px,8vw,150px);
+  align-items:start;
+  padding-top:clamp(28px,4vh,54px);
+}
+.contact-panel-intro{
+  max-width:470px;
+  font-size:16px;line-height:1.16;font-weight:500;
+}
+.contact-panel-intro p+p{margin-top:20px}
+.contact-panel-details{
+  justify-self:end;width:min(100%,390px);
+  padding-top:clamp(32px,6vh,76px);
+  font-size:15px;line-height:1.25;font-weight:500;
+}
+.contact-panel-row{
+  display:grid;grid-template-columns:100px minmax(0,1fr);
+  gap:18px;align-items:start;
+}
+.contact-panel-row a{text-align:right;overflow-wrap:anywhere}
+.contact-panel-follow{
+  display:grid;grid-template-columns:100px minmax(0,1fr);
+  gap:18px;margin-top:28px;color:#888;
+}
+.contact-panel-follow nav{
+  display:flex;justify-content:flex-end;flex-wrap:wrap;
+  gap:6px 14px;text-align:right;
+}
+.contact-panel-follow a{color:#888}
+.contact-panel-follow a:hover,.contact-panel-row a:hover{color:#111}
+.contact-panel-statement{
+  width:max-content;max-width:none;
+  margin:0 0 -.11em -0.025em;
+  color:#111;
+  font-family:var(--font);
+  font-size:clamp(64px,12.5vw,230px);
+  font-weight:500;line-height:.78;
+  letter-spacing:-.045em;
+  white-space:nowrap;
+}
+@media(max-width:760px){
+  .contact-panel{padding:0 14px}
+  .contact-panel-top{min-height:42px}
+  .contact-panel-content{
+    grid-template-columns:minmax(0,1fr);
+    row-gap:28px;padding-top:30px;
+  }
+  .contact-panel-intro{max-width:520px;font-size:15px}
+  .contact-panel-details{
+    justify-self:stretch;width:100%;max-width:520px;padding-top:0;
+  }
+  .contact-panel-row,.contact-panel-follow{grid-template-columns:82px minmax(0,1fr);gap:12px}
+  .contact-panel-statement{
+    font-size:clamp(48px,15vw,112px);
+    margin-bottom:-.06em;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .contact-panel{transition:none}
 }

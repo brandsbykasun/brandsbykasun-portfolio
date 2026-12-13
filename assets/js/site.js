@@ -338,4 +338,54 @@
     });
   }
 
+
+  /* Full-screen contact panel, inspired by the supplied Domino reference. */
+  const contactPanel = document.getElementById('contact-panel');
+  const contactOpeners = [...document.querySelectorAll('[data-contact-open]')];
+  const contactCloser = contactPanel?.querySelector('[data-contact-close]');
+  let previousFocus = null;
+
+  const closeContactPanel = () => {
+    if (!contactPanel || contactPanel.hidden) return;
+    contactPanel.classList.remove('is-open');
+    document.body.classList.remove('contact-panel-active');
+    window.setTimeout(() => {
+      contactPanel.hidden = true;
+      previousFocus?.focus?.();
+    }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 420);
+  };
+
+  const openContactPanel = (event) => {
+    if (!contactPanel) return;
+    event?.preventDefault?.();
+    previousFocus = event?.currentTarget || document.activeElement;
+    contactPanel.hidden = false;
+    document.body.classList.add('contact-panel-active');
+    requestAnimationFrame(() => {
+      contactPanel.classList.add('is-open');
+      contactCloser?.focus();
+    });
+  };
+
+  contactOpeners.forEach((trigger) => trigger.addEventListener('click', openContactPanel));
+  contactCloser?.addEventListener('click', closeContactPanel);
+
+  document.addEventListener('keydown', (event) => {
+    if (!contactPanel || contactPanel.hidden) return;
+    if (event.key === 'Escape') closeContactPanel();
+    if (event.key === 'Tab') {
+      const focusable = [...contactPanel.querySelectorAll('a[href],button:not([disabled])')];
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+  });
+
 })();

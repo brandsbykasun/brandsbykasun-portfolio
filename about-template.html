@@ -7,12 +7,12 @@
   <meta name="author" content="Kasun Ranawake">
   <meta name="robots" content="index, follow">
   <title>About | Kasun Ranawake</title>
-  <meta name="description" content="About Kasun Ranawake, an independent designer with 12+ years of experience across advertising and design.">
+  <meta name="description" content="Kasun Ranawake is an independent brand identity designer and art director with 12+ years of experience.">
   <link rel="canonical" href="https://brandsbykasun.com/about/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Kasun Ranawake">
   <meta property="og:title" content="About | Kasun Ranawake">
-  <meta property="og:description" content="Independent designer working across brand identity, art direction and web design.">
+  <meta property="og:description" content="Brand identity designer and art director with 12+ years of experience.">
   <meta property="og:url" content="https://brandsbykasun.com/about/">
   <meta property="og:image" content="{{OG_IMAGE}}">
   <meta name="twitter:card" content="summary_large_image">
@@ -24,27 +24,18 @@
 <body>
   <div class="shell">
     {{HEADER}}
-    <main id="main">
-      <section class="about-hero cv-header" aria-label="Profile">
-        <p class="eyebrow">Curriculum vitae <span> / </span> 2026</p>
-        <h1>Kasun Ranawake</h1>
-        <p class="cv-role">Brand identity designer &amp; art director</p>
-        <p class="cv-summary">{{ABOUT_INTRO}}</p>
-      </section>
-      <section class="about-block cv-skills" aria-label="Core skills">
-        <p class="eyebrow">Core skills</p>
-        <div class="about-block-body">
-          <div class="cv-skill-grid">
-            <div><span>01</span><h2>Brand identity</h2><p>Logo design, identity systems, typography, brand guidelines</p></div>
-            <div><span>02</span><h2>Art direction</h2><p>Campaign direction, visual concepts, creative review</p></div>
-            <div><span>03</span><h2>Motion &amp; digital</h2><p>Logo animation, social motion, web and digital design</p></div>
-            <div><span>04</span><h2>Illustration</h2><p>Illustration, character design, concept development</p></div>
-          </div>
+    <main id="main" class="about-page">
+      <section class="about-intro" aria-labelledby="about-title">
+        <p class="eyebrow">About</p>
+        <div class="about-intro-content">
+          <h1 id="about-title">Kasun Ranawake</h1>
+          <p class="about-role">Brand identity designer &amp; art director</p>
+          <p class="about-summary">{{ABOUT_INTRO}}</p>
         </div>
       </section>
-      <section class="about-block cv-experience" aria-label="Experience">
-        <p class="eyebrow">Experience</p>
-        <div class="about-block-body experience">{{EXPERIENCE_LIST}}</div>
+      <section class="about-experience" aria-labelledby="experience-title">
+        <p class="eyebrow" id="experience-title">Experience</p>
+        <div class="about-experience-list">{{EXPERIENCE_LIST}}</div>
       </section>
     </main>
     {{FOOTER}}

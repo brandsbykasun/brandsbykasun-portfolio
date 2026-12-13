@@ -170,31 +170,56 @@ const headAssets = () => `<link rel="preconnect" href="https://fonts.googleapis.
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/site.css?v=${ASSET_VERSION}">`;
-const headerHTML = () => `<a class="skip-link" href="#main">Skip to content</a>
+const headerHTML = (site) => {
+  const socialLinks = (site.socials || []).map((item) =>
+    `<a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(item.label)}</a>`
+  ).join('');
+  return `<a class="skip-link" href="#main">Skip to content</a>
     <div class="scroll-progress" aria-hidden="true"><span></span></div>
     <header class="site-header">
       <nav class="header-group header-group-left" aria-label="Main navigation"><a href="/work/" data-nav="work">Work</a><a href="/about/" data-nav="about">About</a></nav>
       <a class="wordmark" href="/" aria-label="kasun, home">kasun</a>
-      <div class="header-group header-group-right"><a class="header-contact" href="/about/#contact" data-nav="contact">Contact</a><button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">Switch <span class="theme-toggle-mark" aria-hidden="true">◐</span></button></div>
-    </header>`;
-const footerHTML = (site, compact = false) => `<footer class="site-footer${compact ? ' site-footer-compact' : ''}" id="contact">
-      ${compact ? '' : '<div class="footer-invite"><h2>Have a project in mind?</h2><p class="availability-status"><span class="availability-dot" aria-hidden="true"></span><span>Available for projects worldwide</span></p></div>'}
-      <div class="footer-lower">
-        <div class="footer-email-group"><a class="footer-email" href="mailto:${escapeHTML(site.email || '')}">${escapeHTML(site.email || '')}</a><button class="copy-email" type="button" data-copy-email="${escapeHTML(site.email || '')}" aria-label="Copy email address">Copy</button></div>
-        <nav class="footer-social" aria-label="Social links">${socialLinks(site)}</nav>
-        <div class="footer-credit">© ${new Date().getFullYear()} Kasun Ranawake</div>
+      <div class="header-group header-group-right"><button class="header-contact" type="button" data-contact-open aria-haspopup="dialog" aria-controls="contact-panel">Contact</button><button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">Switch <span class="theme-toggle-mark" aria-hidden="true">◐</span></button></div>
+    </header>
+    <section class="contact-panel" id="contact-panel" role="dialog" aria-modal="true" aria-label="Contact Kasun" hidden>
+      <div class="contact-panel-top">
+        <span>© KASUN RANAWAKE</span>
+        <button type="button" class="contact-panel-close" data-contact-close aria-label="Close contact panel">[CLOSE]</button>
       </div>
-      <div class="footer-signature-row" aria-label="Practice information">
-        <span>INDEPENDENT<br>CREATIVE PRACTICE</span>
-        <span>© ${new Date().getFullYear()} KASUN RANAWAKE</span>
-        <nav aria-label="Footer navigation"><a href="/work/">WORK</a><a href="/about/">ABOUT</a><a href="/about/#contact">CONTACT</a></nav>
-        <span>IDENTITY · IMAGE<br>ILLUSTRATION · DIGITAL</span>
+      <div class="contact-panel-content">
+        <div class="contact-panel-intro">
+          <p>I work with people building thoughtful brands and visual worlds. From identity and art direction to illustration and digital design, I help give ideas a clear visual form.</p>
+          <p>Have a project in mind, or want to talk through an idea? Get in touch.</p>
+        </div>
+        <div class="contact-panel-details">
+          <div class="contact-panel-row">
+            <span>[General]</span>
+            <a href="mailto:${escapeHTML(site.email || '')}">${escapeHTML(site.email || '')}</a>
+          </div>
+          <div class="contact-panel-follow">
+            <span>FOLLOW</span>
+            <nav aria-label="Social links">${socialLinks}</nav>
+          </div>
+        </div>
       </div>
+      <p class="contact-panel-statement" aria-hidden="true">HAVE A PROJECT IN MIND?</p>
+    </section>`;
+};
+// SITE-WIDE FOOTER RULE: this is the only footer markup for the entire site.
+// Every page template must pass through shell() and use {{FOOTER}}. Keep the four
+// items and their shared alignment here. Do not create page-specific footer markup
+// or spacing overrides. The shared-footer--home modifier changes only the corner
+// labels' viewport anchoring; it must not change their size, baseline, or offsets.
+const footerHTML = (modifier = '') => `<footer class="shared-footer${modifier}" id="contact" aria-label="Practice information">
+      <span class="shared-footer__left">INDEPENDENT<br>CREATIVE PRACTICE</span>
+      <span class="shared-footer__copyright">© 2026 KASUN RANAWAKE</span>
+      <nav class="shared-footer__nav" aria-label="Footer navigation"><a href="/work/">WORK</a><a href="/about/">ABOUT</a><a href="#contact-panel" data-contact-open>CONTACT</a></nav>
+      <span class="shared-footer__right">IDENTITY · IMAGE<br>ILLUSTRATION · DIGITAL</span>
     </footer>`;
 const shell = (html, site, compactFooter = false) => html
   .replaceAll('{{HEAD_ASSETS}}', () => headAssets())
-  .replaceAll('{{HEADER}}', () => headerHTML())
-  .replaceAll('{{FOOTER}}', () => footerHTML(site, compactFooter))
+  .replaceAll('{{HEADER}}', () => headerHTML(site))
+  .replaceAll('{{FOOTER}}', () => footerHTML(html.includes('class="home-page"') ? ' shared-footer--home' : ''))
   .replaceAll('{{ASSET_VERSION}}', ASSET_VERSION);
 
 function renderFilters(projects) {
@@ -228,6 +253,7 @@ function renderProjectCard(project, index) {
   const title = esc(project.title);
   const href = `/projects/${esc(project.slug)}/`;
   return `<article class="project-card" data-category="${esc(project.category || 'other')}">
+      <p class="project-number" aria-hidden="true">[${String(index + 1).padStart(2, '0')}]</p>
       <a class="project-media" href="${href}" aria-label="View ${title}">
         <img src="${esc(publicPath(project.cover))}"${srcset ? ` srcset="${esc(srcset)}"` : ''} sizes="(max-width: 760px) 50vw, 33vw" width="${dims.w}" height="${dims.h}" alt="${esc(project.coverAlt || project.title)}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
       </a>
@@ -245,34 +271,20 @@ const renderServices = (site) => (site.services || []).map((s, i) => {
     </article>`;
 }).join('\n');
 const renderFacts = (site) => (site.facts || []).map((f) => `<div class="fact"><span class="fact-value">${escapeHTML(f.value)}</span><span class="fact-label">${escapeHTML(f.label)}</span></div>`).join('\n');
-const renderExperience = (site) => (site.experience || []).map((e, i) => {
+const renderExperience = (site) => (site.experience || []).map((e) => {
   const parts = String(e.role || '').split(',').map((part) => part.trim());
   const company = parts[0] || '';
   const role = parts.slice(1).join(', ') || parts[0] || '';
-  const period = String(e.period || '');
-  const current = /present/i.test(period);
-  const yearLabel = current ? 'NOW' : (period.match(/\d{4}/g) || []).join(' — ');
-  const details = Array.isArray(e.details) && e.details.length
-    ? `<ul class="experience-details">${e.details.map((detail) => `<li>${escapeHTML(detail)}</li>`).join('')}</ul>`
-    : '';
-  return `<article class="experience-row${current ? ' is-current' : ''}">
-    <div class="experience-year"><span>${escapeHTML(yearLabel)}</span></div>
-    <div class="experience-main">
-      <h2>${escapeHTML(role)}</h2>
-      <p class="experience-company">${escapeHTML(company)}</p>
-      ${details}
-    </div>
-    ${current ? '<span class="experience-status">Current</span>' : ''}
-  </article>`;
+  const details = Array.isArray(e.details) ? e.details.filter(Boolean).join(' ') : '';
+  return '<article class="about-experience-item">' +
+    '<p class="about-experience-period">' + escapeHTML(e.period || '') + '</p>' +
+    '<div class="about-experience-copy">' +
+      '<h2>' + escapeHTML(role) + '</h2>' +
+      '<p class="about-experience-company">' + escapeHTML(company) + '</p>' +
+      (details ? '<p class="about-experience-detail">' + escapeHTML(details) + '</p>' : '') +
+    '</div>' +
+  '</article>';
 }).join('\n');
-
-const renderAboutSections = (site) => (site.aboutSections || []).map((s) => {
-  const body = String(s.body || '').split('\n').filter((l) => l.trim()).map((l) => `<p>${escapeHTML(l)}</p>`).join('');
-  const list = (s.items || []).length ? `<ul class="about-list">${s.items.map((i) => `<li>${escapeHTML(i)}</li>`).join('')}</ul>` : '';
-  const note = s.note ? `<p class="about-note">${escapeHTML(s.note)}</p>` : '';
-  return `<section class="about-block" aria-label="${escapeHTML(s.label)}"><p class="eyebrow">${escapeHTML(s.label)}</p><div class="about-block-body"><h2>${escapeHTML(s.heading)}</h2>${body}${list}${note}</div></section>`;
-}).join('\n');
-
 
 function assertStylesheetHealthy() {
   const css = read('assets/css/site.css');
@@ -322,6 +334,9 @@ function assertStylesheetHealthy() {
 function main() {
   assertStylesheetHealthy();
   const projects = JSON.parse(read('data/projects.json'));
+  // The CMS appends new projects to the end of the data file.
+  // Reverse a copy so the newest additions appear first in every project grid.
+  const orderedProjects = projects.slice().reverse();
   const site = JSON.parse(read('data/site.json'));
   const esc = escapeHTML;
   if (!Array.isArray(projects) || projects.length === 0) throw new Error('data/projects.json must contain at least one project.');
@@ -361,7 +376,7 @@ function main() {
     .replaceAll('{{PROJECT_COUNT}}', String(homeReelImages.length).padStart(2, '0'))
     .replace('{{HOME_SLIDES}}', () => renderHomeSlides(homeReelImages))
     .replace('{{FILTERS}}', renderFilters(projects.slice(0, 4)))
-    .replace('{{PROJECT_GRID}}', () => projects.slice(0, 4).map(renderProjectCard).join('\n'))
+    .replace('{{PROJECT_GRID}}', () => orderedProjects.slice(0, 4).map(renderProjectCard).join('\n'))
     .replaceAll('{{ABOUT_STATEMENT}}', () => esc(site.statement || ''))
     .replace('{{FACTS}}', () => renderFacts(site))
     .replace('{{SERVICES_LIST}}', () => renderServices(site));
@@ -376,7 +391,7 @@ function main() {
     .replace('{{JSON_LD}}', JSON.stringify({ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'All Projects', url: `${BASE_URL}/work/` }).replace(/</g, '\\u003c'))
     .replace('{{MAIN}}', `<section class="work-archive" aria-label="Selected work">
       <div class="work-page-heading"><p class="work-page-label">Selected work</p></div>
-      <div class="project-grid">${projects.map(renderProjectCard).join('\n')}</div>
+      <div class="project-grid">${orderedProjects.map(renderProjectCard).join('\n')}</div>
     </section>`);
   out('work/index.html', workPage);
 
@@ -384,8 +399,6 @@ function main() {
     .replace('{{ABOUT_INTRO}}', () => esc(site.aboutIntro || ''))
     .replace('{{FACTS}}', () => renderFacts(site))
     .replace('{{EXPERIENCE_LIST}}', () => renderExperience(site))
-    .replace('{{ABOUT_SECTIONS}}', () => renderAboutSections(site))
-    .replace('{{ABOUT_CLOSING}}', () => esc(site.aboutClosing || ''))
     .replaceAll('{{OG_IMAGE}}', absoluteURL(projects[0].cover));
   out('about/index.html', aboutPage);
 
