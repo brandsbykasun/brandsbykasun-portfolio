@@ -122,6 +122,13 @@ Because there is no local Node.js, `build.js` can't be run locally; the Cloudfla
   - Also rewritten: the project overviews, every meta description and the schema jobTitle.
   - Footer, after Domino's: left corner "Independent / Design practice", then © 2026 Kasun Ranawake, then Work, Studio, Contact (commas via CSS on desktop only; phones would be too tight). The right corner is "Colombo, Sri Lanka" plus a live Asia/Colombo clock (`[data-local-time]` in `site.js`, `.footer-clock` CSS). The corner-label positions and homepage behaviour are unchanged.
   - Location: the owner lives in Padukka, which is in Colombo District. "Colombo, Sri Lanka" is shown; never publish the street address or phone number.
+- **0be552d (2026-12-14), phone improvements, approved by the owner**
+  - One-screen phone homepage: at 760px wide or less and 540px tall or more, `main#main.home-main` is a flex column with no scroll. The headline, belief and footer take their natural height, and the reel fills the rest (minimum 150px, images `object-fit:contain`). Sections drop their old `left:50%` and negative-margin centring inside the column. Shorter screens scroll as before.
+  - The desktop homepage still scrolls inside `main`; the owner chose to leave it.
+  - Phone menu: the [Follow] socials were removed (they live in the contact panel), and the words are `clamp(40px,13.5vw,72px)`, closer to Domino's.
+  - The menu open no longer relies on `requestAnimationFrame`; it forces a layout, then adds `.is-open`.
+  - Phone readability rule: **no text below 11px.** The footer corners were 8px, the work-card year and discipline 9px, and the project labels 10px.
+  - Mobile checks to rerun after changes: no text under 11px, no horizontal overflow, and the home fits one screen at 320×568, 360×640, 375×667, 390×844 and 412×915.
   - Preview method: push a non-main branch, and Cloudflare builds it at `https://<branch>.brandsbykasun-portfolio.pages.dev`. That gives a real build without local Node. Use it for any visible change and let the owner approve before going to `main`.
 
 ## Status
