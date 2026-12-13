@@ -270,7 +270,7 @@ function main() {
   fs.rmSync(OUT, { recursive: true, force: true });
   fs.mkdirSync(OUT, { recursive: true });
   // Keep local font assets out of the public build.
-  fs.cpSync(path.join(ROOT, 'assets'), path.join(OUT, 'assets'), { recursive: true, filter: (src) => !src.includes(`${path.sep}assets${path.sep}fonts`) });
+  fs.cpSync(path.join(ROOT, 'assets'), path.join(OUT, 'assets'), { recursive: true });
 
   const personLD = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'Person', '@id': `${BASE_URL}/#person`, name: 'Kasun Ranawake', url: `${BASE_URL}/`, jobTitle: 'Independent Brand Identity Designer', sameAs: (site.socials || []).map((s) => s.url) },
