@@ -167,4 +167,42 @@
   });
 
 
+  /* Accessible interactive project process. The active stage drives the track and detail panel. */
+  const processTrack = document.querySelector('.process-steps');
+  const processButtons = [...document.querySelectorAll('[data-process-step]')];
+  const processDetailTitle = document.querySelector('.process-detail-title');
+  const processDetailCopy = document.querySelector('.process-detail-copy');
+  const processDetailKicker = document.querySelector('.process-detail-kicker');
+  if (processTrack && processButtons.length) {
+    const activateProcessStep = (index, moveFocus = false) => {
+      const safeIndex = Math.max(0, Math.min(index, processButtons.length - 1));
+      processButtons.forEach((button, buttonIndex) => {
+        const active = buttonIndex === safeIndex;
+        button.setAttribute('aria-pressed', String(active));
+        button.closest('.process-step')?.classList.toggle('is-active', active);
+      });
+      processTrack.style.setProperty('--process-progress', String(safeIndex / (processButtons.length - 1)));
+      const selected = processButtons[safeIndex];
+      if (processDetailTitle) processDetailTitle.textContent = selected.dataset.title || '';
+      if (processDetailCopy) processDetailCopy.textContent = selected.dataset.description || '';
+      if (processDetailKicker) processDetailKicker.textContent = `CURRENT STAGE / ${String(safeIndex + 1).padStart(2, '0')}`;
+      if (moveFocus) selected.focus();
+    };
+    processButtons.forEach((button, index) => {
+      button.addEventListener('click', () => activateProcessStep(index));
+      button.addEventListener('keydown', (event) => {
+        let nextIndex = index;
+        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') nextIndex = (index + 1) % processButtons.length;
+        else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') nextIndex = (index - 1 + processButtons.length) % processButtons.length;
+        else if (event.key === 'Home') nextIndex = 0;
+        else if (event.key === 'End') nextIndex = processButtons.length - 1;
+        else return;
+        event.preventDefault();
+        activateProcessStep(nextIndex, true);
+      });
+    });
+    activateProcessStep(0);
+  }
+
+
 })();
