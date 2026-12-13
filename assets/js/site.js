@@ -218,4 +218,39 @@
   }
 
 
+  /* Soft flashlight spotlight follows the pointer across the hero headline. */
+  const heroHeading = document.querySelector('.hero h1');
+  if (heroHeading && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    let targetX = 50;
+    let targetY = 50;
+    let currentX = 50;
+    let currentY = 50;
+    let spotlightFrame = 0;
+
+    const moveSpotlight = () => {
+      currentX += (targetX - currentX) * 0.16;
+      currentY += (targetY - currentY) * 0.16;
+      heroHeading.style.setProperty('--spot-x', `${currentX}%`);
+      heroHeading.style.setProperty('--spot-y', `${currentY}%`);
+      if (Math.abs(targetX - currentX) > 0.15 || Math.abs(targetY - currentY) > 0.15) {
+        spotlightFrame = window.requestAnimationFrame(moveSpotlight);
+      } else {
+        spotlightFrame = 0;
+      }
+    };
+
+    heroHeading.addEventListener('pointerenter', () => {
+      heroHeading.classList.add('spotlight-active');
+    });
+    heroHeading.addEventListener('pointermove', (event) => {
+      const rect = heroHeading.getBoundingClientRect();
+      targetX = ((event.clientX - rect.left) / rect.width) * 100;
+      targetY = ((event.clientY - rect.top) / rect.height) * 100;
+      if (!spotlightFrame) spotlightFrame = window.requestAnimationFrame(moveSpotlight);
+    });
+    heroHeading.addEventListener('pointerleave', () => {
+      heroHeading.classList.remove('spotlight-active');
+    });
+  }
+
 })();
