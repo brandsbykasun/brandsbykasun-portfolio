@@ -6016,3 +6016,14 @@ body.home-page .home-belief h2 span{
   line-height:.98!important;
   letter-spacing:-.025em!important;
 }
+
+
+/* Add a little more separation between the hero heading and project slideshow. */
+body.home-page .home-project-reel{
+  margin-top:76px!important;
+}
+@media(max-width:760px){
+  body.home-page .home-project-reel{
+    margin-top:44px!important;
+  }
+}
