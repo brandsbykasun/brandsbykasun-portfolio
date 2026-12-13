@@ -7103,3 +7103,38 @@ body:not(.home-page) .footer-signature-row a{
   body:not(.home-page) .footer-signature-row nav{grid-column:2!important;grid-row:2!important;justify-self:end!important;gap:9px!important}
   body:not(.home-page) .footer-signature-row>span:last-child{grid-column:2!important;grid-row:1!important}
 }
+
+
+/* Match the homepage footer's exact type scale, weight and tracking. */
+body:not(.home-page) .footer-signature-row{
+  font-family:var(--font)!important;
+  font-size:11px!important;
+  font-weight:700!important;
+  font-style:normal!important;
+  line-height:1.2!important;
+  letter-spacing:-.025em!important;
+  text-transform:uppercase!important;
+  padding:0 clamp(10px,1vw,20px) 16px!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  column-gap:0!important;
+  row-gap:0!important;
+}
+body:not(.home-page) .footer-signature-row nav{
+  gap:14px!important;
+  font:inherit!important;
+  letter-spacing:inherit!important;
+  line-height:inherit!important;
+}
+body:not(.home-page) .footer-signature-row>span{
+  font:inherit!important;
+  letter-spacing:inherit!important;
+  line-height:inherit!important;
+}
+@media(max-width:760px){
+  body:not(.home-page) .footer-signature-row{
+    font-size:9px!important;
+    line-height:1.2!important;
+    padding:8px 10px 14px!important;
+  }
+  body:not(.home-page) .footer-signature-row nav{gap:10px!important}
+}
