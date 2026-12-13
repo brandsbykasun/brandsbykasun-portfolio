@@ -4152,3 +4152,10 @@ a:hover,.work-filters button:hover,
 .project-navigation a:hover,.project-title:hover{
   color:#8D744E!important;
 }
+
+
+/* Service list rows use Inter; service titles and descriptions keep Libre Caslon. */
+.services-list .service-items,
+.services-list .service-items li{
+  font-family:"Inter",Arial,sans-serif!important;
+}
