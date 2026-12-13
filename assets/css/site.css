@@ -4981,366 +4981,21 @@ body.home-page .home-bottomline span:last-child{text-align:right}
   .home-reel-slide{transition:none}
 }
 
-/* Homepage refinement: Roboto Condensed, image-only rapid-cut project reel. */
-body.home-page .home-statement h1,
-body.home-page .home-belief h2{
-  font-family:"Roboto Condensed","Arial Narrow",Arial,sans-serif!important;
-  color:var(--ink)!important;
-}
-body.home-page .home-statement h1 span,
-body.home-page .home-belief h2 span{color:inherit!important}
-body.home-page .home-statement-kicker,
-body.home-page .home-statement-support,
-body.home-page .home-reel-heading,
-body.home-page .home-reel-caption,
-body.home-page .home-reel-controls,
-body.home-page .home-bottomline{display:none!important}
-body.home-page .home-project-reel{padding:0 0 clamp(64px,9vh,120px)!important}
-body.home-page .home-reel{
-  width:100%;aspect-ratio:16/9;max-height:78vh;background:transparent;
-}
-body.home-page .home-reel-slide{inset:0;transition:none!important}
-body.home-page .home-reel-slide.is-active{position:absolute!important;inset:0}
-body.home-page .home-reel-image{
-  display:block;width:100%;height:100%!important;background:transparent!important;
-}
-body.home-page .home-reel-image img{width:100%;height:100%;object-fit:contain}
-body.home-page .home-belief{
-  padding:clamp(70px,12vh,150px) 0 clamp(90px,14vh,170px)!important;
-}
-body.home-page .home-belief h2{
-  max-width:1120px;font-size:clamp(38px,6vw,88px)!important;
-  font-weight:600!important;line-height:1.04!important;letter-spacing:-.025em!important;
-}
-@media(max-width:700px){
-  body.home-page .home-reel{aspect-ratio:4/5;max-height:68vh}
-  body.home-page .home-belief h2{font-size:clamp(34px,8.5vw,56px)!important}
-}
 
-/* Homepage type pairing: Roboto for navigation and primary statement,
-   Roboto Condensed for the personal belief statement. */
-body.home-page .site-header .header-group a,
-body.home-page .site-header .theme-toggle,
-body.home-page .site-header .wordmark,
-body.home-page .home-statement h1,
-body.home-page .home-bottomline,
-body.home-page .home-bottomline span,
-body.home-page .home-bottomline a{
-  font-family:"Roboto",Arial,sans-serif!important;
-}
-body.home-page .home-belief h2{
-  font-family:"Roboto Condensed","Arial Narrow",Arial,sans-serif!important;
-  font-weight:500!important;
-  letter-spacing:-.025em!important;
-}
-
-/* Fixed editorial footer inspired by the supplied reference. */
-body.home-page .site-footer{display:none!important}
-body.home-page .home-fixed-footer{
-  position:fixed;
-  z-index:60;
-  inset:0;
-  pointer-events:none;
-  color:var(--ink,#171715);
-  font-family:"Roboto",Arial,sans-serif;
-  text-transform:uppercase;
-}
-body.home-page .home-footer-corners{
-  position:absolute;
-  left:clamp(10px,1vw,20px);
-  right:clamp(10px,1vw,20px);
-  bottom:clamp(78px,9vh,104px);
-  display:flex;
-  justify-content:space-between;
-  align-items:flex-end;
-  gap:24px;
-  font-size:10px;
-  line-height:1.12;
-  font-weight:700;
-  letter-spacing:-.025em;
-}
-body.home-page .home-footer-corners span:last-child{text-align:right}
-body.home-page .home-footer-row{
-  position:absolute;
-  left:0;right:0;bottom:0;
-  min-height:48px;
-  padding:0 clamp(10px,1vw,20px);
-  display:grid;
-  grid-template-columns:1fr 1fr 1fr auto;
-  align-items:center;
-  gap:20px;
-  border-top:1px solid currentColor;
-  background:var(--paper,#fff);
-  font-size:11px;
-  line-height:1.2;
-  font-weight:700;
-  letter-spacing:-.025em;
-}
-body.home-page .home-footer-row nav{
-  display:flex;
-  justify-content:flex-end;
-  gap:14px;
-}
-body.home-page .home-footer-row a{
-  color:inherit;
-  text-decoration:none;
-  pointer-events:auto;
-}
-body.home-page .home-footer-row a:hover{text-decoration:underline;text-underline-offset:3px}
-body.home-page #main.home-main{bottom:48px!important}
-@media(max-width:760px){
-  body.home-page .home-footer-corners{bottom:78px;font-size:8px}
-  body.home-page .home-footer-row{
-    min-height:64px;
-    grid-template-columns:1fr auto;
-    gap:5px 12px;
-    padding:8px 12px;
-    font-size:9px;
-  }
-  body.home-page .home-footer-row span:nth-child(2),
-  body.home-page .home-footer-row span:nth-child(3){display:none}
-  body.home-page .home-footer-row nav{gap:10px}
-  body.home-page #main.home-main{bottom:64px!important}
-}
-
-/* Bottom information row scrolls with the homepage content; corner labels stay pinned. */
-body.home-page .home-fixed-footer{position:fixed!important;inset:0!important;z-index:60;pointer-events:none}
-body.home-page .home-footer-corners{position:absolute!important;left:clamp(10px,1vw,20px)!important;right:clamp(10px,1vw,20px)!important;bottom:clamp(78px,9vh,104px)!important;display:flex!important}
-body.home-page #main.home-main{bottom:0!important;padding-bottom:0!important}
-body.home-page .home-footer-row{
- position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;
- z-index:1;min-height:48px;margin:clamp(80px,12vh,140px) calc(-1 * clamp(20px,3.2vw,64px)) 0;
- padding:0 clamp(10px,1vw,20px);display:grid!important;grid-template-columns:1fr 1fr 1fr auto;
- align-items:center;gap:20px;border-top:1px solid currentColor;background:var(--paper,#fff);
- color:var(--ink,#171715);font:700 11px/1.2 "Roboto",Arial,sans-serif;letter-spacing:-.025em;text-transform:uppercase
-}
-body.home-page .home-footer-row nav{display:flex;justify-content:flex-end;gap:14px}
-body.home-page .home-footer-row a{color:inherit;text-decoration:none;pointer-events:auto}
-body.home-page .home-footer-row a:hover{text-decoration:underline;text-underline-offset:3px}
-@media(max-width:760px){
- body.home-page .home-footer-corners{bottom:78px!important;font-size:8px}
- body.home-page .home-footer-row{min-height:64px;grid-template-columns:1fr auto;gap:5px 12px;margin-left:-18px;margin-right:-18px;padding:8px 12px;font-size:9px}
- body.home-page .home-footer-row span:nth-child(2),body.home-page .home-footer-row span:nth-child(3){display:none}
-}
-/* Ensure the information footer is the final block after the personal statement. */
-body.home-page #main.home-main{
-  display:flex!important;
-  flex-direction:column!important;
-  align-items:stretch!important;
-}
-body.home-page .home-project-reel{order:2}
-body.home-page .home-belief{order:3;flex:0 0 auto}
-body.home-page .home-footer-row{
-  order:4!important;
-  position:static!important;
-  flex:0 0 auto!important;
-  width:calc(100% + 2 * clamp(20px,3.2vw,64px));
-  margin:clamp(90px,14vh,160px) calc(-1 * clamp(20px,3.2vw,64px)) 0!important;
-  min-height:48px;
-}
-@media(max-width:760px){
-  body.home-page .home-footer-row{
-    width:calc(100% + 36px);
-    margin:90px -18px 0!important;
-  }
-}
-
-/* Oversized three-line homepage declaration, pulled close to the navigation. */
-body.home-page #main.home-main{padding-top:0!important}
-body.home-page .home-statement{
-  min-height:0!important;
-  padding:clamp(8px,1.5vh,18px) 0 clamp(44px,6vh,76px)!important;
-  margin:0!important;
-}
-body.home-page .home-statement h1{
-  width:100%!important;
-  max-width:none!important;
-  margin:0 auto!important;
-  font-family:"Roboto Condensed","Arial Narrow",Arial,sans-serif!important;
-  font-size:clamp(58px,10.2vw,184px)!important;
-  font-weight:700!important;
-  line-height:.84!important;
-  letter-spacing:-.045em!important;
-  text-align:center!important;
-  text-transform:uppercase!important;
-  color:#171717!important;
-}
-body.home-page .home-statement h1 br{display:block}
-@media(max-width:760px){
-  body.home-page .home-statement{
-    padding:10px 0 42px!important;
-  }
-  body.home-page .home-statement h1{
-    font-size:clamp(42px,11vw,82px)!important;
-    line-height:.9!important;
-    letter-spacing:-.04em!important;
-  }
-}
-
-/* Full-bleed footer row aligned to the fixed corner-label edges. */
-body.home-page .home-footer-row{
-  width:100vw!important;
-  max-width:none!important;
-  margin-left:calc(50% - 50vw)!important;
-  margin-right:0!important;
-  padding-left:clamp(10px,1vw,20px)!important;
-  padding-right:clamp(10px,1vw,20px)!important;
-  box-sizing:border-box!important;
-}
-@media(max-width:760px){
-  body.home-page .home-footer-row{
-    width:100vw!important;
-    margin-left:calc(50% - 50vw)!important;
-    margin-right:0!important;
-    padding-left:10px!important;
-    padding-right:10px!important;
-  }
-}
-
-/* Stable homepage geometry: typing never collapses the statement or shifts the reel. */
-body.home-page .home-statement,
-body.home-page .home-project-reel,
-body.home-page .home-belief,
-body.home-page .home-footer-row{
-  flex-shrink:0!important;
-}
-body.home-page .home-belief h2{
-  position:relative!important;
-}
-body.home-page .home-belief h2 .typing-reserve{
-  display:block!important;
-  visibility:hidden!important;
-  pointer-events:none!important;
-}
-body.home-page .home-belief h2 .typing-live{
-  position:absolute!important;
-  inset:0!important;
-  display:block!important;
-  width:100%!important;
-  white-space:normal!important;
-}
-body.home-page .home-project-reel{
-  width:100%!important;
-  min-width:0!important;
-  flex:0 0 auto!important;
-}
-body.home-page .home-reel{
-  position:relative!important;
-  display:block!important;
-  width:100%!important;
-  height:clamp(340px,64vh,760px)!important;
-  min-height:340px!important;
-  max-height:none!important;
-  aspect-ratio:auto!important;
+/* Clean homepage layout: fixed navigation and corner labels, scrollable centre. */
+html:has(body.home-page), body.home-page{
+  width:100%;
+  height:100%;
+  min-height:100%;
   overflow:hidden!important;
-  flex:0 0 auto!important;
 }
-body.home-page .home-reel-slide,
-body.home-page .home-reel-slide.is-active{
-  position:absolute!important;
-  inset:0!important;
-  width:100%!important;
-  height:100%!important;
-}
-body.home-page .home-reel-image{
-  display:block!important;
-  width:100%!important;
-  height:100%!important;
+body.home-page .shell{
+  position:relative!important;
+  width:100%;
+  height:100svh!important;
   min-height:0!important;
+  overflow:hidden!important;
 }
-body.home-page .home-reel-image img{
-  display:block!important;
-  width:100%!important;
-  height:100%!important;
-  object-fit:contain!important;
-}
-body.home-page #main.home-main{
-  overflow-y:auto!important;
-  overflow-x:hidden!important;
-  scroll-behavior:auto!important;
-  align-items:stretch!important;
-}
-@media(max-width:760px){
-  body.home-page .home-reel{
-    height:clamp(280px,56vh,520px)!important;
-    min-height:280px!important;
-  }
-}
-@media(prefers-reduced-motion:reduce){
-  body.home-page .home-belief h2 .typing-live{position:static!important}
-}
-
-/* Footer row shares the exact left/right alignment of the fixed corner labels. */
-body.home-page .home-footer-row{
-  position:relative!important;
-  left:50%!important;
-  right:auto!important;
-  transform:translateX(-50%)!important;
-  width:100vw!important;
-  max-width:100vw!important;
-  margin:clamp(90px,14vh,160px) 0 0!important;
-  padding-left:clamp(10px,1vw,20px)!important;
-  padding-right:clamp(10px,1vw,20px)!important;
-  box-sizing:border-box!important;
-  align-self:stretch!important;
-  border-top:1px solid currentColor!important;
-  border-bottom:0!important;
-}
-body.home-page .home-footer-row > span:first-child{justify-self:start!important}
-body.home-page .home-footer-row > span:nth-child(2),
-body.home-page .home-footer-row > span:nth-child(3){justify-self:center!important}
-body.home-page .home-footer-row nav{justify-self:end!important}
-@media(max-width:760px){
-  body.home-page .home-footer-row{
-    left:50%!important;
-    width:100vw!important;
-    max-width:100vw!important;
-    margin:90px 0 0!important;
-    padding-left:10px!important;
-    padding-right:10px!important;
-  }
-}
-
-/* Final Domino-style footer: full-bleed row, aligned to the fixed corner labels. */
-body.home-page .home-footer-row{
-  position:relative!important;
-  left:auto!important;
-  right:auto!important;
-  transform:none!important;
-  width:calc(100% + 2 * clamp(20px,3.2vw,64px))!important;
-  max-width:none!important;
-  box-sizing:border-box!important;
-  align-self:stretch!important;
-  margin-top:clamp(90px,14vh,160px)!important;
-  margin-left:calc(-1 * clamp(20px,3.2vw,64px))!important;
-  margin-right:0!important;
-  padding:0 clamp(10px,1vw,20px)!important;
-  min-height:48px!important;
-  display:grid!important;
-  grid-template-columns:1fr 1fr 1fr auto!important;
-  align-items:center!important;
-  gap:20px!important;
-  border-top:1px solid currentColor!important;
-  background:var(--paper,#fff)!important;
-}
-body.home-page .home-footer-row > span:first-child{justify-self:start!important}
-body.home-page .home-footer-row > span:nth-child(2),
-body.home-page .home-footer-row > span:nth-child(3){justify-self:center!important}
-body.home-page .home-footer-row nav{justify-self:end!important}
-body.home-page .home-footer-corners{
-  left:clamp(10px,1vw,20px)!important;
-  right:clamp(10px,1vw,20px)!important;
-}
-@media(max-width:760px){
-  body.home-page .home-footer-row{
-    width:calc(100% + 36px)!important;
-    margin:90px 0 0 -18px!important;
-    padding:8px 10px!important;
-    min-height:64px!important;
-  }
-}
-
-/* Homepage navigation stays pinned above the independently scrolling content. */
 body.home-page .site-header{
   position:fixed!important;
   top:0!important;
@@ -5354,132 +5009,38 @@ body.home-page .site-header{
   transform:none!important;
 }
 body.home-page #main.home-main{
-  padding-top:78px!important;
-  scroll-padding-top:78px!important;
-}
-@media(max-width:700px){
-  body.home-page .site-header{
-    min-height:76px!important;
-    padding:10px 18px!important;
-  }
-  body.home-page #main.home-main{
-    padding-top:96px!important;
-    scroll-padding-top:96px!important;
-  }
-}
-
-/* Final footer width correction: span the viewport, not the centred content column. */
-body.home-page #main.home-main .home-footer-row{
-  position:relative!important;
-  left:50%!important;
-  right:auto!important;
-  transform:translateX(-50%)!important;
-  width:100vw!important;
-  min-width:100vw!important;
-  max-width:none!important;
-  margin-top:clamp(90px,14vh,160px)!important;
-  margin-right:0!important;
-  margin-bottom:0!important;
-  margin-left:0!important;
-  padding-left:clamp(10px,1vw,20px)!important;
-  padding-right:clamp(10px,1vw,20px)!important;
-  box-sizing:border-box!important;
-}
-@media(max-width:760px){
-  body.home-page #main.home-main .home-footer-row{
-    width:100vw!important;
-    min-width:100vw!important;
-    margin:90px 0 0!important;
-  }
-}
-
-/* Definitive homepage geometry: keep the main statement clear of the fixed header,
-   and let the footer row reach the exact viewport edges beside the fixed labels. */
-body.home-page #main.home-main{
-  box-sizing:border-box!important;
-  padding-top:88px!important;
-  overflow-x:clip!important;
-}
-body.home-page .home-statement{
-  position:relative!important;
-  display:block!important;
-  overflow:visible!important;
-  min-height:0!important;
-  padding-top:clamp(8px,1vh,16px)!important;
-  margin-top:0!important;
-  scroll-margin-top:88px!important;
-}
-body.home-page .home-statement h1{
-  position:relative!important;
-  display:block!important;
-  overflow:visible!important;
-  transform:none!important;
-  margin-top:0!important;
-}
-body.home-page #main.home-main .home-footer-row{
-  position:relative!important;
-  display:grid!important;
-  left:auto!important;
-  right:auto!important;
-  transform:none!important;
-  width:100vw!important;
-  min-width:100vw!important;
-  max-width:none!important;
-  margin-top:clamp(90px,14vh,160px)!important;
-  margin-right:0!important;
-  margin-bottom:0!important;
-  margin-left:calc(50% - 50vw)!important;
-  padding:0 clamp(10px,1vw,20px)!important;
-  box-sizing:border-box!important;
-  min-height:48px!important;
-  grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto!important;
-  align-items:center!important;
-  gap:20px!important;
-  border-top:1px solid currentColor!important;
-  color:var(--ink,#171715)!important;
-  background:var(--paper,#fff)!important;
-  font-family:"Roboto",Arial,sans-serif!important;
-}
-body.home-page .home-footer-row > span:first-child{justify-self:start!important}
-body.home-page .home-footer-row > span:nth-child(2),
-body.home-page .home-footer-row > span:nth-child(3){justify-self:center!important}
-body.home-page .home-footer-row nav{justify-self:end!important}
-body.home-page .home-footer-corners{
   position:absolute!important;
-  left:0!important;
+  top:58px!important;
   right:0!important;
-  padding-left:0!important;
-  padding-right:0!important;
-  box-sizing:border-box!important;
+  bottom:0!important;
+  left:0!important;
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  scrollbar-width:none;
 }
-@media(max-width:760px){
-  body.home-page #main.home-main{padding-top:96px!important}
-  body.home-page #main.home-main .home-footer-row{
-    width:100vw!important;
-    min-width:100vw!important;
-    margin:90px 0 0 calc(50% - 50vw)!important;
-    padding:8px 10px!important;
-    grid-template-columns:minmax(0,1fr) auto!important;
-  }
-}
+body.home-page #main.home-main::-webkit-scrollbar{display:none}
 
-/* Homepage hero occupies exactly the first half of the viewport.
-   Three fixed horizontal lines are vertically centred; the reel starts at 50vh. */
-body.home-page #main.home-main{
-  padding-top:58px!important;
-}
+/* Hero band: begins below the fixed header and ends exactly at 50vh. */
 body.home-page .home-statement{
   box-sizing:border-box!important;
+  width:100%!important;
   height:calc(50vh - 58px)!important;
   min-height:0!important;
-  width:100%!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0 clamp(16px,2.5vw,48px)!important;
   display:flex!important;
-  flex:0 0 calc(50vh - 58px)!important;
   align-items:center!important;
   justify-content:center!important;
+  text-align:center!important;
   overflow:visible!important;
-  padding:0!important;
-  margin:0!important;
 }
 body.home-page .home-statement h1{
   display:block!important;
@@ -5487,92 +5048,217 @@ body.home-page .home-statement h1{
   max-width:none!important;
   margin:0!important;
   padding:0!important;
-  white-space:nowrap!important;
-  text-align:center!important;
   font-family:"Roboto Condensed","Arial Narrow",Arial,sans-serif!important;
-  font-size:clamp(38px,7.6vw,142px)!important;
+  font-size:clamp(36px,6.5vw,124px)!important;
   font-weight:700!important;
-  line-height:.91!important;
-  letter-spacing:-.035em!important;
-  text-transform:uppercase!important;
-  color:#171717!important;
-  overflow:visible!important;
-}
-body.home-page .home-statement h1 br{
-  display:block!important;
-  content:""!important;
-}
-body.home-page .home-project-reel{
-  margin-top:0!important;
-  padding-top:0!important;
-}
-@media(max-width:760px){
-  body.home-page #main.home-main{padding-top:76px!important}
-  body.home-page .home-statement{
-    height:calc(50vh - 76px)!important;
-    flex-basis:calc(50vh - 76px)!important;
-  }
-  body.home-page .home-statement h1{
-    font-size:clamp(26px,7.3vw,54px)!important;
-    line-height:.98!important;
-    letter-spacing:-.035em!important;
-  }
-}
-
-
-/* Homepage hero: a fixed 50vh band with a stable, horizontal three-line headline. */
-body.home-page #main.home-main{
-  padding-top:78px!important;
-}
-body.home-page .home-statement{
-  box-sizing:border-box!important;
-  width:100%!important;
-  height:50vh!important;
-  min-height:360px!important;
-  max-height:50vh!important;
-  display:flex!important;
-  flex:0 0 50vh!important;
-  align-items:center!important;
-  justify-content:center!important;
-  overflow:visible!important;
-  padding:0 clamp(16px,2.5vw,48px)!important;
-  margin:0!important;
-}
-body.home-page .home-statement h1{
-  display:block!important;
-  width:100%!important;
-  max-width:100%!important;
-  margin:0 auto!important;
-  padding:0!important;
-  font-family:"Roboto Condensed","Arial Narrow",Arial,sans-serif!important;
-  font-size:clamp(42px,7.4vw,132px)!important;
-  font-weight:700!important;
-  line-height:0.96!important;
-  letter-spacing:-0.035em!important;
+  line-height:1.02!important;
+  letter-spacing:-.025em!important;
   text-align:center!important;
   text-transform:uppercase!important;
   white-space:normal!important;
   overflow:visible!important;
+  color:var(--ink,#171715)!important;
 }
-body.home-page .home-statement h1 br{
-  display:block!important;
-}
+body.home-page .home-statement h1 br{display:block!important}
+
+/* Wide, image-only fast project reel. Its frame never changes between slides. */
 body.home-page .home-project-reel{
-  margin-top:0!important;
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0 0 clamp(64px,9vh,120px)!important;
+}
+body.home-page .home-reel{
+  position:relative!important;
+  display:block!important;
+  width:min(82vw,1600px)!important;
+  height:clamp(420px,68vh,820px)!important;
+  max-width:none!important;
+  min-height:0!important;
+  margin:0 auto!important;
+  padding:0!important;
+  aspect-ratio:auto!important;
+  overflow:hidden!important;
+  background:transparent!important;
+}
+body.home-page .home-reel-slide,
+body.home-page .home-reel-slide.is-active{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  opacity:0!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+  transition:none!important;
+}
+body.home-page .home-reel-slide.is-active{
+  opacity:1!important;
+  visibility:visible!important;
+  pointer-events:auto!important;
+}
+body.home-page .home-reel-image{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  overflow:hidden!important;
+  background:transparent!important;
+}
+body.home-page .home-reel-image img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  object-fit:contain!important;
+  object-position:center!important;
+}
+body.home-page .home-reel-heading,
+body.home-page .home-reel-caption,
+body.home-page .home-reel-controls,
+body.home-page .home-statement-kicker,
+body.home-page .home-statement-support,
+body.home-page .home-bottomline{display:none!important}
+
+/* Personal statement: reserve its complete height before typing begins. */
+body.home-page .home-belief{
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:1120px!important;
+  margin:0 auto!important;
+  padding:clamp(70px,12vh,150px) 20px clamp(90px,14vh,170px)!important;
+  text-align:center!important;
   flex:0 0 auto!important;
 }
+body.home-page .home-belief h2{
+  position:relative!important;
+  max-width:1120px!important;
+  margin:0 auto!important;
+  font-family:"Roboto Condensed","Arial Narrow",Arial,sans-serif!important;
+  font-size:clamp(38px,6vw,88px)!important;
+  font-weight:700!important;
+  line-height:1.04!important;
+  letter-spacing:-.025em!important;
+  color:var(--ink,#171715)!important;
+}
+body.home-page .home-belief h2 .typing-reserve{
+  display:block!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
+body.home-page .home-belief h2 .typing-live{
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  white-space:normal!important;
+}
+body.home-page .home-belief h2 span{color:inherit!important}
+
+/* Scrolling footer is the final item in the scroll area and spans edge to edge. */
+body.home-page .home-footer-row{
+  position:relative!important;
+  left:auto!important;
+  right:auto!important;
+  bottom:auto!important;
+  display:grid!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:none!important;
+  min-height:52px!important;
+  margin:0!important;
+  padding:0 clamp(10px,1vw,20px)!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto!important;
+  align-items:center!important;
+  gap:20px!important;
+  border-top:1px solid currentColor!important;
+  background:var(--paper,#fff)!important;
+  color:var(--ink,#171715)!important;
+  font:700 11px/1.2 "Roboto",Arial,sans-serif!important;
+  letter-spacing:-.025em!important;
+  text-transform:uppercase!important;
+}
+body.home-page .home-footer-row>span:first-child{justify-self:start!important}
+body.home-page .home-footer-row>span:nth-child(2),
+body.home-page .home-footer-row>span:nth-child(3){justify-self:center!important}
+body.home-page .home-footer-row nav{
+  display:flex!important;
+  justify-self:end!important;
+  justify-content:flex-end!important;
+  gap:14px!important;
+}
+body.home-page .home-footer-row a{
+  color:inherit!important;
+  text-decoration:none!important;
+  pointer-events:auto!important;
+}
+
+/* Fixed side labels stay outside the scrolling content, just above its footer. */
+body.home-page .home-fixed-footer{
+  position:fixed!important;
+  inset:0!important;
+  z-index:60!important;
+  pointer-events:none!important;
+  color:var(--ink,#171715)!important;
+  font-family:"Roboto",Arial,sans-serif!important;
+  text-transform:uppercase!important;
+}
+body.home-page .home-footer-corners{
+  position:absolute!important;
+  left:clamp(10px,1vw,20px)!important;
+  right:clamp(10px,1vw,20px)!important;
+  bottom:clamp(58px,7vh,76px)!important;
+  display:flex!important;
+  justify-content:space-between!important;
+  align-items:flex-end!important;
+  gap:24px!important;
+  font-size:10px!important;
+  line-height:1.12!important;
+  font-weight:700!important;
+  letter-spacing:-.025em!important;
+}
+body.home-page .home-footer-corners span:last-child{text-align:right!important}
+
 @media(max-width:760px){
-  body.home-page #main.home-main{padding-top:76px!important}
-  body.home-page .home-statement{
-    height:50vh!important;
-    min-height:300px!important;
-    max-height:50vh!important;
-    flex-basis:50vh!important;
+  body.home-page .site-header{
+    min-height:58px!important;
     padding:0 14px!important;
   }
-  body.home-page .home-statement h1{
-    font-size:clamp(34px,8.4vw,64px)!important;
-    line-height:0.98!important;
-    letter-spacing:-0.03em!important;
+  body.home-page #main.home-main{top:58px!important}
+  body.home-page .home-statement{
+    height:calc(50vh - 58px)!important;
+    padding:0 12px!important;
   }
+  body.home-page .home-statement h1{
+    font-size:clamp(30px,7.2vw,58px)!important;
+    line-height:1.04!important;
+    letter-spacing:-.025em!important;
+  }
+  body.home-page .home-reel{
+    width:92vw!important;
+    height:clamp(280px,56vh,520px)!important;
+  }
+  body.home-page .home-belief{
+    padding:64px 16px 90px!important;
+  }
+  body.home-page .home-belief h2{
+    font-size:clamp(34px,8.5vw,56px)!important;
+  }
+  body.home-page .home-footer-row{
+    min-height:64px!important;
+    padding:8px 10px!important;
+    grid-template-columns:minmax(0,1fr) auto!important;
+    gap:8px 12px!important;
+    font-size:9px!important;
+  }
+  body.home-page .home-footer-row>span:nth-child(2),
+  body.home-page .home-footer-row>span:nth-child(3){display:none!important}
+  body.home-page .home-footer-row nav{gap:10px!important}
+  body.home-page .home-footer-corners{
+    bottom:72px!important;
+    font-size:8px!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  body.home-page .home-belief h2 .typing-live{position:static!important}
 }
