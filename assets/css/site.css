@@ -7550,3 +7550,11 @@ body:has(.work-archive) .footer-signature-row::after{
 body:not(.home-page) .site-header .header-group-left{
   gap:clamp(18px,2vw,30px)!important;
 }
+
+
+/* Work footer: align copyright and navigation like the homepage footer. */
+body:has(.work-archive) .footer-signature-row>span:nth-child(2),
+body:has(.work-archive) .footer-signature-row nav{
+  position:relative!important;
+  top:11px!important;
+}
