@@ -56,6 +56,45 @@
     applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
   });
 
+  /* Homepage project reel: autoplay with manual controls and reduced-motion support. */
+  const homeReel = document.querySelector('[data-home-reel]');
+  if (homeReel) {
+    const slides = [...homeReel.querySelectorAll('[data-reel-slide]')];
+    const count = homeReel.querySelector('[data-reel-count]');
+    const previous = homeReel.querySelector('[data-reel-prev]');
+    const next = homeReel.querySelector('[data-reel-next]');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let active = 0;
+    let timer = null;
+    const showSlide = (index) => {
+      active = (index + slides.length) % slides.length;
+      slides.forEach((slide, i) => {
+        const current = i === active;
+        slide.classList.toggle('is-active', current);
+        slide.setAttribute('aria-hidden', String(!current));
+        const link = slide.querySelector('.home-reel-image');
+        if (link) link.tabIndex = current ? 0 : -1;
+      });
+      if (count) count.textContent = String(active + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+    };
+    const stop = () => { if (timer) window.clearInterval(timer); timer = null; };
+    const start = () => {
+      stop();
+      if (!reduceMotion && slides.length > 1 && !document.hidden) {
+        timer = window.setInterval(() => showSlide(active + 1), 2800);
+      }
+    };
+    previous?.addEventListener('click', () => { showSlide(active - 1); start(); });
+    next?.addEventListener('click', () => { showSlide(active + 1); start(); });
+    homeReel.addEventListener('mouseenter', stop);
+    homeReel.addEventListener('mouseleave', start);
+    homeReel.addEventListener('focusin', stop);
+    homeReel.addEventListener('focusout', start);
+    document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
+    showSlide(0);
+    start();
+  }
+
   /* Project filters (homepage) */
   const buttons = [...document.querySelectorAll('[data-filter]')];
   const cards = [...document.querySelectorAll('.project-card[data-category]')];
