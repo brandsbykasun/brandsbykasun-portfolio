@@ -7352,7 +7352,17 @@ body:not(.home-page) .footer-signature-row::after{
   body:not(.home-page) .footer-signature-row::after{font-size:8px!important;line-height:1.12!important}
 }
 
-/* Work footer only: match the homepage footer typography without changing its layout. */
+/* Work page: mirror the homepage navigation gaps and footer typography only. */
+body:not(.home-page) .site-header .header-group-left{
+  gap:clamp(28px,3vw,44px)!important;
+}
+body:not(.home-page) .site-header .header-group-right{
+  gap:clamp(18px,2vw,30px)!important;
+}
+body:not(.home-page) .site-header .theme-toggle{
+  gap:7px!important;
+}
+
 body:not(.home-page) .footer-signature-row,
 body:not(.home-page) .footer-signature-row>span:nth-child(2),
 body:not(.home-page) .footer-signature-row nav,
@@ -7360,16 +7370,24 @@ body:not(.home-page) .footer-signature-row nav a,
 body:not(.home-page) .footer-signature-row::before,
 body:not(.home-page) .footer-signature-row::after{
   font-family:"Bebas Neue",Arial,sans-serif!important;
-  font-size:12px!important;
+  font-size:22px!important;
   font-weight:400!important;
   font-style:normal!important;
-  line-height:1.2!important;
+  line-height:1.12!important;
   letter-spacing:0!important;
 }
 body:not(.home-page) .footer-signature-row nav{
   gap:14px!important;
 }
+body:not(.home-page) .footer-signature-row::before,
+body:not(.home-page) .footer-signature-row::after{
+  bottom:16px!important;
+}
 @media(max-width:760px){
+  body:not(.home-page) .site-header .header-group-left,
+  body:not(.home-page) .site-header .header-group-right{
+    gap:14px!important;
+  }
   body:not(.home-page) .footer-signature-row,
   body:not(.home-page) .footer-signature-row>span:nth-child(2),
   body:not(.home-page) .footer-signature-row nav,
@@ -7379,10 +7397,11 @@ body:not(.home-page) .footer-signature-row nav{
   }
   body:not(.home-page) .footer-signature-row::before,
   body:not(.home-page) .footer-signature-row::after{
+    bottom:72px!important;
     font-size:8px!important;
     line-height:1.12!important;
   }
   body:not(.home-page) .footer-signature-row nav{
-    gap:10px!important;
+    gap:9px!important;
   }
 }
