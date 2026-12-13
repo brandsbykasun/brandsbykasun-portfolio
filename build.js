@@ -301,8 +301,7 @@ function assertStylesheetHealthy() {
   for (const asset of [
     'assets/js/site.js',
     'assets/favicon.svg',
-    'assets/fonts/The Foriene Serif - Regular.ttf',
-    'assets/fonts/The Foriene Serif - Italic.ttf'
+    'assets/fonts/Grinnola-Regular.ttf'
   ]) {
     if (!fs.existsSync(path.join(ROOT, asset))) throw new Error('Missing required site asset: ' + asset);
   }
