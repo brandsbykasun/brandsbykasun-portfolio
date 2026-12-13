@@ -6308,3 +6308,10 @@ body:not(.home-page) .site-header{
   position:relative!important;
   inset:auto!important;
 }
+
+
+/* Render the personal signature wordmark in sentence case on every page. */
+.site-header .wordmark,
+body.home-page .site-header .wordmark{
+  text-transform:none!important;
+}
