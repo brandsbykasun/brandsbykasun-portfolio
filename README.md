@@ -57,7 +57,8 @@ Do not delete project media based only on its filename. The JSON content and res
 
 ## Maintenance notes
 
-- The site uses Bebas Neue from Google Fonts. No local font files are required.
+- Fonts: Bebas Neue (titles, labels and navigation) and Oswald (description text in the contact panel) load from Google Fonts in `build.js`. The signature wordmark uses the local font `assets/fonts/SmithSignature.ttf`, which is required. Do not delete it.
 - `assets/responsive/` contains generated image sizes used by responsive `srcset` output.
 - `dist/`, `node_modules/`, local environment files and operating-system metadata are excluded from Git.
 - Shared visual changes should be made in the common stylesheet or shared header/footer generator, rather than duplicated page by page.
+- See `CLAUDE.md` for working rules, the deploy method and the change log.

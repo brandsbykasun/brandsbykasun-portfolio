@@ -68,6 +68,9 @@ Because there is no local Node.js, `build.js` can't be run locally; the Cloudfla
   - Project SEO titles end in "| Kasun Ranawake".
   - Project videos autoplay, muted and looped, without controls. With reduced motion they stay paused and show controls.
 
+- **acb0628 (2026-12-14):** added this CLAUDE.md.
+- **(2026-12-14), README:** corrected the font notes (Bebas Neue and Oswald from Google Fonts, plus the local SmithSignature wordmark font) and added a pointer to CLAUDE.md.
+
 ## Status
 
 The owner's requests are all shipped and verified live, and nothing is pending.
