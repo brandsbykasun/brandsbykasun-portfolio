@@ -191,7 +191,7 @@ const footerHTML = (site, compact = false) => `<footer class="site-footer${compa
         <span>IDENTITY · IMAGE<br>ILLUSTRATION · DIGITAL</span>
       </div>
     </footer>`;
-const workFooterSignatureHTML = () => `<div class="work-home-footer" aria-label="Practice information">
+const interiorFooterSignatureHTML = () => `<div class="interior-home-footer" aria-label="Practice information">
         <div class="home-footer-corners" aria-hidden="true"><span>INDEPENDENT<br>CREATIVE PRACTICE</span><span>IDENTITY · IMAGE<br>ILLUSTRATION · DIGITAL</span></div>
         <div class="home-footer-row">
           <span>© ${new Date().getFullYear()} KASUN RANAWAKE</span>
@@ -199,11 +199,20 @@ const workFooterSignatureHTML = () => `<div class="work-home-footer" aria-label=
         </div>
       </div>`;
 
-const shell = (html, site, compactFooter = false) => html
-  .replaceAll('{{HEAD_ASSETS}}', () => headAssets())
-  .replaceAll('{{HEADER}}', () => headerHTML())
-  .replaceAll('{{FOOTER}}', () => footerHTML(site, compactFooter))
-  .replaceAll('{{ASSET_VERSION}}', ASSET_VERSION);
+const shell = (html, site, compactFooter = false) => {
+  const rendered = html
+    .replaceAll('{{HEAD_ASSETS}}', () => headAssets())
+    .replaceAll('{{HEADER}}', () => headerHTML())
+    .replaceAll('{{FOOTER}}', () => footerHTML(site, compactFooter))
+    .replaceAll('{{ASSET_VERSION}}', ASSET_VERSION);
+
+  // Every interior page uses the homepage footer components in normal document flow.
+  if (html.includes('class="home-page"')) return rendered;
+  return rendered.replace(
+    /<div class="footer-signature-row" aria-label="Practice information">[\s\S]*?<\/div>/,
+    interiorFooterSignatureHTML()
+  );
+};
 
 function renderFilters(projects) {
   const categories = [...new Set(projects.map((p) => p.category || 'other'))];
@@ -387,7 +396,7 @@ function main() {
       <div class="work-page-heading"><p class="work-page-label">Selected work</p></div>
       <div class="project-grid">${projects.map(renderProjectCard).join('\n')}</div>
     </section>`)
-    .replace(/<div class="footer-signature-row" aria-label="Practice information">[\s\S]*?<\/div>/, workFooterSignatureHTML());
+
   out('work/index.html', workPage);
 
   const aboutPage = shell(read('about-template.html'), site)
