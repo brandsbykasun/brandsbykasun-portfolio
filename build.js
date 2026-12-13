@@ -69,18 +69,18 @@ function imageSize(value) {
   return { w: 2048, h: 1536 };
 }
 
-// Project page index columns: [Discipline] [Scope] [Year] (+ [Client] when set). [About] is added by the template.
-const projectScope = (project) => String(project.scope || '').split(/\s*[·•]\s*/).map((item) => item.trim()).filter(Boolean);
 function renderMetadata(project) {
   const category = project.discipline || project.category || '';
-  const services = projectScope(project);
-  const col = (label, value) => '<div class="pj-meta-col"><p class="pj-label">[' + label + ']</p><div class="pj-value">' + value + '</div></div>';
-  const cols = [];
-  if (category) cols.push(col('Discipline', escapeHTML(category)));
-  if (project.client && String(project.client).trim()) cols.push(col('Client', escapeHTML(project.client)));
-  if (services.length) cols.push(col('Scope', services.map((item) => '<span>' + escapeHTML(item) + '</span>').join('')));
-  if (project.year) cols.push(col('Year', escapeHTML(project.year)));
-  return cols.join('');
+  const services = String(project.scope || '').split(/\s*[·•]\s*/).map((item) => item.trim()).filter(Boolean);
+  const rows = [];
+  if (category) rows.push('<div class="detail-row"><span class="detail-label">Discipline</span><span class="detail-value">' + escapeHTML(category) + '</span></div>');
+  if (services.length) {
+    const serviceItems = services.map((item) => '<span>' + escapeHTML(item) + '</span>').join('');
+    rows.push('<div class="detail-row"><span class="detail-label">Scope</span><span class="detail-value detail-services">' + serviceItems + '</span></div>');
+  }
+  if (project.year) rows.push('<div class="detail-row"><span class="detail-label">Year</span><span class="detail-value">' + escapeHTML(project.year) + '</span></div>');
+  if (project.client && String(project.client).trim()) rows.push('<div class="detail-row"><span class="detail-label">Client</span><span class="detail-value">' + escapeHTML(project.client) + '</span></div>');
+  return rows.join('\n');
 }
 function gallerySource(item) {
   // New Pages CMS entries use dedicated image/video fields. Keep `src`
@@ -109,9 +109,9 @@ function renderGalleryItem(item, index, project) {
 function renderProjectNavigation(projects, index) {
   const next = projects[index + 1];
   if (!next) {
-    return `<a class="pj-next-link" href="/work/"><span class="pj-label">[Back to all work]</span><span class="pj-next-title">All selected work <span aria-hidden="true">↗</span></span></a>`;
+    return `<a class="project-next-link" href="/work/"><span class="nav-label">Back to all projects</span><span class="nav-title">All selected work ↗</span></a>`;
   }
-  return `<a class="pj-next-link" href="/projects/${escapeHTML(next.slug)}/"><span class="pj-label">[Next project]</span><span class="pj-next-title">${escapeHTML(next.title)} <span aria-hidden="true">↗</span></span></a>`;
+  return `<a class="project-next-link" href="/projects/${escapeHTML(next.slug)}/"><span class="nav-label">Next project <span aria-hidden="true">↗</span></span><span class="nav-title">${escapeHTML(next.title)}</span></a>`;
 }
 
 function buildProjectPage(project, index, projects, site, template) {
@@ -142,9 +142,6 @@ function buildProjectPage(project, index, projects, site, template) {
     COVER_WIDTH: String(imageSize(project.cover).w),
     COVER_HEIGHT: String(imageSize(project.cover).h),
     PROJECT_NUMBER: String(index + 1).padStart(2, '0'),
-    PROJECT_TOTAL: String(projects.length).padStart(2, '0'),
-    PROJECT_SCOPE: escapeHTML(projectScope(project).join(' · ')),
-    PROJECT_YEAR: escapeHTML(project.year || ''),
     PROJECT_TITLE: escapeHTML(project.title),
     OVERVIEW: escapeHTML(overview).replace(/\n/g, '<br>'),
     METADATA: renderMetadata(project),

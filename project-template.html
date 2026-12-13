@@ -24,21 +24,25 @@
   <div class="shell">
     {{HEADER}}
     <main id="main">
-      <section class="pj-intro" aria-labelledby="pj-title">
-        <p class="pj-index">[{{PROJECT_NUMBER}}] / [{{PROJECT_TOTAL}}]</p>
-        <h1 id="pj-title" class="pj-title">{{PROJECT_TITLE}}</h1>
-        <div class="pj-meta">{{METADATA}}<div class="pj-meta-col pj-meta-col--about"><p class="pj-label">[About]</p><p class="pj-overview">{{OVERVIEW}}</p></div></div>
+      <section class="project-lead" aria-label="Project introduction">
+        <h1>{{PROJECT_TITLE}}</h1>
+        <div class="project-overview-wrap"><p class="project-overview-label">Project overview</p><p class="project-overview">{{OVERVIEW}}</p></div>
       </section>
-      <div class="pj-bar" aria-hidden="true"><span class="pj-bar-title">[{{PROJECT_NUMBER}}] {{PROJECT_TITLE}}</span><span class="pj-bar-scope">{{PROJECT_SCOPE}}</span><span class="pj-bar-year">{{PROJECT_YEAR}}</span></div>
-      <section class="pj-gallery" aria-label="Project imagery">
-        <figure class="gallery-item full">
-          <div class="gallery-media">
-            <img src="{{COVER}}" srcset="{{COVER_SRCSET}}" sizes="100vw" width="{{COVER_WIDTH}}" height="{{COVER_HEIGHT}}" alt="{{COVER_ALT}}" fetchpriority="high" decoding="async">
-          </div>
-        </figure>
-        {{GALLERY}}
+      <section class="project-body" aria-label="Project details and images">
+        <aside class="project-details" aria-label="Project details">
+          <p class="project-details-heading">Project details</p>
+          <div class="detail-list">{{METADATA}}</div>
+        </aside>
+        <div class="project-gallery" aria-label="Project imagery">
+          <figure class="gallery-item">
+            <div class="gallery-media">
+              <img src="{{COVER}}" srcset="{{COVER_SRCSET}}" sizes="(max-width: 960px) 100vw, 70vw" width="{{COVER_WIDTH}}" height="{{COVER_HEIGHT}}" alt="{{COVER_ALT}}" fetchpriority="high" decoding="async">
+            </div>
+          </figure>
+          {{GALLERY}}
+        </div>
       </section>
-      <nav class="pj-next" aria-label="Other projects">{{PROJECT_NAVIGATION}}</nav>
+      <nav class="project-navigation" aria-label="Other projects">{{PROJECT_NAVIGATION}}</nav>
     </main>
     {{FOOTER}}
   </div>
