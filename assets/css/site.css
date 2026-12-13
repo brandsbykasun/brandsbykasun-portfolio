@@ -3907,3 +3907,51 @@ h1,h2,h3,h4,h5,h6,
   #work.section{margin-top:6px!important}
   #work .section-head{margin-bottom:18px!important}
 }
+
+
+/* Final type hierarchy: Newsreader titles, Inter labels and interface text. */
+:root{
+  --paper:#FFFFFF;
+  --ink:#171715;
+  --muted:#777670;
+  --line:#E9E9E6;
+  --tile:#F7F7F5;
+  --font:"Inter",Arial,sans-serif;
+  --serif:"Newsreader",Georgia,serif;
+}
+html,body,.shell,main,
+.site-header,.site-footer,
+.section,.section-head,.about-hero,.about-block,
+.project-lead,.project-body,.project-navigation,.contact-section,
+.process-section,.service-row,.services-list,.project-details,
+.work-archive,.cv-header,.cv-skills,.cv-experience{
+  background:#FFFFFF!important;
+}
+h1,h2,h3,h4,h5,h6,
+.hero h1,.about-hero h1,.cv-header h1,.cv-skill-grid h2,
+.experience-main h2,.service-heading h2,.service-toggle,
+.project-title,.project-lead h1,.project-heading,
+.process-intro h2,.process-detail-title,
+.contact-heading,.work-archive h1{
+  font-family:var(--serif)!important;
+  font-style:normal;
+  font-weight:400!important;
+}
+/* Labels, navigation, metadata, filters and controls stay in Inter. */
+.eyebrow,.caption,.nav-label,
+.project-details-heading,.detail-label,.detail-value,
+.section-head h2,.about-section>.eyebrow,.about-block>.eyebrow,
+.about-hero>.eyebrow,.main-nav a,.header-contact,
+.work-filters button,.footer-social a,.footer-credit,
+.project-discipline,.project-year,.fact-label,
+.experience-period,.experience-status,.experience-year small,
+.cv-role,.cv-skill-grid>div>span,
+.service-items,.service-description,.service-toggle-icon,
+.process-step-label,.process-summary,.process-detail-copy,
+.experience-company,.experience-details li,
+.project-overview,.project-meta,.project-client,
+.project-category,.project-year,.project-navigation a,
+button,input,textarea,select{
+  font-family:var(--font)!important;
+}
+body,html{background-color:#FFFFFF!important}
