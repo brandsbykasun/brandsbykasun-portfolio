@@ -6288,7 +6288,7 @@ html[data-theme="dark"] body.home-page .home-statement h1 .home-headline-line{
 .site-header .wordmark,
 body.home-page .site-header .wordmark{
   font-family:"Smith Signature",cursive!important;
-  font-size:30px!important;
+  font-size:40px!important;
   font-style:normal!important;
   font-weight:400!important;
   letter-spacing:0!important;
@@ -6298,7 +6298,7 @@ body.home-page .site-header .wordmark{
 @media(max-width:760px){
   .site-header .wordmark,
   body.home-page .site-header .wordmark{
-    font-size:24px!important;
+    font-size:32px!important;
   }
 }
 
