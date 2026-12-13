@@ -387,7 +387,7 @@ function main() {
       <div class="work-page-heading"><p class="work-page-label">Selected work</p></div>
       <div class="project-grid">${projects.map(renderProjectCard).join('\n')}</div>
     </section>`)
-    .replace(/<div class="footer-signature-row" aria-label="Practice information">[\\s\\S]*?<\\/div>/, workFooterSignatureHTML());
+    .replace(/<div class="footer-signature-row" aria-label="Practice information">[\s\S]*?<\/div>/, workFooterSignatureHTML());
   out('work/index.html', workPage);
 
   const aboutPage = shell(read('about-template.html'), site)
