@@ -5367,3 +5367,28 @@ body.home-page #main.home-main{
     scroll-padding-top:96px!important;
   }
 }
+
+/* Final footer width correction: span the viewport, not the centred content column. */
+body.home-page #main.home-main .home-footer-row{
+  position:relative!important;
+  left:50%!important;
+  right:auto!important;
+  transform:translateX(-50%)!important;
+  width:100vw!important;
+  min-width:100vw!important;
+  max-width:none!important;
+  margin-top:clamp(90px,14vh,160px)!important;
+  margin-right:0!important;
+  margin-bottom:0!important;
+  margin-left:0!important;
+  padding-left:clamp(10px,1vw,20px)!important;
+  padding-right:clamp(10px,1vw,20px)!important;
+  box-sizing:border-box!important;
+}
+@media(max-width:760px){
+  body.home-page #main.home-main .home-footer-row{
+    width:100vw!important;
+    min-width:100vw!important;
+    margin:90px 0 0!important;
+  }
+}
