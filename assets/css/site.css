@@ -7544,3 +7544,9 @@ body:has(.work-archive) .footer-signature-row::after{
     text-align:right!important;
   }
 }
+
+
+/* Work page: use the same Work/About navigation gap as the homepage. */
+body:not(.home-page) .site-header .header-group-left{
+  gap:clamp(18px,2vw,30px)!important;
+}
