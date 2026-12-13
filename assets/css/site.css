@@ -4166,3 +4166,16 @@ a:hover,.work-filters button:hover,
 .process-detail .process-detail-copy{
   font-family:"Inter",Arial,sans-serif!important;
 }
+
+
+/* Header wordmark uppercase; primary navigation uses Inter. */
+.site-header .wordmark{
+  text-transform:uppercase!important;
+}
+.site-header .main-nav a,
+.site-header .header-contact{
+  font-family:"Inter",Arial,sans-serif!important;
+  font-weight:500!important;
+  letter-spacing:0!important;
+  text-transform:uppercase;
+}
