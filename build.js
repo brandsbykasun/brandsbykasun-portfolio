@@ -264,17 +264,47 @@ const renderAboutSections = (site) => (site.aboutSections || []).map((s) => {
 function assertStylesheetHealthy() {
   const css = read('assets/css/site.css');
   let depth = 0;
-  for (const char of css) {
+  let quote = '';
+  let comment = false;
+  let escaped = false;
+
+  for (let i = 0; i < css.length; i++) {
+    const char = css[i];
+    const next = css[i + 1];
+
+    if (comment) {
+      if (char === '*' && next === '/') { comment = false; i++; }
+      continue;
+    }
+    if (quote) {
+      if (escaped) { escaped = false; continue; }
+      if (char === '\\\\') { escaped = true; continue; }
+      if (char === quote) quote = '';
+      continue;
+    }
+    if (char === '/' && next === '*') { comment = true; i++; continue; }
+    if (char === '"' || char === "'") { quote = char; continue; }
     if (char === '{') depth++;
-    if (char === '}') depth--;
-    if (depth < 0) throw new Error('CSS syntax error: unexpected closing brace.');
+    if (char === '}') {
+      depth--;
+      if (depth < 0) throw new Error('CSS syntax error: unexpected closing brace.');
+    }
   }
+
+  if (comment) throw new Error('CSS syntax error: unclosed comment.');
+  if (quote) throw new Error('CSS syntax error: unclosed string.');
   if (depth !== 0) throw new Error('CSS syntax error: unclosed CSS block.');
-  for (const font of [
+  if (/^\\s*1,400\\.\\.700&display=swap/m.test(css)) {
+    throw new Error('CSS contains a detached font-import fragment.');
+  }
+
+  for (const asset of [
+    'assets/js/site.js',
+    'assets/favicon.svg',
     'assets/fonts/The Foriene Serif - Regular.ttf',
     'assets/fonts/The Foriene Serif - Italic.ttf'
   ]) {
-    if (!fs.existsSync(path.join(ROOT, font))) throw new Error('Missing local font asset: ' + font);
+    if (!fs.existsSync(path.join(ROOT, asset))) throw new Error('Missing required site asset: ' + asset);
   }
 }
 
