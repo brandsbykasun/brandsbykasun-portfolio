@@ -5818,3 +5818,13 @@ body.home-page .home-statement h1 .home-headline-line{
   text-align:center!important;
   transform-origin:center center!important;
 }
+
+
+/* Use Oswald only for the lowercase personal-belief sentence. */
+body.home-page .home-belief h2{
+  font-family:"Oswald",Arial,sans-serif!important;
+  font-weight:500!important;
+  font-style:normal!important;
+  letter-spacing:-.025em!important;
+  line-height:1.12!important;
+}
