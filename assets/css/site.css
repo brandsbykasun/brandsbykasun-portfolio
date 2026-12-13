@@ -2597,7 +2597,9 @@ body,
 .process-step-label{font-size:13px;line-height:1.3}
 .process-step.is-active .process-step-node{
   background:var(--ink);border-color:var(--ink);
-  box-shadow:0 0 0 0 color-mix(in srgb,var(--ink) 22%,transparent);
+  box-shadow:none;animation:none;
+}
+.process-section.is-visible .process-step.is-active .process-step-node{
   animation:process-node-pulse 900ms ease-out 1 both;
 }
 @keyframes process-node-pulse{
