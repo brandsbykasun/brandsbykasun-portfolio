@@ -6324,9 +6324,9 @@ body:not(.home-page) .site-header .header-group-left{
   grid-template-columns:minmax(0,1fr) repeat(4,minmax(0,calc((min(100vw,1480px) - 2 * clamp(10px,1vw,20px))/4))) minmax(0,1fr);
   align-items:baseline;
   box-sizing:border-box;
-  width:100vw;
+  width:calc(100% + 2 * var(--edge));
   min-height:54px;
-  margin:clamp(64px,9vh,110px) 0 0 calc(50% - 50vw);
+  margin:clamp(64px,9vh,110px) 0 0 calc(-1 * var(--edge));
   padding:0 clamp(10px,1vw,20px) 16px;
   color:var(--ink,#171715);
   font-family:"Bebas Neue",Arial,sans-serif;
@@ -6504,13 +6504,6 @@ body:not(.home-page) .site-header{
   gap:7px!important;
   border:0!important;
   background:transparent!important;
-}
-.shared-footer{
-  box-sizing:border-box!important;
-  width:100%!important;
-  max-width:100%!important;
-  margin-left:0!important;
-  margin-right:0!important;
 }
 @media(max-width:760px){
   .site-header{
