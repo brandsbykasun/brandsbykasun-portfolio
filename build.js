@@ -97,7 +97,7 @@ function renderGalleryItem(item, index, project) {
   const caption = item.caption ? `<div class="caption">${escapeHTML(item.caption)}</div>` : '';
   if (item.type === 'video') {
     const poster = item.poster ? ` poster="${escapeHTML(publicPath(item.poster))}"` : '';
-    return `<figure class="gallery-item ${layout}"><div class="gallery-media"><video src="${escapeHTML(src)}"${poster} controls playsinline preload="metadata" aria-label="${escapeHTML(item.alt || project.title)}"></video></div>${caption}</figure>`;
+    return `<figure class="gallery-item ${layout}"><div class="gallery-media"><video src="${escapeHTML(src)}"${poster} autoplay muted loop playsinline preload="metadata" aria-label="${escapeHTML(item.alt || project.title)}"></video></div>${caption}</figure>`;
   }
   const srcset = responsiveSrcset(source);
   const dimensions = imageSize(source);
@@ -390,6 +390,7 @@ function main() {
     .replace('{{ROBOTS}}', '')
     .replace('{{JSON_LD}}', JSON.stringify({ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'All Projects', url: `${BASE_URL}/work/` }).replace(/</g, '\\u003c'))
     .replace('{{MAIN}}', `<section class="work-archive" aria-label="Selected work">
+      <h1 class="visually-hidden">All projects by Kasun Ranawake</h1>
       <div class="work-page-heading"><p class="work-page-label">Selected work</p></div>
       <div class="project-grid">${orderedProjects.map(renderProjectCard).join('\n')}</div>
     </section>`);

@@ -6819,3 +6819,47 @@ body .contact-panel .contact-panel-intro p{
   .contact-panel-row,.contact-panel-follow{grid-template-columns:72px minmax(0,1fr);gap:12px}
   .contact-panel-row a{white-space:normal;overflow-wrap:anywhere}
 }
+
+/* Dark mode: the header Contact button and the contact panel follow the
+   theme colours instead of fixed black/white, so nothing disappears. */
+body .site-header .header-contact{color:var(--ink)!important}
+.contact-panel{background:var(--paper,#fff);color:var(--ink,#111);border-top-color:var(--ink,#111)}
+.contact-panel-row span{color:var(--ink,#111)}
+.contact-panel-row a:hover{color:var(--ink,#111)}
+html[data-theme="dark"] body .contact-panel .contact-panel-follow a{color:#888!important}
+html[data-theme="dark"] body .contact-panel .contact-panel-follow a:hover{color:var(--ink)!important}
+
+/* Project pages: keep the header fixed like the home page, inset text to the
+   header's edge, and anchor the corner labels to the footer on desktop so
+   they no longer sit over the project images. */
+body.project-page .site-header{
+  position:fixed!important;top:0!important;left:0!important;right:0!important;
+  width:auto!important;z-index:200!important;background:var(--paper,#fff)!important;
+}
+body.project-page main#main{padding-top:56px!important}
+body.project-page .project-lead,
+body.project-page .project-navigation{
+  padding-left:clamp(10px,1vw,20px)!important;padding-right:clamp(10px,1vw,20px)!important;box-sizing:border-box;
+}
+body.project-page .project-details{padding-left:clamp(10px,1vw,20px)!important;box-sizing:border-box;top:72px}
+@media(min-width:761px){
+  body.project-page .shared-footer--home .shared-footer__left,
+  body.project-page .shared-footer--home .shared-footer__right{position:absolute;z-index:auto}
+  body.project-page .shared-footer--home .shared-footer__left{left:calc(var(--edge,0px) + clamp(10px,1vw,20px))}
+  body.project-page .shared-footer--home .shared-footer__right{right:calc(var(--edge,0px) + clamp(10px,1vw,20px))}
+}
+@media(max-width:760px){
+  body.project-page main#main{padding-top:58px!important}
+  body.project-page .project-details{padding-right:10px!important}
+  body.project-page .gallery-item .caption{padding-left:10px;padding-right:10px}
+}
+
+/* Home reel: a hairline around the visible image so light, cream slides
+   still read as a frame against the white page. */
+.home-reel-image img{filter:drop-shadow(0 0 .6px rgba(0,0,0,.28))}
+
+/* Text for screen readers and search engines only. */
+.visually-hidden{
+  position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;
+  overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;
+}

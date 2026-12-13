@@ -394,4 +394,14 @@
     }
   });
 
+  /* Project videos play muted in a loop. Visitors who ask for reduced
+     motion get a paused video with controls instead. */
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll('.gallery-media video[autoplay]').forEach((video) => {
+      video.removeAttribute('autoplay');
+      video.pause();
+      video.controls = true;
+    });
+  }
+
 })();
