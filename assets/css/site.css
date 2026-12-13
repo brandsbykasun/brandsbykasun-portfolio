@@ -5752,3 +5752,49 @@ body.home-page label,
 body.home-page [role="button"]{
   font-size:22px!important;
 }
+
+
+/* Durable homepage headline fit: enlarge the type without allowing side clipping. */
+body.home-page .home-statement,
+body.home-page .home-statement h1{
+  box-sizing:border-box!important;
+  max-width:100%!important;
+  overflow:visible!important;
+}
+body.home-page .home-statement h1{
+  width:100%!important;
+  min-width:0!important;
+  font-size:clamp(36px,12vw,240px)!important;
+  line-height:.82!important;
+  padding:.035em 0 .06em!important;
+}
+body.home-page .home-statement h1 .home-headline-line{
+  display:block!important;
+  position:relative!important;
+  box-sizing:border-box!important;
+  width:121.96%!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin-left:-10.98%!important;
+  white-space:nowrap!important;
+  text-align:center!important;
+  transform:scaleX(.82)!important;
+  transform-origin:center center!important;
+  overflow:visible!important;
+  line-height:.82!important;
+  padding:.025em 0 .045em!important;
+}
+@media(max-width:760px){
+  body.home-page .home-statement h1{
+    font-size:clamp(28px,8vw,64px)!important;
+    line-height:.9!important;
+  }
+  body.home-page .home-statement h1 .home-headline-line{
+    width:100%!important;
+    max-width:100%!important;
+    margin-left:0!important;
+    transform:none!important;
+    white-space:normal!important;
+    line-height:.9!important;
+  }
+}
