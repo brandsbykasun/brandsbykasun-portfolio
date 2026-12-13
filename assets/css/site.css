@@ -3955,3 +3955,13 @@ button,input,textarea,select{
   font-family:var(--font)!important;
 }
 body,html{background-color:#FFFFFF!important}
+
+
+/* Set the About page statement in the same Newsreader editorial voice as titles. */
+.about-body .about-statement,
+.about-statement{
+  font-family:var(--serif)!important;
+  font-style:normal!important;
+  font-weight:400!important;
+  letter-spacing:-.035em!important;
+}
