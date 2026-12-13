@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Libre+Caslon+Condensed:ital,wght@0,400..700;1,400..700&display=swap");
 /* Kasun Ranawake: one stylesheet for every page.
    Grid: four columns. Labels sit in column 1, content in 2 to 4. One type family, two weights. */
 :root{color-scheme:light;--paper:#fafafa;--ink:#141414;--muted:#636360;--line:#dcdcd8;--tile:#eeeeeb;
@@ -4028,4 +4029,50 @@ body,html{background-color:#FFFFFF!important}
 }
 :root{
   --serif:"The Foriene Serif",Georgia,serif;
+}
+
+
+/* Site-wide typography: Libre Caslon Condensed for all content and titles.
+   Inter is reserved for labels, metadata and navigation controls. */
+:root{
+  --font:"Libre Caslon Condensed",Georgia,serif;
+  --serif:"Libre Caslon Condensed",Georgia,serif;
+  --mono:"Inter",Arial,sans-serif;
+  --label-font:"Inter",Arial,sans-serif;
+}
+html,body,button,input,textarea,select{
+  font-family:var(--font)!important;
+}
+h1,h2,h3,h4,h5,h6,
+.wordmark,.main-nav a,.header-contact,
+.section-head h2,.section-title,
+.project-title,.project-lead h1,.project-heading,
+.about-hero h1,.about-statement,.cv-header h1,
+.cv-skill-grid h2,.experience-main h2,
+.service-heading h2,.service-heading h3,.service-toggle,
+.process-intro h2,.process-detail-title,
+.contact-heading,.work-archive h1,
+.project-navigation a,.nav-title,
+.detail-value,.project-overview,.service-description,
+.service-items,.about-block-body p,.about-list li,
+.experience-company,.experience-details li,.cv-summary,
+.cv-skill-grid p,.fact-value,.footer-email{
+  font-family:var(--serif)!important;
+}
+/* Only labels, metadata and compact interface controls remain Inter. */
+.eyebrow,.caption,.nav-label,
+.project-details-heading,.detail-label,
+.about-section>.eyebrow,.about-block>.eyebrow,.about-hero>.eyebrow,
+.project-discipline,.project-year,.fact-label,.footer-credit,
+.experience-period,.experience-status,.experience-year small,
+.cv-role,.cv-skill-grid>div>span,
+.main-nav a,.header-contact,.work-filters button,
+.footer-social a,.service-toggle-icon,
+.process-step-label,.project-meta,.project-client,
+.project-category,.skip-link{
+  font-family:var(--label-font)!important;
+}
+/* Small section headings are titles, not metadata labels. */
+.section-head h2{
+  font-family:var(--serif)!important;
 }
