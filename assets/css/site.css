@@ -6610,3 +6610,22 @@ body.home-page .home-belief h2 .typing-live .typing-character{
 body.home-page .home-belief h2 .typing-live .typing-character.is-visible{
   visibility:visible!important;
 }
+
+
+/* Subtle blinking cursor for the homepage statement typing effect. */
+body.home-page .home-belief h2 .typing-live .typing-cursor{
+  display:inline-block!important;
+  width:0!important;
+  height:.82em!important;
+  margin-left:2px!important;
+  border-left:2px solid currentColor!important;
+  vertical-align:-.06em!important;
+  animation:home-typing-cursor-blink 850ms steps(2,end) infinite!important;
+}
+@keyframes home-typing-cursor-blink{
+  0%,49%{opacity:1}
+  50%,100%{opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+  body.home-page .home-belief h2 .typing-live .typing-cursor{animation:none!important;opacity:1!important}
+}
