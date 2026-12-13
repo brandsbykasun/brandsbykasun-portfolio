@@ -177,6 +177,11 @@ const headerHTML = () => `<a class="skip-link" href="#main">Skip to content</a>
       <a class="wordmark" href="/" aria-label="kasun, home">kasun</a>
       <div class="header-group header-group-right"><a class="header-contact" href="/about/#contact" data-nav="contact">Contact</a><button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">Switch <span class="theme-toggle-mark" aria-hidden="true">◐</span></button></div>
     </header>`;
+// SITE-WIDE FOOTER RULE: this is the only footer markup for the entire site.
+// Every page template must pass through shell() and use {{FOOTER}}. Keep the four
+// items and their shared alignment here. Do not create page-specific footer markup
+// or spacing overrides. The shared-footer--home modifier changes only the corner
+// labels' viewport anchoring; it must not change their size, baseline, or offsets.
 const footerHTML = (modifier = '') => `<footer class="shared-footer${modifier}" id="contact" aria-label="Practice information">
       <span class="shared-footer__left">INDEPENDENT<br>CREATIVE PRACTICE</span>
       <span class="shared-footer__copyright">© 2026 KASUN RANAWAKE</span>

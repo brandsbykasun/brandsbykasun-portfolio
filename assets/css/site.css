@@ -6524,6 +6524,14 @@ body:not(.home-page) .site-header .header-group-left{
 }
 
 
+/* SITE-WIDE FOOTER INVARIANT
+   All pages use this one component and this one layout.
+   Corner labels: 16px from the bottom on desktop; 72px on mobile.
+   Copyright and navigation: same grid positions and vertical offset on every page.
+   The home modifier may anchor corner labels to the viewport, but must preserve
+   their size, horizontal insets and bottom offsets. Never add page-scoped footer
+   selectors, duplicate footer markup, or per-page spacing overrides.
+*/
 /* One shared four-part footer used by every page. */
 .shared-footer{
   position:relative;
