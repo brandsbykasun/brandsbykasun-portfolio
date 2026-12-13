@@ -220,7 +220,23 @@ const renderServices = (site) => (site.services || []).map((s, i) => {
     </article>`;
 }).join('\n');
 const renderFacts = (site) => (site.facts || []).map((f) => `<div class="fact"><span class="fact-value">${escapeHTML(f.value)}</span><span class="fact-label">${escapeHTML(f.label)}</span></div>`).join('\n');
-const renderExperience = (site) => (site.experience || []).map((e) => `<div class="experience-row"><span class="experience-period">${escapeHTML(e.period)}</span><span>${escapeHTML(e.role)}</span></div>`).join('\n');
+const renderExperience = (site) => (site.experience || []).map((e, i) => {
+  const parts = String(e.role || '').split(',').map((part) => part.trim());
+  const company = parts[0] || '';
+  const role = parts.slice(1).join(', ') || parts[0] || '';
+  const current = /present/i.test(e.period || '');
+  return `<article class="experience-row${current ? ' is-current' : ''}">
+    <span class="experience-index" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
+    <div class="experience-main">
+      <h2>${escapeHTML(role)}</h2>
+      <p class="experience-company">${escapeHTML(company)}</p>
+    </div>
+    <div class="experience-meta">
+      <span class="experience-period">${escapeHTML(e.period)}</span>
+      ${current ? '<span class="experience-status">Current</span>' : ''}
+    </div>
+  </article>`;
+}).join('\\n');
 const renderAboutSections = (site) => (site.aboutSections || []).map((s) => {
   const body = String(s.body || '').split('\n').filter((l) => l.trim()).map((l) => `<p>${escapeHTML(l)}</p>`).join('');
   const list = (s.items || []).length ? `<ul class="about-list">${s.items.map((i) => `<li>${escapeHTML(i)}</li>`).join('')}</ul>` : '';
