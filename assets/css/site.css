@@ -19,7 +19,6 @@
   --space:52px;
   --cols:repeat(4,minmax(0,1fr));
 }
-1,400..700&display=swap");
 /* Kasun Ranawake: one stylesheet for every page.
    Grid: four columns. Labels sit in column 1, content in 2 to 4. One type family, two weights. */
 
