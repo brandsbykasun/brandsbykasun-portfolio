@@ -204,7 +204,7 @@ function renderFilters(projects) {
 }
 function getHomeReelImages() {
   return fs.readdirSync(path.join(ROOT, 'assets'))
-    .filter((name) => /\\.(avif|webp|png|jpe?g)$/i.test(name) && !/-(1440|1920)\\.(avif|webp|png|jpe?g)$/i.test(name))
+    .filter((name) => /\.(avif|webp|png|jpe?g)$/i.test(name) && !/-(1440|1920)\.(avif|webp|png|jpe?g)$/i.test(name))
     .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
     .map((name) => `/assets/${name}`);
 }
