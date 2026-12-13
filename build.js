@@ -294,7 +294,7 @@ function assertStylesheetHealthy() {
   if (comment) throw new Error('CSS syntax error: unclosed comment.');
   if (quote) throw new Error('CSS syntax error: unclosed string.');
   if (depth !== 0) throw new Error('CSS syntax error: unclosed CSS block.');
-  if (/^\\s*1,400\\.\\.700&display=swap/m.test(css)) {
+  if (/^\s*1,400\.\.700&display=swap/m.test(css)) {
     throw new Error('CSS contains a detached font-import fragment.');
   }
 
