@@ -174,6 +174,15 @@
   const processDetailCopy = document.querySelector('.process-detail-copy');
   const processDetailKicker = document.querySelector('.process-detail-kicker');
   if (processTrack && processButtons.length) {
+    let processIntroTimers = [];
+    let processIntroStarted = false;
+    const stopProcessIntro = () => {
+      processIntroTimers.forEach((timer) => clearTimeout(timer));
+      processIntroTimers = [];
+      const section = document.querySelector('.process-section');
+      section?.classList.remove('is-intro-animating');
+      section?.classList.add('is-intro-done');
+    };
     const activateProcessStep = (index, moveFocus = false) => {
       const safeIndex = Math.max(0, Math.min(index, processButtons.length - 1));
       processButtons.forEach((button, buttonIndex) => {
@@ -198,7 +207,10 @@
       if (moveFocus) selected.focus();
     };
     processButtons.forEach((button, index) => {
-      button.addEventListener('click', () => activateProcessStep(index));
+      button.addEventListener('click', () => {
+        stopProcessIntro();
+        activateProcessStep(index);
+      });
       button.addEventListener('keydown', (event) => {
         let nextIndex = index;
         if (event.key === 'ArrowRight' || event.key === 'ArrowDown') nextIndex = (index + 1) % processButtons.length;
@@ -207,6 +219,7 @@
         else if (event.key === 'End') nextIndex = processButtons.length - 1;
         else return;
         event.preventDefault();
+        stopProcessIntro();
         activateProcessStep(nextIndex, true);
       });
     });
@@ -219,6 +232,20 @@
           if (!entry.isIntersecting) return;
           processSection.classList.add('is-visible');
           processObserver.disconnect();
+          if (!processIntroStarted) {
+            processIntroStarted = true;
+            processSection.classList.add('is-intro-animating');
+            processButtons.forEach((_, index) => {
+              processIntroTimers.push(setTimeout(() => {
+                activateProcessStep(index);
+                if (index === processButtons.length - 1) {
+                  processSection.classList.remove('is-intro-animating');
+                  processSection.classList.add('is-intro-done');
+                  processIntroTimers = [];
+                }
+              }, 450 * index + 180));
+            });
+          }
         });
       }, { threshold: 0.28 });
       processObserver.observe(processSection);
