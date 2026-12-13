@@ -191,7 +191,6 @@ const headerHTML = (site) => {
         <a href="/about/" data-nav="about"><span class="site-menu-num">[02]</span><span class="site-menu-label">Studio</span></a>
         <a href="#contact-panel" class="site-menu-offset" data-contact-open data-menu-contact><span class="site-menu-num">[03]</span><span class="site-menu-label">Contact</span></a>
       </nav>
-      <div class="site-menu-follow"><span>[Follow]</span><nav aria-label="Social links">${(site.socials || []).map((s) => `<a href="${escapeHTML(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(s.label)}</a>`).join('')}</nav></div>
     </div>
     <section class="contact-panel" id="contact-panel" role="dialog" aria-modal="true" aria-label="Contact Kasun" hidden>
       <div class="contact-panel-top">

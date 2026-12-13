@@ -405,10 +405,10 @@
     siteMenu.hidden = false;
     document.body.classList.add('site-menu-active');
     menuToggle?.setAttribute('aria-expanded', 'true');
-    requestAnimationFrame(() => {
-      siteMenu.classList.add('is-open');
-      menuClose?.focus();
-    });
+    // Force a layout so the fade-in runs, without depending on requestAnimationFrame.
+    void siteMenu.offsetWidth;
+    siteMenu.classList.add('is-open');
+    menuClose?.focus();
   };
   menuToggle?.addEventListener('click', openMenu);
   menuClose?.addEventListener('click', () => closeMenu());
