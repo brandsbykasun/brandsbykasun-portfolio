@@ -3466,3 +3466,9 @@ a{color:inherit}
     -webkit-text-fill-color:#484848!important;
   }
 }
+
+
+/* Hide the system mouse pointer only while it is over the hero headline. */
+@media(hover:hover) and (pointer:fine){
+  .hero h1{cursor:none!important}
+}
