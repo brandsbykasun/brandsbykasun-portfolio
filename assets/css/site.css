@@ -6497,7 +6497,7 @@ body:not(.home-page) .site-header{
   height:56px!important;
   min-height:56px!important;
   margin:0!important;
-  padding:0 clamp(20px,3.2vw,64px)!important;
+  padding:0 clamp(10px,1vw,20px)!important;
   border:0!important;
   transform:none!important;
   flex:none!important;
@@ -6588,7 +6588,7 @@ body:not(.home-page) .work-archive .project-grid{
   width:min(82vw,1600px)!important;
   max-width:none!important;
   grid-template-columns:repeat(2,minmax(0,1fr))!important;
-  column-gap:clamp(16px,1.2vw,24px)!important;
+  column-gap:var(--gap)!important;
   row-gap:clamp(30px,4vh,48px)!important;
   margin:0 auto!important;
   padding:0!important;
@@ -6662,7 +6662,7 @@ body:not(.home-page) .footer-signature-row{
   gap:0!important;
   width:100%!important;
   margin:0!important;
-  padding:0 clamp(20px,3.2vw,64px) clamp(16px,2.2vh,28px)!important;
+  padding:0 clamp(10px,1vw,20px) 16px!important;
   border:0!important;
   font-family:"Bebas Neue",Arial,sans-serif!important;
   font-size:16px!important;
