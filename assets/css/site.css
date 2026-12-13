@@ -6222,3 +6222,15 @@ body.home-page .site-header .wordmark{
   font-size:1.1em!important;
   font-weight:500!important;
 }
+
+
+/* Give the Bellefair name wordmark a more prominent presence. */
+body.home-page .site-header .wordmark{
+  font-size:30px!important;
+  line-height:1!important;
+}
+@media(max-width:760px){
+  body.home-page .site-header .wordmark{
+    font-size:24px!important;
+  }
+}
