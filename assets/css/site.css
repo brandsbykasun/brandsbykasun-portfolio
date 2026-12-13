@@ -6110,3 +6110,35 @@ body.home-page .home-belief h2 .typing-reserve,
 body.home-page .home-belief h2 .typing-live{
   font-size:clamp(25px,4vw,58.7px)!important;
 }
+
+
+/* Make the top-left Work and About navigation comfortably readable. */
+body.home-page .site-header .main-nav,
+body.home-page .site-header nav.main-nav{
+  display:flex!important;
+  align-items:center!important;
+  gap:clamp(28px,3vw,44px)!important;
+}
+body.home-page .site-header .main-nav a,
+body.home-page .site-header nav.main-nav a,
+body.home-page .site-header nav a{
+  display:inline-flex!important;
+  align-items:center!important;
+  min-height:44px!important;
+  padding:8px 0!important;
+  font-family:"Bebas Neue",sans-serif!important;
+  font-size:22px!important;
+  font-weight:400!important;
+  line-height:1!important;
+  letter-spacing:0!important;
+  transform:none!important;
+  zoom:1!important;
+}
+@media(max-width:760px){
+  body.home-page .site-header .main-nav a,
+  body.home-page .site-header nav.main-nav a,
+  body.home-page .site-header nav a{
+    font-size:18px!important;
+    min-height:40px!important;
+  }
+}
