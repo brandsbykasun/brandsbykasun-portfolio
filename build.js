@@ -170,13 +170,41 @@ const headAssets = () => `<link rel="preconnect" href="https://fonts.googleapis.
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/site.css?v=${ASSET_VERSION}">`;
-const headerHTML = () => `<a class="skip-link" href="#main">Skip to content</a>
+const headerHTML = (site) => {
+  const socialLinks = (site.socials || []).map((item) =>
+    `<a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(item.label)}</a>`
+  ).join('');
+  return `<a class="skip-link" href="#main">Skip to content</a>
     <div class="scroll-progress" aria-hidden="true"><span></span></div>
     <header class="site-header">
       <nav class="header-group header-group-left" aria-label="Main navigation"><a href="/work/" data-nav="work">Work</a><a href="/about/" data-nav="about">About</a></nav>
       <a class="wordmark" href="/" aria-label="kasun, home">kasun</a>
-      <div class="header-group header-group-right"><a class="header-contact" href="/about/#contact" data-nav="contact">Contact</a><button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">Switch <span class="theme-toggle-mark" aria-hidden="true">◐</span></button></div>
-    </header>`;
+      <div class="header-group header-group-right"><button class="header-contact" type="button" data-contact-open aria-haspopup="dialog" aria-controls="contact-panel">Contact</button><button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">Switch <span class="theme-toggle-mark" aria-hidden="true">◐</span></button></div>
+    </header>
+    <section class="contact-panel" id="contact-panel" role="dialog" aria-modal="true" aria-label="Contact Kasun" hidden>
+      <div class="contact-panel-top">
+        <span>© KASUN RANAWAKE</span>
+        <button type="button" class="contact-panel-close" data-contact-close aria-label="Close contact panel">[CLOSE]</button>
+      </div>
+      <div class="contact-panel-content">
+        <div class="contact-panel-intro">
+          <p>I work with people building thoughtful brands and visual worlds. From identity and art direction to illustration and digital design, I help give ideas a clear visual form.</p>
+          <p>Have a project in mind, or want to talk through an idea? Get in touch.</p>
+        </div>
+        <div class="contact-panel-details">
+          <div class="contact-panel-row">
+            <span>[General]</span>
+            <a href="mailto:${escapeHTML(site.email || '')}">${escapeHTML(site.email || '')}</a>
+          </div>
+          <div class="contact-panel-follow">
+            <span>FOLLOW</span>
+            <nav aria-label="Social links">${socialLinks}</nav>
+          </div>
+        </div>
+      </div>
+      <p class="contact-panel-statement" aria-hidden="true">HAVE A PROJECT IN MIND?</p>
+    </section>`;
+};
 // SITE-WIDE FOOTER RULE: this is the only footer markup for the entire site.
 // Every page template must pass through shell() and use {{FOOTER}}. Keep the four
 // items and their shared alignment here. Do not create page-specific footer markup
@@ -185,12 +213,12 @@ const headerHTML = () => `<a class="skip-link" href="#main">Skip to content</a>
 const footerHTML = (modifier = '') => `<footer class="shared-footer${modifier}" id="contact" aria-label="Practice information">
       <span class="shared-footer__left">INDEPENDENT<br>CREATIVE PRACTICE</span>
       <span class="shared-footer__copyright">© 2026 KASUN RANAWAKE</span>
-      <nav class="shared-footer__nav" aria-label="Footer navigation"><a href="/work/">WORK</a><a href="/about/">ABOUT</a><a href="/about/#contact">CONTACT</a></nav>
+      <nav class="shared-footer__nav" aria-label="Footer navigation"><a href="/work/">WORK</a><a href="/about/">ABOUT</a><a href="#contact-panel" data-contact-open>CONTACT</a></nav>
       <span class="shared-footer__right">IDENTITY · IMAGE<br>ILLUSTRATION · DIGITAL</span>
     </footer>`;
 const shell = (html, site, compactFooter = false) => html
   .replaceAll('{{HEAD_ASSETS}}', () => headAssets())
-  .replaceAll('{{HEADER}}', () => headerHTML())
+  .replaceAll('{{HEADER}}', () => headerHTML(site))
   .replaceAll('{{FOOTER}}', () => footerHTML(html.includes('class="home-page"') ? ' shared-footer--home' : ''))
   .replaceAll('{{ASSET_VERSION}}', ASSET_VERSION);
 

@@ -6676,3 +6676,95 @@ body:not(.home-page) .work-page-label{
   .about-experience{padding-top:26px;padding-bottom:26px}
   .about-experience-item{grid-template-columns:minmax(0,1fr);gap:8px;padding:18px 0}
 }
+
+/* Full-screen contact panel */
+body.contact-panel-active{overflow:hidden}
+.header-contact{
+  appearance:none;border:0;background:none;padding:8px 0;cursor:pointer;
+}
+.contact-panel{
+  position:fixed;inset:0;z-index:1000;
+  display:grid;grid-template-rows:auto 1fr auto;
+  width:100%;height:100vh;height:100svh;
+  padding:0 clamp(20px,2.8vw,42px);
+  overflow-y:auto;overflow-x:hidden;
+  color:#111;background:#fff;
+  border-top:2px solid #111;
+  transform:translateY(-102%);
+  transition:transform .42s cubic-bezier(.77,0,.18,1);
+  overscroll-behavior:contain;
+}
+.contact-panel[hidden]{display:none}
+.contact-panel.is-open{transform:translateY(0)}
+.contact-panel-top{
+  display:flex;align-items:center;justify-content:space-between;
+  min-height:38px;
+  color:#777;font-size:14px;line-height:1;
+}
+.contact-panel-top span,.contact-panel-close{
+  font-family:var(--font);font-size:14px;font-weight:500;
+}
+.contact-panel-close{
+  border:0;background:none;padding:6px 0;cursor:pointer;color:#777;
+}
+.contact-panel-content{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,1fr);
+  column-gap:clamp(40px,8vw,150px);
+  align-items:start;
+  padding-top:clamp(28px,4vh,54px);
+}
+.contact-panel-intro{
+  max-width:470px;
+  font-size:16px;line-height:1.16;font-weight:500;
+}
+.contact-panel-intro p+p{margin-top:20px}
+.contact-panel-details{
+  justify-self:end;width:min(100%,390px);
+  padding-top:clamp(32px,6vh,76px);
+  font-size:15px;line-height:1.25;font-weight:500;
+}
+.contact-panel-row{
+  display:grid;grid-template-columns:100px minmax(0,1fr);
+  gap:18px;align-items:start;
+}
+.contact-panel-row a{text-align:right;overflow-wrap:anywhere}
+.contact-panel-follow{
+  display:grid;grid-template-columns:100px minmax(0,1fr);
+  gap:18px;margin-top:28px;color:#888;
+}
+.contact-panel-follow nav{
+  display:flex;justify-content:flex-end;flex-wrap:wrap;
+  gap:6px 14px;text-align:right;
+}
+.contact-panel-follow a{color:#888}
+.contact-panel-follow a:hover,.contact-panel-row a:hover{color:#111}
+.contact-panel-statement{
+  width:max-content;max-width:none;
+  margin:0 0 -.11em -0.025em;
+  color:#111;
+  font-family:var(--font);
+  font-size:clamp(64px,12.5vw,230px);
+  font-weight:500;line-height:.78;
+  letter-spacing:-.045em;
+  white-space:nowrap;
+}
+@media(max-width:760px){
+  .contact-panel{padding:0 14px}
+  .contact-panel-top{min-height:42px}
+  .contact-panel-content{
+    grid-template-columns:minmax(0,1fr);
+    row-gap:28px;padding-top:30px;
+  }
+  .contact-panel-intro{max-width:520px;font-size:15px}
+  .contact-panel-details{
+    justify-self:stretch;width:100%;max-width:520px;padding-top:0;
+  }
+  .contact-panel-row,.contact-panel-follow{grid-template-columns:82px minmax(0,1fr);gap:12px}
+  .contact-panel-statement{
+    font-size:clamp(48px,15vw,112px);
+    margin-bottom:-.06em;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .contact-panel{transition:none}
+}
