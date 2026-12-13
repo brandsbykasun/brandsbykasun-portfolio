@@ -167,90 +167,53 @@
   });
 
 
-  /* Accessible interactive project process. The active stage drives the track and detail panel. */
+  /* Automatic, non-interactive process timeline. */
   const processTrack = document.querySelector('.process-steps');
   const processButtons = [...document.querySelectorAll('[data-process-step]')];
-  const processDetailTitle = document.querySelector('.process-detail-title');
   const processDetailCopy = document.querySelector('.process-detail-copy');
-  const processDetailKicker = document.querySelector('.process-detail-kicker');
   if (processTrack && processButtons.length) {
-    let processIntroTimers = [];
+    const processSection = document.querySelector('.process-section');
     let processIntroStarted = false;
-    const stopProcessIntro = () => {
-      processIntroTimers.forEach((timer) => clearTimeout(timer));
-      processIntroTimers = [];
-      const section = document.querySelector('.process-section');
-      section?.classList.remove('is-intro-animating');
-      section?.classList.add('is-intro-done');
-    };
-    const activateProcessStep = (index, moveFocus = false) => {
+    const activateProcessStep = (index) => {
       const safeIndex = Math.max(0, Math.min(index, processButtons.length - 1));
-      processButtons.forEach((button, buttonIndex) => {
-        const active = buttonIndex === safeIndex;
-        button.setAttribute('aria-pressed', String(active));
-        button.closest('.process-step')?.classList.toggle('is-active', active);
+      processButtons.forEach((item, itemIndex) => {
+        item.closest('.process-step')?.classList.toggle('is-active', itemIndex === safeIndex);
       });
       processTrack.style.setProperty('--process-progress', String(safeIndex / (processButtons.length - 1)));
-      const selected = processButtons[safeIndex];
-      const processDetail = document.querySelector('.process-detail');
-      if (processDetail) {
-        processDetail.classList.remove('is-changing');
-        void processDetail.offsetWidth;
-        if (processDetailTitle) processDetailTitle.textContent = selected.dataset.title || '';
-        if (processDetailCopy) processDetailCopy.textContent = selected.dataset.description || '';
-        processDetail.classList.add('is-changing');
-      } else {
-        if (processDetailTitle) processDetailTitle.textContent = selected.dataset.title || '';
-        if (processDetailCopy) processDetailCopy.textContent = selected.dataset.description || '';
+      if (processDetailCopy) {
+        processDetailCopy.classList.remove('is-changing');
+        processDetailCopy.textContent = processButtons[safeIndex].dataset.description || '';
+        processDetailCopy.classList.add('is-changing');
       }
-      if (processDetailKicker) processDetailKicker.textContent = `STAGE ${String(safeIndex + 1).padStart(2, '0')} / ${String(processButtons.length).padStart(2, '0')}`;
-      if (moveFocus) selected.focus();
     };
-    processButtons.forEach((button, index) => {
-      button.addEventListener('click', () => {
-        stopProcessIntro();
-        activateProcessStep(index);
-      });
-      button.addEventListener('keydown', (event) => {
-        let nextIndex = index;
-        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') nextIndex = (index + 1) % processButtons.length;
-        else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') nextIndex = (index - 1 + processButtons.length) % processButtons.length;
-        else if (event.key === 'Home') nextIndex = 0;
-        else if (event.key === 'End') nextIndex = processButtons.length - 1;
-        else return;
-        event.preventDefault();
-        stopProcessIntro();
-        activateProcessStep(nextIndex, true);
-      });
-    });
     activateProcessStep(0);
 
-    const processSection = document.querySelector('.process-section');
+    const startProcessSequence = () => {
+      if (processIntroStarted) return;
+      processIntroStarted = true;
+      processSection?.classList.add('is-visible', 'is-intro-animating');
+      const stepDelay = 1350;
+      processButtons.forEach((_, index) => {
+        window.setTimeout(() => {
+          activateProcessStep(index);
+          if (index === processButtons.length - 1) {
+            processSection?.classList.remove('is-intro-animating');
+            processSection?.classList.add('is-intro-done');
+          }
+        }, 700 + index * stepDelay);
+      });
+    };
+
     if (processSection && 'IntersectionObserver' in window) {
       const processObserver = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          processSection.classList.add('is-visible');
+        if (entries.some((entry) => entry.isIntersecting)) {
+          startProcessSequence();
           processObserver.disconnect();
-          if (!processIntroStarted) {
-            processIntroStarted = true;
-            processSection.classList.add('is-intro-animating');
-            processButtons.forEach((_, index) => {
-              processIntroTimers.push(setTimeout(() => {
-                activateProcessStep(index);
-                if (index === processButtons.length - 1) {
-                  processSection.classList.remove('is-intro-animating');
-                  processSection.classList.add('is-intro-done');
-                  processIntroTimers = [];
-                }
-              }, 450 * index + 180));
-            });
-          }
-        });
-      }, { threshold: 0.28 });
+        }
+      }, { threshold: 0.2 });
       processObserver.observe(processSection);
-    } else if (processSection) {
-      processSection.classList.add('is-visible');
+    } else {
+      startProcessSequence();
     }
   }
 
