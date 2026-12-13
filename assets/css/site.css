@@ -5176,3 +5176,23 @@ body.home-page .home-statement h1 br{display:block}
     letter-spacing:-.04em!important;
   }
 }
+
+/* Full-bleed footer row aligned to the fixed corner-label edges. */
+body.home-page .home-footer-row{
+  width:100vw!important;
+  max-width:none!important;
+  margin-left:calc(50% - 50vw)!important;
+  margin-right:0!important;
+  padding-left:clamp(10px,1vw,20px)!important;
+  padding-right:clamp(10px,1vw,20px)!important;
+  box-sizing:border-box!important;
+}
+@media(max-width:760px){
+  body.home-page .home-footer-row{
+    width:100vw!important;
+    margin-left:calc(50% - 50vw)!important;
+    margin-right:0!important;
+    padding-left:10px!important;
+    padding-right:10px!important;
+  }
+}
