@@ -218,7 +218,7 @@ const renderServices = (site) => (site.services || []).map((s, i) => {
       <h3 class="service-heading"><button class="service-toggle" type="button" aria-expanded="true" aria-controls="${panelId}"><span>${escapeHTML(s.title)}</span><span class="service-number" aria-hidden="true">0${i + 1}</span><span class="service-toggle-icon" aria-hidden="true"></span></button></h3>
       <div class="service-description" id="${panelId}"><p>${escapeHTML(s.description)}</p>${(s.items || []).length ? `<ul class="service-items">${s.items.map((item) => `<li>${escapeHTML(item)}</li>`).join('')}</ul>` : ''}</div>
     </article>`;
-}).join('\\n');
+}).join('\n');
 const renderFacts = (site) => (site.facts || []).map((f) => `<div class="fact"><span class="fact-value">${escapeHTML(f.value)}</span><span class="fact-label">${escapeHTML(f.label)}</span></div>`).join('\n');
 const renderExperience = (site) => (site.experience || []).map((e) => `<div class="experience-row"><span class="experience-period">${escapeHTML(e.period)}</span><span>${escapeHTML(e.role)}</span></div>`).join('\n');
 const renderAboutSections = (site) => (site.aboutSections || []).map((s) => {
@@ -282,7 +282,7 @@ function main() {
     .replace('{{JSON_LD}}', JSON.stringify({ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'All Projects', url: `${BASE_URL}/work/` }).replace(/</g, '\\u003c'))
     .replace('{{MAIN}}', `<section class="section work-archive" aria-label="All projects">
       <div class="section-head"><h1>All projects (${String(projects.length).padStart(2, '0')})</h1>${renderFilters(projects)}</div>
-      <div class="project-grid">${projects.map(renderProjectCard).join('\\n')}</div>
+      <div class="project-grid">${projects.map(renderProjectCard).join('\n')}</div>
     </section>`);
   out('work/index.html', workPage);
 
