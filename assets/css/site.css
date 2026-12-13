@@ -6279,15 +6279,15 @@ html[data-theme="dark"] body.home-page .home-statement h1 .home-headline-line{
 /* Shared signature wordmark across every page. The home page alone
    retains its fixed viewport navigation and corner labels. */
 @font-face{
-  font-family:"Malissta Signature";
-  src:url("/assets/fonts/Malissta%20Signature.ttf") format("truetype");
+  font-family:"Smith Signature";
+  src:url("/assets/fonts/SmithSignature.ttf") format("truetype");
   font-style:normal;
   font-weight:400;
   font-display:swap;
 }
 .site-header .wordmark,
 body.home-page .site-header .wordmark{
-  font-family:"Malissta Signature",cursive!important;
+  font-family:"Smith Signature",cursive!important;
   font-size:30px!important;
   font-style:normal!important;
   font-weight:400!important;
