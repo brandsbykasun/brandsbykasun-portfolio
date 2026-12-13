@@ -4179,3 +4179,80 @@ a:hover,.work-filters button:hover,
   letter-spacing:0!important;
   text-transform:uppercase;
 }
+
+
+/* Give the process section more presence while preserving its layout. */
+.process-section{
+  margin-top:clamp(160px,17vw,240px)!important;
+  margin-bottom:clamp(130px,14vw,190px)!important;
+}
+.process-intro h2{
+  font-size:clamp(42px,4.2vw,60px)!important;
+  line-height:1.08!important;
+}
+.process-intro .process-summary{
+  max-width:660px!important;
+  margin:18px auto 0!important;
+  font-size:clamp(15px,1.2vw,18px)!important;
+  line-height:1.65!important;
+}
+.process-widget{
+  min-height:280px!important;
+  margin-top:18px!important;
+}
+.process-steps{
+  margin-top:52px!important;
+  min-height:40px!important;
+}
+.process-step-node{
+  flex-basis:38px!important;
+  width:38px!important;
+  height:38px!important;
+}
+.process-step-node span{
+  font-size:11px!important;
+}
+.process-step-label{
+  font-size:14px!important;
+}
+.process-detail-copy{
+  min-height:4.2em!important;
+  max-height:none!important;
+  margin-top:50px!important;
+  font-size:clamp(15px,1.2vw,18px)!important;
+  line-height:1.65!important;
+}
+@media(max-width:600px){
+  .process-section{
+    margin-top:112px!important;
+    margin-bottom:96px!important;
+  }
+  .process-intro h2{
+    font-size:clamp(34px,9vw,44px)!important;
+  }
+  .process-intro .process-summary{
+    margin-top:14px!important;
+    font-size:15px!important;
+  }
+  .process-widget{
+    min-height:0!important;
+    margin-top:14px!important;
+  }
+  .process-steps{
+    margin-top:28px!important;
+    min-height:260px!important;
+  }
+  .process-step-node{
+    flex-basis:34px!important;
+    width:34px!important;
+    height:34px!important;
+  }
+  .process-step-label{
+    font-size:13px!important;
+  }
+  .process-detail-copy{
+    min-height:4.8em!important;
+    margin-top:28px!important;
+    font-size:15px!important;
+  }
+}
