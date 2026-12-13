@@ -3364,3 +3364,38 @@ a{color:inherit}
 @media(prefers-reduced-motion:reduce){
   *{scroll-behavior:auto!important}
 }
+
+
+/* Hero heading flashlight reveal: muted charcoal at rest, soft light under pointer. */
+.hero h1{
+  color:#292b2b!important;
+  background-image:radial-gradient(
+    circle 150px at var(--spot-x,50%) var(--spot-y,50%),
+    rgba(245,245,245,.98) 0%,
+    rgba(220,220,220,.78) 34%,
+    rgba(125,125,125,.24) 58%,
+    rgba(41,43,43,0) 78%
+  );
+  background-size:100% 100%;
+  background-repeat:no-repeat;
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  transition:background-image 180ms ease;
+}
+.hero h1.spotlight-active{
+  background-image:radial-gradient(
+    circle 150px at var(--spot-x,50%) var(--spot-y,50%),
+    #f4f4f4 0%,
+    rgba(232,232,232,.92) 30%,
+    rgba(125,125,125,.34) 58%,
+    rgba(41,43,43,0) 78%
+  );
+}
+@media(hover:none), (prefers-reduced-motion:reduce){
+  .hero h1{
+    background-image:none!important;
+    color:#343636!important;
+    -webkit-text-fill-color:#343636!important;
+  }
+}
