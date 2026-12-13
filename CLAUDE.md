@@ -50,7 +50,7 @@ Because there is no local Node.js, `build.js` can't be run locally; the Cloudfla
 
 - `/`: home. It has a fixed header, the hero, an auto-cycling project reel (built from every top-level image in `assets/` except the `-1440` and `-1920` variants), a typing "belief" line and the footer. Its scroll container is `main.home-main`.
 - `/work/`: project grid.
-- `/about/`: the statement hero plus the [Capabilities], [Approach] and [Experience] index, from `about-template.html` and `data/site.json`. The body has class `page-about`.
+- `/about/` (labelled "Studio" in the menu): the statement hero plus the [Capabilities], [Approach] and [Experience] index, from `about-template.html` and `data/site.json`. The body has class `page-about`.
 - `/projects/<slug>/`: Aterra, Formwork and Gudfellas, built from `project-template.html`. The body has class `project-page`.
 - The contact panel is the `#contact-panel` slide-down dialog, opened by `[data-contact-open]`.
 
@@ -97,6 +97,12 @@ Because there is no local Node.js, `build.js` can't be run locally; the Cloudfla
     - Grouped SAS Sport, Codeways and Crystald into one entry.
     - Never publish the phone number or home address.
   - Follow-up (2026-12-14, the owner's request): the site-wide years claim is now "over ten years" / "10+". That covers the homepage meta description, the `facts`, the `build.js` fallback and the CMS label example. Keep it consistent everywhere.
+- **28b8432 (2026-12-14), navigation, approved by the owner**
+  - "About" is renamed "Studio" in the header and footer and in the page titles. The URL stays `/about/`, and the `data-nav="about"` key is kept.
+  - No Home button: the logo is the home link and fades to .55 opacity on hover.
+  - `site.js` sets `aria-current` by path: Work on `/work/` and `/projects/*`, Studio on `/about/`, nothing on Home. The CSS underlines it (1px, offset 5px). The old home scroll-section observer was removed.
+  - The logo steps down to 64px at 370px and below, and to 50px at 340px and below, because "Studio" is wider. 375px and up are unchanged.
+  - Not doing yet: Archive or Gallery pages (wait for about 8 or more projects). Recommended next: add motion or illustration projects (for example Dose of Island) to Work, since the Studio page lists those capabilities.
   - Preview method: push a non-main branch, and Cloudflare builds it at `https://<branch>.brandsbykasun-portfolio.pages.dev`. That gives a real build without local Node. Use it for any visible change and let the owner approve before going to `main`.
 
 ## Status
@@ -106,6 +112,5 @@ The owner's requests are all shipped and verified live, and nothing is pending.
 Known issues, deliberately left alone unless the owner asks:
 - `assets/css/site.css` (~87KB after the cleanup) still has 815 `!important` and stacked override blocks for the same elements in different selectors. A deeper rewrite (merging blocks, removing `!important`) would change specificity and needs a page-by-page computed-style comparison like the cleanup's. Only do it if asked.
 - Some CSS comments are stale. For example, one says Bebas Neue is "locally hosted", but it is loaded from Google Fonts.
-- `aria-current` styles target `.main-nav`, which no longer exists, so there's no active-page highlight in the menu. Adding one would change the look.
 - `/favicon.ico` returns 404. The SVG favicon works.
 - The `Stduio-00.mp4` filename typo (see rule 8).
