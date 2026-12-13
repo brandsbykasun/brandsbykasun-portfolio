@@ -6396,6 +6396,12 @@ body.home-page .home-footer-row nav{
   justify-content:center!important;
   gap:14px!important;
 }
+
+/* Lower the two scrolling middle footer groups to the fixed corner-label baseline. */
+body.home-page .home-footer-row{
+  position:relative!important;
+  top:10px!important;
+}
 @media(max-width:760px){
   body.home-page .home-footer-row{
     grid-template-columns:1fr auto!important;
