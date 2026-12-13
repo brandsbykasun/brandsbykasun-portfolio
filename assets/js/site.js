@@ -81,15 +81,11 @@
     const start = () => {
       stop();
       if (!reduceMotion && slides.length > 1 && !document.hidden) {
-        timer = window.setInterval(() => showSlide(active + 1), 2800);
+        timer = window.setInterval(() => showSlide(active + 1), 650);
       }
     };
     previous?.addEventListener('click', () => { showSlide(active - 1); start(); });
     next?.addEventListener('click', () => { showSlide(active + 1); start(); });
-    homeReel.addEventListener('mouseenter', stop);
-    homeReel.addEventListener('mouseleave', start);
-    homeReel.addEventListener('focusin', stop);
-    homeReel.addEventListener('focusout', start);
     document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
     showSlide(0);
     start();
