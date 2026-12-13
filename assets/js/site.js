@@ -1,7 +1,7 @@
 /* Kasun Ranawake — site script. Project filters and clean in-page scrolling. No dependencies. */
 (() => {
 
-  /* Type the personal statement without changing its reserved layout height. */
+  /* Reveal the personal statement in its final positions, without text reflow. */
   const typingStatement = document.querySelector('[data-typing-once]');
   if (typingStatement) {
     const statementText = typingStatement.textContent.trim();
@@ -19,16 +19,26 @@
       liveText.className = 'typing-live';
       liveText.setAttribute('aria-live', 'polite');
       liveText.setAttribute('aria-atomic', 'true');
+      liveText.setAttribute('aria-label', statementText);
+
+      const characters = Array.from(statementText).map((character) => {
+        const span = document.createElement('span');
+        span.className = 'typing-character';
+        span.setAttribute('aria-hidden', 'true');
+        span.textContent = character;
+        liveText.appendChild(span);
+        return span;
+      });
 
       typingStatement.replaceChildren(reserve, liveText);
       let characterIndex = 0;
 
       const typeNextCharacter = () => {
         const character = statementText[characterIndex];
+        characters[characterIndex].classList.add('is-visible');
         characterIndex += 1;
-        liveText.textContent = statementText.slice(0, characterIndex);
 
-        if (characterIndex >= statementText.length) return;
+        if (characterIndex >= characters.length) return;
 
         const nextCharacter = statementText[characterIndex];
         const rhythm = ((characterIndex * 7) % 5) * 7;
