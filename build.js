@@ -223,7 +223,7 @@ const headerHTML = (site) => {
 // labels' viewport anchoring; it must not change their size, baseline, or offsets.
 const footerHTML = (modifier = '') => `<footer class="shared-footer${modifier}" id="contact" aria-label="Practice information">
       <span class="shared-footer__left">INDEPENDENT<br>DESIGN PRACTICE</span>
-      <span class="shared-footer__copyright">© 2026 KASUN RANAWAKE</span>
+      <span class="shared-footer__copyright">© <span data-year>${new Date().getFullYear()}</span> KASUN RANAWAKE</span>
       <nav class="shared-footer__nav" aria-label="Footer navigation"><a href="/work/">WORK</a><a href="/about/">STUDIO</a><a href="#contact-panel" data-contact-open>CONTACT</a></nav>
       <span class="shared-footer__right">COLOMBO, SRI LANKA<br><span class="footer-clock"><span class="footer-clock-dot" aria-hidden="true"></span><time data-local-time>GMT+5:30</time></span></span>
     </footer>`;
@@ -349,26 +349,40 @@ function assertStylesheetHealthy() {
 
 function main() {
   assertStylesheetHealthy();
-  const projects = JSON.parse(read('data/projects.json'));
+  const rawProjects = JSON.parse(read('data/projects.json'));
+  if (!Array.isArray(rawProjects)) throw new Error('data/projects.json must be a list of projects.');
+  // Resilience for CMS edits: an unfinished project (no cover, empty gallery item, bad slug)
+  // is repaired or skipped with a warning instead of failing the whole build, so one
+  // incomplete entry can never block every other update from going live.
+  const assetExists = (value) => Boolean(value) && fs.existsSync(path.join(ROOT, cleanPath(value)));
+  const slugs = new Set();
+  const projects = [];
+  rawProjects.forEach((project, i) => {
+    const name = project && (project.title || project.slug) || `entry ${i + 1}`;
+    if (!project || !project.slug || !/^[a-z0-9-]+$/.test(project.slug)) { console.warn(`Skipped project "${name}": missing or invalid URL slug.`); return; }
+    if (slugs.has(project.slug)) { console.warn(`Skipped project "${name}": duplicate slug "${project.slug}".`); return; }
+    const gallery = (project.gallery || []).filter((item) => {
+      const source = item && gallerySource(item);
+      if (!assetExists(source)) { console.warn(`Project "${name}": skipped a gallery item with no uploaded file.`); return false; }
+      if (item.poster && !assetExists(item.poster)) { console.warn(`Project "${name}": removed a missing video poster.`); delete item.poster; }
+      return true;
+    });
+    let cover = project.cover;
+    if (!assetExists(cover)) {
+      const firstImage = gallery.find((item) => item.type !== 'video');
+      if (!firstImage) { console.warn(`Skipped project "${name}": no cover image and no gallery image to use instead.`); return; }
+      console.warn(`Project "${name}": no cover image, using its first gallery image.`);
+      cover = gallerySource(firstImage);
+    }
+    slugs.add(project.slug);
+    projects.push({ ...project, title: project.title || project.slug, cover, gallery });
+  });
+  if (projects.length === 0) throw new Error('data/projects.json must contain at least one complete project.');
   // The CMS appends new projects to the end of the data file.
-  // Reverse a copy so the newest additions appear first in every project grid.
+  // Reverse a copy so the newest additions appear first everywhere (Work grid, homepage, next-project links).
   const orderedProjects = projects.slice().reverse();
   const site = JSON.parse(read('data/site.json'));
   const esc = escapeHTML;
-  if (!Array.isArray(projects) || projects.length === 0) throw new Error('data/projects.json must contain at least one project.');
-  const slugs = new Set();
-  projects.forEach((project) => {
-    if (!project.slug || !/^[a-z0-9-]+$/.test(project.slug)) throw new Error(`Invalid project slug: ${project.slug}`);
-    if (slugs.has(project.slug)) throw new Error(`Duplicate project slug: ${project.slug}`);
-    slugs.add(project.slug);
-    assertAssetExists(project.cover, `${project.title} cover`);
-    (project.gallery || []).forEach((item) => {
-      const mediaSource = gallerySource(item);
-      if (!mediaSource) throw new Error(`Missing gallery ${item.type || 'image'} source for ${project.title}.`);
-      assertAssetExists(mediaSource, `${project.title} gallery`);
-      if (item.poster) assertAssetExists(item.poster, `${project.title} video poster`);
-    });
-  });
 
   fs.rmSync(OUT, { recursive: true, force: true });
   fs.mkdirSync(OUT, { recursive: true });
@@ -380,7 +394,12 @@ function main() {
     { '@type': 'WebSite', '@id': `${BASE_URL}/#website`, url: `${BASE_URL}/`, name: 'Kasun Ranawake', publisher: { '@id': `${BASE_URL}/#person` } }] };
   const out = (file, html) => { assertNoPlaceholders(html, file); write(file, html); };
 
-  const homeReelImages = getHomeReelImages();
+  // Projects added through the CMS keep their images in assets/uploads, which the reel folder scan
+  // doesn't see. Put their cover and gallery images first (newest project first), then the existing reel.
+  const uploadedReel = orderedProjects.flatMap((project) => [project.cover, ...project.gallery.filter((item) => item.type !== 'video').map(gallerySource)])
+    .filter((src) => /^\/?assets\/uploads\//.test(String(src)) && /\.(avif|webp|png|jpe?g)$/i.test(String(src)))
+    .map((src) => publicPath(src));
+  const homeReelImages = [...new Set([...uploadedReel, ...getHomeReelImages()])];
   const home = shell(read('index.html'), site)
     
     .replaceAll('{{HOMEPAGE_DESCRIPTION}}', () => esc(site.metaDescription || 'Selected brand identity, art direction and visual design projects by Kasun Ranawake, an independent designer with over ten years of experience.'))
@@ -431,7 +450,8 @@ function main() {
     .replace('{{MAIN}}', '<section class="not-found"><h1>Nothing here.</h1><a href="/work/">See the work ↗</a></section>'));
 
   const projectTemplate = shell(read('project-template.html'), site, true);
-  projects.forEach((project, index) => buildProjectPage(project, index, projects, site, projectTemplate));
+  // Next-project links follow the Work page order (newest first), ending with "All selected work".
+  orderedProjects.forEach((project, index) => buildProjectPage(project, index, orderedProjects, site, projectTemplate));
 
   write('_redirects', '/services/ /#services 301\n/contact/ /#contact 301\n');
   write('_headers', '/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n');

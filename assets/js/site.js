@@ -379,6 +379,9 @@
     }
   });
 
+  /* Copyright year stays current even if the site isn't rebuilt in a new year. */
+  document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = String(new Date().getFullYear()); });
+
   /* Footer clock: live local time in Sri Lanka, like the Domino footer. */
   const clocks = [...document.querySelectorAll('[data-local-time]')];
   if (clocks.length && window.Intl) {

@@ -15,7 +15,7 @@ content:
         type: string
         required: true
         pattern: '^[a-z0-9-]+$'
-        description: Lowercase URL-safe ID, for example new-project.
+        description: Lowercase letters, numbers and hyphens only, for example dose-of-island. Becomes the page address /projects/dose-of-island/. Must be unique.
       - name: title
         label: Project title
         type: string
@@ -50,6 +50,8 @@ content:
       - name: cover
         label: Cover image
         type: image
+        required: true
+        description: Shown on the Work page and first in the homepage reel. Use WebP or JPG, about 2000px wide and under 1 MB.
         options:
           path: assets/uploads
           extensions: [jpg, jpeg, png, webp, avif]
@@ -92,14 +94,14 @@ content:
             options:
               path: assets/uploads
               extensions: [jpg, jpeg, png, webp, avif]
-            description: Use for image gallery items. Existing projects can continue using their current image paths.
+            description: Use for image gallery items. WebP or JPG, about 2000px wide and under 1 MB each, so pages stay fast.
           - name: video
             label: Video file
             type: file
             options:
               path: assets/uploads
               categories: [video]
-            description: Use for video gallery items.
+            description: Use for video gallery items. MP4 under 20 MB (the host rejects files over 25 MB, which would stop the site from updating). Add a poster image too.
           - name: src
             label: Existing media path (legacy)
             type: string

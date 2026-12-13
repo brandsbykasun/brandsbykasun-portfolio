@@ -141,6 +141,19 @@ Because there is no local Node.js, `build.js` can't be run locally; the Cloudfla
   - Re-applied: the last project links to `/work/`, and the 16px phone footer row.
   - Readability block ("Project pages, readability"): the overview is Oswald 16–19px, labels are 13px, detail values 17–20px, and the next-project label/title 13px and 26–36px. The next-project block has bottom padding so it no longer overlaps the footer's right-corner clock.
   - Lesson: the owner prefers restrained scale. Improve legibility with modest increases; don't enlarge layouts or titles unless asked.
+- **(2026-12-14), CMS readiness and long-term stability, at the owner's request (they start uploading projects via Pages CMS)**
+  - Order: newest first everywhere. The CMS appends to `projects.json`, and the build reverses it, so the Work grid, the homepage reel and the next-project chain all run newest → oldest, with the last project linking to `/work/`.
+  - Homepage reel: images of CMS projects (`/assets/uploads/…`, cover and gallery images, newest project first) are prepended to the existing folder-scanned reel, de-duplicated.
+  - Resilient build (`main()` in `build.js`): an unfinished entry no longer fails the whole build.
+    - A bad or duplicate slug skips the project.
+    - A missing or empty gallery file skips that item.
+    - A missing poster is dropped.
+    - No cover falls back to the first gallery image; with no images at all, the project is skipped.
+    - Each case logs a `console.warn` in the Cloudflare build log. The build only fails if zero projects are complete.
+  - The footer year is automatic: `© <span data-year>` is filled at build time and updated by `site.js` in the browser.
+  - `.pages.yml`: the cover is required, with upload guidance (WebP/JPG about 2000px, under 1 MB; MP4 under 20 MB, because **Cloudflare rejects files over 25 MB, which blocks deploys**) and slug rules.
+  - Verified with a throwaway branch (`cms-test`, deleted) containing a fake uploaded project and a broken draft: the build passed, the new project came first everywhere, and the broken one was skipped.
+  - Scrolling: pages scroll normally as projects are added (tested with 12 cards). Scrollbars simply don't show while content fits.
   - Preview method: push a non-main branch, and Cloudflare builds it at `https://<branch>.brandsbykasun-portfolio.pages.dev`. That gives a real build without local Node. Use it for any visible change and let the owner approve before going to `main`.
 
 ## Status
