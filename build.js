@@ -172,7 +172,7 @@ const headAssets = () => `<link rel="preconnect" href="https://fonts.googleapis.
 const headerHTML = () => `<a class="skip-link" href="#main">Skip to content</a>
     <div class="scroll-progress" aria-hidden="true"><span></span></div>
     <header class="site-header">
-      <a class="wordmark" href="/" aria-label="@brandsbykasun, home">@brandsbykasun</a>
+      <a class="wordmark" href="/" aria-label="Kasun Ranawake, home">Kasun Ranawake</a>
       <nav class="main-nav" aria-label="Main navigation"><a href="/#work" data-nav="work">Work</a><a href="/about/" data-nav="about">About</a><a href="/#services" data-nav="services">Services</a></nav>
       <a class="header-contact" href="#contact" data-nav="contact">Contact</a>
     </header>`;
