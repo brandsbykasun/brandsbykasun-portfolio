@@ -5462,3 +5462,59 @@ body.home-page .home-footer-corners{
     grid-template-columns:minmax(0,1fr) auto!important;
   }
 }
+
+/* Homepage hero occupies exactly the first half of the viewport.
+   Three fixed horizontal lines are vertically centred; the reel starts at 50vh. */
+body.home-page #main.home-main{
+  padding-top:58px!important;
+}
+body.home-page .home-statement{
+  box-sizing:border-box!important;
+  height:calc(50vh - 58px)!important;
+  min-height:0!important;
+  width:100%!important;
+  display:flex!important;
+  flex:0 0 calc(50vh - 58px)!important;
+  align-items:center!important;
+  justify-content:center!important;
+  overflow:visible!important;
+  padding:0!important;
+  margin:0!important;
+}
+body.home-page .home-statement h1{
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+  white-space:nowrap!important;
+  text-align:center!important;
+  font-family:"Roboto Condensed","Arial Narrow",Arial,sans-serif!important;
+  font-size:clamp(38px,7.6vw,142px)!important;
+  font-weight:700!important;
+  line-height:.91!important;
+  letter-spacing:-.035em!important;
+  text-transform:uppercase!important;
+  color:#171717!important;
+  overflow:visible!important;
+}
+body.home-page .home-statement h1 br{
+  display:block!important;
+  content:""!important;
+}
+body.home-page .home-project-reel{
+  margin-top:0!important;
+  padding-top:0!important;
+}
+@media(max-width:760px){
+  body.home-page #main.home-main{padding-top:76px!important}
+  body.home-page .home-statement{
+    height:calc(50vh - 76px)!important;
+    flex-basis:calc(50vh - 76px)!important;
+  }
+  body.home-page .home-statement h1{
+    font-size:clamp(26px,7.3vw,54px)!important;
+    line-height:.98!important;
+    letter-spacing:-.035em!important;
+  }
+}
