@@ -202,14 +202,20 @@ function renderFilters(projects) {
   const buttons = categories.map((c) => `<button type="button" data-filter="${escapeHTML(c)}" aria-pressed="false">${escapeHTML(categoryLabel(c))}</button>`).join('');
   return `<nav class="work-filters" aria-label="Filter projects"><button type="button" data-filter="all" aria-pressed="true">All</button>${buttons}</nav>`;
 }
-function renderHomeSlides(projects) {
-  return projects.map((project, index) => {
+function getHomeReelImages() {
+  return fs.readdirSync(path.join(ROOT, 'assets'))
+    .filter((name) => /\\.(avif|webp|png|jpe?g)$/i.test(name) && !/-(1440|1920)\\.(avif|webp|png|jpe?g)$/i.test(name))
+    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+    .map((name) => `/assets/${name}`);
+}
+function renderHomeSlides(images) {
+  return images.map((src, index) => {
     const esc = escapeHTML;
-    const dims = imageSize(project.cover);
-    const srcset = responsiveSrcset(project.cover);
+    const dims = imageSize(src);
+    const srcset = responsiveSrcset(src);
     return `<div class="home-reel-slide${index === 0 ? ' is-active' : ''}" data-reel-slide aria-hidden="${index === 0 ? 'false' : 'true'}">
       <div class="home-reel-image">
-        <img src="${esc(publicPath(project.cover))}"${srcset ? ` srcset="${esc(srcset)}"` : ''} sizes="(max-width: 700px) 92vw, 82vw" width="${dims.w}" height="${dims.h}" alt="" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
+        <img src="${esc(publicPath(src))}"${srcset ? ` srcset="${esc(srcset)}"` : ''} sizes="(max-width: 700px) 92vw, 82vw" width="${dims.w}" height="${dims.h}" alt="" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
       </div>
     </div>`;
   }).join('');
@@ -342,6 +348,7 @@ function main() {
     { '@type': 'WebSite', '@id': `${BASE_URL}/#website`, url: `${BASE_URL}/`, name: 'Kasun Ranawake', publisher: { '@id': `${BASE_URL}/#person` } }] };
   const out = (file, html) => { assertNoPlaceholders(html, file); write(file, html); };
 
+  const homeReelImages = getHomeReelImages();
   const home = shell(read('index.html'), site)
     
     .replaceAll('{{HOMEPAGE_DESCRIPTION}}', () => esc(site.metaDescription || 'Selected brand identity, art direction and visual design projects by Kasun Ranawake, an independent designer with more than 12 years of experience.'))
@@ -350,8 +357,8 @@ function main() {
     .replace('{{HERO_EYEBROW}}', () => esc(site.heroEyebrow || 'Brand identity & visual design'))
     .replace('{{HERO_TITLE}}', () => esc(site.heroTitle || 'I build brand identities.').replace('art direction', '<em class="hero-italic">art direction</em>').replace('furniture', '<em class="hero-italic">furniture</em>'))
     .replace('{{INTRO_HEADLINE}}', () => esc(site.introHeadline || ''))
-    .replaceAll('{{PROJECT_COUNT}}', String(Math.min(projects.length, 4)).padStart(2, '0'))
-    .replace('{{HOME_SLIDES}}', () => renderHomeSlides(projects.slice(0, 4)))
+    .replaceAll('{{PROJECT_COUNT}}', String(homeReelImages.length).padStart(2, '0'))
+    .replace('{{HOME_SLIDES}}', () => renderHomeSlides(homeReelImages))
     .replace('{{FILTERS}}', renderFilters(projects.slice(0, 4)))
     .replace('{{PROJECT_GRID}}', () => projects.slice(0, 4).map(renderProjectCard).join('\n'))
     .replaceAll('{{ABOUT_STATEMENT}}', () => esc(site.statement || ''))
