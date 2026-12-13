@@ -235,7 +235,7 @@ const renderExperience = (site) => (site.experience || []).map((e, i) => {
     </div>
     ${current ? '<span class="experience-status">Current</span>' : ''}
   </article>`;
-}).join('\\n');
+}).join('\n');
 const renderAboutSections = (site) => (site.aboutSections || []).map((s) => {
   const body = String(s.body || '').split('\n').filter((l) => l.trim()).map((l) => `<p>${escapeHTML(l)}</p>`).join('');
   const list = (s.items || []).length ? `<ul class="about-list">${s.items.map((i) => `<li>${escapeHTML(i)}</li>`).join('')}</ul>` : '';
