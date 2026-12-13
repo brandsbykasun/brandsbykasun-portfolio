@@ -4980,3 +4980,39 @@ body.home-page .home-bottomline span:last-child{text-align:right}
 @media(prefers-reduced-motion:reduce){
   .home-reel-slide{transition:none}
 }
+
+/* Homepage refinement: Roboto Condensed, image-only rapid-cut project reel. */
+body.home-page .home-statement h1,
+body.home-page .home-belief h2{
+  font-family:"Roboto Condensed","Arial Narrow",Arial,sans-serif!important;
+  color:var(--ink)!important;
+}
+body.home-page .home-statement h1 span,
+body.home-page .home-belief h2 span{color:inherit!important}
+body.home-page .home-statement-kicker,
+body.home-page .home-statement-support,
+body.home-page .home-reel-heading,
+body.home-page .home-reel-caption,
+body.home-page .home-reel-controls,
+body.home-page .home-bottomline{display:none!important}
+body.home-page .home-project-reel{padding:0 0 clamp(64px,9vh,120px)!important}
+body.home-page .home-reel{
+  width:100%;aspect-ratio:16/9;max-height:78vh;background:transparent;
+}
+body.home-page .home-reel-slide{inset:0;transition:none!important}
+body.home-page .home-reel-slide.is-active{position:absolute!important;inset:0}
+body.home-page .home-reel-image{
+  display:block;width:100%;height:100%!important;background:transparent!important;
+}
+body.home-page .home-reel-image img{width:100%;height:100%;object-fit:contain}
+body.home-page .home-belief{
+  padding:clamp(70px,12vh,150px) 0 clamp(90px,14vh,170px)!important;
+}
+body.home-page .home-belief h2{
+  max-width:1120px;font-size:clamp(38px,6vw,88px)!important;
+  font-weight:600!important;line-height:1.04!important;letter-spacing:-.025em!important;
+}
+@media(max-width:700px){
+  body.home-page .home-reel{aspect-ratio:4/5;max-height:68vh}
+  body.home-page .home-belief h2{font-size:clamp(34px,8.5vw,56px)!important}
+}
