@@ -6726,6 +6726,105 @@ body:not(.home-page) .footer-signature-row a:hover{opacity:.6!important}
   body:not(.home-page) .footer-signature-row>span:last-child{grid-column:2!important;grid-row:1!important}
 }
  
+
+/* Final Work-page masthead and footer alignment: mirror the homepage geometry. */
+body:not(.home-page) .site-header{
+  position:relative!important;
+  left:50%!important;
+  width:100vw!important;
+  max-width:100vw!important;
+  margin-left:-50vw!important;
+  margin-right:0!important;
+  padding:0 clamp(10px,1vw,20px)!important;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
+}
+body:not(.home-page) .site-header .wordmark{
+  position:fixed!important;
+  left:50vw!important;
+  top:28px!important;
+  right:auto!important;
+  transform:translate(-50%,-50%)!important;
+  z-index:205!important;
+}
+body:not(.home-page) .site-header .header-group{
+  gap:clamp(18px,2vw,30px)!important;
+}
+body:not(.home-page) .site-header .header-group a,
+body:not(.home-page) .site-header .theme-toggle{
+  font-size:22px!important;
+  line-height:1.2!important;
+  letter-spacing:-.015em!important;
+}
+body:not(.home-page) .footer-signature-row{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  align-items:baseline!important;
+  gap:0!important;
+  width:100%!important;
+  margin:0!important;
+  padding:0 clamp(10px,1vw,20px) 16px!important;
+  border:0!important;
+  font-family:"Bebas Neue",Arial,sans-serif!important;
+  font-size:10px!important;
+  font-weight:700!important;
+  line-height:1.12!important;
+  letter-spacing:-.025em!important;
+}
+body:not(.home-page) .footer-signature-row>span:first-child{
+  grid-column:1!important;
+  display:block!important;
+  justify-self:start!important;
+}
+body:not(.home-page) .footer-signature-row>span:nth-child(2){
+  grid-column:2!important;
+  display:block!important;
+  justify-self:center!important;
+  text-align:center!important;
+}
+body:not(.home-page) .footer-signature-row nav{
+  grid-column:3!important;
+  justify-self:center!important;
+  display:flex!important;
+  justify-content:center!important;
+  gap:14px!important;
+  white-space:nowrap!important;
+}
+body:not(.home-page) .footer-signature-row>span:last-child{
+  grid-column:4!important;
+  justify-self:end!important;
+  text-align:right!important;
+}
+body:not(.home-page) .footer-signature-row a{
+  color:inherit!important;
+  text-decoration:none!important;
+}
+@media(max-width:760px){
+  body:not(.home-page) .site-header{
+    width:100vw!important;
+    margin-left:-50vw!important;
+    height:58px!important;
+    min-height:58px!important;
+    padding:0 10px!important;
+  }
+  body:not(.home-page) .site-header .wordmark{
+    top:29px!important;
+    font-size:88px!important;
+  }
+  body:not(.home-page) .site-header .header-group{gap:14px!important}
+  body:not(.home-page) .site-header .header-group a,
+  body:not(.home-page) .site-header .theme-toggle{font-size:16px!important}
+  body:not(.home-page) .footer-signature-row{
+    grid-template-columns:1fr auto!important;
+    row-gap:14px!important;
+    padding:0 10px 16px!important;
+    font-size:10px!important;
+  }
+  body:not(.home-page) .footer-signature-row>span:first-child{grid-column:1!important;grid-row:1!important}
+  body:not(.home-page) .footer-signature-row>span:nth-child(2){display:none!important}
+  body:not(.home-page) .footer-signature-row nav{grid-column:1!important;grid-row:2!important;justify-self:start!important;gap:9px!important}
+  body:not(.home-page) .footer-signature-row>span:last-child{grid-column:2!important;grid-row:1!important}
+}
+
 /* Stable typing reveal for the homepage belief statement. */
 body.home-page .home-belief h2 .typing-live .typing-character{
   display:inline!important;
