@@ -25,11 +25,24 @@
   <div class="shell">
     {{HEADER}}
     <main id="main">
-      <section class="about-hero" aria-label="About">
-        <p class="eyebrow">About</p>
-        <h1>{{ABOUT_INTRO}}</h1>
+      <section class="about-hero cv-header" aria-label="Profile">
+        <p class="eyebrow">Curriculum vitae <span> / </span> 2026</p>
+        <h1>Kasun Ranawake</h1>
+        <p class="cv-role">Brand identity designer &amp; art director</p>
+        <p class="cv-summary">{{ABOUT_INTRO}}</p>
       </section>
-      <section class="about-block" aria-label="Experience">
+      <section class="about-block cv-skills" aria-label="Core skills">
+        <p class="eyebrow">Core skills</p>
+        <div class="about-block-body">
+          <div class="cv-skill-grid">
+            <div><span>01</span><h2>Brand identity</h2><p>Logo design, identity systems, typography, brand guidelines</p></div>
+            <div><span>02</span><h2>Art direction</h2><p>Campaign direction, visual concepts, creative review</p></div>
+            <div><span>03</span><h2>Motion &amp; digital</h2><p>Logo animation, social motion, web and digital design</p></div>
+            <div><span>04</span><h2>Illustration</h2><p>Illustration, character design, concept development</p></div>
+          </div>
+        </div>
+      </section>
+      <section class="about-block cv-experience" aria-label="Experience">
         <p class="eyebrow">Experience</p>
         <div class="about-block-body experience">{{EXPERIENCE_LIST}}</div>
       </section>
