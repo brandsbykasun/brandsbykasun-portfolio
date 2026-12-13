@@ -228,7 +228,7 @@ function renderProjectCard(project, index) {
   const href = `/projects/${esc(project.slug)}/`;
   return `<article class="project-card" data-category="${esc(project.category || 'other')}">
       <a class="project-media" href="${href}" aria-label="View ${title}">
-        <img src="${esc(publicPath(project.cover))}"${srcset ? ` srcset="${esc(srcset)}"` : ''} sizes="(max-width: 760px) 50vw, 41vw" width="${dims.w}" height="${dims.h}" alt="${esc(project.coverAlt || project.title)}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
+        <img src="${esc(publicPath(project.cover))}"${srcset ? ` srcset="${esc(srcset)}"` : ''} sizes="(max-width: 760px) 50vw, 33vw" width="${dims.w}" height="${dims.h}" alt="${esc(project.coverAlt || project.title)}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
       </a>
       <div class="project-card-copy">
         <div class="project-card-top"><a class="project-title" href="${href}">${title}</a><span class="project-year">${esc(project.year || '')}</span></div>
