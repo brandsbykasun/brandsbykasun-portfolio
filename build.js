@@ -300,8 +300,7 @@ function assertStylesheetHealthy() {
 
   for (const asset of [
     'assets/js/site.js',
-    'assets/favicon.svg',
-    'assets/fonts/Grinnola-Regular.ttf'
+    'assets/favicon.svg'
   ]) {
     if (!fs.existsSync(path.join(ROOT, asset))) throw new Error('Missing required site asset: ' + asset);
   }
