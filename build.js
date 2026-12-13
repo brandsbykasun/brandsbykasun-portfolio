@@ -206,7 +206,7 @@ function renderHomeSlides(projects) {
         <img src="${esc(publicPath(project.cover))}"${srcset ? ` srcset="${esc(srcset)}"` : ''} sizes="(max-width: 700px) 92vw, 82vw" width="${dims.w}" height="${dims.h}" alt="${esc(project.coverAlt || project.title)}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
       </a>
       <div class="home-reel-caption">
-        <a href="/projects/${esc(project.slug)} /" tabindex="-1">${esc(project.title)}</a>
+        <a href="/projects/${esc(project.slug)}/" tabindex="-1">${esc(project.title)}</a>
         <span>${esc(project.discipline || categoryLabel(project.category))} · ${esc(project.year || '')}</span>
       </div>
     </article>`;
