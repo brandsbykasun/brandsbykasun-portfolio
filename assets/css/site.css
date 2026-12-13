@@ -6284,29 +6284,7 @@ body:has(.work-archive) .work-archive .project-card{
 
 
 
-/* Work page: mirror the homepage navigation gaps and footer typography only. */
-body:not(.home-page) .site-header .header-group-left{
-  gap:clamp(28px,3vw,44px)!important;
-}
-body:not(.home-page) .site-header .header-group-right{
-  gap:clamp(18px,2vw,30px)!important;
-}
-body:not(.home-page) .site-header .theme-toggle{
-  gap:7px!important;
-}
-@media(max-width:760px){
-  body:not(.home-page) .site-header .header-group-left,
-  body:not(.home-page) .site-header .header-group-right{gap:14px!important}
-}
-
-
-
-
-/* Work page: use the same Work/About navigation gap as the homepage. */
-body:not(.home-page) .site-header .header-group-left{
-  gap:clamp(18px,2vw,30px)!important;
-}
-
+/* Navigation spacing is defined once in the site-wide header rule below. */
 
 /* SITE-WIDE FOOTER INVARIANT
    All pages use this one component and this one layout.
@@ -6400,9 +6378,9 @@ body:not(.home-page) .site-header .header-group-left{
   .shared-footer--home .shared-footer__right{bottom:72px;top:auto}
 }
 
-/* Prevent interior pages from creating horizontal overflow.
-   Full-bleed elements stay within the shell's available layout width;
-   100vw includes the vertical scrollbar width and creates a bottom scrollbar. */
+/* Keep interior headers and archive content inside the available page width.
+   The shared footer is deliberately excluded: its geometry is viewport-based
+   on every page so the copyright and navigation never shift with scrollbar width. */
 body:not(.home-page) .site-header{
   left:auto!important;
   width:100%!important;
@@ -6416,11 +6394,6 @@ body:not(.home-page) .work-archive{
   max-width:100%!important;
   margin-left:0!important;
   margin-right:0!important;
-}
-body:not(.home-page) .shared-footer{
-  width:100%;
-  max-width:100%;
-  margin-left:0;
 }
 
 /* SITE-WIDE VIEWPORT ALIGNMENT RULE
@@ -6496,13 +6469,16 @@ body:not(.home-page) .site-header{
 }
 .shared-footer{
   box-sizing:border-box!important;
-  width:100%!important;
-  max-width:100%!important;
-  margin-left:0!important;
+  width:100vw!important;
+  max-width:none!important;
+  margin-left:calc(50% - 50vw)!important;
   margin-right:0!important;
-  grid-template-columns:minmax(0,1fr) repeat(4,minmax(0,calc((min(100%,1480px) - 2 * clamp(10px,1vw,20px))/4))) minmax(0,1fr)!important;
+  grid-template-columns:minmax(0,1fr) repeat(4,minmax(0,calc((min(100vw,1480px) - 2 * clamp(10px,1vw,20px))/4))) minmax(0,1fr)!important;
 }
 @media(max-width:760px){
+  .shared-footer{
+    grid-template-columns:minmax(0,1fr) auto!important;
+  }
   .site-header{
     padding-left:14px!important;
     padding-right:14px!important;
