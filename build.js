@@ -177,7 +177,7 @@ const headerHTML = (site) => {
   return `<a class="skip-link" href="#main">Skip to content</a>
     <div class="scroll-progress" aria-hidden="true"><span></span></div>
     <header class="site-header">
-      <nav class="header-group header-group-left" aria-label="Main navigation"><a href="/work/" data-nav="work">Work</a><a href="/about/" data-nav="about">About</a></nav>
+      <nav class="header-group header-group-left" aria-label="Main navigation"><a href="/work/" data-nav="work">Work</a><a href="/about/" data-nav="about">Studio</a></nav>
       <a class="wordmark" href="/" aria-label="kasun, home">kasun</a>
       <div class="header-group header-group-right"><button class="header-contact" type="button" data-contact-open aria-haspopup="dialog" aria-controls="contact-panel">Contact</button><button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">Switch <span class="theme-toggle-mark" aria-hidden="true">◐</span></button></div>
     </header>
@@ -213,7 +213,7 @@ const headerHTML = (site) => {
 const footerHTML = (modifier = '') => `<footer class="shared-footer${modifier}" id="contact" aria-label="Practice information">
       <span class="shared-footer__left">INDEPENDENT<br>CREATIVE PRACTICE</span>
       <span class="shared-footer__copyright">© 2026 KASUN RANAWAKE</span>
-      <nav class="shared-footer__nav" aria-label="Footer navigation"><a href="/work/">WORK</a><a href="/about/">ABOUT</a><a href="#contact-panel" data-contact-open>CONTACT</a></nav>
+      <nav class="shared-footer__nav" aria-label="Footer navigation"><a href="/work/">WORK</a><a href="/about/">STUDIO</a><a href="#contact-panel" data-contact-open>CONTACT</a></nav>
       <span class="shared-footer__right">IDENTITY · IMAGE<br>ILLUSTRATION · DIGITAL</span>
     </footer>`;
 const shell = (html, site, compactFooter = false) => html

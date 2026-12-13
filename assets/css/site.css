@@ -3216,3 +3216,15 @@ body.page-about .site-header{position:fixed!important;top:0!important;left:0!imp
   .studio-index{grid-template-columns:1fr;row-gap:52px;margin-top:80px}
   body .about-studio .studio-list li,body .about-studio .studio-company{font-size:26px!important}
 }
+
+/* Navigation (2026-12-14, requested by the owner).
+   The current page gets a thin underline (site.js sets aria-current: Work on /work/ and
+   project pages, Studio on /about/). The logo fades slightly on hover so it reads as the
+   home link. */
+body .site-header .header-group-left a[aria-current="page"]{text-decoration:underline!important;text-decoration-thickness:1px!important;text-underline-offset:5px!important}
+body .site-header .wordmark{transition:opacity .2s ease}
+@media(hover:hover){body .site-header .wordmark:hover{opacity:.55}}
+/* Narrow phones: "Studio" is wider than "About", so step the logo down a little to keep clear gaps.
+   375px and wider are unchanged. */
+@media(max-width:370px){body.home-page .site-header .wordmark,body:not(.home-page) .site-header .wordmark{font-size:64px!important}}
+@media(max-width:340px){body.home-page .site-header .wordmark,body:not(.home-page) .site-header .wordmark{font-size:50px!important}}

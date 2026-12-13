@@ -209,25 +209,10 @@
       else link.removeAttribute('aria-current');
     });
   };
+  // Work is current on /work/ and every project page; Studio on /about/; nothing on Home.
   const path = window.location.pathname.replace(/\/+$/, '') || '/';
   if (path === '/about') setCurrentNav('about');
-  else if (path === '/') {
-    const sections = [
-      ['work', document.getElementById('work')],
-      ['services', document.getElementById('services')],
-      ['contact', document.getElementById('contact')]
-    ].filter(([, element]) => element);
-    if (sections.length && 'IntersectionObserver' in window) {
-      const observer = new IntersectionObserver((entries) => {
-        const visible = entries.filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (visible) setCurrentNav(visible.target.id);
-      }, { rootMargin: '-18% 0px -62% 0px', threshold: [0, .15, .35, .6] });
-      sections.forEach(([, element]) => observer.observe(element));
-    } else {
-      setCurrentNav('work');
-    }
-  }
+  else if (path === '/work' || path.startsWith('/projects/')) setCurrentNav('work');
 
   /* Copy email without replacing the normal mailto link. */
   document.querySelectorAll('[data-copy-email]').forEach((button) => {
