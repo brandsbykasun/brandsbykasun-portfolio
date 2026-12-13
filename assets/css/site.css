@@ -2015,6 +2015,7 @@ body,
   display:block;
   margin:0 0 18px;
 }
+.services-list .service-heading::after{content:none!important;display:none!important}
 .services-list .service-toggle{
   display:flex;
   width:100%;
@@ -2040,9 +2041,9 @@ body,
   letter-spacing:.04em;
 }
 .services-list .service-toggle-icon{display:none}
-.services-list .service-description{max-width:32em}
+.services-list .service-description{max-width:32em;font-size:16px;line-height:1.55}
 .services-list .service-description>p{min-height:0}
-.services-list .service-items{margin-top:22px}
+.services-list .service-items{margin-top:22px;font-size:13px;line-height:1.5}
 .services-list .service-items li{padding:10px 0}
 .process-section{
   display:grid;
