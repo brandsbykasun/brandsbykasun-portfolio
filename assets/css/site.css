@@ -5452,3 +5452,31 @@ label,
     margin-top:20px!important;
   }
 }
+
+
+/* Metadata and small interface labels use JetBrains Mono.
+   Display titles retain the existing condensed/editorial title face. */
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap");
+:root{
+  --mono:"JetBrains Mono","SFMono-Regular",Consolas,monospace;
+  --label-font:"JetBrains Mono","SFMono-Regular",Consolas,monospace;
+}
+.eyebrow,.caption,.nav-label,
+.project-details-heading,.detail-label,.detail-value,
+.section-head h2,.about-section>.eyebrow,.about-block>.eyebrow,
+.about-hero>.eyebrow,.main-nav a,.header-contact,
+.work-filters button,.footer-social a,.footer-credit,
+.project-discipline,.project-year,.fact-label,
+.experience-period,.experience-status,.experience-year small,
+.cv-role,.cv-skill-grid>div>span,
+.service-items,.service-description,.service-toggle-icon,
+.process-step-label,.process-summary,.process-detail-copy,
+.experience-company,.experience-details li,
+.project-overview,.project-meta,.project-client,
+.project-category,.project-navigation a,.skip-link,
+button,input,textarea,select,
+[role="button"],label,.label,.form-label{
+  font-family:var(--mono)!important;
+  font-weight:400!important;
+  letter-spacing:0!important;
+}
