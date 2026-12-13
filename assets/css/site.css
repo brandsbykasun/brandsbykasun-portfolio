@@ -6429,3 +6429,47 @@ body.home-page .home-footer-row nav{
     gap:9px!important;
   }
 }
+
+
+/* Final header anchor fix: keep the homepage masthead viewport-based.
+   The shared .site-header positioning rule must not override the fixed home header. */
+body.home-page .site-header{
+  position:fixed!important;
+  top:0!important;
+  left:0!important;
+  right:0!important;
+  width:100vw!important;
+  height:56px!important;
+  min-height:56px!important;
+  transform:none!important;
+}
+body.home-page .site-header .wordmark{
+  position:fixed!important;
+  left:50vw!important;
+  right:auto!important;
+  top:28px!important;
+  bottom:auto!important;
+  transform:translate(-50%,-50%)!important;
+  width:max-content!important;
+  margin:0!important;
+  z-index:205!important;
+  font-family:"Smith Signature",cursive!important;
+  font-size:106px!important;
+  font-weight:400!important;
+  font-style:normal!important;
+  line-height:1!important;
+  letter-spacing:-1.5px!important;
+  text-transform:none!important;
+  white-space:nowrap!important;
+  padding:0!important;
+}
+@media(max-width:760px){
+  body.home-page .site-header{
+    height:58px!important;
+    min-height:58px!important;
+  }
+  body.home-page .site-header .wordmark{
+    top:29px!important;
+    font-size:88px!important;
+  }
+}
