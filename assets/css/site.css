@@ -5500,3 +5500,58 @@ body.home-page .home-statement h1 .home-headline-line{
     padding:.04em 0 .06em!important;
   }
 }
+
+
+/* Homepage typography: use the same condensed Grinnola face everywhere. */
+body.home-page,
+body.home-page *{
+  font-family:"Grinnola",Georgia,serif!important;
+}
+body.home-page .site-header .wordmark,
+body.home-page .site-header .main-nav a,
+body.home-page .site-header .header-contact,
+body.home-page .home-footer-row,
+body.home-page .home-footer-row a,
+body.home-page .home-footer-corners,
+body.home-page button,
+body.home-page input,
+body.home-page textarea,
+body.home-page select,
+body.home-page label,
+body.home-page [role="button"]{
+  font-family:"Grinnola",Georgia,serif!important;
+  font-weight:400!important;
+  letter-spacing:0!important;
+}
+body.home-page .site-header .main-nav a,
+body.home-page .site-header .header-contact{
+  font-size:12px!important;
+}
+body.home-page .home-footer-row,
+body.home-page .home-footer-corners,
+body.home-page .home-statement-kicker,
+body.home-page .home-statement-support,
+body.home-page .home-reel-heading,
+body.home-page .home-reel-caption,
+body.home-page .home-reel-controls{
+  font-size:12px!important;
+}
+body.home-page button,
+body.home-page input,
+body.home-page textarea,
+body.home-page select,
+body.home-page label,
+body.home-page [role="button"]{
+  font-size:12px!important;
+}
+@media(max-width:760px){
+  body.home-page .site-header .main-nav a,
+  body.home-page .site-header .header-contact,
+  body.home-page .home-footer-row,
+  body.home-page .home-footer-corners,
+  body.home-page button,
+  body.home-page label,
+  body.home-page [role="button"]{
+    font-size:12px!important;
+  }
+}
