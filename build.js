@@ -276,7 +276,7 @@ function assertStylesheetHealthy() {
     }
     if (quote) {
       if (escaped) { escaped = false; continue; }
-      if (char === '\\\\') { escaped = true; continue; }
+      if (char === '\\') { escaped = true; continue; }
       if (char === quote) quote = '';
       continue;
     }
@@ -289,9 +289,9 @@ function assertStylesheetHealthy() {
     }
   }
   if (inComment || quote || depth !== 0) throw new Error('CSS syntax error: unclosed comment, string or block.');
-  const fontSources = [...css.matchAll(/src:\\s*url\\(["']?([^"')]+)["']?\\)/g)].map((match) => match[1]);
+  const fontSources = [...css.matchAll(/src:\s*url\\(["']?([^"')]+)["']?\\)/g)].map((match) => match[1]);
   for (const source of fontSources) {
-    if (/^(https?:)?\\/\\//i.test(source) || source.startsWith('data:')) continue;
+    if (/^(https?:)?\/\//i.test(source) || source.startsWith('data:')) continue;
     const local = decodeURIComponent(source.split('?')[0]);
     const file = path.resolve(ROOT, 'assets/css', local);
     if (!fs.existsSync(file)) throw new Error('Missing local font asset: ' + source);
