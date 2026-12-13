@@ -5122,3 +5122,25 @@ body.home-page .home-footer-row a:hover{text-decoration:underline;text-underline
  body.home-page .home-footer-row{min-height:64px;grid-template-columns:1fr auto;gap:5px 12px;margin-left:-18px;margin-right:-18px;padding:8px 12px;font-size:9px}
  body.home-page .home-footer-row span:nth-child(2),body.home-page .home-footer-row span:nth-child(3){display:none}
 }
+/* Ensure the information footer is the final block after the personal statement. */
+body.home-page #main.home-main{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+}
+body.home-page .home-project-reel{order:2}
+body.home-page .home-belief{order:3;flex:0 0 auto}
+body.home-page .home-footer-row{
+  order:4!important;
+  position:static!important;
+  flex:0 0 auto!important;
+  width:calc(100% + 2 * clamp(20px,3.2vw,64px));
+  margin:clamp(90px,14vh,160px) calc(-1 * clamp(20px,3.2vw,64px)) 0!important;
+  min-height:48px;
+}
+@media(max-width:760px){
+  body.home-page .home-footer-row{
+    width:calc(100% + 36px);
+    margin:90px -18px 0!important;
+  }
+}
