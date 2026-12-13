@@ -241,7 +241,9 @@ function renderHomeSlides(images) {
     const srcset = responsiveSrcset(src);
     return `<div class="home-reel-slide${index === 0 ? ' is-active' : ''}" data-reel-slide aria-hidden="${index === 0 ? 'false' : 'true'}">
       <div class="home-reel-image">
-        <img src="${esc(publicPath(src))}"${srcset ? ` srcset="${esc(srcset)}"` : ''} sizes="(max-width: 700px) 92vw, 82vw" width="${dims.w}" height="${dims.h}" alt="" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
+        <div class="home-reel-screen">
+          <img src="${esc(publicPath(src))}"${srcset ? ` srcset="${esc(srcset)}"` : ''} sizes="(max-width: 700px) 92vw, 82vw" width="${dims.w}" height="${dims.h}" alt="" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
+        </div>
       </div>
     </div>`;
   }).join('');
