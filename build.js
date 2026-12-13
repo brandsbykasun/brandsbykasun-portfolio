@@ -204,7 +204,7 @@ function renderProjectCard(project, index) {
   const href = `/projects/${esc(project.slug)}/`;
   return `<article class="project-card" data-category="${esc(project.category || 'other')}">
       <a class="project-media" href="${href}" aria-label="View ${title}">
-        <img src="${esc(publicPath(project.cover))}"${srcset ? ` srcset="${esc(srcset)}"` : ''} sizes="(max-width: 600px) 100vw, 50vw" width="${dims.w}" height="${dims.h}" alt="${esc(project.coverAlt || project.title)}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
+        <img src="${esc(publicPath(project.cover))}"${srcset ? ` srcset="${esc(srcset)}"` : ''} sizes="(max-width: 600px) 50vw, (max-width: 900px) 50vw, 33vw" width="${dims.w}" height="${dims.h}" alt="${esc(project.coverAlt || project.title)}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
       </a>
       <div class="project-card-copy">
         <div class="project-card-top"><a class="project-title" href="${href}">${title}</a><span class="project-year">${esc(project.year || '')}</span></div>
@@ -212,10 +212,13 @@ function renderProjectCard(project, index) {
       </div>
     </article>`;
 }
-const renderServices = (site) => (site.services || []).map((s, i) => `<article class="service-row">
-      <div class="service-heading"><h3>${escapeHTML(s.title)}</h3></div>
-      <div class="service-description"><p>${escapeHTML(s.description)}</p>${(s.items || []).length ? `<ul class="service-items">${s.items.map((i) => `<li>${escapeHTML(i)}</li>`).join('')}</ul>` : ''}</div>
-    </article>`).join('\n');
+const renderServices = (site) => (site.services || []).map((s, i) => {
+  const panelId = `service-panel-${i + 1}`;
+  return `<article class="service-row">
+      <h3 class="service-heading"><button class="service-toggle" type="button" aria-expanded="true" aria-controls="${panelId}"><span>${escapeHTML(s.title)}</span><span class="service-number" aria-hidden="true">0${i + 1}</span><span class="service-toggle-icon" aria-hidden="true"></span></button></h3>
+      <div class="service-description" id="${panelId}"><p>${escapeHTML(s.description)}</p>${(s.items || []).length ? `<ul class="service-items">${s.items.map((item) => `<li>${escapeHTML(item)}</li>`).join('')}</ul>` : ''}</div>
+    </article>`;
+}).join('\\n');
 const renderFacts = (site) => (site.facts || []).map((f) => `<div class="fact"><span class="fact-value">${escapeHTML(f.value)}</span><span class="fact-label">${escapeHTML(f.label)}</span></div>`).join('\n');
 const renderExperience = (site) => (site.experience || []).map((e) => `<div class="experience-row"><span class="experience-period">${escapeHTML(e.period)}</span><span>${escapeHTML(e.role)}</span></div>`).join('\n');
 const renderAboutSections = (site) => (site.aboutSections || []).map((s) => {
