@@ -5144,3 +5144,35 @@ body.home-page .home-footer-row{
     margin:90px -18px 0!important;
   }
 }
+
+/* Oversized three-line homepage declaration, pulled close to the navigation. */
+body.home-page #main.home-main{padding-top:0!important}
+body.home-page .home-statement{
+  min-height:0!important;
+  padding:clamp(8px,1.5vh,18px) 0 clamp(44px,6vh,76px)!important;
+  margin:0!important;
+}
+body.home-page .home-statement h1{
+  width:100%!important;
+  max-width:none!important;
+  margin:0 auto!important;
+  font-family:"Roboto Condensed","Arial Narrow",Arial,sans-serif!important;
+  font-size:clamp(58px,10.2vw,184px)!important;
+  font-weight:700!important;
+  line-height:.84!important;
+  letter-spacing:-.045em!important;
+  text-align:center!important;
+  text-transform:uppercase!important;
+  color:#171717!important;
+}
+body.home-page .home-statement h1 br{display:block}
+@media(max-width:760px){
+  body.home-page .home-statement{
+    padding:10px 0 42px!important;
+  }
+  body.home-page .home-statement h1{
+    font-size:clamp(42px,11vw,82px)!important;
+    line-height:.9!important;
+    letter-spacing:-.04em!important;
+  }
+}
