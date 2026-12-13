@@ -5659,3 +5659,54 @@ body.home-page label,
 body.home-page [role="button"]{
   font-size:24px!important;
 }
+
+
+/* Restore homepage controls and links to the original 1x size. */
+body.home-page .site-header .main-nav a,
+body.home-page .site-header .header-contact,
+body.home-page .home-footer-row,
+body.home-page .home-footer-row a,
+body.home-page .home-footer-corners,
+body.home-page .home-statement-kicker,
+body.home-page .home-statement-support,
+body.home-page .home-reel-heading,
+body.home-page .home-reel-caption,
+body.home-page .home-reel-controls,
+body.home-page button,
+body.home-page input,
+body.home-page textarea,
+body.home-page select,
+body.home-page label,
+body.home-page [role="button"]{
+  font-size:12px!important;
+}
+
+/* Keep the full headline inside the available space, without side cropping. */
+body.home-page .home-statement{
+  box-sizing:border-box!important;
+  overflow:visible!important;
+  padding-left:clamp(20px,3.2vw,64px)!important;
+  padding-right:clamp(20px,3.2vw,64px)!important;
+}
+body.home-page .home-statement h1{
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  font-size:clamp(34px,9.4vw,190px)!important;
+  overflow:visible!important;
+}
+body.home-page .home-statement h1 .home-headline-line{
+  display:block!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  white-space:nowrap!important;
+  text-align:center!important;
+}
+@media(max-width:760px){
+  body.home-page .home-statement h1{
+    font-size:clamp(28px,7.6vw,62px)!important;
+  }
+}
