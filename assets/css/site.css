@@ -6615,3 +6615,26 @@ body:not(.home-page) .site-header .header-group-left{
   .shared-footer--home .shared-footer__left,
   .shared-footer--home .shared-footer__right{bottom:72px;top:auto}
 }
+
+/* Prevent interior pages from creating horizontal overflow.
+   Full-bleed elements stay within the shell's available layout width;
+   100vw includes the vertical scrollbar width and creates a bottom scrollbar. */
+body:not(.home-page) .site-header{
+  left:auto!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin-left:0!important;
+  margin-right:0!important;
+}
+body:not(.home-page) .work-archive{
+  left:auto!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin-left:0!important;
+  margin-right:0!important;
+}
+body:not(.home-page) .shared-footer{
+  width:100%;
+  max-width:100%;
+  margin-left:0;
+}
