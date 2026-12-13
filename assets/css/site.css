@@ -3851,3 +3851,32 @@ a:hover,.work-filters button:hover,.work-filters button[aria-pressed=true],
   letter-spacing:-.055em;
   -webkit-text-fill-color:currentColor;
 }
+
+
+/* Brighter near-white finish across every page and surface. */
+:root{
+  color-scheme:light;
+  --paper:#FFFFFF;
+  --ink:#171715;
+  --muted:#777670;
+  --line:#E9E9E6;
+  --tile:#F7F7F5;
+  --accent:#A18D68;
+}
+html,body,.shell,main{
+  background-color:#FFFFFF!important;
+}
+.project-media,.gallery-media,.project-image-wrap,
+.project-gallery,.project-grid,.work-grid{
+  background-color:#F7F7F5!important;
+}
+.site-header,.site-footer,.section,.section-head,.about-hero,.about-block,
+.project-lead,.project-body,.project-navigation,.contact-section,
+.process-section,.service-row,.services-list,.project-details,
+.work-archive,.cv-header,.cv-skills,.cv-experience{
+  background-color:transparent!important;
+}
+.site-header,.site-footer,.service-row,.experience-row,.detail-row,
+.process-detail,.cv-header,.cv-skills,.cv-experience{
+  border-color:#E9E9E6!important;
+}
