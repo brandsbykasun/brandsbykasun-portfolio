@@ -5336,3 +5336,70 @@ body.home-page .home-footer-row nav{justify-self:end!important}
     padding-right:14px!important;
   }
 }
+
+
+/* Homepage correction: keep the hero headline black, wide and evenly spaced. */
+body.home-page .home-statement h1,
+body.home-page .home-statement h1 .home-headline-line{
+  color:#171715!important;
+}
+body.home-page .home-statement h1{
+  width:100%!important;
+  max-width:none!important;
+  gap:0!important;
+  font-size:clamp(42px,8.7vw,164px)!important;
+  line-height:.88!important;
+  letter-spacing:-.035em!important;
+  font-weight:700!important;
+}
+body.home-page .home-statement h1 .home-headline-line{
+  width:100%!important;
+  font-size:1em!important;
+  line-height:.88!important;
+  letter-spacing:-.035em!important;
+  white-space:nowrap!important;
+}
+body.home-page .home-statement h1 .home-headline-line:nth-child(2){
+  font-size:1em!important;
+}
+
+/* Footer stays in the scrolling content, full width and aligned with fixed side labels. */
+body.home-page .home-footer-row{
+  position:relative!important;
+  inset:auto!important;
+  left:auto!important;
+  right:auto!important;
+  transform:none!important;
+  display:grid!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0 clamp(10px,1vw,20px)!important;
+  min-height:54px!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto!important;
+  align-items:center!important;
+  gap:18px!important;
+  border-top:1px solid currentColor!important;
+  border-bottom:0!important;
+  color:var(--ink,#171715)!important;
+}
+body.home-page .home-footer-row>span:first-child{justify-self:start!important}
+body.home-page .home-footer-row>span:nth-child(2),
+body.home-page .home-footer-row>span:nth-child(3){justify-self:center!important}
+body.home-page .home-footer-row nav{justify-self:end!important}
+@media(max-width:760px){
+  body.home-page .home-statement h1{
+    font-size:clamp(28px,7.5vw,64px)!important;
+    line-height:.9!important;
+  }
+  body.home-page .home-statement h1 .home-headline-line{
+    line-height:.9!important;
+  }
+  body.home-page .home-footer-row{
+    width:100%!important;
+    min-width:0!important;
+    padding:8px 10px!important;
+  }
+}
