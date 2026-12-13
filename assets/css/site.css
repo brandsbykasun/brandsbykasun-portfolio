@@ -6982,3 +6982,43 @@ body:not(.home-page) .footer-signature-row a{
   body:not(.home-page) .footer-signature-row::before,
   body:not(.home-page) .footer-signature-row::after{bottom:72px!important;font-size:8px!important}
 }
+
+
+/* Exact homepage navigation typography and spacing on the Work page. */
+body:not(.home-page) .site-header .header-group{
+  display:flex!important;
+  align-items:center!important;
+  gap:clamp(28px,3vw,44px)!important;
+}
+body:not(.home-page) .site-header .header-group a,
+body:not(.home-page) .site-header .theme-toggle{
+  font-family:"Bebas Neue",sans-serif!important;
+  font-size:22px!important;
+  font-weight:400!important;
+  font-style:normal!important;
+  line-height:1!important;
+  letter-spacing:0!important;
+  text-transform:uppercase!important;
+}
+body:not(.home-page) .site-header .header-group a{
+  display:inline-flex!important;
+  align-items:center!important;
+  min-height:44px!important;
+  padding:8px 0!important;
+}
+body:not(.home-page) .site-header .theme-toggle{
+  display:inline-flex!important;
+  align-items:center!important;
+  min-height:44px!important;
+  padding:8px 0!important;
+}
+@media(max-width:760px){
+  body:not(.home-page) .site-header .header-group{
+    gap:clamp(14px,3vw,28px)!important;
+  }
+  body:not(.home-page) .site-header .header-group a,
+  body:not(.home-page) .site-header .theme-toggle{
+    font-size:18px!important;
+    min-height:40px!important;
+  }
+}
