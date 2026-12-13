@@ -2453,3 +2453,48 @@ body,
   .process-steps::after,.process-step-node{transition:none!important}
   .process-detail.is-changing .process-detail-title,.process-detail.is-changing .process-detail-copy{animation:none!important}
 }
+
+
+/* Project thumbnail arrow: no button tile, adaptive contrast over the image. */
+.project-media::after{
+  content:"↗";
+  position:absolute;
+  z-index:2;
+  right:18px;
+  bottom:16px;
+  display:block;
+  width:auto;
+  height:auto;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent!important;
+  color:#fff;
+  font-size:23px;
+  font-weight:400;
+  line-height:1;
+  mix-blend-mode:difference;
+  opacity:0;
+  transform:translate(0,3px);
+  transition:opacity 180ms ease,transform 220ms ease;
+  pointer-events:none;
+}
+.project-media:hover::after,
+.project-media:focus-visible::after{
+  opacity:1;
+  transform:translate(0,0);
+}
+@media(hover:none){
+  .project-media::after{
+    right:14px;
+    bottom:13px;
+    width:auto;
+    height:auto;
+    font-size:21px;
+    opacity:1;
+    transform:none;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .project-media::after{transition:none}
+}
