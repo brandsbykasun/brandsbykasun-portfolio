@@ -1,11 +1,28 @@
-@import url("https://fonts.googleapis.com/css2?family=Libre+Caslon+Condensed:ital,wght@0,400..700;1,400..700&display=swap");
+:root{
+  color-scheme:light;
+  --paper:#FFFFFF;
+  --ink:#111111;
+  --muted:#555555;
+  --line:#D5D5D2;
+  --tile:#F4F4F1;
+  --accent:#8D744E;
+  --font:"Inter",Arial,sans-serif;
+  --serif:"The Foriene Serif",Georgia,serif;
+  --mono:"Inter",Arial,sans-serif;
+  --label-font:"Inter",Arial,sans-serif;
+  --small:11px;
+  --text:15px;
+  --mid:clamp(19px,1.6vw,24px);
+  --big:clamp(34px,4vw,56px);
+  --gap:clamp(14px,1.45vw,22px);
+  --edge:clamp(20px,2.8vw,42px);
+  --space:52px;
+  --cols:repeat(4,minmax(0,1fr));
+}
+1,400..700&display=swap");
 /* Kasun Ranawake: one stylesheet for every page.
    Grid: four columns. Labels sit in column 1, content in 2 to 4. One type family, two weights. */
-:root{color-scheme:light;--paper:#fafafa;--ink:#141414;--muted:#636360;--line:#dcdcd8;--tile:#eeeeeb;
---gap:clamp(14px,1.6vw,24px);--edge:clamp(18px,2.4vw,36px);--space:clamp(96px,10vw,144px);
---font:"Inter",Arial,sans-serif;--mono:var(--font);
---small:11px;--text:15px;--mid:clamp(19px,1.6vw,24px);--big:clamp(34px,4vw,56px);
---cols:repeat(4,minmax(0,1fr))}
+
 *,::before,::after{box-sizing:border-box}
 html{background:var(--paper);scroll-padding-top:24px;-webkit-text-size-adjust:100%}
 body{margin:0;color:var(--ink);font:400 var(--text)/1.5 var(--font);-webkit-font-smoothing:antialiased}
@@ -170,11 +187,7 @@ button{font:inherit;color:inherit}
 }
 
 /* Compact editorial frame: shared proportions across every page. */
-:root{
-  --edge:clamp(20px,2.8vw,42px);
-  --gap:clamp(14px,1.45vw,22px);
-  --space:clamp(64px,6vw,88px);
-}
+
 .shell{
   width:100%;
   max-width:1480px;
@@ -440,9 +453,7 @@ button{font:inherit;color:inherit}
 }
 
 /* One continuous paper background across every page surface. */
-:root{
-  --paper:#FAFAFA;
-}
+
 html,
 body,
 .shell,
@@ -684,12 +695,7 @@ body,
 }
 
 /* Neo-tech minimal direction: precise lines, quiet contrast, one type family. */
-:root{
-  --mono:var(--font);
-  --line:#e1e3e3;
-  --muted:#686d70;
-  --tile:#f0f1f1;
-}
+
 .eyebrow,.caption,.nav-label,.project-details-heading,.detail-label,.service-items,
 .project-discipline,.project-year,.fact-label,.footer-credit,.experience-period,
 .section-head h2,.about-section>.eyebrow,.about-block>.eyebrow,.about-hero>.eyebrow,
@@ -1635,9 +1641,7 @@ body,
 }
 
 /* Final refinement: one type family and clearer editorial hierarchy. */
-:root{
-  --mono:var(--font);
-}
+
 .hero h1{
   max-width:1080px;
   font-size:clamp(42px,5.5vw,80px);
@@ -3287,14 +3291,7 @@ body,
 
 
 /* Global dark palette, based on the supplied near-black reference. */
-:root{
-  color-scheme:dark;
-  --paper:#050505;
-  --ink:#f1f1f1;
-  --muted:#999999;
-  --line:#292929;
-  --tile:#111111;
-}
+
 html,body,.shell,.shell>main,.site-header,.site-footer{
   background-color:var(--paper)!important;
   color:var(--ink);
@@ -3763,17 +3760,7 @@ a{color:inherit}
 
 
 /* Global warm-light theme and editorial serif pairing. */
-:root{
-  color-scheme:light;
-  --paper:#FAFAFA;
-  --ink:#171715;
-  --muted:#6E6D68;
-  --line:#DEDED9;
-  --tile:#F0F0EC;
-  --accent:#A18D68;
-  --font:"Inter",Arial,sans-serif;
-  --serif:"Newsreader",Georgia,serif;
-}
+
 html,body,.shell{background:#FAFAFA!important;color:#171715!important}
 body{color:var(--ink)!important}
 .site-header,.site-footer,.section,.section-head,.about-hero,.about-block,
@@ -3855,15 +3842,7 @@ a:hover,.work-filters button:hover,.work-filters button[aria-pressed=true],
 
 
 /* Brighter near-white finish across every page and surface. */
-:root{
-  color-scheme:light;
-  --paper:#FFFFFF;
-  --ink:#171715;
-  --muted:#777670;
-  --line:#E9E9E6;
-  --tile:#F7F7F5;
-  --accent:#A18D68;
-}
+
 html,body,.shell,main{
   background-color:#FFFFFF!important;
 }
@@ -3911,15 +3890,7 @@ h1,h2,h3,h4,h5,h6,
 
 
 /* Final type hierarchy: Newsreader titles, Inter labels and interface text. */
-:root{
-  --paper:#FFFFFF;
-  --ink:#171715;
-  --muted:#777670;
-  --line:#E9E9E6;
-  --tile:#F7F7F5;
-  --font:"Inter",Arial,sans-serif;
-  --serif:"Newsreader",Georgia,serif;
-}
+
 html,body,.shell,main,
 .site-header,.site-footer,
 .section,.section-head,.about-hero,.about-block,
@@ -4027,19 +3998,12 @@ body,html{background-color:#FFFFFF!important}
   font-weight:400;
   font-display:swap;
 }
-:root{
-  --serif:"The Foriene Serif",Georgia,serif;
-}
+
 
 
 /* Site-wide typography: Libre Caslon Condensed for all content and titles.
    Inter is reserved for labels, metadata and navigation controls. */
-:root{
-  --font:"Libre Caslon Condensed",Georgia,serif;
-  --serif:"Libre Caslon Condensed",Georgia,serif;
-  --mono:"Inter",Arial,sans-serif;
-  --label-font:"Inter",Arial,sans-serif;
-}
+
 html,body,button,input,textarea,select{
   font-family:var(--font)!important;
 }
@@ -4079,14 +4043,7 @@ h1,h2,h3,h4,h5,h6,
 
 
 /* Stronger contrast and typography weight, without changing type sizes or layout. */
-:root{
-  --paper:#FFFFFF;
-  --ink:#111111;
-  --muted:#555555;
-  --line:#D5D5D2;
-  --tile:#F4F4F1;
-  --accent:#8D744E;
-}
+
 html,body,.shell,.shell>main,main,
 .site-header,.site-footer,
 .section,.section-head,.about-hero,.about-block,
@@ -4110,7 +4067,7 @@ h1,h2,h3,h4,h5,h6,
 .contact-heading,.work-archive h1,
 .section-head h2,.project-navigation a,.nav-title,
 .detail-value,.fact-value,.footer-email{
-  font-family:"Libre Caslon Condensed",Georgia,serif!important;
+  font-family:var(--serif)!important;
   font-weight:500!important;
   color:#111111!important;
 }
@@ -4133,7 +4090,7 @@ p,.project-overview,.service-description,.service-items,
   color:#555555!important;
 }
 .site-header .main-nav a,.site-header .header-contact{
-  font-family:"Libre Caslon Condensed",Georgia,serif!important;
+  font-family:var(--serif)!important;
   font-weight:500!important;
   color:#111111!important;
 }
@@ -4259,9 +4216,7 @@ a:hover,.work-filters button:hover,
 
 
 /* Site-wide spacing refinement: slightly tighter, still open and editorial. */
-:root{
-  --space:clamp(56px,5.2vw,76px);
-}
+
 .section{
   margin-top:var(--space);
 }
@@ -4380,7 +4335,7 @@ a:hover,.work-filters button:hover,
   .project-body{margin-top:34px!important}
 }
 @media(max-width:600px){
-  :root{--space:52px}
+  
   .section-head{margin-bottom:16px!important}
   .project-grid{row-gap:26px!important}
   .services-list{row-gap:24px!important}
@@ -4426,7 +4381,7 @@ a:hover,.work-filters button:hover,
   grid-column:2;
   justify-self:center;
   white-space:nowrap;
-  font-family:"Libre Caslon Condensed",Georgia,serif!important;
+  font-family:var(--serif)!important;
   font-size:20px!important;
   font-weight:500!important;
   letter-spacing:-.035em!important;
@@ -5048,7 +5003,7 @@ body.home-page .home-statement h1{
   max-width:none!important;
   margin:0!important;
   padding:0!important;
-  font-family:"Roboto Condensed","Arial Narrow",Arial,sans-serif!important;
+  font-family:var(--serif)!important;
   font-size:clamp(36px,6.5vw,124px)!important;
   font-weight:700!important;
   line-height:1.02!important;
@@ -5134,7 +5089,7 @@ body.home-page .home-belief h2{
   position:relative!important;
   max-width:1120px!important;
   margin:0 auto!important;
-  font-family:"Roboto Condensed","Arial Narrow",Arial,sans-serif!important;
+  font-family:var(--serif)!important;
   font-size:clamp(38px,6vw,88px)!important;
   font-weight:700!important;
   line-height:1.04!important;
@@ -5174,7 +5129,7 @@ body.home-page .home-footer-row{
   border-top:1px solid currentColor!important;
   background:var(--paper,#fff)!important;
   color:var(--ink,#171715)!important;
-  font:700 11px/1.2 "Roboto",Arial,sans-serif!important;
+  font:700 11px/1.2 var(--font)!important;
   letter-spacing:-.025em!important;
   text-transform:uppercase!important;
 }
@@ -5200,7 +5155,7 @@ body.home-page .home-fixed-footer{
   z-index:60!important;
   pointer-events:none!important;
   color:var(--ink,#171715)!important;
-  font-family:"Roboto",Arial,sans-serif!important;
+  font-family:var(--font)!important;
   text-transform:uppercase!important;
 }
 body.home-page .home-footer-corners{
