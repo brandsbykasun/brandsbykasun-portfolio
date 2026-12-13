@@ -6181,3 +6181,9 @@ body.home-page .home-footer-row nav{
   margin:0!important;
   justify-content:center!important;
 }
+
+
+/* Double the breathing room between copyright and footer navigation. */
+body.home-page .home-footer-row{
+  gap:clamp(48px,6vw,88px)!important;
+}
