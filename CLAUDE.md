@@ -24,7 +24,7 @@ This file is the permanent project memory for Claude on this repository. It hold
 2. **Test on the live site before editing.** Inject the CSS/JS into https://brandsbykasun.com in a browser and measure before and after at 320, 360 and 375px and at desktop (1024, 1440, 1890). Then commit.
 3. **Add CSS fixes as a separate, commented block at the end of `assets/css/site.css`.** Don't rewrite the existing stacked rules. Many use `!important` and high specificity, so check what you're overriding first. For example, `body:not(.home-page) main#main` beats `body.project-page #main`.
 4. **The header and footer markup lives only in `build.js`** (`headerHTML`, `footerHTML`). Never add page-specific header or footer markup.
-5. **Typography:** titles and labels use Bebas Neue; description and body paragraphs use Oswald (applied in the contact panel and the About page). The wordmark uses `assets/fonts/SmithSignature.ttf`, which is in use; don't delete it. Fonts load from Google Fonts in `build.js` (`headAssets`).
+5. **Typography:** titles and labels use Bebas Neue; description and body paragraphs use Oswald (applied in the contact panel and the About page). The wordmark is "KASUN RANAWAKE" in Bebas. `assets/fonts/SmithSignature.ttf` (the old script logo) is no longer used. Keep it unless the owner confirms it can be deleted. Fonts load from Google Fonts in `build.js` (`headAssets`).
 6. **Dark mode** is `html[data-theme="dark"]` and swaps the CSS variables `--ink` and `--paper` (plus `--muted`). Use those variables rather than hard-coded `#111` or `#fff`.
 7. **Keep CSS braces balanced.** `build.js` (`assertStylesheetHealthy`) fails the build otherwise. Keep `data/*.json` valid JSON.
 8. Don't rename or delete media based only on the filename. `assets/Stduio-00.mp4` is misspelled, but `data/projects.json` references it; rename both together or not at all.
@@ -103,6 +103,13 @@ Because there is no local Node.js, `build.js` can't be run locally; the Cloudfla
   - `site.js` sets `aria-current` by path: Work on `/work/` and `/projects/*`, Studio on `/about/`, nothing on Home. The CSS underlines it (1px, offset 5px). The old home scroll-section observer was removed.
   - The logo steps down to 64px at 370px and below, and to 50px at 340px and below, because "Studio" is wider. 375px and up are unchanged.
   - Not doing yet: Archive or Gallery pages (wait for about 8 or more projects). Recommended next: add motion or illustration projects (for example Dose of Island) to Work, since the Studio page lists those capabilities.
+- **84a0d6c (2026-12-14), new wordmark and phone menu, approved by the owner (after dominony.com on mobile)**
+  - The logo is "KASUN RANAWAKE" in Bebas: 32px on desktop, 26px at 760px and below. It is still fixed and centred in the header and links home. It replaces the Smith Signature script, which the owner disliked.
+  - Phones (760px and below): the header is MENU · logo · SWITCH. The Work, Studio and Contact header items are hidden.
+  - The `.menu-toggle` button opens `#site-menu`, a full-screen overlay that is always dark (#111 with #F2F0EB text, locked with `!important`). It has [Close] and © Kasun Ranawake at the top; [01] Work, [02] Studio and [03] Contact in a numbers column with right-aligned labels; and [Follow] plus the social links from `site.json` at the bottom.
+  - The current page is underlined in the menu. Contact closes the menu and opens the contact panel. Escape closes the menu, focus is trapped while it is open, and it closes automatically above 760px.
+  - Desktop nav is unchanged. The markup is in `headerHTML` (`build.js`), the behaviour in `site.js` ("Phone menu"), and the CSS in the "Wordmark and phone menu" block.
+  - Earlier rules setting the wordmark's size (420px, 370px and 340px steps) are now overridden and could be removed in a future cleanup.
   - Preview method: push a non-main branch, and Cloudflare builds it at `https://<branch>.brandsbykasun-portfolio.pages.dev`. That gives a real build without local Node. Use it for any visible change and let the owner approve before going to `main`.
 
 ## Status
