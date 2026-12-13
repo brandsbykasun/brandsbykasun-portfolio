@@ -69,6 +69,11 @@
   const homeReel = document.querySelector('[data-home-reel]');
   if (homeReel) {
     const slides = [...homeReel.querySelectorAll('[data-reel-slide]')];
+    for (let i = slides.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [slides[i], slides[j]] = [slides[j], slides[i]];
+      homeReel.appendChild(slides[i]);
+    }
     const count = homeReel.querySelector('[data-reel-count]');
     const previous = homeReel.querySelector('[data-reel-prev]');
     const next = homeReel.querySelector('[data-reel-next]');
