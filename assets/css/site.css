@@ -4256,3 +4256,152 @@ a:hover,.work-filters button:hover,
     font-size:15px!important;
   }
 }
+
+
+/* Site-wide spacing refinement: slightly tighter, still open and editorial. */
+:root{
+  --space:clamp(56px,5.2vw,76px);
+}
+.section{
+  margin-top:var(--space);
+}
+#work.section{
+  margin-top:clamp(8px,1vw,14px)!important;
+}
+.section-head{
+  margin-bottom:18px!important;
+}
+.project-grid{
+  row-gap:clamp(24px,2.7vw,36px)!important;
+}
+.project-card-copy{
+  padding-top:8px!important;
+}
+.work-all-row{
+  margin-top:20px!important;
+}
+.services-list{
+  row-gap:clamp(24px,2.8vw,36px)!important;
+}
+.services-list .service-row{
+  padding-top:16px!important;
+}
+.services-list .service-heading{
+  margin-bottom:14px!important;
+}
+.services-list .service-items{
+  margin-top:16px!important;
+}
+.service-items li{
+  padding:8px 0!important;
+}
+
+/* About page: reduce the large gaps between profile sections. */
+.about-hero.cv-header{
+  padding-top:52px!important;
+  padding-bottom:34px!important;
+}
+.cv-skills,.cv-experience{
+  padding-top:26px!important;
+  padding-bottom:26px!important;
+  row-gap:18px!important;
+}
+.cv-skill-grid{
+  gap:24px 34px!important;
+}
+.cv-experience .experience-row{
+  padding:16px 0!important;
+}
+.cv-experience .experience-details{
+  margin-top:10px!important;
+}
+
+/* Project pages: bring the overview, details and gallery closer together. */
+.project-lead{
+  padding-top:38px!important;
+  row-gap:20px!important;
+}
+.project-body{
+  margin-top:clamp(38px,4.5vw,64px)!important;
+}
+.project-details-heading{
+  padding-bottom:8px!important;
+}
+.detail-row{
+  padding:10px 0!important;
+}
+.project-gallery{
+  gap:clamp(14px,1.4vw,20px)!important;
+}
+.project-navigation{
+  margin-top:clamp(42px,4.5vw,64px)!important;
+  padding-top:16px!important;
+}
+.site-footer,.site-footer-compact{
+  margin-top:clamp(48px,5vw,72px)!important;
+}
+.site-footer{
+  padding-top:14px!important;
+}
+.footer-lower{
+  padding-top:16px!important;
+  padding-bottom:20px!important;
+}
+
+/* Process section: keep the larger type and timeline, trim excess blank space. */
+.process-section{
+  margin-top:clamp(112px,11vw,156px)!important;
+  margin-bottom:clamp(88px,9vw,124px)!important;
+  row-gap:clamp(24px,3.5vw,44px)!important;
+}
+.process-intro .process-summary{
+  margin-top:14px!important;
+}
+.process-widget{
+  min-height:248px!important;
+  margin-top:10px!important;
+}
+.process-steps{
+  margin-top:40px!important;
+}
+.process-detail-copy{
+  margin-top:36px!important;
+}
+@media(max-width:900px){
+  .section{margin-top:clamp(48px,7vw,64px)}
+  .about-hero.cv-header{
+    padding-top:40px!important;
+    padding-bottom:28px!important;
+  }
+  .cv-skills,.cv-experience{
+    padding-top:22px!important;
+    padding-bottom:22px!important;
+  }
+  .project-body{margin-top:34px!important}
+}
+@media(max-width:600px){
+  :root{--space:52px}
+  .section-head{margin-bottom:16px!important}
+  .project-grid{row-gap:26px!important}
+  .services-list{row-gap:24px!important}
+  .about-hero.cv-header{
+    padding-top:30px!important;
+    padding-bottom:24px!important;
+  }
+  .cv-skills,.cv-experience{
+    padding-top:20px!important;
+    padding-bottom:20px!important;
+  }
+  .project-lead{padding-top:28px!important}
+  .project-body{margin-top:28px!important}
+  .project-navigation{margin-top:38px!important}
+  .site-footer,.site-footer-compact{margin-top:42px!important}
+  .footer-lower{padding-top:14px!important;padding-bottom:18px!important}
+  .process-section{
+    margin-top:88px!important;
+    margin-bottom:72px!important;
+  }
+  .process-widget{min-height:0!important}
+  .process-steps{margin-top:24px!important}
+  .process-detail-copy{margin-top:24px!important}
+}
