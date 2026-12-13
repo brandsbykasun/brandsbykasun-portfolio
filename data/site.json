@@ -59,18 +59,27 @@
   "experience": [
     {
       "role": "Freelance, brand identity designer",
-      "period": "Present"
+      "period": "Present",
+      "details": [
+        "Brand identity systems for international clients",
+        "Logo design and illustration"
+      ]
     },
     {
       "role": "Ogilvy Sri Lanka, art director",
-      "period": "2021 to 2026"
+      "period": "2021 to 2026",
+      "details": [
+        "Art directed campaign artwork, including work for Nescafé",
+        "Developed visual direction for digital campaigns, social creatives and web banners",
+        "Presented concepts and worked with copywriters, account teams and clients through approval"
+      ]
     },
     {
       "role": "Woodalls Lanka, creative consultant",
       "period": "2020 to 2021"
     },
     {
-      "role": "SAS Sport, senior creative designer",
+      "role": "SAS Sport Ltd, senior creative designer",
       "period": "2019 to 2020"
     },
     {
@@ -84,6 +93,10 @@
     {
       "role": "Inmarc Advertising, graphic designer",
       "period": "2016"
+    },
+    {
+      "role": "Printwell, printing assistant",
+      "period": "2015 to 2016"
     }
   ],
   "aboutSections": [],
