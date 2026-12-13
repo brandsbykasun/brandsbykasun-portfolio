@@ -5196,3 +5196,76 @@ body.home-page .home-footer-row{
     padding-right:10px!important;
   }
 }
+
+/* Stable homepage geometry: typing never collapses the statement or shifts the reel. */
+body.home-page .home-statement,
+body.home-page .home-project-reel,
+body.home-page .home-belief,
+body.home-page .home-footer-row{
+  flex-shrink:0!important;
+}
+body.home-page .home-belief h2{
+  position:relative!important;
+}
+body.home-page .home-belief h2 .typing-reserve{
+  display:block!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
+body.home-page .home-belief h2 .typing-live{
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  white-space:normal!important;
+}
+body.home-page .home-project-reel{
+  width:100%!important;
+  min-width:0!important;
+  flex:0 0 auto!important;
+}
+body.home-page .home-reel{
+  position:relative!important;
+  display:block!important;
+  width:100%!important;
+  height:clamp(340px,64vh,760px)!important;
+  min-height:340px!important;
+  max-height:none!important;
+  aspect-ratio:auto!important;
+  overflow:hidden!important;
+  flex:0 0 auto!important;
+}
+body.home-page .home-reel-slide,
+body.home-page .home-reel-slide.is-active{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+}
+body.home-page .home-reel-image{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+}
+body.home-page .home-reel-image img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:contain!important;
+}
+body.home-page #main.home-main{
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  scroll-behavior:auto!important;
+  align-items:stretch!important;
+}
+@media(max-width:760px){
+  body.home-page .home-reel{
+    height:clamp(280px,56vh,520px)!important;
+    min-height:280px!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  body.home-page .home-belief h2 .typing-live{position:static!important}
+}
