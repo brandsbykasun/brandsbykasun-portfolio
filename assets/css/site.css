@@ -5555,3 +5555,22 @@ body.home-page [role="button"]{
     font-size:12px!important;
   }
 }
+
+
+/* Bring the three homepage headline lines closer together. */
+body.home-page .home-statement h1,
+body.home-page .home-statement h1 .home-headline-line{
+  line-height:.78!important;
+}
+body.home-page .home-statement h1{
+  padding:.015em 0 .025em!important;
+}
+@media(max-width:760px){
+  body.home-page .home-statement h1,
+  body.home-page .home-statement h1 .home-headline-line{
+    line-height:.86!important;
+  }
+  body.home-page .home-statement h1{
+    padding:.025em 0 .04em!important;
+  }
+}
