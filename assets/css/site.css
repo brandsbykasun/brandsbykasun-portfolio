@@ -6637,3 +6637,81 @@ body.home-page .home-belief h2 .typing-reserve,
 body.home-page .home-belief h2 .typing-live{
   line-height:1.12!important;
 }
+
+
+/* Work page: use the same full-width frame and scale as the homepage. */
+body:not(.home-page).shell{
+  width:100%!important;
+  max-width:none!important;
+  margin-inline:0!important;
+  padding-left:clamp(18px,1vw,24px)!important;
+  padding-right:clamp(18px,1vw,24px)!important;
+}
+body:not(.home-page) .site-header{
+  width:100%!important;
+  min-height:56px!important;
+  padding:0!important;
+}
+body:not(.home-page) .work-archive{
+  width:100%!important;
+  max-width:none!important;
+  margin-top:clamp(24px,3.5vh,42px)!important;
+}
+body:not(.home-page) .work-archive .section-head{
+  grid-template-columns:minmax(0,1fr) auto!important;
+  align-items:end!important;
+  column-gap:24px!important;
+  margin-bottom:clamp(24px,2.4vw,38px)!important;
+}
+body:not(.home-page) .work-archive .section-head h1{
+  font-size:clamp(44px,7.6vw,96px)!important;
+  line-height:.96!important;
+  letter-spacing:-.025em!important;
+}
+body:not(.home-page) .work-archive .work-filters{
+  grid-column:2!important;
+  justify-self:end!important;
+  gap:4px clamp(18px,2vw,32px)!important;
+}
+body:not(.home-page) .work-archive .work-filters button{
+  font-size:clamp(18px,1.15vw,22px)!important;
+}
+body:not(.home-page) .work-archive .project-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  column-gap:var(--gap)!important;
+  row-gap:clamp(30px,3vw,48px)!important;
+}
+body:not(.home-page) .work-archive .project-media{
+  aspect-ratio:1.48!important;
+}
+body:not(.home-page) .work-archive .project-title{
+  font-size:clamp(20px,1.4vw,26px)!important;
+  line-height:1.05!important;
+}
+body:not(.home-page) .work-archive .project-year,
+body:not(.home-page) .work-archive .project-discipline{
+  font-size:clamp(12px,.8vw,15px)!important;
+}
+@media(max-width:760px){
+  body:not(.home-page).shell{
+    padding-left:14px!important;
+    padding-right:14px!important;
+  }
+  body:not(.home-page) .work-archive .section-head{
+    grid-template-columns:1fr!important;
+    row-gap:14px!important;
+  }
+  body:not(.home-page) .work-archive .section-head h1{
+    font-size:clamp(38px,10vw,60px)!important;
+  }
+  body:not(.home-page) .work-archive .work-filters{
+    grid-column:1!important;
+    justify-self:start!important;
+    justify-content:flex-start!important;
+  }
+  body:not(.home-page) .work-archive .project-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:24px 12px!important;
+  }
+  body:not(.home-page) .work-archive .project-title{font-size:18px!important}
+}
