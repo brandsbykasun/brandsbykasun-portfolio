@@ -201,18 +201,13 @@ function renderHomeSlides(projects) {
     const esc = escapeHTML;
     const dims = imageSize(project.cover);
     const srcset = responsiveSrcset(project.cover);
-    return `<article class="home-reel-slide${index === 0 ? ' is-active' : ''}" data-reel-slide aria-hidden="${index === 0 ? 'false' : 'true'}">
-      <a class="home-reel-image" href="/projects/${esc(project.slug)}/" tabindex="${index === 0 ? '0' : '-1'}">
-        <img src="${esc(publicPath(project.cover))}"${srcset ? ` srcset="${esc(srcset)}"` : ''} sizes="(max-width: 700px) 92vw, 82vw" width="${dims.w}" height="${dims.h}" alt="${esc(project.coverAlt || project.title)}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
-      </a>
-      <div class="home-reel-caption">
-        <a href="/projects/${esc(project.slug)}/" tabindex="-1">${esc(project.title)}</a>
-        <span>${esc(project.discipline || categoryLabel(project.category))} · ${esc(project.year || '')}</span>
+    return `<div class="home-reel-slide${index === 0 ? ' is-active' : ''}" data-reel-slide aria-hidden="${index === 0 ? 'false' : 'true'}">
+      <div class="home-reel-image">
+        <img src="${esc(publicPath(project.cover))}"${srcset ? ` srcset="${esc(srcset)}"` : ''} sizes="(max-width: 700px) 92vw, 82vw" width="${dims.w}" height="${dims.h}" alt="" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
       </div>
-    </article>`;
+    </div>`;
   }).join('\\n');
 }
-
 function renderProjectCard(project, index) {
   const esc = escapeHTML;
   const dims = imageSize(project.cover);
