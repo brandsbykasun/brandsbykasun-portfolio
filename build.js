@@ -206,7 +206,7 @@ function renderHomeSlides(projects) {
         <img src="${esc(publicPath(project.cover))}"${srcset ? ` srcset="${esc(srcset)}"` : ''} sizes="(max-width: 700px) 92vw, 82vw" width="${dims.w}" height="${dims.h}" alt="" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
       </div>
     </div>`;
-  }).join('\\n');
+  }).join('');
 }
 function renderProjectCard(project, index) {
   const esc = escapeHTML;
