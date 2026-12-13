@@ -196,6 +196,23 @@ function renderFilters(projects) {
   const buttons = categories.map((c) => `<button type="button" data-filter="${escapeHTML(c)}" aria-pressed="false">${escapeHTML(categoryLabel(c))}</button>`).join('');
   return `<nav class="work-filters" aria-label="Filter projects"><button type="button" data-filter="all" aria-pressed="true">All</button>${buttons}</nav>`;
 }
+function renderHomeSlides(projects) {
+  return projects.map((project, index) => {
+    const esc = escapeHTML;
+    const dims = imageSize(project.cover);
+    const srcset = responsiveSrcset(project.cover);
+    return `<article class="home-reel-slide${index === 0 ? ' is-active' : ''}" data-reel-slide aria-hidden="${index === 0 ? 'false' : 'true'}">
+      <a class="home-reel-image" href="/projects/${esc(project.slug)}/" tabindex="${index === 0 ? '0' : '-1'}">
+        <img src="${esc(publicPath(project.cover))}"${srcset ? ` srcset="${esc(srcset)}"` : ''} sizes="(max-width: 700px) 92vw, 82vw" width="${dims.w}" height="${dims.h}" alt="${esc(project.coverAlt || project.title)}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
+      </a>
+      <div class="home-reel-caption">
+        <a href="/projects/${esc(project.slug)} /" tabindex="-1">${esc(project.title)}</a>
+        <span>${esc(project.discipline || categoryLabel(project.category))} · ${esc(project.year || '')}</span>
+      </div>
+    </article>`;
+  }).join('\\n');
+}
+
 function renderProjectCard(project, index) {
   const esc = escapeHTML;
   const dims = imageSize(project.cover);
@@ -286,6 +303,7 @@ function main() {
     .replace('{{HERO_TITLE}}', () => esc(site.heroTitle || 'I build brand identities.').replace('art direction', '<em class="hero-italic">art direction</em>').replace('furniture', '<em class="hero-italic">furniture</em>'))
     .replace('{{INTRO_HEADLINE}}', () => esc(site.introHeadline || ''))
     .replaceAll('{{PROJECT_COUNT}}', String(Math.min(projects.length, 4)).padStart(2, '0'))
+    .replace('{{HOME_SLIDES}}', () => renderHomeSlides(projects.slice(0, 4)))
     .replace('{{FILTERS}}', renderFilters(projects.slice(0, 4)))
     .replace('{{PROJECT_GRID}}', () => projects.slice(0, 4).map(renderProjectCard).join('\n'))
     .replaceAll('{{ABOUT_STATEMENT}}', () => esc(site.statement || ''))
