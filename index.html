@@ -22,73 +22,19 @@
   <script type="application/ld+json">{{PERSON_SCHEMA}}</script>
   {{HEAD_ASSETS}}
 </head>
-<body>
+<body class="home-page">
   <div class="shell">
     {{HEADER}}
-    <main id="main">
-      <section class="home-statement" aria-label="A point of view on design">
-        <p class="home-statement-kicker">THE APPROACH</p>
+    <main id="main" class="home-main">
+      <section class="home-statement" aria-label="Independent creative practice">
+        <p class="home-statement-kicker">INDEPENDENT CREATIVE PRACTICE</p>
         <h1>A brand should feel <span>distinct.</span><br>And stay recognisable wherever it appears.</h1>
-        <p class="home-statement-support">I bring identity, art direction and digital design together to create a consistent visual presence, from the first impression to every detail that follows.</p>
+        <p class="home-statement-support">Working across identity, image, illustration and digital experiences.</p>
       </section>
-      <section class="section" id="work" aria-label="Selected work">
-        <div class="section-head">
-          <h2>Selected work ({{PROJECT_COUNT}})</h2>
-          {{FILTERS}}
-        </div>
-        <div class="project-grid">{{PROJECT_GRID}}</div>
-        <div class="work-all-row"><a class="work-all-link" href="/work/">All projects <span aria-hidden="true">↗</span></a></div>
-      </section>
-
-      <section class="section" id="about" aria-label="About">
-        
-        <div class="about-body">
-          <p class="about-statement" aria-label="{{ABOUT_STATEMENT}}"><span class="statement-live"><span class="statement-brace" aria-hidden="true">{</span><span class="statement-typing" data-typing-once>{{ABOUT_STATEMENT}}</span><span class="statement-brace" aria-hidden="true">}</span></span></p>
-          
-        </div>
-      </section>
-
-      <section class="section" id="services" aria-label="Services">
-        
-        <div class="services-list">{{SERVICES_LIST}}</div>
-      </section>
-
-      <section class="process-section" id="process" aria-labelledby="process-title">
-        <div class="process-intro">
-          <h2 id="process-title">A straightforward way of working.</h2>
-          <p class="process-summary">We agree on the scope first. Then I share directions, develop the chosen one and prepare the final files. You’ll know what’s happening at each stage.</p>
-        </div>
-        <div class="process-widget">
-          <ol class="process-steps" aria-label="Project stages" style="--process-progress:0">
-            <li class="process-step is-active">
-              <div class="process-step-button" aria-label="Stage 1: Brief" data-process-step data-title="Brief" data-description="We talk through what you need, who it’s for, the timeline and the budget.">
-                <span class="process-step-node"><span>01</span></span><span class="process-step-label">Brief</span>
-              </div>
-            </li>
-            <li class="process-step">
-              <div class="process-step-button" aria-label="Stage 2: Directions" data-process-step data-title="Directions" data-description="I explore a few routes and present the ones that make sense for the brief.">
-                <span class="process-step-node"><span>02</span></span><span class="process-step-label">Directions</span>
-              </div>
-            </li>
-            <li class="process-step">
-              <div class="process-step-button" aria-label="Stage 3: Development" data-process-step data-title="Development" data-description="Once a direction is chosen, I build it out and show you how the pieces work together.">
-                <span class="process-step-node"><span>03</span></span><span class="process-step-label">Development</span>
-              </div>
-            </li>
-            <li class="process-step">
-              <div class="process-step-button" aria-label="Stage 4: Revisions" data-process-step data-title="Revisions" data-description="We review the work and make the agreed changes before wrapping it up.">
-                <span class="process-step-node"><span>04</span></span><span class="process-step-label">Revisions</span>
-              </div>
-            </li>
-            <li class="process-step">
-              <div class="process-step-button" aria-label="Stage 5: Handover" data-process-step data-title="Handover" data-description="You receive the final files, organised and ready to use.">
-                <span class="process-step-node"><span>05</span></span><span class="process-step-label">Handover</span>
-              </div>
-            </li>
-          </ol>
-          <p class="process-detail-copy">We talk through what you need, who it’s for, the timeline and the budget.</p>
-        </div>
-      </section>
+      <div class="home-bottomline" aria-label="Practice details">
+        <span>INDEPENDENT CREATIVE PRACTICE</span>
+        <span>IDENTITY · IMAGE · ILLUSTRATION · DIGITAL</span>
+      </div>
     </main>
     {{FOOTER}}
   </div>
