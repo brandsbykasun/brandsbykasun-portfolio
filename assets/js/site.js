@@ -90,7 +90,7 @@
     const start = () => {
       stop();
       if (!reduceMotion && slides.length > 1 && !document.hidden) {
-        timer = window.setInterval(() => showSlide(active + 1), 65);
+        timer = window.setInterval(() => showSlide(active + 1), 217);
       }
     };
     previous?.addEventListener('click', () => { showSlide(active - 1); start(); });
