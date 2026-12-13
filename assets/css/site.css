@@ -3409,3 +3409,34 @@ a{color:inherit}
   font-weight:400!important;
   letter-spacing:0!important;
 }
+
+
+/* Hero spotlight: readable charcoal headline with a solid white circular reveal. */
+.hero h1{
+  color:#484848!important;
+  background-image:radial-gradient(
+    circle 160px at var(--spot-x,50%) var(--spot-y,50%),
+    #FAFAFA 0 99.5%,
+    transparent 100%
+  )!important;
+  background-size:100% 100%!important;
+  background-repeat:no-repeat!important;
+  -webkit-background-clip:text!important;
+  background-clip:text!important;
+  -webkit-text-fill-color:transparent!important;
+  transition:none!important;
+}
+.hero h1.spotlight-active{
+  background-image:radial-gradient(
+    circle 160px at var(--spot-x,50%) var(--spot-y,50%),
+    #FAFAFA 0 99.5%,
+    transparent 100%
+  )!important;
+}
+@media(hover:none), (prefers-reduced-motion:reduce){
+  .hero h1{
+    background-image:none!important;
+    color:#484848!important;
+    -webkit-text-fill-color:#484848!important;
+  }
+}
