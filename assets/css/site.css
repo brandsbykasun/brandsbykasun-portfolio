@@ -6432,11 +6432,6 @@ body:not(.home-page) .work-archive{
   margin-left:0!important;
   margin-right:0!important;
 }
-body:not(.home-page) .shared-footer{
-  width:100%;
-  max-width:100%;
-  margin-left:0;
-}
 
 /* SITE-WIDE VIEWPORT ALIGNMENT RULE
    Keep the native vertical scrollbar when content needs it. Reserve its gutter
@@ -6516,11 +6511,6 @@ body:not(.home-page) .site-header{
   max-width:100%!important;
   margin-left:0!important;
   margin-right:0!important;
-}
-@media(min-width:761px){
-  .shared-footer{
-    grid-template-columns:minmax(0,1fr) repeat(4,minmax(0,calc((min(100%,1480px) - 2 * clamp(10px,1vw,20px))/4))) minmax(0,1fr)!important;
-  }
 }
 @media(max-width:760px){
   .site-header{
