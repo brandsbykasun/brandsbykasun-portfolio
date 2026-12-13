@@ -283,7 +283,7 @@ function main() {
     .replaceAll('{{HOMEPAGE_IMAGE}}', absoluteURL(projects[0].cover))
     .replace('{{PERSON_SCHEMA}}', () => JSON.stringify(personLD).replace(/</g, '\\u003c'))
     .replace('{{HERO_EYEBROW}}', () => esc(site.heroEyebrow || 'Brand identity & visual design'))
-    .replace('{{HERO_TITLE}}', () => esc(site.heroTitle || 'I build brand identities.'))
+    .replace('{{HERO_TITLE}}', () => esc(site.heroTitle || 'I build brand identities.').replace('art direction', '<em class="hero-italic">art direction</em>').replace('furniture', '<em class="hero-italic">furniture</em>'))
     .replace('{{INTRO_HEADLINE}}', () => esc(site.introHeadline || ''))
     .replaceAll('{{PROJECT_COUNT}}', String(Math.min(projects.length, 4)).padStart(2, '0'))
     .replace('{{FILTERS}}', renderFilters(projects.slice(0, 4)))
