@@ -6205,3 +6205,13 @@ body.home-page .site-header{
   padding-left:clamp(10px,1vw,20px)!important;
   padding-right:clamp(10px,1vw,20px)!important;
 }
+
+
+/* Bellefair is reserved for the centred name wordmark in the top navigation. */
+body.home-page .site-header .wordmark{
+  font-family:"Bellefair",serif!important;
+  font-weight:400!important;
+  font-style:normal!important;
+  letter-spacing:0!important;
+  text-transform:uppercase!important;
+}
