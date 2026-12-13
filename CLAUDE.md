@@ -69,14 +69,20 @@ Because there is no local Node.js, `build.js` can't be run locally; the Cloudfla
   - Project videos autoplay, muted and looped, without controls. With reduced motion they stay paused and show controls.
 
 - **acb0628 (2026-12-14):** added this CLAUDE.md.
-- **(2026-12-14), README:** corrected the font notes (Bebas Neue and Oswald from Google Fonts, plus the local SmithSignature wordmark font) and added a pointer to CLAUDE.md.
+- **884dd81 (2026-12-14), README:** corrected the font notes (Bebas Neue and Oswald from Google Fonts, plus the local SmithSignature wordmark font) and added a pointer to CLAUDE.md.
+- **(2026-12-14), stylesheet cleanup, requested by the owner, zero visual change:** `site.css` went from 194,934 to 87,324 bytes and from 1,781 to 815 `!important`. Two mechanical passes:
+  1. Removed 538 rules and 333 selectors that name classes or ids appearing nowhere in the templates, `build.js`, `site.js`, the data files or the built pages. Most were left over from old designs, such as `.services-list`, `.process-*`, `.cv-*` and `.main-nav`.
+  2. Removed 1,203 declarations, and 267 rules left empty as a result, that a later declaration always overrides. "Always overrides" means the same selector, the same media query context and the same property, with equal or stronger `!important`, and a later value the browser accepts.
+  - Nothing was reordered or merged, and no values were changed.
+  - Verified: computed styles and positions of every element, including `::before` and `::after`, were identical before and after on all 7 page types. Checked at 19 widths from 320 to 1890px, at heights 900 and 600, in light and dark mode, with the contact panel open and closed: 1,148 checks with 0 differences.
+  - If a future change seems to need a class that has no rules, check the git history for this commit before rewriting styles from scratch.
 
 ## Status
 
 The owner's requests are all shipped and verified live, and nothing is pending.
 
 Known issues, deliberately left alone unless the owner asks:
-- `assets/css/site.css` (~190KB) has about 1,650 `!important` rules and many contradictory stacked override blocks, from earlier edits. A cleanup would be risky; only do it if asked, and test it visually.
+- `assets/css/site.css` (~87KB after the cleanup) still has 815 `!important` and stacked override blocks for the same elements in different selectors. A deeper rewrite (merging blocks, removing `!important`) would change specificity and needs a page-by-page computed-style comparison like the cleanup's. Only do it if asked.
 - Some CSS comments are stale. For example, one says Bebas Neue is "locally hosted", but it is loaded from Google Fonts.
 - `aria-current` styles target `.main-nav`, which no longer exists, so there's no active-page highlight in the menu. Adding one would change the look.
 - `/favicon.ico` returns 404. The SVG favicon works.
