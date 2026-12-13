@@ -7,7 +7,7 @@ This file is the permanent project memory for Claude on this repository. It hold
 - **Start here.** Treat this file as the main reference. Continue the existing work; don't start over after a context reset.
 - **Don't re-investigate.** Don't reread the whole project or reopen issues logged here as resolved, unless there's a real reason. Use what's recorded, then open only the files the current task needs.
 - **Keep it current, briefly.** After an important change or decision, add a short entry to **Change log** and **Status**. Skip minor actions, don't duplicate, keep it concise.
-- **Improve, but keep the look.** The owner trusts Claude's technical judgment. Keep improving the site, but preserve the established appearance unless the owner asks for a design change. Show visible changes on a branch preview first (see the About redesign entry).
+- **Improve, but keep the look.** The owner trusts Claude's technical judgment. Keep improving the site, but preserve the established appearance unless the owner asks for a design change. Show visible changes on a branch preview first (see the About redesign entry). Keep scale restrained: the owner rejected an oversized project-page redesign.
 - **Communicate plainly.** The owner is a designer, not a developer: explain in plain language and do the uploading for them.
 
 ## Project
@@ -51,7 +51,7 @@ Because there is no local Node.js, `build.js` can't be run locally; the Cloudfla
 - `/`: home. It has a fixed header, the hero, an auto-cycling project reel (built from every top-level image in `assets/` except the `-1440` and `-1920` variants), a typing "belief" line and the footer. Its scroll container is `main.home-main`.
 - `/work/`: project grid.
 - `/about/` (labelled "Studio" in the menu): the statement hero plus the [Capabilities], [Approach] and [Experience] index, from `about-template.html` and `data/site.json`. The body has class `page-about`.
-- `/projects/<slug>/`: Aterra, Formwork and Gudfellas, built from `project-template.html` (`pj-*` layout). The body has class `project-page`.
+- `/projects/<slug>/`: Aterra, Formwork and Gudfellas, built from `project-template.html` (two-column layout: details left, gallery right). The body has class `project-page`.
 - The contact panel is the `#contact-panel` slide-down dialog, opened by `[data-contact-open]`.
 
 ## Change log
@@ -129,13 +129,18 @@ Because there is no local Node.js, `build.js` can't be run locally; the Cloudfla
   - The menu open no longer relies on `requestAnimationFrame`; it forces a layout, then adds `.is-open`.
   - Phone readability rule: **no text below 11px.** The footer corners were 8px, the work-card year and discipline 9px, and the project labels 10px.
   - Mobile checks to rerun after changes: no text under 11px, no horizontal overflow, and the home fits one screen at 320×568, 360×640, 375×667, 390×844 and 412×915.
-- **7bd9ced (2026-12-14), project pages redesign, approved by the owner (after Domino's project pages)**
+- **7bd9ced (2026-12-14), project pages redesign. REVERTED; see 0d60342.** The owner found it "way too big". Kept for history only:
   - New markup in `project-template.html`, using `pj-*` classes. The old `.project-lead`, `.project-body`, `.project-details` and `.project-navigation` are no longer rendered; their CSS is dead and can be removed in a future cleanup.
   - Top: `[NN] / [NN]`, a big Bebas title, and a hairline `.pj-meta` row of [Discipline] ([Client] if set), [Scope] and [Year] from `renderMetadata`, plus [About] with the overview in Oswald 17–21px.
   - `.pj-bar`, sticky under the fixed header (top 56px, 58px on phones), shows `[NN] Title · scope · year`; phones hide the scope.
   - `.pj-gallery` is full width in a single column, with the cover first.
   - `.pj-next` is a large centred `[Next project]` with room above the footer. The last project links to `/work/` (it used to be `/#work`, which was broken).
   - The phone footer's copyright and nav row is now 16px on all pages, quieter like Domino's. The home page still fits one screen.
+- **0d60342 (2026-12-14), project pages restored, with readability only, approved by the owner**
+  - `project-template.html`, `build.js` and `site.css` were restored to the pre-redesign layout from 70fe9ea: title and overview on top, sticky details column on the left, gallery on the right, next project at bottom right. The `pj-*` CSS is gone.
+  - Re-applied: the last project links to `/work/`, and the 16px phone footer row.
+  - Readability block ("Project pages, readability"): the overview is Oswald 16–19px, labels are 13px, detail values 17–20px, and the next-project label/title 13px and 26–36px. The next-project block has bottom padding so it no longer overlaps the footer's right-corner clock.
+  - Lesson: the owner prefers restrained scale. Improve legibility with modest increases; don't enlarge layouts or titles unless asked.
   - Preview method: push a non-main branch, and Cloudflare builds it at `https://<branch>.brandsbykasun-portfolio.pages.dev`. That gives a real build without local Node. Use it for any visible change and let the owner approve before going to `main`.
 
 ## Status
