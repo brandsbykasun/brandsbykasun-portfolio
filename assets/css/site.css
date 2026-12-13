@@ -6267,3 +6267,10 @@ body.home-page .home-footer-corners{
 body.home-page .home-footer-corners span{
   line-height:1.12!important;
 }
+
+
+/* Keep the homepage hero headline white in dark mode. */
+html[data-theme="dark"] body.home-page .home-statement h1,
+html[data-theme="dark"] body.home-page .home-statement h1 .home-headline-line{
+  color:#fff!important;
+}
