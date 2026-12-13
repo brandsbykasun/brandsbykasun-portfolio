@@ -101,21 +101,6 @@ button{font:inherit;color:inherit}
 .service-items{margin-top:32px}
 .service-items li{border-top:1px solid var(--line);padding:14px 0}
 
-/* About page */
-.about-hero{padding:48px 0 var(--space);row-gap:32px}
-.about-hero h1{grid-column:2/-1;max-width:24em;font-size:clamp(28px,3.4vw,52px);line-height:1.18;letter-spacing:-.025em}
-.about-hero .facts{grid-column:2/-1;margin:0}
-.about-block{border-top:1px solid var(--line);padding:16px 0 40px}
-.about-block-body{grid-column:2/-1;display:grid;gap:18px;align-content:start}
-.about-block-body h2{font-size:var(--mid);line-height:1.2;letter-spacing:-.015em}
-.about-block-body p{max-width:36em}
-.about-note{color:var(--muted)}
-.about-list li,.experience-row{padding:10px 0;border-bottom:1px solid var(--line)}
-.about-list li:first-child,.experience-row:first-child{border-top:1px solid var(--line)}
-.experience{grid-column:2/-1;gap:0}
-.experience-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);align-items:baseline}
-.experience-row span:last-child{grid-column:2/-1}
-
 /* Project pages */
 .project-lead{row-gap:28px;padding:48px 0 0}
 .project-lead h1{grid-column:1/3;font-size:var(--big);line-height:1;letter-spacing:-.035em}
@@ -3515,187 +3500,6 @@ a{color:inherit}
 }
 
 
-/* About page: restrained CV structure, clear hierarchy, no decorative cards. */
-.about-hero.cv-header{
-  display:grid!important;
-  grid-template-columns:1fr!important;
-  gap:0!important;
-  padding-top:clamp(72px,10vw,132px)!important;
-  padding-bottom:clamp(54px,7vw,88px)!important;
-  border-bottom:1px solid #30312f;
-}
-.cv-header .eyebrow{margin-bottom:26px!important}
-.cv-header .eyebrow span{color:#A18D68;padding:0 6px}
-.cv-header h1{
-  max-width:900px!important;
-  margin:0!important;
-  font-size:clamp(48px,8vw,104px) !important;
-  line-height:.96!important;
-  letter-spacing:-.075em!important;
-  font-weight:500!important;
-  color:#f0f0ed!important;
-}
-.cv-role{
-  margin:18px 0 0!important;
-  color:#A18D68!important;
-  font-size:clamp(16px,2vw,21px) !important;
-  line-height:1.3!important;
-}
-.cv-summary{
-  max-width:650px;
-  margin:22px 0 0!important;
-  color:#aaa9a3!important;
-  font-size:15px !important;
-  line-height:1.7!important;
-}
-.cv-skills,.cv-experience{
-  display:grid!important;
-  grid-template-columns:minmax(150px,220px) minmax(0,1fr)!important;
-  column-gap:clamp(24px,5vw,76px)!important;
-  padding:44px 0!important;
-  border-bottom:1px solid #30312f;
-}
-.cv-skills>.eyebrow,.cv-experience>.eyebrow{
-  grid-column:1!important;
-  position:static!important;
-  align-self:start;
-  margin:5px 0 0!important;
-}
-.cv-skills .about-block-body,.cv-experience .about-block-body{
-  grid-column:2/-1!important;
-  min-width:0;
-}
-.cv-skill-grid{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:30px 42px;
-}
-.cv-skill-grid>div{
-  display:grid;
-  grid-template-columns:28px minmax(0,1fr);
-  column-gap:12px;
-  align-content:start;
-}
-.cv-skill-grid>div>span{
-  grid-row:1/3;
-  color:#A18D68;
-  font-size:10px;
-  line-height:1.6;
-  font-variant-numeric:tabular-nums;
-}
-.cv-skill-grid h2{
-  margin:0 0 7px!important;
-  color:#ecece9;
-  font-size:16px !important;
-  line-height:1.3!important;
-  font-weight:500;
-}
-.cv-skill-grid p{
-  grid-column:2;
-  margin:0!important;
-  color:#999994;
-  font-size:13px !important;
-  line-height:1.6!important;
-}
-.cv-experience .experience{
-  border:0!important;
-  border-radius:0!important;
-  background:transparent!important;
-  box-shadow:none!important;
-}
-.cv-experience .experience-row{
-  display:grid!important;
-  grid-template-columns:minmax(135px,190px) minmax(0,1fr) auto!important;
-  align-items:center!important;
-  gap:24px!important;
-  min-height:100px!important;
-  padding:22px 0!important;
-  border:0!important;
-  border-bottom:1px solid #30312f!important;
-  background:transparent!important;
-}
-.cv-experience .experience-row:first-child{border-top:1px solid #30312f!important}
-.cv-experience .experience-row:hover{background:transparent!important}
-.cv-experience .experience-year>span{
-  padding-left:0!important;
-  color:#A18D68!important;
-  font-size:clamp(21px,2.2vw,29px) !important;
-  font-weight:500;
-  letter-spacing:-.045em;
-}
-.cv-experience .experience-year::before{display:none!important}
-.cv-experience .experience-year small{display:none!important}
-.cv-experience .experience-main h2{
-  font-size:16px !important;
-  margin-bottom:5px!important;
-}
-.cv-experience .experience-company{font-size:13px!important}
-.cv-experience .experience-status{
-  border:0!important;
-  padding:0!important;
-  color:#A18D68!important;
-}
-@media(max-width:700px){
-  .about-hero.cv-header{
-    padding-top:64px!important;
-    padding-bottom:42px!important;
-  }
-  .cv-header h1{font-size:clamp(42px,12vw,64px)!important}
-  .cv-summary{font-size:14px!important}
-  .cv-skills,.cv-experience{
-    grid-template-columns:1fr!important;
-    row-gap:24px!important;
-    padding:32px 0!important;
-  }
-  .cv-skills>.eyebrow,.cv-experience>.eyebrow,
-  .cv-skills .about-block-body,.cv-experience .about-block-body{
-    grid-column:1!important;
-  }
-  .cv-skill-grid{grid-template-columns:1fr;gap:22px}
-  .cv-experience .experience-row{
-    grid-template-columns:1fr auto!important;
-    gap:8px 12px!important;
-    min-height:0!important;
-    padding:19px 0!important;
-  }
-  .cv-experience .experience-year{grid-column:1;grid-row:1}
-  .cv-experience .experience-year>span{font-size:23px!important}
-  .cv-experience .experience-main{grid-column:1/-1;grid-row:2;padding:0!important}
-  .cv-experience .experience-status{grid-column:2;grid-row:1}
-}
-
-
-.cv-experience .experience-details{
-  grid-column:2;
-  display:grid;
-  gap:6px;
-  margin:13px 0 0!important;
-  padding:0!important;
-  list-style:none!important;
-}
-.cv-experience .experience-details li{
-  position:relative;
-  margin:0!important;
-  padding-left:13px!important;
-  border:0!important;
-  color:#92928c;
-  font-size:12px;
-  line-height:1.55;
-}
-.cv-experience .experience-details li::before{
-  content:"";
-  position:absolute;
-  left:0;top:.65em;
-  width:4px;height:4px;
-  border-radius:50%;
-  background:#A18D68;
-}
-@media(max-width:700px){
-  .cv-experience .experience-details{grid-column:1;margin-top:10px!important}
-  .cv-experience .experience-details li{font-size:12px}
-}
-
-
 /* Global warm-light theme. */
 
 html,body,.shell{background:#FAFAFA!important;color:#171715!important}
@@ -4169,26 +3973,6 @@ a:hover,.work-filters button:hover,
 }
 .service-items li{
   padding:8px 0!important;
-}
-
-/* About page: reduce the large gaps between profile sections. */
-.about-hero.cv-header{
-  padding-top:52px!important;
-  padding-bottom:34px!important;
-}
-.cv-skills,.cv-experience{
-  padding-top:26px!important;
-  padding-bottom:26px!important;
-  row-gap:18px!important;
-}
-.cv-skill-grid{
-  gap:24px 34px!important;
-}
-.cv-experience .experience-row{
-  padding:16px 0!important;
-}
-.cv-experience .experience-details{
-  margin-top:10px!important;
 }
 
 /* Project pages: bring the overview, details and gallery closer together. */
@@ -6775,7 +6559,7 @@ body:not(.home-page) .work-page-label{
 }
 
 
-/* ABOUT PAGE CONTENT BOUNDS
+
    Keep all CV sections inside the same horizontal edges as the shared header/footer.
    Reset inherited four-column placements in the single-column CV hero so its
    heading and introduction cannot create implicit columns outside the viewport.
@@ -6852,4 +6636,43 @@ body:not(.home-page) .work-page-label{
   .cv-skill-grid{
     grid-template-columns:minmax(0,1fr)!important;
   }
+}
+
+/* About page */
+.about-page{width:100%;max-width:1480px;margin:0 auto}
+.about-intro,.about-experience{
+  display:grid;
+  grid-template-columns:minmax(150px,220px) minmax(0,1fr);
+  column-gap:clamp(24px,5vw,76px);
+  padding:clamp(28px,4vw,54px) clamp(10px,1vw,20px);
+  border-bottom:1px solid var(--line);
+}
+.about-intro{padding-top:clamp(52px,7vw,88px);padding-bottom:clamp(44px,6vw,72px)}
+.about-intro-content,.about-experience-list{min-width:0}
+.about-intro h1{
+  max-width:900px;margin:0;color:var(--ink);
+  font-family:var(--font);font-size:clamp(48px,8vw,104px);
+  font-weight:400;line-height:.96;letter-spacing:-.045em;
+}
+.about-role{margin:18px 0 0;color:var(--accent);font-size:clamp(16px,2vw,21px);line-height:1.3}
+.about-summary{max-width:650px;margin:18px 0 0;color:var(--muted);font-size:15px;line-height:1.7}
+.about-experience{padding-top:32px;padding-bottom:32px}
+.about-experience>.eyebrow{margin:5px 0 0}
+.about-experience-item{
+  display:grid;grid-template-columns:minmax(120px,180px) minmax(0,1fr);
+  gap:clamp(18px,3vw,42px);padding:22px 0;border-bottom:1px solid var(--line);
+}
+.about-experience-item:first-child{padding-top:0}
+.about-experience-item:last-child{padding-bottom:0;border-bottom:0}
+.about-experience-period{margin:0;color:var(--accent);font-size:13px;line-height:1.5}
+.about-experience-copy{min-width:0}
+.about-experience-copy h2{margin:0;color:var(--ink);font-family:var(--font);font-size:19px;font-weight:400;line-height:1.2}
+.about-experience-company{margin:5px 0 0;color:var(--muted);font-size:13px}
+.about-experience-detail{max-width:620px;margin:10px 0 0;color:var(--muted);font-size:13px;line-height:1.6}
+@media(max-width:700px){
+  .about-intro,.about-experience{grid-template-columns:minmax(0,1fr);row-gap:18px;padding-left:14px;padding-right:14px}
+  .about-intro{padding-top:44px;padding-bottom:40px}
+  .about-intro h1{font-size:clamp(42px,12vw,64px)}
+  .about-experience{padding-top:26px;padding-bottom:26px}
+  .about-experience-item{grid-template-columns:minmax(0,1fr);gap:8px;padding:18px 0}
 }

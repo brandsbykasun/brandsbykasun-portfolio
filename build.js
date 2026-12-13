@@ -243,34 +243,20 @@ const renderServices = (site) => (site.services || []).map((s, i) => {
     </article>`;
 }).join('\n');
 const renderFacts = (site) => (site.facts || []).map((f) => `<div class="fact"><span class="fact-value">${escapeHTML(f.value)}</span><span class="fact-label">${escapeHTML(f.label)}</span></div>`).join('\n');
-const renderExperience = (site) => (site.experience || []).map((e, i) => {
+const renderExperience = (site) => (site.experience || []).map((e) => {
   const parts = String(e.role || '').split(',').map((part) => part.trim());
   const company = parts[0] || '';
   const role = parts.slice(1).join(', ') || parts[0] || '';
-  const period = String(e.period || '');
-  const current = /present/i.test(period);
-  const yearLabel = current ? 'NOW' : (period.match(/\d{4}/g) || []).join(' — ');
-  const details = Array.isArray(e.details) && e.details.length
-    ? `<ul class="experience-details">${e.details.map((detail) => `<li>${escapeHTML(detail)}</li>`).join('')}</ul>`
-    : '';
-  return `<article class="experience-row${current ? ' is-current' : ''}">
-    <div class="experience-year"><span>${escapeHTML(yearLabel)}</span></div>
-    <div class="experience-main">
-      <h2>${escapeHTML(role)}</h2>
-      <p class="experience-company">${escapeHTML(company)}</p>
-      ${details}
-    </div>
-    ${current ? '<span class="experience-status">Current</span>' : ''}
-  </article>`;
+  const details = Array.isArray(e.details) ? e.details.filter(Boolean).join(' ') : '';
+  return '<article class="about-experience-item">' +
+    '<p class="about-experience-period">' + escapeHTML(e.period || '') + '</p>' +
+    '<div class="about-experience-copy">' +
+      '<h2>' + escapeHTML(role) + '</h2>' +
+      '<p class="about-experience-company">' + escapeHTML(company) + '</p>' +
+      (details ? '<p class="about-experience-detail">' + escapeHTML(details) + '</p>' : '') +
+    '</div>' +
+  '</article>';
 }).join('\n');
-
-const renderAboutSections = (site) => (site.aboutSections || []).map((s) => {
-  const body = String(s.body || '').split('\n').filter((l) => l.trim()).map((l) => `<p>${escapeHTML(l)}</p>`).join('');
-  const list = (s.items || []).length ? `<ul class="about-list">${s.items.map((i) => `<li>${escapeHTML(i)}</li>`).join('')}</ul>` : '';
-  const note = s.note ? `<p class="about-note">${escapeHTML(s.note)}</p>` : '';
-  return `<section class="about-block" aria-label="${escapeHTML(s.label)}"><p class="eyebrow">${escapeHTML(s.label)}</p><div class="about-block-body"><h2>${escapeHTML(s.heading)}</h2>${body}${list}${note}</div></section>`;
-}).join('\n');
-
 
 function assertStylesheetHealthy() {
   const css = read('assets/css/site.css');
@@ -385,8 +371,6 @@ function main() {
     .replace('{{ABOUT_INTRO}}', () => esc(site.aboutIntro || ''))
     .replace('{{FACTS}}', () => renderFacts(site))
     .replace('{{EXPERIENCE_LIST}}', () => renderExperience(site))
-    .replace('{{ABOUT_SECTIONS}}', () => renderAboutSections(site))
-    .replace('{{ABOUT_CLOSING}}', () => esc(site.aboutClosing || ''))
     .replaceAll('{{OG_IMAGE}}', absoluteURL(projects[0].cover));
   out('about/index.html', aboutPage);
 
