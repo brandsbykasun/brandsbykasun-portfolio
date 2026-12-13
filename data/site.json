@@ -27,10 +27,10 @@
   "services": [
     {
       "title": "Brand identity",
-      "description": "The logo, type, colour and working elements that make a business recognisable.",
+      "description": "The logo, type, color and working elements that make a business recognizable.",
       "items": [
         "Logo and wordmark",
-        "Typography and colour",
+        "Typography and color",
         "Visual identity elements",
         "Brand guidelines"
       ]
@@ -62,7 +62,7 @@
       "role": "Brand identity & art direction",
       "period": "Now",
       "details": [
-        "Identity systems, brand motion and illustration for clients across the world, most recently the beverage brand Dose of Island."
+        "Identity systems, brand motion and illustration for clients worldwide, most recently the beverage brand Dose of Island."
       ]
     },
     {
@@ -70,7 +70,7 @@
       "role": "Art Director",
       "period": "2021 – 2026",
       "details": [
-        "Led art direction for campaign, digital and social work for brands including Nescafé, from first concept to client approval, and reviewed the work of junior designers."
+        "Led art direction across campaign, digital and social work for brands including Nescafé, from first concept through client approval, and reviewed junior designers' work."
       ]
     },
     {
@@ -88,17 +88,17 @@
       ]
     }
   ],
-  "aboutHeadline": "Kasun Ranawake is a brand identity designer and art director based in Sri Lanka, working worldwide.",
-  "aboutIntro": "Over ten years in advertising and design, five of them as an Art Director at Ogilvy Sri Lanka, leading campaign work for brands such as Nescafé. Today I work independently with businesses around the world, designing identity systems from the first mark to the guidelines, then carrying them into motion, digital and print, so a brand stays recognisably itself wherever people meet it.",
-  "aboutApproach": "Every identity starts with one clear idea about the business. I build the system around it, from mark, type and colour to the rules that hold them together, and test it on real touchpoints before anything is final. Fewer elements, used with conviction.",
+  "aboutHeadline": "An independent practice for brand identity and art direction. Based in Sri Lanka. Working worldwide.",
+  "aboutIntro": "I'm Kasun Ranawake. For over ten years I've built brands from the first sketch to the final file, five of them as an Art Director at Ogilvy Sri Lanka, leading campaign work for brands like Nescafé. Today I run an independent practice. I take on a small number of projects at a time and stay close to each one, from the core idea to every place the brand shows up. The goal is simple: a brand that knows what it is, and looks like it everywhere.",
+  "aboutApproach": "Every project starts with one honest idea about the business. Everything else is built to serve it: the mark, the type, the color and the rules that hold them together. Then it gets tested in the real world before anything is final. Fewer elements. More conviction.",
   "capabilities": [
     "Brand identity systems",
-    "Logo & wordmark design",
+    "Logos & wordmarks",
     "Typography & guidelines",
     "Art direction",
-    "Logo animation & motion",
-    "Illustration & character",
-    "Web & digital design"
+    "Brand motion",
+    "Illustration & characters",
+    "Web & digital"
   ],
   "facts": [
     {
@@ -110,5 +110,5 @@
       "label": "Art direction at Ogilvy"
     }
   ],
-  "metaDescription": "Kasun Ranawake is an independent brand identity designer and art director with over ten years of experience, including five years at Ogilvy Sri Lanka."
+  "metaDescription": "The independent practice of Kasun Ranawake: brand identity and art direction for brands with a point of view. Over ten years in, including five at Ogilvy Sri Lanka. Working worldwide."
 }

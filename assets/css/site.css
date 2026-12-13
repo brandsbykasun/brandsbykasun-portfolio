@@ -3261,3 +3261,9 @@ html body.home-page .site-header .wordmark,html body:not(.home-page) .site-heade
   body.site-menu-active{overflow:hidden}
 }
 @media(prefers-reduced-motion:reduce){.site-menu{transition:none}}
+
+/* Footer, after the Domino footer (2026-12-14, requested by the owner). Same four slots and the
+   same corner behaviour; the right corner now shows the location and a live Sri Lanka clock. */
+.footer-clock{display:inline-flex;align-items:center;gap:.3em;font-variant-numeric:tabular-nums}
+.footer-clock-dot{display:inline-block;width:.42em;height:.42em;border-radius:50%;background:currentColor;flex:none}
+@media(min-width:761px){.shared-footer__nav a:not(:last-child)::after{content:","}}

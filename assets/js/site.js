@@ -379,6 +379,15 @@
     }
   });
 
+  /* Footer clock: live local time in Sri Lanka, like the Domino footer. */
+  const clocks = [...document.querySelectorAll('[data-local-time]')];
+  if (clocks.length && window.Intl) {
+    const clockFormat = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Colombo', hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true });
+    const tick = () => { const now = clockFormat.format(new Date()); clocks.forEach((el) => { el.textContent = now; }); };
+    tick();
+    window.setInterval(tick, 1000);
+  }
+
   /* Phone menu: a full-screen overlay opened by the header MENU button (phones only). */
   const siteMenu = document.getElementById('site-menu');
   const menuToggle = document.querySelector('.menu-toggle');

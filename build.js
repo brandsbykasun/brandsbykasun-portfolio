@@ -200,12 +200,12 @@ const headerHTML = (site) => {
       </div>
       <div class="contact-panel-content">
         <div class="contact-panel-intro">
-          <p>I work with people building thoughtful brands and visual worlds. From identity and art direction to illustration and digital design, I help give ideas a clear visual form.</p>
-          <p>Have a project in mind, or want to talk through an idea? Get in touch.</p>
+          <p>I work with founders, studios and teams who want a brand with a point of view, and the discipline to keep it.</p>
+          <p>Starting something new, or ready to rethink what you have? Tell me about it.</p>
         </div>
         <div class="contact-panel-details">
           <div class="contact-panel-row">
-            <span>[General]</span>
+            <span>[New work]</span>
             <a href="mailto:${escapeHTML(site.email || '')}">${escapeHTML(site.email || '')}</a>
           </div>
           <div class="contact-panel-follow">
@@ -223,10 +223,10 @@ const headerHTML = (site) => {
 // or spacing overrides. The shared-footer--home modifier changes only the corner
 // labels' viewport anchoring; it must not change their size, baseline, or offsets.
 const footerHTML = (modifier = '') => `<footer class="shared-footer${modifier}" id="contact" aria-label="Practice information">
-      <span class="shared-footer__left">INDEPENDENT<br>CREATIVE PRACTICE</span>
+      <span class="shared-footer__left">INDEPENDENT<br>DESIGN PRACTICE</span>
       <span class="shared-footer__copyright">© 2026 KASUN RANAWAKE</span>
       <nav class="shared-footer__nav" aria-label="Footer navigation"><a href="/work/">WORK</a><a href="/about/">STUDIO</a><a href="#contact-panel" data-contact-open>CONTACT</a></nav>
-      <span class="shared-footer__right">IDENTITY · IMAGE<br>ILLUSTRATION · DIGITAL</span>
+      <span class="shared-footer__right">COLOMBO, SRI LANKA<br><span class="footer-clock"><span class="footer-clock-dot" aria-hidden="true"></span><time data-local-time>GMT+5:30</time></span></span>
     </footer>`;
 const shell = (html, site, compactFooter = false) => html
   .replaceAll('{{HEAD_ASSETS}}', () => headAssets())
@@ -377,7 +377,7 @@ function main() {
   fs.cpSync(path.join(ROOT, 'assets'), path.join(OUT, 'assets'), { recursive: true });
 
   const personLD = { '@context': 'https://schema.org', '@graph': [
-    { '@type': 'Person', '@id': `${BASE_URL}/#person`, name: 'Kasun Ranawake', url: `${BASE_URL}/`, jobTitle: 'Independent Brand Identity Designer', sameAs: (site.socials || []).map((s) => s.url) },
+    { '@type': 'Person', '@id': `${BASE_URL}/#person`, name: 'Kasun Ranawake', url: `${BASE_URL}/`, jobTitle: 'Brand Identity Designer and Art Director', sameAs: (site.socials || []).map((s) => s.url) },
     { '@type': 'WebSite', '@id': `${BASE_URL}/#website`, url: `${BASE_URL}/`, name: 'Kasun Ranawake', publisher: { '@id': `${BASE_URL}/#person` } }] };
   const out = (file, html) => { assertNoPlaceholders(html, file); write(file, html); };
 
@@ -401,7 +401,7 @@ function main() {
 
   const workPage = shell(read('layout.html'), site)
     .replaceAll('{{TITLE}}', 'All Projects | Kasun Ranawake')
-    .replaceAll('{{DESCRIPTION}}', 'Selected brand identity, art direction and visual design projects by Kasun Ranawake.')
+    .replaceAll('{{DESCRIPTION}}', 'Selected brand identity and art direction from the independent practice of Kasun Ranawake.')
     .replaceAll('{{CANONICAL}}', `${BASE_URL}/work/`)
     .replaceAll('{{OG_IMAGE}}', absoluteURL(projects[0].cover))
     .replace('{{ROBOTS}}', '')
@@ -429,7 +429,7 @@ function main() {
     .replaceAll('{{CANONICAL}}', `${BASE_URL}/`).replaceAll('{{OG_IMAGE}}', absoluteURL(projects[0].cover))
     .replace('{{ROBOTS}}', '<meta name="robots" content="noindex">')
     .replace('{{JSON_LD}}', '{}')
-    .replace('{{MAIN}}', '<section class="not-found"><h1>Page not found.</h1><a href="/">Back to the homepage ↗</a></section>'));
+    .replace('{{MAIN}}', '<section class="not-found"><h1>Nothing here.</h1><a href="/work/">See the work ↗</a></section>'));
 
   const projectTemplate = shell(read('project-template.html'), site, true);
   projects.forEach((project, index) => buildProjectPage(project, index, projects, site, projectTemplate));
