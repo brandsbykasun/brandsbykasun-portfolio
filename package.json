@@ -2,6 +2,11 @@
   "name": "brandsbykasun-portfolio",
   "version": "1.0.0",
   "private": true,
-  "engines": { "node": ">=20" },
-  "scripts": { "build": "node build.js" }
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node build.js",
+    "check": "node --check build.js && node --check assets/js/site.js && node build.js"
+  }
 }
