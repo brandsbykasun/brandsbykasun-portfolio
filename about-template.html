@@ -7,35 +7,41 @@
   <meta name="author" content="Kasun Ranawake">
   <meta name="robots" content="index, follow">
   <title>About | Kasun Ranawake</title>
-  <meta name="description" content="Kasun Ranawake is an independent brand identity designer and art director with 12+ years of experience.">
+  <meta name="description" content="Kasun Ranawake is a brand identity designer and art director based in Sri Lanka, working worldwide. Over ten years in design, including five as an Art Director at Ogilvy Sri Lanka.">
   <link rel="canonical" href="https://brandsbykasun.com/about/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Kasun Ranawake">
   <meta property="og:title" content="About | Kasun Ranawake">
-  <meta property="og:description" content="Brand identity designer and art director with 12+ years of experience.">
+  <meta property="og:description" content="Brand identity designer and art director. Over ten years in design, including five at Ogilvy Sri Lanka.">
   <meta property="og:url" content="https://brandsbykasun.com/about/">
   <meta property="og:image" content="{{OG_IMAGE}}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="About | Kasun Ranawake">
-  <meta name="twitter:description" content="Independent designer working across brand identity, art direction and web design.">
+  <meta name="twitter:description" content="Brand identity designer and art director based in Sri Lanka, working worldwide.">
   <meta name="twitter:image" content="{{OG_IMAGE}}">
   {{HEAD_ASSETS}}
 </head>
-<body>
+<body class="page-about">
   <div class="shell">
     {{HEADER}}
-    <main id="main" class="about-page">
-      <section class="about-intro" aria-labelledby="about-title">
-        <p class="eyebrow">About</p>
-        <div class="about-intro-content">
-          <h1 id="about-title">Kasun Ranawake</h1>
-          <p class="about-role">Brand identity designer &amp; art director</p>
-          <p class="about-summary">{{ABOUT_INTRO}}</p>
-        </div>
+    <main id="main" class="about-page about-studio">
+      <section class="studio-hero" aria-labelledby="about-title">
+        <h1 id="about-title" class="studio-statement">{{ABOUT_HEADLINE}}</h1>
+        <p class="studio-intro">{{ABOUT_INTRO}}</p>
       </section>
-      <section class="about-experience" aria-labelledby="experience-title">
-        <p class="eyebrow" id="experience-title">Experience</p>
-        <div class="about-experience-list">{{EXPERIENCE_LIST}}</div>
+      <section class="studio-index" aria-label="Practice">
+        <div class="studio-col">
+          <h2 class="studio-label">[Capabilities]</h2>
+          <ul class="studio-list">{{CAPABILITIES}}</ul>
+        </div>
+        <div class="studio-col">
+          <h2 class="studio-label">[Approach]</h2>
+          <p class="studio-text">{{ABOUT_APPROACH}}</p>
+        </div>
+        <div class="studio-col studio-col--experience">
+          <h2 class="studio-label">[Experience]</h2>
+          <ol class="studio-experience">{{EXPERIENCE_LIST}}</ol>
+        </div>
       </section>
     </main>
     {{FOOTER}}

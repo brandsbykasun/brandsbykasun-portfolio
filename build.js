@@ -271,20 +271,25 @@ const renderServices = (site) => (site.services || []).map((s, i) => {
     </article>`;
 }).join('\n');
 const renderFacts = (site) => (site.facts || []).map((f) => `<div class="fact"><span class="fact-value">${escapeHTML(f.value)}</span><span class="fact-label">${escapeHTML(f.label)}</span></div>`).join('\n');
-const renderExperience = (site) => (site.experience || []).map((e) => {
-  const parts = String(e.role || '').split(',').map((part) => part.trim());
-  const company = parts[0] || '';
-  const role = parts.slice(1).join(', ') || parts[0] || '';
-  const details = Array.isArray(e.details) ? e.details.filter(Boolean).join(' ') : '';
-  return '<article class="about-experience-item">' +
-    '<p class="about-experience-period">' + escapeHTML(e.period || '') + '</p>' +
-    '<div class="about-experience-copy">' +
-      '<h2>' + escapeHTML(role) + '</h2>' +
-      '<p class="about-experience-company">' + escapeHTML(company) + '</p>' +
-      (details ? '<p class="about-experience-detail">' + escapeHTML(details) + '</p>' : '') +
-    '</div>' +
-  '</article>';
-}).join('\n');
+// About page index: numbered experience entries, [1] Company. / Role · Period / detail.
+// Older entries that only have "Company, Role" in `role` are still supported.
+const renderExperience = (site) => (site.experience || []).map((e, i) => {
+  let company = String(e.company || '').trim();
+  let role = String(e.role || '').trim();
+  if (!company && role.includes(',')) {
+    const parts = role.split(',').map((part) => part.trim());
+    company = parts[0];
+    role = parts.slice(1).join(', ');
+  }
+  const details = Array.isArray(e.details) ? e.details.filter(Boolean).join(' ') : String(e.details || '');
+  const meta = [role, e.period].filter(Boolean).map((part) => escapeHTML(part)).join(' · ');
+  return '<li><span class="studio-num">[' + (i + 1) + ']</span><div>' +
+    '<p class="studio-company">' + escapeHTML(company.replace(/\.$/, '')) + '.</p>' +
+    (meta ? '<p class="studio-role">' + meta + '</p>' : '') +
+    (details ? '<p class="studio-detail">' + escapeHTML(details) + '</p>' : '') +
+  '</div></li>';
+}).join('');
+const renderCapabilities = (site) => (site.capabilities || []).filter(Boolean).map((c) => '<li>' + escapeHTML(c) + '</li>').join('');
 
 function assertStylesheetHealthy() {
   const css = read('assets/css/site.css');
@@ -397,7 +402,10 @@ function main() {
   out('work/index.html', workPage);
 
   const aboutPage = shell(read('about-template.html'), site)
+    .replace('{{ABOUT_HEADLINE}}', () => esc(site.aboutHeadline || 'Kasun Ranawake is a brand identity designer and art director.'))
     .replace('{{ABOUT_INTRO}}', () => esc(site.aboutIntro || ''))
+    .replace('{{ABOUT_APPROACH}}', () => esc(site.aboutApproach || ''))
+    .replace('{{CAPABILITIES}}', () => renderCapabilities(site))
     .replace('{{FACTS}}', () => renderFacts(site))
     .replace('{{EXPERIENCE_LIST}}', () => renderExperience(site))
     .replaceAll('{{OG_IMAGE}}', absoluteURL(projects[0].cover));

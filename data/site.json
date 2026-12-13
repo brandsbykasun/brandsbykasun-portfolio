@@ -58,21 +58,48 @@
   ],
   "experience": [
     {
-      "role": "Independent, Designer",
-      "period": "Present",
+      "company": "Independent",
+      "role": "Brand identity & art direction",
+      "period": "Now",
       "details": [
-        "Brand identity and visual design for international clients."
+        "Identity systems, brand motion and illustration for clients across the world, most recently the beverage brand Dose of Island."
       ]
     },
     {
-      "role": "Ogilvy Sri Lanka, Art Director",
-      "period": "2021 to 2026",
+      "company": "Ogilvy Sri Lanka",
+      "role": "Art Director",
+      "period": "2021 – 2026",
       "details": [
-        "Art direction for campaigns, digital work and social creative."
+        "Led art direction for campaign, digital and social work for brands including Nescafé, from first concept to client approval, and reviewed the work of junior designers."
+      ]
+    },
+    {
+      "company": "Woodalls Lanka",
+      "role": "Creative Consultant",
+      "period": "2020 – 2021",
+      "details": []
+    },
+    {
+      "company": "Agency & in-house",
+      "role": "Senior Creative Designer",
+      "period": "2017 – 2020",
+      "details": [
+        "SAS Sport, Codeways Digital and Crystald Digital."
       ]
     }
   ],
-  "aboutIntro": "An independent designer with 12+ years of experience across brand identity, art direction and digital design. Previously Art Director at Ogilvy Sri Lanka.",
+  "aboutHeadline": "Kasun Ranawake is a brand identity designer and art director based in Sri Lanka, working worldwide.",
+  "aboutIntro": "Over ten years in advertising and design, five of them as an Art Director at Ogilvy Sri Lanka, leading campaign work for brands such as Nescafé. Today I work independently with businesses around the world, designing identity systems from the first mark to the guidelines, then carrying them into motion, digital and print, so a brand stays recognisably itself wherever people meet it.",
+  "aboutApproach": "Every identity starts with one clear idea about the business. I build the system around it, from mark, type and colour to the rules that hold them together, and test it on real touchpoints before anything is final. Fewer elements, used with conviction.",
+  "capabilities": [
+    "Brand identity systems",
+    "Logo & wordmark design",
+    "Typography & guidelines",
+    "Art direction",
+    "Logo animation & motion",
+    "Illustration & character",
+    "Web & digital design"
+  ],
   "facts": [
     {
       "value": "12+",

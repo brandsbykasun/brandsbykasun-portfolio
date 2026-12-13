@@ -146,16 +146,29 @@ content:
           - name: label
             label: Small text
             type: string
+      - name: aboutHeadline
+        label: About page statement (large headline)
+        type: text
       - name: aboutIntro
         label: About page introduction
         type: text
+      - name: aboutApproach
+        label: About page approach
+        type: text
+      - name: capabilities
+        label: Capabilities (About page)
+        type: string
+        list: true
       - name: experience
         label: Experience (About page)
         type: object
         list: true
         fields:
+          - name: company
+            label: Company
+            type: string
           - name: role
-            label: Role and company
+            label: Role
             type: string
           - name: period
             label: Period
