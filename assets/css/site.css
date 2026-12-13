@@ -5016,3 +5016,20 @@ body.home-page .home-belief h2{
   body.home-page .home-reel{aspect-ratio:4/5;max-height:68vh}
   body.home-page .home-belief h2{font-size:clamp(34px,8.5vw,56px)!important}
 }
+
+/* Homepage type pairing: Roboto for navigation and primary statement,
+   Roboto Condensed for the personal belief statement. */
+body.home-page .site-header .header-group a,
+body.home-page .site-header .theme-toggle,
+body.home-page .site-header .wordmark,
+body.home-page .home-statement h1,
+body.home-page .home-bottomline,
+body.home-page .home-bottomline span,
+body.home-page .home-bottomline a{
+  font-family:"Roboto",Arial,sans-serif!important;
+}
+body.home-page .home-belief h2{
+  font-family:"Roboto Condensed","Arial Narrow",Arial,sans-serif!important;
+  font-weight:500!important;
+  letter-spacing:-.025em!important;
+}
