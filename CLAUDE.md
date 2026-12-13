@@ -51,7 +51,7 @@ Because there is no local Node.js, `build.js` can't be run locally; the Cloudfla
 - `/`: home. It has a fixed header, the hero, an auto-cycling project reel (built from every top-level image in `assets/` except the `-1440` and `-1920` variants), a typing "belief" line and the footer. Its scroll container is `main.home-main`.
 - `/work/`: project grid.
 - `/about/` (labelled "Studio" in the menu): the statement hero plus the [Capabilities], [Approach] and [Experience] index, from `about-template.html` and `data/site.json`. The body has class `page-about`.
-- `/projects/<slug>/`: Aterra, Formwork and Gudfellas, built from `project-template.html`. The body has class `project-page`.
+- `/projects/<slug>/`: Aterra, Formwork and Gudfellas, built from `project-template.html` (`pj-*` layout). The body has class `project-page`.
 - The contact panel is the `#contact-panel` slide-down dialog, opened by `[data-contact-open]`.
 
 ## Change log
@@ -129,6 +129,13 @@ Because there is no local Node.js, `build.js` can't be run locally; the Cloudfla
   - The menu open no longer relies on `requestAnimationFrame`; it forces a layout, then adds `.is-open`.
   - Phone readability rule: **no text below 11px.** The footer corners were 8px, the work-card year and discipline 9px, and the project labels 10px.
   - Mobile checks to rerun after changes: no text under 11px, no horizontal overflow, and the home fits one screen at 320×568, 360×640, 375×667, 390×844 and 412×915.
+- **7bd9ced (2026-12-14), project pages redesign, approved by the owner (after Domino's project pages)**
+  - New markup in `project-template.html`, using `pj-*` classes. The old `.project-lead`, `.project-body`, `.project-details` and `.project-navigation` are no longer rendered; their CSS is dead and can be removed in a future cleanup.
+  - Top: `[NN] / [NN]`, a big Bebas title, and a hairline `.pj-meta` row of [Discipline] ([Client] if set), [Scope] and [Year] from `renderMetadata`, plus [About] with the overview in Oswald 17–21px.
+  - `.pj-bar`, sticky under the fixed header (top 56px, 58px on phones), shows `[NN] Title · scope · year`; phones hide the scope.
+  - `.pj-gallery` is full width in a single column, with the cover first.
+  - `.pj-next` is a large centred `[Next project]` with room above the footer. The last project links to `/work/` (it used to be `/#work`, which was broken).
+  - The phone footer's copyright and nav row is now 16px on all pages, quieter like Domino's. The home page still fits one screen.
   - Preview method: push a non-main branch, and Cloudflare builds it at `https://<branch>.brandsbykasun-portfolio.pages.dev`. That gives a real build without local Node. Use it for any visible change and let the owner approve before going to `main`.
 
 ## Status
