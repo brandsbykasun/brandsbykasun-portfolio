@@ -3759,3 +3759,85 @@ a{color:inherit}
   .cv-experience .experience-details{grid-column:1;margin-top:10px!important}
   .cv-experience .experience-details li{font-size:12px}
 }
+
+
+/* Global warm-light theme and editorial serif pairing. */
+:root{
+  color-scheme:light;
+  --paper:#FAFAFA;
+  --ink:#171715;
+  --muted:#6E6D68;
+  --line:#DEDED9;
+  --tile:#F0F0EC;
+  --accent:#A18D68;
+  --font:"Inter",Arial,sans-serif;
+  --serif:"Newsreader",Georgia,serif;
+}
+html,body,.shell{background:#FAFAFA!important;color:#171715!important}
+body{color:var(--ink)!important}
+.site-header,.site-footer,.section,.section-head,.about-hero,.about-block,
+.project-lead,.project-body,.project-navigation,.contact-section,
+.process-section,.service-row,.services-list,.project-details,
+.work-archive,.cv-header,.cv-skills,.cv-experience{
+  background:transparent!important;
+  color:var(--ink)!important;
+}
+.site-header,.site-footer{border-color:var(--line)!important}
+.wordmark,.main-nav a,.header-contact,.site-footer a,
+.hero h1,.about-hero h1,.project-lead h1,.work-archive h1,
+.process-intro h2,.about-body .about-statement{
+  color:var(--ink)!important;
+}
+.eyebrow,.caption,.nav-label,.project-details-heading,.detail-label,
+.section-head h2,.about-section>.eyebrow,.about-block>.eyebrow,
+.about-hero>.eyebrow,.main-nav a,.header-contact,.work-filters button,
+.footer-social a,.footer-credit,.project-discipline,.project-year,
+.experience-period{color:var(--muted)!important}
+a:hover,.work-filters button:hover,.work-filters button[aria-pressed=true],
+.project-navigation a:hover,.project-title:hover{color:var(--accent)!important}
+:focus-visible{outline-color:var(--accent)!important}
+.project-media,.gallery-media{background:var(--tile)!important}
+.service-row,.experience-row,.detail-row,.process-detail{
+  border-color:var(--line)!important;
+}
+.service-heading,.service-toggle,.service-description,
+.service-items,.process-summary,.process-detail-copy,
+.experience-company,.cv-summary,.cv-skill-grid p,
+.project-overview,.detail-value,.footer-credit{
+  color:var(--muted)!important;
+}
+.service-heading h2,.service-toggle,.experience-main h2,
+.cv-skill-grid h2,.process-detail-title{color:var(--ink)!important}
+.service-toggle-icon{color:var(--muted)!important}
+.service-row:hover,.experience-row:hover{background:transparent!important}
+.process-steps::before{background:var(--line)!important}
+.process-steps::after{background:var(--accent)!important}
+.process-step-node{background:#FAFAFA!important;border-color:#c9c8c1!important}
+.process-step.is-active .process-step-node{background:var(--accent)!important;border-color:var(--accent)!important;color:#FAFAFA!important}
+.process-step-label,.process-step.is-active .process-step-label{color:var(--muted)!important}
+.process-step.is-active .process-step-label{color:var(--ink)!important}
+.process-detail{border-color:var(--line)!important;background:transparent!important}
+.experience-year>span,.cv-skill-grid>div>span,.cv-role{color:var(--accent)!important}
+.experience-main h2,.cv-header h1,.cv-skill-grid h2{color:var(--ink)!important}
+.experience-company,.experience-details li,.cv-skill-grid p{color:var(--muted)!important}
+.experience-details li::before,.experience-year::before{background:var(--accent)!important}
+.experience-status{color:var(--accent)!important;border-color:var(--accent)!important}
+.cv-header,.cv-skills,.cv-experience{border-color:var(--line)!important}
+.cv-header h1,.about-hero h1,.hero h1,.project-lead h1,
+.process-intro h2{
+  font-family:var(--serif)!important;
+  font-weight:400!important;
+  letter-spacing:-.045em!important;
+}
+.hero h1{
+  color:var(--ink)!important;
+  -webkit-text-fill-color:var(--ink)!important;
+  background:none!important;
+}
+@media(hover:hover) and (pointer:fine){
+  .hero h1{cursor:auto!important}
+}
+.cv-role{font-family:var(--font)!important}
+@media(prefers-reduced-motion:reduce){
+  *{scroll-behavior:auto!important}
+}
