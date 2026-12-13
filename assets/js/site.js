@@ -211,6 +211,20 @@
       });
     });
     activateProcessStep(0);
+
+    const processSection = document.querySelector('.process-section');
+    if (processSection && 'IntersectionObserver' in window) {
+      const processObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          processSection.classList.add('is-visible');
+          processObserver.disconnect();
+        });
+      }, { threshold: 0.28 });
+      processObserver.observe(processSection);
+    } else if (processSection) {
+      processSection.classList.add('is-visible');
+    }
   }
 
 
