@@ -6292,10 +6292,13 @@ html[data-theme="dark"] body.home-page .home-statement h1 .home-headline-line{
 body.home-page .site-header .wordmark{
   position:absolute!important;
   left:50%!important;
+  right:auto!important;
   top:50%!important;
-  transform:translate(-50%,-50%)!important;
+  width:max-content!important;
+  margin:0!important;
+  transform:translateX(-50%) translateY(-50%)!important;
   font-family:"Smith Signature",cursive!important;
-  font-size:96px!important;
+  font-size:106px!important;
   font-style:normal!important;
   font-weight:400!important;
   letter-spacing:0!important;
@@ -6307,7 +6310,7 @@ body.home-page .site-header .wordmark{
 @media(max-width:760px){
   .site-header .wordmark,
   body.home-page .site-header .wordmark{
-    font-size:80px!important;
+    font-size:88px!important;
   }
 }
 
