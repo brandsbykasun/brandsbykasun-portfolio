@@ -7555,18 +7555,3 @@ body.work-page .work-home-footer .home-footer-row nav a{
 
 
 
-
-/* Work footer: match the homepage middle-group typography and baseline.
-   The Work footer's four real sections already use the same four-column positions;
-   unlike the homepage, its corner labels are in this same row, so no 11px offset is needed. */
-body:has(.work-archive) .footer-signature-row>span:nth-child(2),
-body:has(.work-archive) .footer-signature-row nav,
-body:has(.work-archive) .footer-signature-row nav a{
-  position:static!important;
-  top:auto!important;
-  font-family:"Bebas Neue",Arial,sans-serif!important;
-  font-size:22px!important;
-  font-weight:400!important;
-  line-height:1.12!important;
-  letter-spacing:0!important;
-}
