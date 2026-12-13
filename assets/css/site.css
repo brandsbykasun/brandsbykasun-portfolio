@@ -5480,3 +5480,23 @@ button,input,textarea,select,
   font-weight:400!important;
   letter-spacing:0!important;
 }
+
+
+/* Tighten the vertical rhythm between the three homepage headline lines. */
+body.home-page .home-statement h1{
+  line-height:.88!important;
+  padding:.025em 0 .04em!important;
+}
+body.home-page .home-statement h1 .home-headline-line{
+  line-height:.88!important;
+  padding:0!important;
+}
+@media(max-width:760px){
+  body.home-page .home-statement h1,
+  body.home-page .home-statement h1 .home-headline-line{
+    line-height:.94!important;
+  }
+  body.home-page .home-statement h1{
+    padding:.04em 0 .06em!important;
+  }
+}
