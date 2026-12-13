@@ -194,7 +194,7 @@
         if (processDetailTitle) processDetailTitle.textContent = selected.dataset.title || '';
         if (processDetailCopy) processDetailCopy.textContent = selected.dataset.description || '';
       }
-      if (processDetailKicker) processDetailKicker.textContent = `CURRENT STAGE / ${String(safeIndex + 1).padStart(2, '0')}`;
+      if (processDetailKicker) processDetailKicker.textContent = `STAGE ${String(safeIndex + 1).padStart(2, '0')} / ${String(processButtons.length).padStart(2, '0')}`;
       if (moveFocus) selected.focus();
     };
     processButtons.forEach((button, index) => {
