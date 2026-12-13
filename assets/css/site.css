@@ -6215,3 +6215,10 @@ body.home-page .site-header .wordmark{
   letter-spacing:0!important;
   text-transform:uppercase!important;
 }
+
+
+/* Slightly strengthen and enlarge the Bellefair header wordmark. */
+body.home-page .site-header .wordmark{
+  font-size:1.1em!important;
+  font-weight:500!important;
+}
