@@ -373,8 +373,8 @@ function main() {
     .replaceAll('{{OG_IMAGE}}', absoluteURL(projects[0].cover))
     .replace('{{ROBOTS}}', '')
     .replace('{{JSON_LD}}', JSON.stringify({ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'All Projects', url: `${BASE_URL}/work/` }).replace(/</g, '\\u003c'))
-    .replace('{{MAIN}}', `<section class="section work-archive" aria-label="All projects">
-      <div class="section-head"><h1>All projects (${String(projects.length).padStart(2, '0')})</h1>${renderFilters(projects)}</div>
+    .replace('{{MAIN}}', `<section class="work-archive" aria-label="Selected work">
+      <div class="work-page-heading"><p class="work-page-label">Selected work</p></div>
       <div class="project-grid">${projects.map(renderProjectCard).join('\n')}</div>
     </section>`);
   out('work/index.html', workPage);
