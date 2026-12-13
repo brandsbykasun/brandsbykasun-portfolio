@@ -3728,3 +3728,34 @@ a{color:inherit}
   .cv-experience .experience-main{grid-column:1/-1;grid-row:2;padding:0!important}
   .cv-experience .experience-status{grid-column:2;grid-row:1}
 }
+
+
+.cv-experience .experience-details{
+  grid-column:2;
+  display:grid;
+  gap:6px;
+  margin:13px 0 0!important;
+  padding:0!important;
+  list-style:none!important;
+}
+.cv-experience .experience-details li{
+  position:relative;
+  margin:0!important;
+  padding-left:13px!important;
+  border:0!important;
+  color:#92928c;
+  font-size:12px;
+  line-height:1.55;
+}
+.cv-experience .experience-details li::before{
+  content:"";
+  position:absolute;
+  left:0;top:.65em;
+  width:4px;height:4px;
+  border-radius:50%;
+  background:#A18D68;
+}
+@media(max-width:700px){
+  .cv-experience .experience-details{grid-column:1;margin-top:10px!important}
+  .cv-experience .experience-details li{font-size:12px}
+}
