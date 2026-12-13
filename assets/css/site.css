@@ -6083,3 +6083,22 @@ body.home-page .home-reel{
     margin-right:auto!important;
   }
 }
+
+
+/* Fine-tune the reel-to-personal-brief rhythm. */
+body.home-page .home-project-reel{
+  margin-top:100px!important;
+  padding-bottom:clamp(32px,4.5vh,60px)!important;
+}
+body.home-page .home-belief{
+  padding-top:clamp(35px,6vh,75px)!important;
+}
+@media(max-width:760px){
+  body.home-page .home-project-reel{
+    margin-top:60px!important;
+    padding-bottom:clamp(24px,4vh,40px)!important;
+  }
+  body.home-page .home-belief{
+    padding-top:clamp(28px,5vh,52px)!important;
+  }
+}
