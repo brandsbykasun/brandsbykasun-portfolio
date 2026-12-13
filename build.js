@@ -177,10 +177,22 @@ const headerHTML = (site) => {
   return `<a class="skip-link" href="#main">Skip to content</a>
     <div class="scroll-progress" aria-hidden="true"><span></span></div>
     <header class="site-header">
-      <nav class="header-group header-group-left" aria-label="Main navigation"><a href="/work/" data-nav="work">Work</a><a href="/about/" data-nav="about">Studio</a></nav>
-      <a class="wordmark" href="/" aria-label="kasun, home">kasun</a>
+      <nav class="header-group header-group-left" aria-label="Main navigation"><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu">Menu</button><a href="/work/" data-nav="work">Work</a><a href="/about/" data-nav="about">Studio</a></nav>
+      <a class="wordmark" href="/" aria-label="Kasun Ranawake, home">Kasun Ranawake</a>
       <div class="header-group header-group-right"><button class="header-contact" type="button" data-contact-open aria-haspopup="dialog" aria-controls="contact-panel">Contact</button><button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">Switch <span class="theme-toggle-mark" aria-hidden="true">◐</span></button></div>
     </header>
+    <div class="site-menu" id="site-menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+      <div class="site-menu-top">
+        <button type="button" class="site-menu-close" data-menu-close aria-label="Close menu">[Close]</button>
+        <span>© Kasun Ranawake</span>
+      </div>
+      <nav class="site-menu-nav" aria-label="Menu links">
+        <a href="/work/" data-nav="work"><span class="site-menu-num">[01]</span><span class="site-menu-label">Work</span></a>
+        <a href="/about/" data-nav="about"><span class="site-menu-num">[02]</span><span class="site-menu-label">Studio</span></a>
+        <a href="#contact-panel" class="site-menu-offset" data-contact-open data-menu-contact><span class="site-menu-num">[03]</span><span class="site-menu-label">Contact</span></a>
+      </nav>
+      <div class="site-menu-follow"><span>[Follow]</span><nav aria-label="Social links">${(site.socials || []).map((s) => `<a href="${escapeHTML(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(s.label)}</a>`).join('')}</nav></div>
+    </div>
     <section class="contact-panel" id="contact-panel" role="dialog" aria-modal="true" aria-label="Contact Kasun" hidden>
       <div class="contact-panel-top">
         <span>© KASUN RANAWAKE</span>

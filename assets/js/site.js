@@ -379,6 +379,49 @@
     }
   });
 
+  /* Phone menu: a full-screen overlay opened by the header MENU button (phones only). */
+  const siteMenu = document.getElementById('site-menu');
+  const menuToggle = document.querySelector('.menu-toggle');
+  const menuClose = siteMenu?.querySelector('[data-menu-close]');
+  const closeMenu = (restoreFocus = true) => {
+    if (!siteMenu || siteMenu.hidden) return;
+    siteMenu.classList.remove('is-open');
+    siteMenu.hidden = true;
+    document.body.classList.remove('site-menu-active');
+    menuToggle?.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) menuToggle?.focus();
+  };
+  const openMenu = () => {
+    if (!siteMenu) return;
+    siteMenu.hidden = false;
+    document.body.classList.add('site-menu-active');
+    menuToggle?.setAttribute('aria-expanded', 'true');
+    requestAnimationFrame(() => {
+      siteMenu.classList.add('is-open');
+      menuClose?.focus();
+    });
+  };
+  menuToggle?.addEventListener('click', openMenu);
+  menuClose?.addEventListener('click', () => closeMenu());
+  // Contact inside the menu: close the menu, let the contact panel open, and return focus to MENU afterwards.
+  siteMenu?.querySelector('[data-menu-contact]')?.addEventListener('click', () => {
+    closeMenu(false);
+    previousFocus = menuToggle;
+  });
+  document.addEventListener('keydown', (event) => {
+    if (!siteMenu || siteMenu.hidden) return;
+    if (event.key === 'Escape') closeMenu();
+    if (event.key === 'Tab') {
+      const focusable = [...siteMenu.querySelectorAll('a[href],button:not([disabled])')];
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    }
+  });
+  // If the screen grows past phone width while the menu is open, close it.
+  window.matchMedia('(min-width: 761px)').addEventListener?.('change', (event) => { if (event.matches) closeMenu(false); });
+
   /* Project videos play muted in a loop. Visitors who ask for reduced
      motion get a paused video with controls instead. */
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
