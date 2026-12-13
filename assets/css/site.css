@@ -4460,9 +4460,9 @@ a:hover,.work-filters button:hover,
   max-width:100%;
   font-family:"Inter",Arial,sans-serif!important;
   font-size:clamp(48px,9.1vw,150px)!important;
-  font-weight:800!important;
-  line-height:.82!important;
-  letter-spacing:-.09em!important;
+  font-weight:700!important;
+  line-height:.94!important;
+  letter-spacing:-.045em!important;
   text-transform:uppercase;
   text-wrap:balance;
   color:var(--ink)!important;
@@ -4588,8 +4588,9 @@ html[data-theme="dark"] .process-step.is-active .process-step-node{
   .home-statement{padding:48px 0 40px}
   .home-statement h1{
     font-size:clamp(42px,11.2vw,78px)!important;
-    line-height:.88!important;
-    letter-spacing:-.085em!important;
+    font-weight:700!important;
+    line-height:.96!important;
+    letter-spacing:-.04em!important;
   }
 }
 
