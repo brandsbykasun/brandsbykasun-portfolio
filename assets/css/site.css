@@ -5357,3 +5357,28 @@ body.home-page .home-footer-row nav{justify-self:end!important}
     padding:8px 10px!important;
   }
 }
+
+
+/* Grinnola is used consistently for the homepage wordmark and both statements. */
+@font-face{
+  font-family:"Grinnola";
+  src:url("/assets/fonts/Grinnola-Regular.ttf") format("truetype");
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+}
+.site-header .wordmark,
+body.home-page .home-statement h1,
+body.home-page .home-belief h2{
+  font-family:"Grinnola",Georgia,serif!important;
+  font-weight:400!important;
+}
+body.home-page .home-statement h1,
+body.home-page .home-statement h1 .home-headline-line{
+  letter-spacing:0!important;
+}
+/* Keep the hero headline clear of the fixed navigation. */
+body.home-page .home-statement{
+  box-sizing:border-box!important;
+  padding-top:clamp(30px,3.2vw,52px)!important;
+}
