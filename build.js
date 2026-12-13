@@ -224,17 +224,16 @@ const renderExperience = (site) => (site.experience || []).map((e, i) => {
   const parts = String(e.role || '').split(',').map((part) => part.trim());
   const company = parts[0] || '';
   const role = parts.slice(1).join(', ') || parts[0] || '';
-  const current = /present/i.test(e.period || '');
+  const period = String(e.period || '');
+  const current = /present/i.test(period);
+  const yearLabel = current ? 'NOW' : (period.match(/\\d{4}/g) || []).join(' — ');
   return `<article class="experience-row${current ? ' is-current' : ''}">
-    <span class="experience-index" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
+    <div class="experience-year"><span>${escapeHTML(yearLabel)}</span><small>${String(i + 1).padStart(2, '0')}</small></div>
     <div class="experience-main">
       <h2>${escapeHTML(role)}</h2>
       <p class="experience-company">${escapeHTML(company)}</p>
     </div>
-    <div class="experience-meta">
-      <span class="experience-period">${escapeHTML(e.period)}</span>
-      ${current ? '<span class="experience-status">Current</span>' : ''}
-    </div>
+    ${current ? '<span class="experience-status">Current</span>' : ''}
   </article>`;
 }).join('\\n');
 const renderAboutSections = (site) => (site.aboutSections || []).map((s) => {
