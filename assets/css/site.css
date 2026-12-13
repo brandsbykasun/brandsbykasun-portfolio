@@ -5788,3 +5788,12 @@ body *::after{
   font-family:"Bebas Neue",sans-serif!important;
   font-weight:400!important;
 }
+
+
+/* Use Bebas Neue Regular specifically for the main homepage heading. */
+body.home-page .home-statement h1,
+body.home-page .home-statement h1 .home-headline-line{
+  font-family:"Bebas Neue",sans-serif!important;
+  font-weight:400!important;
+  font-style:normal!important;
+}
