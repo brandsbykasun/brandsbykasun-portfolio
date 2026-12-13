@@ -16,7 +16,7 @@ This file is the working guide for Claude on this repository. Read it before mak
 2. **Test on the live site before editing.** Inject the CSS/JS into https://brandsbykasun.com in a browser and measure before and after at 320, 360 and 375px and at desktop (1024, 1440, 1890). Then commit.
 3. **Add CSS fixes as a separate, commented block at the end of `assets/css/site.css`.** Don't rewrite the existing stacked rules. Many use `!important` and high specificity, so check what you're overriding first. For example, `body:not(.home-page) main#main` beats `body.project-page #main`.
 4. **The header and footer markup lives only in `build.js`** (`headerHTML`, `footerHTML`). Never add page-specific header or footer markup.
-5. **Typography:** titles and labels use Bebas Neue; description and body paragraphs use Oswald (currently applied only in the contact panel). The wordmark uses `assets/fonts/SmithSignature.ttf`, which is in use; don't delete it. Fonts load from Google Fonts in `build.js` (`headAssets`).
+5. **Typography:** titles and labels use Bebas Neue; description and body paragraphs use Oswald (applied in the contact panel and the About page). The wordmark uses `assets/fonts/SmithSignature.ttf`, which is in use; don't delete it. Fonts load from Google Fonts in `build.js` (`headAssets`).
 6. **Dark mode** is `html[data-theme="dark"]` and swaps the CSS variables `--ink` and `--paper` (plus `--muted`). Use those variables rather than hard-coded `#111` or `#fff`.
 7. **Keep CSS braces balanced.** `build.js` (`assertStylesheetHealthy`) fails the build otherwise. Keep `data/*.json` valid JSON.
 8. Don't rename or delete media based only on the filename. `assets/Stduio-00.mp4` is misspelled, but `data/projects.json` references it; rename both together or not at all.
@@ -42,7 +42,7 @@ Because there is no local Node.js, `build.js` can't be run locally; the Cloudfla
 
 - `/`: home. It has a fixed header, the hero, an auto-cycling project reel (built from every top-level image in `assets/` except the `-1440` and `-1920` variants), a typing "belief" line and the footer. Its scroll container is `main.home-main`.
 - `/work/`: project grid.
-- `/about/`: about page and experience list.
+- `/about/`: the statement hero plus the [Capabilities], [Approach] and [Experience] index, from `about-template.html` and `data/site.json`. The body has class `page-about`.
 - `/projects/<slug>/`: Aterra, Formwork and Gudfellas, built from `project-template.html`. The body has class `project-page`.
 - The contact panel is the `#contact-panel` slide-down dialog, opened by `[data-contact-open]`.
 
@@ -76,6 +76,19 @@ Because there is no local Node.js, `build.js` can't be run locally; the Cloudfla
   - Nothing was reordered or merged, and no values were changed.
   - Verified: computed styles and positions of every element, including `::before` and `::after`, were identical before and after on all 7 page types. Checked at 19 widths from 320 to 1890px, at heights 900 and 600, in light and dark mode, with the contact panel open and closed: 1,148 checks with 0 differences.
   - If a future change seems to need a class that has no rules, check the git history for this commit before rewriting styles from scratch.
+- **290c6f6 (2026-12-14), About page redesign, requested and approved by the owner**
+  - The layout follows dominony.com/studio:
+    - A huge centred Bebas statement (`aboutHeadline`), with an Oswald intro paragraph (`aboutIntro`) below it.
+    - Under a hairline, a three-column index labelled in brackets: [Capabilities] (`capabilities`), [Approach] (`aboutApproach`) and [Experience] (`experience`, numbered [1]…). It drops to 2 columns at 761–1024px and 1 column on phones.
+  - Markup is in `about-template.html` (body class `page-about`, `studio-*` classes). The renderers are `renderExperience` and `renderCapabilities` in `build.js`. The CSS is the "About page redesign" block at the end of `site.css`, which also fixes the header (paper background) and anchors the footer corner labels, like project pages.
+  - Experience entries have `company`, `role`, `period` and `details`. Old entries with only "Company, Role" in `role` still render. All the fields are editable in Pages CMS.
+  - Copy decisions, made with the owner from their CV:
+    - "Over ten years": the CV says 10+, starting 2015.
+    - Kept "brand identity designer and art director" as the title, with motion listed as a capability.
+    - Dropped Printwell, Inmarc, the tools list and the languages.
+    - Grouped SAS Sport, Codeways and Crystald into one entry.
+    - Never publish the phone number or home address.
+  - Preview method: push a non-main branch, and Cloudflare builds it at `https://<branch>.brandsbykasun-portfolio.pages.dev`. That gives a real build without local Node. Use it for any visible change and let the owner approve before going to `main`.
 
 ## Status
 
@@ -85,5 +98,6 @@ Known issues, deliberately left alone unless the owner asks:
 - `assets/css/site.css` (~87KB after the cleanup) still has 815 `!important` and stacked override blocks for the same elements in different selectors. A deeper rewrite (merging blocks, removing `!important`) would change specificity and needs a page-by-page computed-style comparison like the cleanup's. Only do it if asked.
 - Some CSS comments are stale. For example, one says Bebas Neue is "locally hosted", but it is loaded from Google Fonts.
 - `aria-current` styles target `.main-nav`, which no longer exists, so there's no active-page highlight in the menu. Adding one would change the look.
+- The homepage meta description and the `facts` in `data/site.json` still say "12+ years", while the About page says "over ten years", matching the CV. The owner hasn't decided whether to align them yet.
 - `/favicon.ico` returns 404. The SVG favicon works.
 - The `Stduio-00.mp4` filename typo (see rule 8).
