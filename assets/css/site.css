@@ -6155,3 +6155,9 @@ body.home-page .home-footer-corners{
     bottom:72px!important;
   }
 }
+
+
+/* Nudge fixed side labels a little lower to meet the footer baseline. */
+body.home-page .home-footer-corners{
+  bottom:12px!important;
+}
