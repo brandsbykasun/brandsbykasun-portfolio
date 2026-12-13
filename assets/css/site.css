@@ -5968,3 +5968,15 @@ body.home-page .home-statement h1 .home-headline-line{
     white-space:normal!important;
   }
 }
+
+
+/* Explicitly apply Oswald to the complete belief statement only. */
+body.home-page .home-belief h2,
+body.home-page .home-belief h2 *,
+body.home-page .home-belief h2 span{
+  font-family:"Oswald",Arial,sans-serif!important;
+  font-weight:500!important;
+  font-style:normal!important;
+  letter-spacing:-.02em!important;
+  text-transform:none!important;
+}
