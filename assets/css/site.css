@@ -6187,3 +6187,14 @@ body.home-page .home-footer-row nav{
 body.home-page .home-footer-row{
   gap:clamp(48px,6vw,88px)!important;
 }
+
+
+/* Give the copyright and navigation a much wider separation (3x previous). */
+body.home-page .home-footer-row{
+  gap:clamp(144px,18vw,264px)!important;
+}
+@media(max-width:760px){
+  body.home-page .home-footer-row{
+    gap:clamp(48px,12vw,96px)!important;
+  }
+}
