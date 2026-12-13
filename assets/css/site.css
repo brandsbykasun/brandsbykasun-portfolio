@@ -7443,13 +7443,12 @@ body:not(.home-page) .footer-signature-row::after{
   }
 }
 
-/* Keep the Work/About header spacing previously used on the Work page. */
-body.work-page .site-header .header-group-left{
+/* Keep the homepage's Work/About navigation spacing across interior pages. */
+body:not(.home-page) .site-header .header-group-left{
   gap:clamp(18px,2vw,30px)!important;
 }
 
-/* Work page: the homepage footer system, adapted to normal document flow.
-   Both pages share the same middle row and corner-label components. */
+/* All interior pages reuse the homepage footer components in normal document flow. */
 body:has(.work-archive) .site-footer{
   position:relative!important;
   display:block!important;
@@ -7457,7 +7456,7 @@ body:has(.work-archive) .site-footer{
   min-height:0!important;
   overflow:visible!important;
 }
-body.work-page .work-home-footer{
+body:not(.home-page) .interior-home-footer{
   display:grid!important;
   grid-template-columns:repeat(4,minmax(0,1fr))!important;
   align-items:end!important;
@@ -7473,11 +7472,11 @@ body.work-page .work-home-footer{
   letter-spacing:0!important;
   text-transform:uppercase!important;
 }
-body.work-page .work-home-footer .home-footer-corners,
-body.work-page .work-home-footer .home-footer-row{
+body:not(.home-page) .interior-home-footer .home-footer-corners,
+body:not(.home-page) .interior-home-footer .home-footer-row{
   display:contents!important;
 }
-body.work-page .work-home-footer .home-footer-corners span{
+body:not(.home-page) .interior-home-footer .home-footer-corners span{
   position:static!important;
   display:block!important;
   font-family:"Bebas Neue",Arial,sans-serif!important;
@@ -7486,27 +7485,27 @@ body.work-page .work-home-footer .home-footer-corners span{
   line-height:1.12!important;
   letter-spacing:0!important;
 }
-body.work-page .work-home-footer .home-footer-corners span:first-child{
+body:not(.home-page) .interior-home-footer .home-footer-corners span:first-child{
   grid-column:1!important;
   justify-self:start!important;
   text-align:left!important;
 }
-body.work-page .work-home-footer .home-footer-corners span:last-child{
+body:not(.home-page) .interior-home-footer .home-footer-corners span:last-child{
   grid-column:4!important;
   justify-self:end!important;
   text-align:right!important;
 }
-body.work-page .work-home-footer .home-footer-row>span:first-child,
-body.work-page .work-home-footer .home-footer-row nav{
+body:not(.home-page) .interior-home-footer .home-footer-row>span:first-child,
+body:not(.home-page) .interior-home-footer .home-footer-row nav{
   position:relative!important;
   top:11px!important;
 }
-body.work-page .work-home-footer .home-footer-row>span:first-child{
+body:not(.home-page) .interior-home-footer .home-footer-row>span:first-child{
   grid-column:2!important;
   justify-self:center!important;
   text-align:center!important;
 }
-body.work-page .work-home-footer .home-footer-row nav{
+body:not(.home-page) .interior-home-footer .home-footer-row nav{
   display:flex!important;
   grid-column:3!important;
   justify-self:center!important;
@@ -7515,13 +7514,13 @@ body.work-page .work-home-footer .home-footer-row nav{
   gap:14px!important;
   white-space:nowrap!important;
 }
-body.work-page .work-home-footer .home-footer-row nav a{
+body:not(.home-page) .interior-home-footer .home-footer-row nav a{
   color:inherit!important;
   font:inherit!important;
   text-decoration:none!important;
 }
 @media(max-width:760px){
-  body.work-page .work-home-footer{
+  body:not(.home-page) .interior-home-footer{
     grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
     row-gap:12px!important;
     min-height:0!important;
@@ -7529,26 +7528,26 @@ body.work-page .work-home-footer .home-footer-row nav a{
     font-size:9px!important;
     line-height:1.2!important;
   }
-  body.work-page .work-home-footer .home-footer-corners span{
+  body:not(.home-page) .interior-home-footer .home-footer-corners span{
     font-size:8px!important;
     line-height:1.12!important;
   }
-  body.work-page .work-home-footer .home-footer-corners span:first-child{
+  body:not(.home-page) .interior-home-footer .home-footer-corners span:first-child{
     grid-column:1!important;
     grid-row:1!important;
   }
-  body.work-page .work-home-footer .home-footer-corners span:last-child{
+  body:not(.home-page) .interior-home-footer .home-footer-corners span:last-child{
     grid-column:2!important;
     grid-row:1!important;
   }
-  body.work-page .work-home-footer .home-footer-row>span:first-child{
+  body:not(.home-page) .interior-home-footer .home-footer-row>span:first-child{
     grid-column:1!important;
     grid-row:2!important;
     justify-self:start!important;
     top:0!important;
     text-align:left!important;
   }
-  body.work-page .work-home-footer .home-footer-row nav{
+  body:not(.home-page) .interior-home-footer .home-footer-row nav{
     grid-column:2!important;
     grid-row:2!important;
     justify-self:end!important;
@@ -7559,4 +7558,144 @@ body.work-page .work-home-footer .home-footer-row nav a{
 }
 
 
+/* Shared navigation system: same type, hit area and spacing on every page.
+   Only the homepage header is fixed; interior headers stay in document flow. */
+.site-header .header-group-left{
+  gap:clamp(28px,3vw,44px)!important;
+}
+.site-header .header-group-right{
+  gap:clamp(18px,2vw,30px)!important;
+}
+.site-header .header-group a,
+.site-header .theme-toggle{
+  display:inline-flex!important;
+  align-items:center!important;
+  min-height:44px!important;
+  padding:8px 0!important;
+  font-family:"Bebas Neue",Arial,sans-serif!important;
+  font-size:22px!important;
+  font-weight:400!important;
+  font-style:normal!important;
+  line-height:1!important;
+  letter-spacing:0!important;
+  text-transform:uppercase!important;
+}
+.site-header .theme-toggle{gap:7px!important}
+@media(max-width:760px){
+  .site-header .header-group-left,
+  .site-header .header-group-right{gap:14px!important}
+  .site-header .header-group a,
+  .site-header .theme-toggle{
+    min-height:40px!important;
+    font-size:18px!important;
+  }
+}
 
+/* Shared interior footer: homepage markup and typography, scrolling with each page. */
+body:not(.home-page) .site-footer{
+  position:relative!important;
+  display:block!important;
+  height:auto!important;
+  min-height:0!important;
+  overflow:visible!important;
+}
+body:not(.home-page) .interior-home-footer{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  align-items:end!important;
+  width:100%!important;
+  min-height:52px!important;
+  margin:0!important;
+  padding:0 clamp(10px,1vw,20px) 16px!important;
+  box-sizing:border-box!important;
+  font-family:"Bebas Neue",Arial,sans-serif!important;
+  font-size:22px!important;
+  font-weight:400!important;
+  line-height:1.12!important;
+  letter-spacing:0!important;
+  text-transform:uppercase!important;
+}
+body:not(.home-page) .interior-home-footer .home-footer-corners,
+body:not(.home-page) .interior-home-footer .home-footer-row{
+  display:contents!important;
+}
+body:not(.home-page) .interior-home-footer .home-footer-corners span{
+  position:static!important;
+  display:block!important;
+  font-family:"Bebas Neue",Arial,sans-serif!important;
+  font-size:22px!important;
+  font-weight:400!important;
+  line-height:1.12!important;
+  letter-spacing:0!important;
+}
+body:not(.home-page) .interior-home-footer .home-footer-corners span:first-child{
+  grid-column:1!important;
+  justify-self:start!important;
+  text-align:left!important;
+}
+body:not(.home-page) .interior-home-footer .home-footer-corners span:last-child{
+  grid-column:4!important;
+  justify-self:end!important;
+  text-align:right!important;
+}
+body:not(.home-page) .interior-home-footer .home-footer-row>span:first-child,
+body:not(.home-page) .interior-home-footer .home-footer-row nav{
+  position:relative!important;
+  top:11px!important;
+}
+body:not(.home-page) .interior-home-footer .home-footer-row>span:first-child{
+  grid-column:2!important;
+  justify-self:center!important;
+  text-align:center!important;
+}
+body:not(.home-page) .interior-home-footer .home-footer-row nav{
+  display:flex!important;
+  grid-column:3!important;
+  justify-self:center!important;
+  align-items:baseline!important;
+  justify-content:center!important;
+  gap:14px!important;
+  white-space:nowrap!important;
+}
+body:not(.home-page) .interior-home-footer .home-footer-row nav a{
+  color:inherit!important;
+  font:inherit!important;
+  text-decoration:none!important;
+}
+@media(max-width:760px){
+  body:not(.home-page) .interior-home-footer{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    row-gap:12px!important;
+    min-height:0!important;
+    padding:8px 10px 14px!important;
+    font-size:9px!important;
+    line-height:1.2!important;
+  }
+  body:not(.home-page) .interior-home-footer .home-footer-corners span{
+    font-size:8px!important;
+    line-height:1.12!important;
+  }
+  body:not(.home-page) .interior-home-footer .home-footer-corners span:first-child{
+    grid-column:1!important;
+    grid-row:1!important;
+  }
+  body:not(.home-page) .interior-home-footer .home-footer-corners span:last-child{
+    grid-column:2!important;
+    grid-row:1!important;
+  }
+  body:not(.home-page) .interior-home-footer .home-footer-row>span:first-child{
+    grid-column:1!important;
+    grid-row:2!important;
+    justify-self:start!important;
+    top:0!important;
+    text-align:left!important;
+  }
+  body:not(.home-page) .interior-home-footer .home-footer-row nav{
+    grid-column:2!important;
+    grid-row:2!important;
+    justify-self:end!important;
+    top:0!important;
+    gap:9px!important;
+    font-size:9px!important;
+  }
+}
