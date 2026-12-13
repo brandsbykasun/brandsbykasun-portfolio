@@ -7443,8 +7443,8 @@ body:not(.home-page) .footer-signature-row::after{
   }
 }
 
-/* Work footer: keep all four real sections together in normal page flow.
-   The homepage keeps its separate fixed-corner footer behaviour unchanged. */
+/* Work page: the homepage footer system, adapted to normal document flow.
+   Both pages share the same middle row and corner-label components. */
 body:has(.work-archive) .site-footer{
   position:relative!important;
   display:block!important;
@@ -7452,43 +7452,57 @@ body:has(.work-archive) .site-footer{
   min-height:0!important;
   overflow:visible!important;
 }
-body:has(.work-archive) .footer-signature-row{
-  position:relative!important;
+body.work-page .work-home-footer{
   display:grid!important;
-  grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)!important;
-  align-items:end!important;
-  gap:0!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  align-items:baseline!important;
   width:100%!important;
   min-height:52px!important;
-  height:auto!important;
   margin:0!important;
   padding:0 clamp(10px,1vw,20px) 16px!important;
   box-sizing:border-box!important;
   font-family:"Bebas Neue",Arial,sans-serif!important;
   font-size:22px!important;
   font-weight:400!important;
-  font-style:normal!important;
   line-height:1.12!important;
   letter-spacing:0!important;
   text-transform:uppercase!important;
 }
-body:has(.work-archive) .footer-signature-row>span:first-child{
-  display:block!important;
+body.work-page .work-home-footer .home-footer-corners,
+body.work-page .work-home-footer .home-footer-row{
+  display:contents!important;
+}
+body.work-page .work-home-footer .home-footer-corners span{
   position:static!important;
+  display:block!important;
+  font-family:"Bebas Neue",Arial,sans-serif!important;
+  font-size:22px!important;
+  font-weight:400!important;
+  line-height:1.12!important;
+  letter-spacing:0!important;
+}
+body.work-page .work-home-footer .home-footer-corners span:first-child{
   grid-column:1!important;
   justify-self:start!important;
   text-align:left!important;
 }
-body:has(.work-archive) .footer-signature-row>span:nth-child(2){
-  display:block!important;
-  position:static!important;
+body.work-page .work-home-footer .home-footer-corners span:last-child{
+  grid-column:4!important;
+  justify-self:end!important;
+  text-align:right!important;
+}
+body.work-page .work-home-footer .home-footer-row>span:first-child,
+body.work-page .work-home-footer .home-footer-row nav{
+  position:relative!important;
+  top:11px!important;
+}
+body.work-page .work-home-footer .home-footer-row>span:first-child{
   grid-column:2!important;
   justify-self:center!important;
   text-align:center!important;
 }
-body:has(.work-archive) .footer-signature-row nav{
+body.work-page .work-home-footer .home-footer-row nav{
   display:flex!important;
-  position:static!important;
   grid-column:3!important;
   justify-self:center!important;
   align-items:baseline!important;
@@ -7496,60 +7510,50 @@ body:has(.work-archive) .footer-signature-row nav{
   gap:14px!important;
   white-space:nowrap!important;
 }
-body:has(.work-archive) .footer-signature-row>span:last-child{
-  display:block!important;
-  position:static!important;
-  grid-column:4!important;
-  justify-self:end!important;
-  text-align:right!important;
-}
-body:has(.work-archive) .footer-signature-row::before,
-body:has(.work-archive) .footer-signature-row::after{
-  content:none!important;
-  display:none!important;
+body.work-page .work-home-footer .home-footer-row nav a{
+  color:inherit!important;
+  font:inherit!important;
+  text-decoration:none!important;
 }
 @media(max-width:760px){
-  body:has(.work-archive) .footer-signature-row{
+  body.work-page .work-home-footer{
     grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
-    align-items:end!important;
     row-gap:12px!important;
     min-height:0!important;
     padding:8px 10px 14px!important;
     font-size:9px!important;
     line-height:1.2!important;
   }
-  body:has(.work-archive) .footer-signature-row>span:first-child{
+  body.work-page .work-home-footer .home-footer-corners span{
+    font-size:8px!important;
+    line-height:1.12!important;
+  }
+  body.work-page .work-home-footer .home-footer-corners span:first-child{
     grid-column:1!important;
     grid-row:1!important;
-    justify-self:start!important;
-    text-align:left!important;
   }
-  body:has(.work-archive) .footer-signature-row>span:nth-child(2){
+  body.work-page .work-home-footer .home-footer-corners span:last-child{
     grid-column:2!important;
     grid-row:1!important;
-    justify-self:end!important;
-    text-align:right!important;
   }
-  body:has(.work-archive) .footer-signature-row nav{
+  body.work-page .work-home-footer .home-footer-row>span:first-child{
     grid-column:1!important;
     grid-row:2!important;
     justify-self:start!important;
+    top:0!important;
+    text-align:left!important;
+  }
+  body.work-page .work-home-footer .home-footer-row nav{
+    grid-column:2!important;
+    grid-row:2!important;
+    justify-self:end!important;
+    top:0!important;
     gap:9px!important;
     font-size:9px!important;
   }
-  body:has(.work-archive) .footer-signature-row>span:last-child{
-    grid-column:2!important;
-    grid-row:2!important;
-    justify-self:end!important;
-    text-align:right!important;
-  }
 }
 
 
-/* Work page: use the same Work/About navigation gap as the homepage. */
-body:not(.home-page) .site-header .header-group-left{
-  gap:clamp(18px,2vw,30px)!important;
-}
 
 
 /* Work footer: match the homepage middle-group typography and baseline.
