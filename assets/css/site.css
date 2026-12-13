@@ -6768,3 +6768,42 @@ body.contact-panel-active{overflow:hidden}
 @media(prefers-reduced-motion:reduce){
   .contact-panel{transition:none}
 }
+
+
+/* Homepage slideshow: subtle CRT screen treatment. */
+body.home-page .home-reel::after{
+  content:"";
+  position:absolute;
+  z-index:5;
+  inset:0;
+  pointer-events:none;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(0,0,0,.12) 0,
+      rgba(0,0,0,.12) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    repeating-linear-gradient(
+      to right,
+      rgba(255,0,0,.018) 0,
+      rgba(255,0,0,.018) 1px,
+      rgba(0,210,255,.018) 1px,
+      rgba(0,210,255,.018) 2px,
+      transparent 2px,
+      transparent 4px
+    ),
+    radial-gradient(
+      ellipse at center,
+      transparent 58%,
+      rgba(0,0,0,.18) 100%
+    );
+  opacity:.72;
+  mix-blend-mode:multiply;
+}
+@media(max-width:760px){
+  body.home-page .home-reel::after{
+    opacity:.58;
+  }
+}
