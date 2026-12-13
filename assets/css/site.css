@@ -6161,3 +6161,23 @@ body.home-page .home-footer-corners{
 body.home-page .home-footer-corners{
   bottom:12px!important;
 }
+
+
+/* Clean footer: remove divider and centre the copyright/navigation group. */
+body.home-page .home-footer-row{
+  border-top:0!important;
+  display:flex!important;
+  justify-content:center!important;
+  align-items:center!important;
+  gap:clamp(24px,3vw,44px)!important;
+  text-align:center!important;
+}
+body.home-page .home-footer-row>span:first-child{
+  justify-self:auto!important;
+  text-align:center!important;
+}
+body.home-page .home-footer-row nav{
+  justify-self:auto!important;
+  margin:0!important;
+  justify-content:center!important;
+}
