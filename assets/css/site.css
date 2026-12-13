@@ -4592,3 +4592,20 @@ html[data-theme="dark"] .process-step.is-active .process-step-node{
     letter-spacing:-.085em!important;
   }
 }
+
+
+/* Theme switch is a plain text link-style control. */
+.theme-toggle{
+  display:inline!important;
+  border:0!important;
+  background:transparent!important;
+  padding:8px 0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  font-family:"Inter",Arial,sans-serif!important;
+  font-size:11px!important;
+  font-weight:600!important;
+  letter-spacing:0!important;
+  text-transform:uppercase!important;
+}
+.theme-toggle-mark{display:none!important}
