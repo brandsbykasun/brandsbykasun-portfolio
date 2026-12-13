@@ -3981,3 +3981,31 @@ body,html{background-color:#FFFFFF!important}
   outline:0!important;
   box-shadow:none!important;
 }
+
+
+/* Header wordmark and navigation use the site's editorial serif. */
+.site-header .wordmark,
+.site-header .main-nav a,
+.site-header .header-contact{
+  font-family:var(--serif)!important;
+  font-weight:400!important;
+  letter-spacing:-.025em!important;
+}
+
+/* Keep the homepage grid and image wells pure white with no off-white panels. */
+#work,
+#work .project-grid,
+#work .project-card,
+#work .project-media,
+#work .project-card-copy,
+.project-grid,
+.project-card,
+.project-media,
+.project-card-copy{
+  background:#FFFFFF!important;
+}
+.project-media,.gallery-media{
+  background:#FFFFFF!important;
+  border:0!important;
+  box-shadow:none!important;
+}
