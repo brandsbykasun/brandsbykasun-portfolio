@@ -2526,3 +2526,141 @@ body,
   .process-step-button{min-height:44px;padding:6px 0}
   .process-detail{margin:0;padding:15px 0 0}
 }
+
+
+/* Centered process timeline, inspired by a single focused progress control. */
+.process-section{
+  display:flex!important;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  max-width:none;
+  margin:clamp(88px,11vw,160px) auto;
+  padding:0;
+  gap:0!important;
+  text-align:center;
+}
+.process-intro{
+  width:min(100%,620px);
+  margin:0 auto 54px;
+  text-align:center;
+}
+.process-intro h2{
+  max-width:none;
+  margin:0 auto 14px;
+  font-size:clamp(30px,4vw,46px);
+  line-height:1.08;
+  letter-spacing:-.055em;
+}
+.process-summary{
+  max-width:520px;
+  margin:0 auto;
+  font-size:14px;
+  line-height:1.6;
+}
+.process-widget{
+  width:min(100%,780px);
+  margin:0 auto;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+}
+.process-steps{
+  width:100%;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  margin:0;
+  padding:0 0 30px;
+  opacity:0;
+  transform:translateY(8px);
+}
+.process-steps::before{top:7px;left:8%;right:8%;height:1px;background:var(--line)}
+.process-steps::after{
+  top:7px;left:8%;width:84%;height:1px;
+  transform:scaleX(var(--process-progress));transform-origin:left center;
+  background:var(--ink);transition:transform 850ms cubic-bezier(.2,.7,.2,1)
+}
+.process-step-button{
+  align-items:center;
+  gap:15px;
+  padding:0 4px;
+  text-align:center;
+}
+.process-step-node{
+  width:14px;height:14px;
+  background:var(--bg,#fafafa);
+  border:1px solid #c9cdcd;
+  color:transparent;
+  box-shadow:none;
+  transform:none;
+}
+.process-step-label{font-size:13px;line-height:1.3}
+.process-step.is-active .process-step-node{
+  background:var(--ink);border-color:var(--ink);
+  box-shadow:0 0 0 0 color-mix(in srgb,var(--ink) 22%,transparent);
+  animation:process-node-pulse 900ms ease-out 1 both;
+}
+@keyframes process-node-pulse{
+  0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ink) 24%,transparent);transform:scale(.88)}
+  55%{box-shadow:0 0 0 9px color-mix(in srgb,var(--ink) 0%,transparent);transform:scale(1.12)}
+  100%{box-shadow:0 0 0 0 transparent;transform:scale(1)}
+}
+.process-detail{
+  width:100%;
+  min-height:0;
+  margin:0;
+  padding:26px 18px 0;
+  border:0;
+  border-top:1px solid var(--line);
+  text-align:center;
+  opacity:0;
+  transform:translateY(8px);
+}
+.process-detail-title{margin:0 0 7px;font-size:18px}
+.process-detail-copy{max-width:520px;margin:0 auto;font-size:14px;line-height:1.55}
+.process-section.is-visible .process-steps{
+  opacity:1;transform:translateY(0);
+  transition:opacity 650ms ease,transform 650ms ease;
+}
+.process-section.is-visible .process-detail{
+  opacity:1;transform:translateY(0);
+  transition:opacity 650ms ease 180ms,transform 650ms ease 180ms;
+}
+.process-section.is-visible .process-steps::after{transition:transform 1100ms cubic-bezier(.2,.7,.2,1) 250ms}
+@media(max-width:600px){
+  .process-section{margin:76px auto;gap:0!important;padding:0 0}
+  .process-intro{margin:0 auto 34px;padding:0 8px}
+  .process-intro h2{font-size:30px}
+  .process-summary{font-size:13px}
+  .process-widget{width:min(100%,420px)}
+  .process-steps{
+    grid-template-columns:1fr;
+    gap:0;
+    padding:0 0 22px;
+    text-align:left;
+  }
+  .process-steps::before{
+    top:7px;bottom:7px;left:7px;right:auto;
+    width:1px;height:auto;
+  }
+  .process-steps::after{
+    top:7px;bottom:auto;left:7px;right:auto;
+    width:1px;height:calc(100% - 14px);
+    transform:scaleY(var(--process-progress));transform-origin:top center;
+  }
+  .process-step-button{
+    display:grid;grid-template-columns:14px minmax(0,1fr);
+    align-items:center;justify-items:start;column-gap:16px;
+    min-height:48px;padding:7px 0;text-align:left;
+  }
+  .process-step-node{grid-column:1;grid-row:1}
+  .process-step-label{grid-column:2;grid-row:1;font-size:14px}
+  .process-detail{padding:20px 8px 0;text-align:left}
+  .process-detail-copy{margin:0;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){
+  .process-steps,.process-detail,.process-steps::after,.process-step-node,
+  .process-section.is-visible .process-steps,.process-section.is-visible .process-detail{
+    animation:none!important;transition:none!important;opacity:1!important;transform:none!important
+  }
+}
