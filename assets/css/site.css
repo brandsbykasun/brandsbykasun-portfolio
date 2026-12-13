@@ -7138,3 +7138,23 @@ body:not(.home-page) .footer-signature-row>span{
   }
   body:not(.home-page) .footer-signature-row nav{gap:10px!important}
 }
+
+
+/* Work project metadata only: restrained monospaced labels. */
+body:not(.home-page) .work-archive .project-year,
+body:not(.home-page) .work-archive .project-discipline{
+  font-family:"IBM Plex Mono",monospace!important;
+  font-size:10px!important;
+  font-weight:400!important;
+  font-style:normal!important;
+  line-height:1.45!important;
+  letter-spacing:.015em!important;
+  text-transform:uppercase!important;
+}
+@media(max-width:760px){
+  body:not(.home-page) .work-archive .project-year,
+  body:not(.home-page) .work-archive .project-discipline{
+    font-size:9px!important;
+    line-height:1.4!important;
+  }
+}
