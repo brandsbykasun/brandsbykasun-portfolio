@@ -3880,3 +3880,17 @@ html,body,.shell,main{
 .process-detail,.cv-header,.cv-skills,.cv-experience{
   border-color:#E9E9E6!important;
 }
+
+
+/* Use Newsreader consistently for all display and section titles. */
+h1,h2,h3,h4,h5,h6,
+.hero h1,.section-title,.section-head h2,
+.about-hero h1,.cv-header h1,.cv-skill-grid h2,
+.experience-main h2,.service-heading h2,.service-toggle,
+.project-title,.project-lead h1,.project-heading,
+.process-intro h2,.process-detail-title,
+.contact-heading,.work-archive h1{
+  font-family:var(--serif)!important;
+  font-weight:400!important;
+  letter-spacing:-.035em;
+}
