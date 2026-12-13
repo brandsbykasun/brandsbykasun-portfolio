@@ -110,6 +110,18 @@ Because there is no local Node.js, `build.js` can't be run locally; the Cloudfla
   - The current page is underlined in the menu. Contact closes the menu and opens the contact panel. Escape closes the menu, focus is trapped while it is open, and it closes automatically above 760px.
   - Desktop nav is unchanged. The markup is in `headerHTML` (`build.js`), the behaviour in `site.js` ("Phone menu"), and the CSS in the "Wordmark and phone menu" block.
   - Earlier rules setting the wordmark's size (420px, 370px and 340px steps) are now overridden and could be removed in a future cleanup.
+- **6e0efef (2026-12-14), copy strategy and footer, approved by the owner**
+  - **Voice (keep it):** an independent *practice*, not a list of services. American voice and spelling (color, catalog). Short declaratives, confident, point of view first. No borrowed Domino lines, and no claims the CV can't support.
+  - Key lines:
+    - Home hero (`index.html`): "An independent practice / building brands with / a point of view."
+    - Home belief: "Curiosity starts the work. Clarity shapes it. The courage to leave things out finishes it."
+    - Studio headline: "An independent practice for brand identity and art direction. Based in Sri Lanka. Working worldwide."
+    - Studio section label: [Disciplines].
+    - Contact panel: "founders, studios and teams who want a brand with a point of view…", with the label [New work].
+    - 404: "Nothing here. See the work ↗"
+  - Also rewritten: the project overviews, every meta description and the schema jobTitle.
+  - Footer, after Domino's: left corner "Independent / Design practice", then © 2026 Kasun Ranawake, then Work, Studio, Contact (commas via CSS on desktop only; phones would be too tight). The right corner is "Colombo, Sri Lanka" plus a live Asia/Colombo clock (`[data-local-time]` in `site.js`, `.footer-clock` CSS). The corner-label positions and homepage behaviour are unchanged.
+  - Location: the owner lives in Padukka, which is in Colombo District. "Colombo, Sri Lanka" is shown; never publish the street address or phone number.
   - Preview method: push a non-main branch, and Cloudflare builds it at `https://<branch>.brandsbykasun-portfolio.pages.dev`. That gives a real build without local Node. Use it for any visible change and let the owner approve before going to `main`.
 
 ## Status
