@@ -6629,3 +6629,11 @@ body.home-page .home-belief h2 .typing-live .typing-cursor{
 @media(prefers-reduced-motion:reduce){
   body.home-page .home-belief h2 .typing-live .typing-cursor{animation:none!important;opacity:1!important}
 }
+
+
+/* Give the homepage belief statement a little more breathing room between lines. */
+body.home-page .home-belief h2,
+body.home-page .home-belief h2 .typing-reserve,
+body.home-page .home-belief h2 .typing-live{
+  line-height:1.12!important;
+}
