@@ -6369,6 +6369,11 @@ body:not(.home-page) .site-header .header-group-left{
     grid-template-rows:auto auto;
     row-gap:10px;
     min-height:0;
+    /* The shell has no side padding on mobile, so the desktop full-bleed
+       offset pushed the footer 20px past both screen edges. */
+    width:100%;
+    margin-left:0;
+    margin-right:0;
     margin-top:64px;
     padding:14px 10px;
     font-size:22px;
@@ -6763,4 +6768,23 @@ body.contact-panel-active{overflow:hidden}
 }
 @media(prefers-reduced-motion:reduce){
   .contact-panel{transition:none}
+}
+
+/* Small phones: scale the signature wordmark so its tail clears the
+   About and Contact buttons. Wider screens keep the 88px size. */
+@media(max-width:420px){
+  body.home-page .site-header .wordmark,
+  body:not(.home-page) .site-header .wordmark{font-size:clamp(64px,21vw,88px)!important}
+}
+@media(max-width:340px){
+  body.home-page .site-header .wordmark,
+  body:not(.home-page) .site-header .wordmark{font-size:56px!important}
+}
+
+/* Phones: the home page header buttons use the same size and spacing as
+   every other page (18px labels, same Work/About gap). */
+@media(max-width:760px){
+  body.home-page .site-header .header-contact,
+  body.home-page .site-header .theme-toggle{font-size:18px!important;line-height:18px!important}
+  body.home-page .site-header .header-group-left{gap:clamp(28px,3vw,44px)!important}
 }

@@ -344,12 +344,15 @@
   const contactOpeners = [...document.querySelectorAll('[data-contact-open]')];
   const contactCloser = contactPanel?.querySelector('[data-contact-close]');
   let previousFocus = null;
+  let contactCloseTimer = 0;
 
   const closeContactPanel = () => {
     if (!contactPanel || contactPanel.hidden) return;
     contactPanel.classList.remove('is-open');
     document.body.classList.remove('contact-panel-active');
-    window.setTimeout(() => {
+    window.clearTimeout(contactCloseTimer);
+    contactCloseTimer = window.setTimeout(() => {
+      contactCloseTimer = 0;
       contactPanel.hidden = true;
       previousFocus?.focus?.();
     }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 420);
@@ -358,6 +361,9 @@
   const openContactPanel = (event) => {
     if (!contactPanel) return;
     event?.preventDefault?.();
+    // Reopening during the close animation must cancel the pending hide.
+    window.clearTimeout(contactCloseTimer);
+    contactCloseTimer = 0;
     previousFocus = event?.currentTarget || document.activeElement;
     contactPanel.hidden = false;
     document.body.classList.add('contact-panel-active');
