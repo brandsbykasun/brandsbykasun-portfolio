@@ -3841,3 +3841,13 @@ a:hover,.work-filters button:hover,.work-filters button[aria-pressed=true],
 @media(prefers-reduced-motion:reduce){
   *{scroll-behavior:auto!important}
 }
+
+
+/* Selective editorial italics in the homepage hero. */
+.hero h1 .hero-italic{
+  font-family:var(--serif);
+  font-style:italic;
+  font-weight:400;
+  letter-spacing:-.055em;
+  -webkit-text-fill-color:currentColor;
+}
