@@ -191,6 +191,14 @@ const footerHTML = (site, compact = false) => `<footer class="site-footer${compa
         <span>IDENTITY · IMAGE<br>ILLUSTRATION · DIGITAL</span>
       </div>
     </footer>`;
+const workFooterSignatureHTML = () => `<div class="work-home-footer" aria-label="Practice information">
+        <div class="home-footer-corners" aria-hidden="true"><span>INDEPENDENT<br>CREATIVE PRACTICE</span><span>IDENTITY · IMAGE<br>ILLUSTRATION · DIGITAL</span></div>
+        <div class="home-footer-row">
+          <span>© ${new Date().getFullYear()} KASUN RANAWAKE</span>
+          <nav aria-label="Footer navigation"><a href="/work/">WORK</a><a href="/about/">ABOUT</a><a href="/about/#contact">CONTACT</a></nav>
+        </div>
+      </div>`;
+
 const shell = (html, site, compactFooter = false) => html
   .replaceAll('{{HEAD_ASSETS}}', () => headAssets())
   .replaceAll('{{HEADER}}', () => headerHTML())
@@ -368,6 +376,7 @@ function main() {
   out('index.html', home);
 
   const workPage = shell(read('layout.html'), site)
+    .replace('<body>', '<body class="work-page">')
     .replaceAll('{{TITLE}}', 'All Projects | Kasun Ranawake')
     .replaceAll('{{DESCRIPTION}}', 'Selected brand identity, art direction and visual design projects by Kasun Ranawake.')
     .replaceAll('{{CANONICAL}}', `${BASE_URL}/work/`)
@@ -377,7 +386,8 @@ function main() {
     .replace('{{MAIN}}', `<section class="work-archive" aria-label="Selected work">
       <div class="work-page-heading"><p class="work-page-label">Selected work</p></div>
       <div class="project-grid">${projects.map(renderProjectCard).join('\n')}</div>
-    </section>`);
+    </section>`)
+    .replace(/<div class="footer-signature-row" aria-label="Practice information">[\\s\\S]*?<\\/div>/, workFooterSignatureHTML());
   out('work/index.html', workPage);
 
   const aboutPage = shell(read('about-template.html'), site)
