@@ -3894,3 +3894,16 @@ h1,h2,h3,h4,h5,h6,
   font-weight:400!important;
   letter-spacing:-.035em;
 }
+
+
+/* With the homepage hero removed, bring the work grid closer to the header. */
+#work.section{
+  margin-top:clamp(8px,1vw,14px)!important;
+}
+#work .section-head{
+  margin-bottom:24px!important;
+}
+@media(max-width:700px){
+  #work.section{margin-top:6px!important}
+  #work .section-head{margin-bottom:18px!important}
+}
