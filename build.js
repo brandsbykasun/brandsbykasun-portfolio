@@ -226,7 +226,7 @@ const renderExperience = (site) => (site.experience || []).map((e, i) => {
   const role = parts.slice(1).join(', ') || parts[0] || '';
   const period = String(e.period || '');
   const current = /present/i.test(period);
-  const yearLabel = current ? 'NOW' : (period.match(/\\d{4}/g) || []).join(' — ');
+  const yearLabel = current ? 'NOW' : (period.match(/\d{4}/g) || []).join(' — ');
   return `<article class="experience-row${current ? ' is-current' : ''}">
     <div class="experience-year"><span>${escapeHTML(yearLabel)}</span><small>${String(i + 1).padStart(2, '0')}</small></div>
     <div class="experience-main">
