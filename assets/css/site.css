@@ -5596,3 +5596,24 @@ body.home-page .home-statement h1 .home-headline-line{
     font-size:clamp(30px,8.4vw,68px)!important;
   }
 }
+
+
+/* Homepage controls and labels: 2.5x the previous 12px size, consistently. */
+body.home-page .site-header .main-nav a,
+body.home-page .site-header .header-contact,
+body.home-page .home-footer-row,
+body.home-page .home-footer-row a,
+body.home-page .home-footer-corners,
+body.home-page .home-statement-kicker,
+body.home-page .home-statement-support,
+body.home-page .home-reel-heading,
+body.home-page .home-reel-caption,
+body.home-page .home-reel-controls,
+body.home-page button,
+body.home-page input,
+body.home-page textarea,
+body.home-page select,
+body.home-page label,
+body.home-page [role="button"]{
+  font-size:30px!important;
+}
