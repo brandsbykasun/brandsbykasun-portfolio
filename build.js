@@ -166,15 +166,15 @@ const ASSET_VERSION = Date.now().toString(36);
 const phoneTel = (p = '') => 'tel:' + String(p).replace(/[^+\d]/g, '');
 const headAssets = () => `<link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/site.css?v=${ASSET_VERSION}">`;
 const headerHTML = () => `<a class="skip-link" href="#main">Skip to content</a>
     <div class="scroll-progress" aria-hidden="true"><span></span></div>
     <header class="site-header">
-      <a class="wordmark" href="/" aria-label="Kasun Ranawake, home">Kasun Ranawake</a>
-      <nav class="main-nav" aria-label="Main navigation"><a href="/#work" data-nav="work">Work</a><a href="/about/" data-nav="about">About</a><a href="/#services" data-nav="services">Services</a></nav>
-      <a class="header-contact" href="#contact" data-nav="contact">Contact</a>
+      <nav class="header-group header-group-left" aria-label="Main navigation"><a href="/#work" data-nav="work">Work</a><a href="/about/" data-nav="about">About</a><a href="/#services" data-nav="services">Services</a></nav>
+      <a class="wordmark" href="/" aria-label="Kasun Ranawake, home">KASUN RANAWAKE</a>
+      <div class="header-group header-group-right"><a class="header-contact" href="/#contact" data-nav="contact">Contact</a><button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">Switch <span class="theme-toggle-mark" aria-hidden="true">◐</span></button></div>
     </header>`;
 const footerHTML = (site, compact = false) => `<footer class="site-footer${compact ? ' site-footer-compact' : ''}" id="contact">
       ${compact ? '' : '<div class="footer-invite"><h2>Have a project in mind?</h2><p class="availability-status"><span class="availability-dot" aria-hidden="true"></span><span>Available for projects worldwide</span></p></div>'}
