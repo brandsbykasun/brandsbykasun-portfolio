@@ -166,7 +166,7 @@ const ASSET_VERSION = Date.now().toString(36);
 const phoneTel = (p = '') => 'tel:' + String(p).replace(/[^+\d]/g, '');
 const headAssets = () => `<link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/site.css?v=${ASSET_VERSION}">`;
 const headerHTML = () => `<a class="skip-link" href="#main">Skip to content</a>
@@ -260,7 +260,46 @@ const renderAboutSections = (site) => (site.aboutSections || []).map((s) => {
   return `<section class="about-block" aria-label="${escapeHTML(s.label)}"><p class="eyebrow">${escapeHTML(s.label)}</p><div class="about-block-body"><h2>${escapeHTML(s.heading)}</h2>${body}${list}${note}</div></section>`;
 }).join('\n');
 
+
+function assertStylesheetHealthy() {
+  const css = read('assets/css/site.css');
+  let depth = 0;
+  let inComment = false;
+  let quote = '';
+  let escaped = false;
+  for (let i = 0; i < css.length; i++) {
+    const char = css[i];
+    const next = css[i + 1];
+    if (inComment) {
+      if (char === '*' && next === '/') { inComment = false; i++; }
+      continue;
+    }
+    if (quote) {
+      if (escaped) { escaped = false; continue; }
+      if (char === '\\\\') { escaped = true; continue; }
+      if (char === quote) quote = '';
+      continue;
+    }
+    if (char === '/' && next === '*') { inComment = true; i++; continue; }
+    if (char === '"' || char === "'") { quote = char; continue; }
+    if (char === '{') depth++;
+    if (char === '}') {
+      depth--;
+      if (depth < 0) throw new Error('CSS syntax error: unexpected closing brace.');
+    }
+  }
+  if (inComment || quote || depth !== 0) throw new Error('CSS syntax error: unclosed comment, string or block.');
+  const fontSources = [...css.matchAll(/src:\\s*url\\(["']?([^"')]+)["']?\\)/g)].map((match) => match[1]);
+  for (const source of fontSources) {
+    if (/^(https?:)?\\/\\//i.test(source) || source.startsWith('data:')) continue;
+    const local = decodeURIComponent(source.split('?')[0]);
+    const file = path.resolve(ROOT, 'assets/css', local);
+    if (!fs.existsSync(file)) throw new Error('Missing local font asset: ' + source);
+  }
+}
+
 function main() {
+  assertStylesheetHealthy();
   const projects = JSON.parse(read('data/projects.json'));
   const site = JSON.parse(read('data/site.json'));
   const esc = escapeHTML;
