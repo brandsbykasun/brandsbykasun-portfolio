@@ -3758,7 +3758,7 @@ a{color:inherit}
 }
 
 
-/* Global warm-light theme and editorial serif pairing. */
+/* Global warm-light theme. */
 
 html,body,.shell{background:#FAFAFA!important;color:#171715!important}
 body{color:var(--ink)!important}
@@ -3861,7 +3861,7 @@ html,body,.shell,main{
 }
 
 
-/* Use Newsreader consistently for all display and section titles. */
+/* Use Bebas Neue consistently for all display and section titles. */
 h1,h2,h3,h4,h5,h6,
 .hero h1,.section-title,.section-head h2,
 .about-hero h1,.cv-header h1,.cv-skill-grid h2,
@@ -3928,7 +3928,7 @@ button,input,textarea,select{
 body,html{background-color:#FFFFFF!important}
 
 
-/* Set the About page statement in the same Newsreader editorial voice as titles. */
+/* Set the About page statement in Bebas Neue. */
 .about-body .about-statement,
 .about-statement{
   font-family:var(--font)!important;
@@ -3954,7 +3954,7 @@ body,html{background-color:#FFFFFF!important}
 }
 
 
-/* Header wordmark and navigation use the site's editorial serif. */
+/* Header wordmark and navigation use Bebas Neue. */
 .site-header .wordmark,
 .site-header .main-nav a,
 .site-header .header-contact{
@@ -3983,7 +3983,7 @@ body,html{background-color:#FFFFFF!important}
 
 
 /* Bebas Neue: locally hosted licensed display typeface. */
-/* Site-wide typography: Libre Caslon Condensed for all content and titles.
+/* Site-wide typography: Bebas Neue for all content and titles.
    Bebas Neue is reserved for labels, metadata and navigation controls. */
 
 html,body,button,input,textarea,select{
@@ -4093,7 +4093,7 @@ a:hover,.work-filters button:hover,
 }
 
 
-/* Service list rows use Bebas Neue; service titles and descriptions keep Libre Caslon. */
+/* Service list rows use Bebas Neue. */
 .services-list .service-items,
 .services-list .service-items li{
   font-family:"Bebas Neue",Arial,sans-serif!important;
@@ -5345,7 +5345,7 @@ body.home-page .home-footer-row nav{justify-self:end!important}
 .site-header .wordmark,
 body.home-page .home-statement h1,
 body.home-page .home-belief h2{
-  font-family:"Bebas Neue",sans-serif,serif!important;
+  font-family:"Bebas Neue",sans-serif!important;
   font-weight:400!important;
 }
 body.home-page .home-statement h1,
