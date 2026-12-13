@@ -6142,3 +6142,16 @@ body.home-page .site-header nav a{
     min-height:40px!important;
   }
 }
+
+
+/* Align the fixed side labels with the scrolling footer's text baseline.
+   The fixed wrapper keeps them stationary while the footer content scrolls. */
+body.home-page .home-footer-corners{
+  bottom:18px!important;
+  align-items:flex-end!important;
+}
+@media(max-width:760px){
+  body.home-page .home-footer-corners{
+    bottom:72px!important;
+  }
+}
