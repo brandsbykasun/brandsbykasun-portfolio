@@ -5262,3 +5262,77 @@ body.home-page .home-footer-corners span:last-child{text-align:right!important}
 @media(prefers-reduced-motion:reduce){
   body.home-page .home-belief h2 .typing-live{position:static!important}
 }
+
+
+/* Final homepage geometry: three unbroken headline lines and viewport-wide footer. */
+body.home-page .home-statement{
+  width:100vw!important;
+  max-width:none!important;
+  margin-left:calc(50% - 50vw)!important;
+  padding-left:clamp(20px,3.2vw,64px)!important;
+  padding-right:clamp(20px,3.2vw,64px)!important;
+  overflow:visible!important;
+}
+body.home-page .home-statement h1{
+  width:100%!important;
+  max-width:none!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:0!important;
+  white-space:normal!important;
+  font-size:clamp(38px,7.1vw,132px)!important;
+  line-height:.98!important;
+  letter-spacing:-.025em!important;
+}
+body.home-page .home-statement h1 .home-headline-line{
+  display:block!important;
+  width:100%!important;
+  white-space:nowrap!important;
+  text-align:center!important;
+  line-height:.98!important;
+}
+body.home-page .home-statement h1 .home-headline-line:nth-child(2){
+  font-size:.91em!important;
+}
+body.home-page .home-footer-row{
+  position:relative!important;
+  left:50%!important;
+  right:auto!important;
+  transform:translateX(-50%)!important;
+  width:100vw!important;
+  min-width:100vw!important;
+  max-width:none!important;
+  margin:0!important;
+  padding-left:clamp(20px,3.2vw,64px)!important;
+  padding-right:clamp(20px,3.2vw,64px)!important;
+  border-top:1px solid currentColor!important;
+  border-bottom:1px solid currentColor!important;
+  box-sizing:border-box!important;
+  grid-template-columns:1fr 1fr 1fr auto!important;
+}
+body.home-page .home-footer-row>span:first-child{justify-self:start!important}
+body.home-page .home-footer-row>span:nth-child(2),
+body.home-page .home-footer-row>span:nth-child(3){justify-self:center!important}
+body.home-page .home-footer-row nav{justify-self:end!important}
+@media(max-width:760px){
+  body.home-page .home-statement{
+    width:100vw!important;
+    margin-left:calc(50% - 50vw)!important;
+    padding-left:14px!important;
+    padding-right:14px!important;
+  }
+  body.home-page .home-statement h1{
+    font-size:clamp(29px,7.4vw,56px)!important;
+    line-height:1!important;
+  }
+  body.home-page .home-statement h1 .home-headline-line:nth-child(2){font-size:.91em!important}
+  body.home-page .home-footer-row{
+    left:50%!important;
+    width:100vw!important;
+    min-width:100vw!important;
+    padding-left:14px!important;
+    padding-right:14px!important;
+  }
+}
