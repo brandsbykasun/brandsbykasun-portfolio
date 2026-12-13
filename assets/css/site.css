@@ -5980,3 +5980,28 @@ body.home-page .home-belief h2 span{
   letter-spacing:-.02em!important;
   text-transform:none!important;
 }
+
+
+/* Lower the hero typography and project reel; tighten the headline rhythm. */
+body.home-page .home-statement{
+  transform:translateY(34px)!important;
+}
+body.home-page .home-statement h1,
+body.home-page .home-statement h1 .home-headline-line{
+  line-height:.82!important;
+}
+body.home-page .home-project-reel{
+  margin-top:56px!important;
+}
+@media(max-width:760px){
+  body.home-page .home-statement{
+    transform:translateY(20px)!important;
+  }
+  body.home-page .home-statement h1,
+  body.home-page .home-statement h1 .home-headline-line{
+    line-height:.9!important;
+  }
+  body.home-page .home-project-reel{
+    margin-top:32px!important;
+  }
+}
