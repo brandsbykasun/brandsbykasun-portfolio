@@ -6198,3 +6198,10 @@ body.home-page .home-footer-row{
     gap:clamp(48px,12vw,96px)!important;
   }
 }
+
+
+/* Extend the top navigation to the same outer edges as the fixed corner labels. */
+body.home-page .site-header{
+  padding-left:clamp(10px,1vw,20px)!important;
+  padding-right:clamp(10px,1vw,20px)!important;
+}
