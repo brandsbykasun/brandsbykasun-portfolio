@@ -6715,3 +6715,93 @@ body:not(.home-page) .work-archive .project-discipline{
   }
   body:not(.home-page) .work-archive .project-title{font-size:18px!important}
 }
+
+
+/* Work page rebuild: same centred site frame as the homepage, with a simple project grid. */
+body:not(.home-page) .shell{
+  width:100%!important;
+  max-width:1480px!important;
+  min-height:100svh!important;
+  margin-inline:auto!important;
+  padding-left:var(--edge)!important;
+  padding-right:var(--edge)!important;
+}
+body:not(.home-page) main#main{
+  width:100%!important;
+  min-width:0!important;
+}
+body:not(.home-page) .work-archive{
+  width:100%!important;
+  max-width:none!important;
+  margin:clamp(18px,2.2vw,32px) 0 0!important;
+  padding:0 0 clamp(48px,7vh,88px)!important;
+}
+body:not(.home-page) .work-page-heading{
+  width:100%!important;
+  margin:0 0 clamp(18px,2vw,28px)!important;
+  padding:0!important;
+  text-align:center!important;
+}
+body:not(.home-page) .work-page-label{
+  margin:0!important;
+  font-family:"Bebas Neue",sans-serif!important;
+  font-size:clamp(12px,.9vw,15px)!important;
+  font-weight:400!important;
+  line-height:1!important;
+  letter-spacing:.045em!important;
+  text-transform:uppercase!important;
+  color:var(--ink)!important;
+}
+body:not(.home-page) .work-archive .project-grid{
+  display:grid!important;
+  width:min(82vw,1600px)!important;
+  max-width:100%!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:clamp(28px,3vw,48px) var(--gap)!important;
+  margin:0 auto!important;
+}
+body:not(.home-page) .work-archive .project-media{
+  display:block!important;
+  width:100%!important;
+  aspect-ratio:1.48!important;
+  overflow:hidden!important;
+}
+body:not(.home-page) .work-archive .project-media img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+}
+body:not(.home-page) .work-archive .project-card-copy{
+  padding-top:9px!important;
+}
+body:not(.home-page) .work-archive .project-title{
+  font-family:"Bebas Neue",sans-serif!important;
+  font-size:clamp(18px,1.2vw,22px)!important;
+  font-weight:400!important;
+  line-height:1.05!important;
+}
+body:not(.home-page) .work-archive .project-year,
+body:not(.home-page) .work-archive .project-discipline{
+  font-family:"Bebas Neue",sans-serif!important;
+  font-size:clamp(11px,.72vw,13px)!important;
+  font-weight:400!important;
+  line-height:1.1!important;
+}
+@media(max-width:760px){
+  body:not(.home-page) .work-archive{
+    margin-top:18px!important;
+  }
+  body:not(.home-page) .work-archive .project-grid{
+    width:100%!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:24px 12px!important;
+  }
+  body:not(.home-page) .work-page-heading{
+    margin-bottom:16px!important;
+  }
+  body:not(.home-page) .work-page-label{font-size:12px!important}
+  body:not(.home-page) .work-archive .project-title{font-size:16px!important}
+  body:not(.home-page) .work-archive .project-year,
+  body:not(.home-page) .work-archive .project-discipline{font-size:10px!important}
+}
