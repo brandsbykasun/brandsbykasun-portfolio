@@ -177,24 +177,16 @@ const headerHTML = () => `<a class="skip-link" href="#main">Skip to content</a>
       <a class="wordmark" href="/" aria-label="kasun, home">kasun</a>
       <div class="header-group header-group-right"><a class="header-contact" href="/about/#contact" data-nav="contact">Contact</a><button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">Switch <span class="theme-toggle-mark" aria-hidden="true">◐</span></button></div>
     </header>`;
-const footerHTML = (site, compact = false) => `<footer class="site-footer${compact ? ' site-footer-compact' : ''}" id="contact">
-      ${compact ? '' : '<div class="footer-invite"><h2>Have a project in mind?</h2><p class="availability-status"><span class="availability-dot" aria-hidden="true"></span><span>Available for projects worldwide</span></p></div>'}
-      <div class="footer-lower">
-        <div class="footer-email-group"><a class="footer-email" href="mailto:${escapeHTML(site.email || '')}">${escapeHTML(site.email || '')}</a><button class="copy-email" type="button" data-copy-email="${escapeHTML(site.email || '')}" aria-label="Copy email address">Copy</button></div>
-        <nav class="footer-social" aria-label="Social links">${socialLinks(site)}</nav>
-        <div class="footer-credit">© ${new Date().getFullYear()} Kasun Ranawake</div>
-      </div>
-      <div class="footer-signature-row" aria-label="Practice information">
-        <span>INDEPENDENT<br>CREATIVE PRACTICE</span>
-        <span>© ${new Date().getFullYear()} KASUN RANAWAKE</span>
-        <nav aria-label="Footer navigation"><a href="/work/">WORK</a><a href="/about/">ABOUT</a><a href="/about/#contact">CONTACT</a></nav>
-        <span>IDENTITY · IMAGE<br>ILLUSTRATION · DIGITAL</span>
-      </div>
+const footerHTML = (modifier = '') => `<footer class="shared-footer${modifier}" id="contact" aria-label="Practice information">
+      <span class="shared-footer__left">INDEPENDENT<br>CREATIVE PRACTICE</span>
+      <span class="shared-footer__copyright">© 2026 KASUN RANAWAKE</span>
+      <nav class="shared-footer__nav" aria-label="Footer navigation"><a href="/work/">WORK</a><a href="/about/">ABOUT</a><a href="/about/#contact">CONTACT</a></nav>
+      <span class="shared-footer__right">IDENTITY · IMAGE<br>ILLUSTRATION · DIGITAL</span>
     </footer>`;
 const shell = (html, site, compactFooter = false) => html
   .replaceAll('{{HEAD_ASSETS}}', () => headAssets())
   .replaceAll('{{HEADER}}', () => headerHTML())
-  .replaceAll('{{FOOTER}}', () => footerHTML(site, compactFooter))
+  .replaceAll('{{FOOTER}}', () => footerHTML(html.includes('class="home-page"') ? ' shared-footer--home' : ''))
   .replaceAll('{{ASSET_VERSION}}', ASSET_VERSION);
 
 function renderFilters(projects) {
