@@ -30,6 +30,11 @@
         return span;
       });
 
+      const cursor = document.createElement('span');
+      cursor.className = 'typing-cursor';
+      cursor.setAttribute('aria-hidden', 'true');
+      liveText.insertBefore(cursor, characters[0] || null);
+
       typingStatement.replaceChildren(reserve, liveText);
       let characterIndex = 0;
 
@@ -37,6 +42,7 @@
         const character = statementText[characterIndex];
         characters[characterIndex].classList.add('is-visible');
         characterIndex += 1;
+        liveText.insertBefore(cursor, characters[characterIndex] || null);
 
         if (characterIndex >= characters.length) return;
 
