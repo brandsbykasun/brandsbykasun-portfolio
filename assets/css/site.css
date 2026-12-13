@@ -4076,3 +4076,79 @@ h1,h2,h3,h4,h5,h6,
 .section-head h2{
   font-family:var(--serif)!important;
 }
+
+
+/* Stronger contrast and typography weight, without changing type sizes or layout. */
+:root{
+  --paper:#FFFFFF;
+  --ink:#111111;
+  --muted:#555555;
+  --line:#D5D5D2;
+  --tile:#F4F4F1;
+  --accent:#8D744E;
+}
+html,body,.shell,.shell>main,main,
+.site-header,.site-footer,
+.section,.section-head,.about-hero,.about-block,
+.project-lead,.project-body,.project-navigation,.contact-section,
+.process-section,.service-row,.services-list,.project-details,
+.work-archive,.cv-header,.cv-skills,.cv-experience{
+  background-color:#FFFFFF!important;
+  color:#111111;
+}
+body{
+  color:#111111!important;
+  font-weight:400!important;
+}
+h1,h2,h3,h4,h5,h6,
+.hero h1,.wordmark,
+.about-hero h1,.about-statement,.cv-header h1,
+.cv-skill-grid h2,.experience-main h2,
+.service-heading h2,.service-heading h3,.service-toggle,
+.project-title,.project-lead h1,.project-heading,
+.process-intro h2,.process-detail-title,
+.contact-heading,.work-archive h1,
+.section-head h2,.project-navigation a,.nav-title,
+.detail-value,.fact-value,.footer-email{
+  font-family:"Libre Caslon Condensed",Georgia,serif!important;
+  font-weight:500!important;
+  color:#111111!important;
+}
+p,.project-overview,.service-description,.service-items,
+.about-block-body p,.about-list li,.experience-company,
+.experience-details li,.cv-summary,.cv-skill-grid p{
+  color:#333333!important;
+}
+.eyebrow,.caption,.nav-label,
+.project-details-heading,.detail-label,
+.about-section>.eyebrow,.about-block>.eyebrow,.about-hero>.eyebrow,
+.project-discipline,.project-year,.fact-label,.footer-credit,
+.experience-period,.experience-status,.experience-year small,
+.cv-role,.cv-skill-grid>div>span,
+.work-filters button,.footer-social a,
+.service-toggle-icon,.process-step-label,
+.project-meta,.project-client,.project-category,.skip-link{
+  font-family:"Inter",Arial,sans-serif!important;
+  font-weight:500!important;
+  color:#555555!important;
+}
+.site-header .main-nav a,.site-header .header-contact{
+  font-family:"Libre Caslon Condensed",Georgia,serif!important;
+  font-weight:500!important;
+  color:#111111!important;
+}
+.site-header,.site-footer,.service-row,.experience-row,.detail-row,
+.process-detail,.cv-header,.cv-skills,.cv-experience{
+  border-color:#D5D5D2!important;
+}
+.service-row,.experience-row,.detail-row,.process-detail{
+  border-color:#D5D5D2!important;
+}
+.project-media,.gallery-media{
+  background:#F4F4F1!important;
+}
+a:hover,.work-filters button:hover,
+.work-filters button[aria-pressed=true],
+.project-navigation a:hover,.project-title:hover{
+  color:#8D744E!important;
+}
