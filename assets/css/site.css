@@ -7315,149 +7315,74 @@ body:has(.work-archive) .site-footer{
   margin-top:clamp(64px,9vh,110px)!important;
 }
 
-/* Work page alignment: mirror the homepage's final navigation and footer rhythm. */
-body:not(.home-page) .site-header .header-group{
-  display:flex!important;
-  align-items:center!important;
-  gap:clamp(18px,2vw,30px)!important;
-}
-body:not(.home-page) .site-header .header-group a,
-body:not(.home-page) .site-header .theme-toggle{
+
+/* Match the homepage's final 22px footer scale.
+   The homepage has a later 22px override; the Work footer was still left at 11px. */
+body:not(.home-page) .footer-signature-row{
   font-family:"Bebas Neue",Arial,sans-serif!important;
   font-size:22px!important;
   font-weight:400!important;
-  font-style:normal!important;
-  line-height:1!important;
+  line-height:1.05!important;
   letter-spacing:0!important;
   text-transform:uppercase!important;
-  display:inline-flex!important;
-  align-items:center!important;
-  min-height:44px!important;
-  padding:8px 0!important;
 }
-body:not(.home-page) .site-header .theme-toggle{gap:7px!important}
+body:not(.home-page) .footer-signature-row>span:nth-child(2),
+body:not(.home-page) .footer-signature-row nav,
+body:not(.home-page) .footer-signature-row nav a{
+  font-family:"Bebas Neue",Arial,sans-serif!important;
+  font-size:22px!important;
+  font-weight:400!important;
+  line-height:1.05!important;
+  letter-spacing:0!important;
+}
+body:not(.home-page) .footer-signature-row::before,
+body:not(.home-page) .footer-signature-row::after{
+  font-family:"Bebas Neue",Arial,sans-serif!important;
+  font-size:22px!important;
+  font-weight:400!important;
+  line-height:1.05!important;
+  letter-spacing:0!important;
+}
+@media(max-width:760px){
+  body:not(.home-page) .footer-signature-row,
+  body:not(.home-page) .footer-signature-row>span:nth-child(2),
+  body:not(.home-page) .footer-signature-row nav,
+  body:not(.home-page) .footer-signature-row nav a{font-size:9px!important;line-height:1.2!important}
+  body:not(.home-page) .footer-signature-row::before,
+  body:not(.home-page) .footer-signature-row::after{font-size:8px!important;line-height:1.12!important}
+}
 
-body:not(.home-page) .site-footer{
-  position:relative!important;
-  display:block!important;
-  width:100vw!important;
-  max-width:100vw!important;
-  left:50%!important;
-  margin:clamp(64px,9vh,110px) 0 0 -50vw!important;
-  padding:0!important;
-  border:0!important;
-}
-body:not(.home-page) .site-footer>.footer-invite,
-body:not(.home-page) .site-footer>.footer-lower{display:none!important}
-body:not(.home-page) .footer-signature-row{
-  position:relative!important;
-  display:grid!important;
-  box-sizing:border-box!important;
-  width:100%!important;
-  min-height:54px!important;
-  margin:0!important;
-  padding:0 clamp(10px,1vw,20px)!important;
-  grid-template-columns:repeat(4,minmax(0,1fr))!important;
-  align-items:baseline!important;
-  gap:0!important;
-  border:0!important;
-  background:transparent!important;
-  color:var(--ink,#171715)!important;
+/* Work footer only: match the homepage footer typography without changing its layout. */
+body:not(.home-page) .footer-signature-row,
+body:not(.home-page) .footer-signature-row>span:nth-child(2),
+body:not(.home-page) .footer-signature-row nav,
+body:not(.home-page) .footer-signature-row nav a,
+body:not(.home-page) .footer-signature-row::before,
+body:not(.home-page) .footer-signature-row::after{
   font-family:"Bebas Neue",Arial,sans-serif!important;
   font-size:12px!important;
   font-weight:400!important;
   font-style:normal!important;
   line-height:1.2!important;
   letter-spacing:0!important;
-  text-transform:uppercase!important;
-}
-body:not(.home-page) .footer-signature-row>span:first-child,
-body:not(.home-page) .footer-signature-row>span:last-child{
-  position:absolute!important;
-  top:-32px!important;
-  display:block!important;
-  font:400 12px/1.12 "Bebas Neue",Arial,sans-serif!important;
-  letter-spacing:0!important;
-}
-body:not(.home-page) .footer-signature-row>span:first-child{
-  left:clamp(10px,1vw,20px)!important;
-  grid-column:1!important;
-  justify-self:start!important;
-  text-align:left!important;
-}
-body:not(.home-page) .footer-signature-row>span:last-child{
-  right:clamp(10px,1vw,20px)!important;
-  grid-column:4!important;
-  justify-self:end!important;
-  text-align:right!important;
-}
-body:not(.home-page) .footer-signature-row>span:nth-child(2){
-  display:block!important;
-  grid-column:2!important;
-  justify-self:center!important;
-  position:relative!important;
-  top:11px!important;
-  text-align:center!important;
-  font:400 12px/1.2 "Bebas Neue",Arial,sans-serif!important;
 }
 body:not(.home-page) .footer-signature-row nav{
-  display:flex!important;
-  grid-column:3!important;
-  justify-self:center!important;
-  align-items:baseline!important;
-  justify-content:center!important;
-  position:relative!important;
-  top:11px!important;
   gap:14px!important;
-  white-space:nowrap!important;
-  font:400 12px/1.2 "Bebas Neue",Arial,sans-serif!important;
-  letter-spacing:0!important;
 }
-body:not(.home-page) .footer-signature-row nav a{
-  color:inherit!important;
-  font:inherit!important;
-  letter-spacing:inherit!important;
-  line-height:inherit!important;
-  text-decoration:none!important;
-}
-body:not(.home-page) .footer-signature-row a:hover{opacity:.6!important}
-
 @media(max-width:760px){
-  body:not(.home-page) .site-header .header-group{gap:14px!important}
-  body:not(.home-page) .site-header .header-group a,
-  body:not(.home-page) .site-header .theme-toggle{
-    min-height:40px!important;
-    font-size:18px!important;
-  }
-  body:not(.home-page) .footer-signature-row{
-    min-height:64px!important;
-    padding:8px 10px!important;
-    grid-template-columns:minmax(0,1fr) auto!important;
-    row-gap:8px!important;
+  body:not(.home-page) .footer-signature-row,
+  body:not(.home-page) .footer-signature-row>span:nth-child(2),
+  body:not(.home-page) .footer-signature-row nav,
+  body:not(.home-page) .footer-signature-row nav a{
     font-size:9px!important;
     line-height:1.2!important;
   }
-  body:not(.home-page) .footer-signature-row>span:first-child,
-  body:not(.home-page) .footer-signature-row>span:last-child{
-    top:-28px!important;
+  body:not(.home-page) .footer-signature-row::before,
+  body:not(.home-page) .footer-signature-row::after{
     font-size:8px!important;
     line-height:1.12!important;
   }
-  body:not(.home-page) .footer-signature-row>span:first-child{left:10px!important}
-  body:not(.home-page) .footer-signature-row>span:last-child{right:10px!important}
-  body:not(.home-page) .footer-signature-row>span:nth-child(2){
-    grid-column:1!important;
-    grid-row:1!important;
-    justify-self:start!important;
-    top:0!important;
-    font-size:9px!important;
-  }
   body:not(.home-page) .footer-signature-row nav{
-    grid-column:2!important;
-    grid-row:1!important;
-    justify-self:end!important;
-    top:0!important;
     gap:10px!important;
-    font-size:9px!important;
   }
 }
