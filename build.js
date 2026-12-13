@@ -183,6 +183,12 @@ const footerHTML = (site, compact = false) => `<footer class="site-footer${compa
         <nav class="footer-social" aria-label="Social links">${socialLinks(site)}</nav>
         <div class="footer-credit">© ${new Date().getFullYear()} Kasun Ranawake</div>
       </div>
+      <div class="footer-signature-row" aria-label="Practice information">
+        <span>INDEPENDENT<br>CREATIVE PRACTICE</span>
+        <span>© ${new Date().getFullYear()} KASUN RANAWAKE</span>
+        <nav aria-label="Footer navigation"><a href="/work/">WORK</a><a href="/about/">ABOUT</a><a href="/about/#contact">CONTACT</a></nav>
+        <span>IDENTITY · IMAGE<br>ILLUSTRATION · DIGITAL</span>
+      </div>
     </footer>`;
 const shell = (html, site, compactFooter = false) => html
   .replaceAll('{{HEAD_ASSETS}}', () => headAssets())
