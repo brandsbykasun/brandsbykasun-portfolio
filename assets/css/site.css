@@ -6468,7 +6468,6 @@ body:not(.home-page) .site-header{
   border:0!important;
   background:transparent!important;
   color:inherit!important;
-  font:inherit!important;
   cursor:pointer!important;
 }
 .site-header .theme-toggle{
