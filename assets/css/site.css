@@ -6805,3 +6805,76 @@ body:not(.home-page) .work-archive .project-discipline{
   body:not(.home-page) .work-archive .project-year,
   body:not(.home-page) .work-archive .project-discipline{font-size:10px!important}
 }
+
+
+/* Work page: remove the capped inner shell. Match the homepage's viewport-wide frame. */
+body:not(.home-page) .shell{
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  min-height:100svh!important;
+  margin:0!important;
+  padding:0!important;
+}
+body:not(.home-page) .site-header{
+  position:relative!important;
+  display:grid!important;
+  grid-template-columns:1fr auto 1fr!important;
+  align-items:center!important;
+  width:100%!important;
+  max-width:none!important;
+  min-height:58px!important;
+  margin:0!important;
+  padding:0 clamp(20px,3.2vw,64px)!important;
+}
+body:not(.home-page) .site-header .header-group-left{justify-self:start!important}
+body:not(.home-page) .site-header .header-group-right{justify-self:end!important}
+body:not(.home-page) .site-header .wordmark{
+  position:relative!important;
+  left:auto!important;
+  top:auto!important;
+  transform:none!important;
+  justify-self:center!important;
+}
+body:not(.home-page) main#main{
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0 clamp(5px,.3vw,8px)!important;
+}
+body:not(.home-page) .work-archive{
+  width:100%!important;
+  max-width:none!important;
+  margin:clamp(14px,1.6vw,24px) 0 0!important;
+  padding:0 0 clamp(48px,7vh,88px)!important;
+}
+body:not(.home-page) .work-page-heading{
+  width:100%!important;
+  margin:0 0 clamp(18px,1.6vw,26px)!important;
+  text-align:center!important;
+}
+body:not(.home-page) .work-archive .project-grid{
+  display:grid!important;
+  width:100%!important;
+  max-width:none!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  column-gap:clamp(16px,1.1vw,22px)!important;
+  row-gap:clamp(28px,3vw,48px)!important;
+  margin:0!important;
+}
+body:not(.home-page) .work-archive .project-media{
+  width:100%!important;
+  aspect-ratio:1.48!important;
+}
+@media(max-width:760px){
+  body:not(.home-page) .site-header{
+    min-height:58px!important;
+    padding:0 14px!important;
+  }
+  body:not(.home-page) main#main{padding:0 10px!important}
+  body:not(.home-page) .work-archive .project-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:24px 12px!important;
+  }
+}
