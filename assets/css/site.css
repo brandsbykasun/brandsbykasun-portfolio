@@ -6733,3 +6733,43 @@ body:not(.home-page) .site-header{
     min-height:40px!important;
   }
 }
+
+/* Work archive refinements: numbered cards, larger section label and more top space. */
+.project-card .project-number{
+  display:block!important;
+  margin:0 0 6px!important;
+  padding:0!important;
+  font-family:"IBM Plex Mono",monospace!important;
+  font-size:11px!important;
+  font-weight:400!important;
+  line-height:1!important;
+  letter-spacing:0!important;
+  color:var(--ink)!important;
+  text-transform:none!important;
+}
+body:not(.home-page) .work-archive{
+  margin-top:clamp(40px,5vh,64px)!important;
+}
+body:not(.home-page) .work-page-heading{
+  margin-bottom:clamp(28px,3vh,40px)!important;
+}
+body:not(.home-page) .work-page-label{
+  font-size:33px!important;
+  line-height:1!important;
+  letter-spacing:0!important;
+}
+@media(max-width:760px){
+  body:not(.home-page) .work-archive{
+    margin-top:clamp(32px,5vh,48px)!important;
+  }
+  body:not(.home-page) .work-page-heading{
+    margin-bottom:24px!important;
+  }
+  body:not(.home-page) .work-page-label{
+    font-size:28px!important;
+  }
+  .project-card .project-number{
+    margin-bottom:5px!important;
+    font-size:10px!important;
+  }
+}

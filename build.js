@@ -225,6 +225,7 @@ function renderProjectCard(project, index) {
   const title = esc(project.title);
   const href = `/projects/${esc(project.slug)}/`;
   return `<article class="project-card" data-category="${esc(project.category || 'other')}">
+      <p class="project-number" aria-hidden="true">[${String(index + 1).padStart(2, '0')}]</p>
       <a class="project-media" href="${href}" aria-label="View ${title}">
         <img src="${esc(publicPath(project.cover))}"${srcset ? ` srcset="${esc(srcset)}"` : ''} sizes="(max-width: 760px) 50vw, 33vw" width="${dims.w}" height="${dims.h}" alt="${esc(project.coverAlt || project.title)}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
       </a>
@@ -319,6 +320,9 @@ function assertStylesheetHealthy() {
 function main() {
   assertStylesheetHealthy();
   const projects = JSON.parse(read('data/projects.json'));
+  // The CMS appends new projects to the end of the data file.
+  // Reverse a copy so the newest additions appear first in every project grid.
+  const orderedProjects = projects.slice().reverse();
   const site = JSON.parse(read('data/site.json'));
   const esc = escapeHTML;
   if (!Array.isArray(projects) || projects.length === 0) throw new Error('data/projects.json must contain at least one project.');
@@ -358,7 +362,7 @@ function main() {
     .replaceAll('{{PROJECT_COUNT}}', String(homeReelImages.length).padStart(2, '0'))
     .replace('{{HOME_SLIDES}}', () => renderHomeSlides(homeReelImages))
     .replace('{{FILTERS}}', renderFilters(projects.slice(0, 4)))
-    .replace('{{PROJECT_GRID}}', () => projects.slice(0, 4).map(renderProjectCard).join('\n'))
+    .replace('{{PROJECT_GRID}}', () => orderedProjects.slice(0, 4).map(renderProjectCard).join('\n'))
     .replaceAll('{{ABOUT_STATEMENT}}', () => esc(site.statement || ''))
     .replace('{{FACTS}}', () => renderFacts(site))
     .replace('{{SERVICES_LIST}}', () => renderServices(site));
@@ -373,7 +377,7 @@ function main() {
     .replace('{{JSON_LD}}', JSON.stringify({ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'All Projects', url: `${BASE_URL}/work/` }).replace(/</g, '\\u003c'))
     .replace('{{MAIN}}', `<section class="work-archive" aria-label="Selected work">
       <div class="work-page-heading"><p class="work-page-label">Selected work</p></div>
-      <div class="project-grid">${projects.map(renderProjectCard).join('\n')}</div>
+      <div class="project-grid">${orderedProjects.map(renderProjectCard).join('\n')}</div>
     </section>`);
   out('work/index.html', workPage);
 
