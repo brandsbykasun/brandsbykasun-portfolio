@@ -401,6 +401,9 @@ function assertStylesheetHealthy() {
   if (comment) throw new Error('CSS syntax error: unclosed comment.');
   if (quote) throw new Error('CSS syntax error: unclosed string.');
   if (depth !== 0) throw new Error('CSS syntax error: unclosed CSS block.');
+  // Owner rule (CLAUDE.md "Rules for Claude Code"): no important-flags, ever. Fail the build so it can't creep back.
+  const important = css.replace(/\/\*[\s\S]*?\*\//g, '').match(/!\s*important/gi);
+  if (important) throw new Error(`CSS rule broken: ${important.length} "!important" found in site.css. Change the rule at its source instead (see CLAUDE.md).`);
   if (/^\s*1,400\.\.700&display=swap/m.test(css)) {
     throw new Error('CSS contains a detached font-import fragment.');
   }

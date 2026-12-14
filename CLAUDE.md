@@ -7,8 +7,14 @@ This file is the permanent project memory for Claude on this repository. It hold
 1. **One stylesheet with design variables. No `!important`.**
    - All CSS lives in `assets/css/site.css`. Colours, fonts, type sizes and spacing come from CSS variables in `:root` (with dark-mode values under `html[data-theme="dark"]`); never hard-code a value that has a variable.
    - New or changed CSS never uses `!important`. If an existing rule blocks a change, fix that rule where it is (lower its specificity, remove its `!important`); never stack another override on top.
-   - **Current debt (measured 2026-12-14):** 1,068 `!important`, 90 hard-coded colours, no variables yet for fonts, sizes or spacing. A planned clean rewrite removes this, verified by a zero-difference computed-style comparison like the 2026-12-14 cleanup. Until it lands, every edit must leave the count the same or lower, never higher.
-2. **One component for each repeated thing.** Every repeated block is rendered by one function in `build.js`, and pages call it rather than copying markup:
+   - **Status (2026-12-14, after the rewrite):** 0 `!important` (was 1,068). Hard-coded colours and the 3 font stacks are design tokens in the first `:root` block (`--color-*`, `--font-display`, `--font-text`, `--font-mono`). `build.js` (`assertStylesheetHealthy`) now FAILS THE BUILD if `!important` appears, so it can't come back.
+   - **How the file is organised now:**
+     1. Design tokens.
+     2. `@layer legacy { … }`: the original base rules, in their original order.
+     3. "Rules that must win": the former `!important` rules, as plain rules outside the layer. Cascade layers make them win exactly as before.
+
+     It was proven identical by a computed-style comparison of 19.3M values (7 pages × 7 sizes × 2 themes, plus contact panel and menu states, plus the intro). The only differences were timing noise that also occurs with the old file, plus the unified font fallback (Arial).
+   - **Remaining debt (next step, same zero-diff method):** rules are not yet grouped by component, and there are no variables yet for type sizes and spacing. To change something, edit the rule where it is: if it lives in section 3, edit it there; if in the legacy layer, edit it there. Don't add a new overriding rule.2. **One component for each repeated thing.** Every repeated block is rendered by one function in `build.js`, and pages call it rather than copying markup:
    - header, phone menu and contact panel: `headerHTML`
    - footer: `footerHTML`
    - Work card: `renderProjectCard`
@@ -38,6 +44,7 @@ This file is the permanent project memory for Claude on this repository. It hold
 - 2026-12-14: Wordmark is the largest text at the top; "Selected work" label is 24px / 20px.
 - 2026-12-14: Tap targets at least 24px; text at least 11px up to tablet; `tools/site-audit.js` must pass before publishing.
 - 2026-12-14: Code rules adopted: one stylesheet with variables, no `!important`, one component per repeated thing, a short decision log.
+- 2026-12-14: Stylesheet rewritten: 0 `!important` via cascade layers, colours and fonts as tokens, build fails on `!important`. Proven visually identical. Next: group rules by component and add size/spacing tokens.
 
 ## Working agreement (from the owner)
 
@@ -141,7 +148,7 @@ This section is the authority on how the site looks and is built. Change logs be
 - Studio: a huge centred statement, then a hairline and three columns ([Disciplines] | [Approach] + [Principles] | [Experience]). It becomes 2 columns at 761–1024px and 1 on phones.
 
 ### CSS conventions
-- **Rules for Claude Code apply (see the top of this file):** one stylesheet, design variables, NO `!important`, change rules at their source. The blocks appended on 2026-12-14 (each marked with a date comment) are legacy and get folded into their components in the planned rewrite. The `!important` count may only go down.
+- **Rules for Claude Code apply (see the top of this file):** one stylesheet, design variables, NO `!important` (the build enforces it), change rules at their source. Structure: tokens, then `@layer legacy`, then "rules that must win" (see Rules for Claude Code, status). Colours and fonts use the tokens (`var(--color-…)`, `var(--font-…)`); theme colours use `--paper`, `--ink`, `--muted` and `--line`.
 - Scope page-specific rules by body class (`home-page`, `page-about`, `project-page`) or `:not(.home-page)`.
 - Keep braces balanced (`assertStylesheetHealthy` fails the build otherwise). Check with a brace count after every edit.
 - Use the CSS variables for colour. Use `clamp()` for gentle fluid sizes. Hover feedback is `opacity:.55`.
