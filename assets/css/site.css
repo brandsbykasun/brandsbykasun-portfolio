@@ -3401,3 +3401,25 @@ html body .pn-title{font-family:"Bebas Neue",sans-serif!important;font-size:clam
   html body .pn-label{font-size:12px!important}
   html body .pn-title{font-size:18px!important}
 }
+
+/* Mono for metadata and small labels beyond Work (owner request 2026-12-14), the way Domino uses it:
+   mono = data (index numbers, labels, captions, nav tags); headings, names and paragraphs stay Bebas/Oswald.
+   Never on the homepage (body:not(.home-page)); the header, footer and contact panel stay as they are.
+   11px minimum (phone readability rule). */
+html body:not(.home-page) main .project-idea-label,
+html body:not(.home-page) main .project-overview-label,
+html body:not(.home-page) main .project-details-heading,
+html body:not(.home-page) main .detail-label,
+html body:not(.home-page) main .project-gallery .caption,
+html body:not(.home-page) main .pn-label,
+html body:not(.home-page) main .studio-num,
+html body:not(.home-page) .nf-label{
+  font-family:"IBM Plex Mono",monospace!important;
+  font-weight:400!important;
+  font-size:11px!important;
+  line-height:1.3!important;
+  letter-spacing:.03em!important;
+  text-transform:uppercase!important;
+}
+html body:not(.home-page) main .studio-num{font-size:12px!important;line-height:inherit!important}
+html body.project-page .project-details .detail-label,html body.project-page .project-details-heading,html body.project-page .project-idea-label,html body.project-page .project-overview-label{font-size:11px!important;letter-spacing:.03em!important}
