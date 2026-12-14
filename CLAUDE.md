@@ -83,7 +83,12 @@ This section is the authority on how the site looks and is built. Change logs be
   - Project images newest-first, in file-number order, 275ms each (owner doubled the speed twice: 1100 → 550 → 275).
   - It preloads ahead and never shows a blank frame.
 - **Homepage intro** (desktop ≥1025px, fine pointer, once per visit): the name alone on white, held 700ms, then a 1300ms glide into the header while the page fades in. Any input skips it.
-- **Custom cursor:** a minimal bold arrow; over clickables the SAME arrow mirrored (the owner insisted). Light in dark mode.
+- **Custom cursor:**
+  - Default: a minimal bold solid arrow (hotspot 3 2).
+  - **Over clickables: a minimal SOLID HAND, mirrored (thumb to the right)**, hotspot 14 2 at the fingertip (owner, 2026-12-14; it replaces the mirrored arrow). It's drawn from rounded rects in a 24px box, with the same weight as the arrow.
+  - Colour is always the opposite of the surface under it: #111 on the light site, #F2F0EB on the dark site, on the always-dark phone menu and on the dark contact panel; #111 on the light contact panel.
+  - The 5 hover rules (light, dark, phone menu, contact panel ×2) must all use the hand.
+  - Check: the computed `cursor` on `.project-title` / panel links / menu links decodes to a `<rect>` hand of the right colour.
 - **Favicon:** a single "K" from the real Bebas Neue outline, #F2F0EB on #111 (`assets/favicon.svg` plus `favicon.ico` 16/32/48).
 - **Keyboard focus marker:** `:focus-visible` is a 1px `var(--ink)` outline, offset 4px (light #F2F0EB inside the dark phone menu). It replaces the old 2px #8D744E accent box. Mouse users never see it.
 - **Share image:** `assets/og/og-image.png` (1200×630, white, "KASUN RANAWAKE" in Bebas 150px, corner labels "Independent / Design practice" and "Brand identity / & art direction"). Used as og:image/twitter:image on home, Work, Studio and 404 via `SHARE_IMAGE` in `build.js`; project pages use their own cover. It was rendered from the Bebas TTF; redo it the same way if the wording changes. It contains no location (the Sri Lanka rule).
@@ -358,6 +363,7 @@ Newest last. Every dashboard or API change that affects the site, with old value
   - Work cards: the image link has `aria-hidden="true" tabindex="-1"` (no aria-label), so assistive tech gets one link per card, the title. Mouse clicks on the image still work.
   - Project Scope: `.detail-services` has `role="list"` and its spans `role="listitem"`. It looks the same.
   - Already fine, no change: the contact panel shows the email and 4 socials on open, and project pages carry the CreativeWork JSON-LD. The Studio page has no JSON-LD yet (an SEO-phase item).
+- **(2026-12-14), hover cursor is now a mirrored solid hand (owner request).** It replaces the mirrored arrow in all 5 hover-cursor rules (`site.css`), with hotspot 21 2 changed to 14 2. Verified by computed cursor in light/dark × page, contact panel and phone menu. This supersedes the 2026-12-15 cursor entry's "SAME arrow mirrored".
 - **(2026-12-14), Work "Selected work" label smaller (owner request).** It was 33px/28px, bigger than the wordmark, so they competed; it is now 24px/20px via a block at the end of `site.css`.
 - **(2026-12-14), contact panel inverted (owner request).** Text contrast was checked: main text 16.6:1 (dark panel) and 18.9:1 (light panel); grey labels unchanged at 3.5–5.3:1. Fixed along the way: intro text hard-coded #333, and email/links forced light by the global dark-mode rule.
 - **(2026-12-14), one background colour everywhere (owner request).** The audit found: project gallery #F7F7F5 (stayed light even in dark mode), image frames #F4F4F1 (light) and #1B1B19 (dark, from `html[data-theme="dark"] .gallery-media`), Work card wells #F4F4F1/#1B1B19, and the skip link #F1F1F1. All now `--paper`. Already invisible, left alone: the hidden reel controls and the desktop-hidden menu button. Verified on all 7 page types in light/dark × 1440/375.
