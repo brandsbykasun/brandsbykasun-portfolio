@@ -79,6 +79,7 @@ This section is the authority on how the site looks and is built. Change logs be
   - **Thumbnail = the project's HERO, never a random cover** (owner rule 2026-12-14). `projectHeroStill()` takes the first item of `orderedProjectMedia()` (the same lowest-file-number order as the project page: Name-00 / Name-01…). If that item is a video, it uses the video's `poster`; with no poster, the next still image. **If the hero is a FILM, the card PLAYS that film** (muted, looped, playsinline, `aria-hidden`, poster as the loading still); the owner wants the Gudfellas card animated with `Stduio-00.mp4`. With reduced motion, `site.js` pauses card films on the poster (no controls). The Gudfellas poster is `assets/posters/Studio-00-poster.webp` (the three-profile frame at 1.1s). Posters live in `assets/posters/`, outside the reel's scan. Its `cover` field still feeds the LOCKED homepage reel, which is unchanged.
   - Mono `[NN]`, then the image, then the Bebas title with a mono year, then the mono discipline line (plus "· Self-initiated" when the client is self-initiated).
   - The image link is `aria-hidden` and `tabindex="-1"`, so the title is the one accessible link.
+  - **Hover: the preview (image or film) turns monochrome** (`filter:grayscale(1)`, .35s), mouse/trackpad only via `(hover:hover) and (pointer:fine)`, with no transition under reduced motion (owner, 2026-12-14).
 - **Homepage reel:**
   - Project images newest-first, in file-number order, 275ms each (owner doubled the speed twice: 1100 → 550 → 275).
   - It preloads ahead and never shows a blank frame.
@@ -363,6 +364,7 @@ Newest last. Every dashboard or API change that affects the site, with old value
   - Work cards: the image link has `aria-hidden="true" tabindex="-1"` (no aria-label), so assistive tech gets one link per card, the title. Mouse clicks on the image still work.
   - Project Scope: `.detail-services` has `role="list"` and its spans `role="listitem"`. It looks the same.
   - Already fine, no change: the contact panel shows the email and 4 socials on open, and project pages carry the CreativeWork JSON-LD. The Studio page has no JSON-LD yet (an SEO-phase item).
+- **(2026-12-14), Work cards go monochrome on hover (owner request).** It's a block at the end of `site.css`. Verified: only the hovered card's preview is greyscale, and the film keeps playing.
 - **(2026-12-14), phone homepage spacing (owner request).** At ≤760px the headline is `clamp(34px,10.4vw,42px)` (was 34px) and sits lower (`.home-statement` margin-top `clamp(0px,(100vh-600px)*.12,14px)`). The belief line is lifted off the footer (`.home-belief` margin-bottom `clamp(0px,(100vh-580px)*.1,36px)`). It scales with screen height so the page still fits one screen; the space comes from the reel box, whose content and behaviour are unchanged.
   - Measured gaps (wordmark→headline / belief→footer): 390×844 59/43px (was 45/17), 412×915 62/51px, 375×667 47/21px, 360×640 43/18px.
   - 320×568 is unchanged at 35/11px, because the reel is already at its 150px minimum there.

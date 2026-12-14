@@ -3487,3 +3487,16 @@ html body:not(.home-page) .work-page-label{font-size:24px!important}
   html body.home-page .home-statement{margin-top:clamp(0px,calc((100vh - 600px) * .12),14px)!important}
   html body.home-page .home-belief{margin-bottom:clamp(0px,calc((100vh - 580px) * .1),36px)!important}
 }
+
+/* Work cards: the preview turns monochrome while hovered (owner request 2026-12-14). Mouse/trackpad only
+   (hover:hover), so phones never get stuck grey; covers images and film heroes; quick, quiet transition. */
+html body .project-card .project-media img,
+html body .project-card .project-media video{transition:filter .35s ease}
+@media (hover:hover) and (pointer:fine){
+  html body .project-card:hover .project-media img,
+  html body .project-card:hover .project-media video{filter:grayscale(1)}
+}
+@media (prefers-reduced-motion:reduce){
+  html body .project-card .project-media img,
+  html body .project-card .project-media video{transition:none}
+}
