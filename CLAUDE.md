@@ -170,6 +170,12 @@ Because there is no local Node.js, `build.js` can't be run locally; the Cloudfla
   - The Oswald aside "This page took that literally."
   - Work, Studio and Home links.
   - A giant 7%-opacity "404" anchored to the bottom.
+- **(2026-12-15), essentials pass, approved by the owner**
+  - **Typefaces:** Bebas plus Oswald only. `headAssets` loads one Google Fonts request (`Bebas+Neue` and `Oswald:wght@400;500`). The Work card number, year and discipline are Bebas, not IBM Plex Mono. Don't add fonts.
+  - **Favicon:** `assets/favicon.svg` is "KR", drawn as paths in #F2F0EB on #111. `assets/favicon.ico` (16/32/48 PNG-in-ICO) is copied to `dist/favicon.ico` by `build.js`.
+  - **CMS:** `site.json` was trimmed to used fields only. The phone, services, facts, hero, statement and contactHeading fields were removed; the phone must never return to the repo. The `.pages.yml` site fields are labelled by page.
+  - **New fields:** `principles` (Studio [Principles], numbered, under [Approach]) and project `idea` ([The idea] above the overview, Bebas 24–32px; omitted when empty).
+  - **Reel:** no shuffle, about 1.1s per image. The order is the project images (cover plus gallery, file-number order), newest project first, then any other folder images. The old random shuffle had made "newest first" untrue.
   - Preview method: push a non-main branch, and Cloudflare builds it at `https://<branch>.brandsbykasun-portfolio.pages.dev`. That gives a real build without local Node. Use it for any visible change and let the owner approve before going to `main`.
 
 ## Status

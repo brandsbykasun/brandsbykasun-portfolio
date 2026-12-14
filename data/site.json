@@ -1,6 +1,5 @@
 {
-  "introHeadline": "Brand identity and art direction for hospitality, furniture and architecture brands.",
-  "statement": "I work with people building places, spaces and businesses. I shape the identity, then carry it through the details people see and use.",
+  "metaDescription": "The independent practice of Kasun Ranawake: brand identity and art direction for brands with a point of view. Over ten years in, including five at Ogilvy Sri Lanka. Working worldwide.",
   "email": "brandsbykasun@gmail.com",
   "socials": [
     {
@@ -20,41 +19,22 @@
       "url": "https://www.upwork.com/freelancers/~01ab696ff3befb77c8?mp_source=share"
     }
   ],
-  "phone": "+94 777 23 13 79",
-  "heroEyebrow": "Selected work",
-  "heroTitle": "Brand identity, art direction and websites for hotels, restaurants, furniture brands and architecture studios.",
-  "contactHeading": "Contact",
-  "services": [
-    {
-      "title": "Brand identity",
-      "description": "The logo, type, color and working elements that make a business recognizable.",
-      "items": [
-        "Logo and wordmark",
-        "Typography and color",
-        "Visual identity elements",
-        "Brand guidelines"
-      ]
-    },
-    {
-      "title": "Art direction",
-      "description": "A clear visual approach for how a brand is photographed, presented and seen.",
-      "items": [
-        "Campaign direction",
-        "Image selection and direction",
-        "Social and editorial visuals",
-        "Presentation design"
-      ]
-    },
-    {
-      "title": "Web design",
-      "description": "Websites that bring the identity together and make the work easy to explore.",
-      "items": [
-        "Portfolio and studio websites",
-        "Page structure and layout",
-        "Responsive design",
-        "Build and content setup"
-      ]
-    }
+  "aboutHeadline": "An independent practice for brand identity and art direction. Based in Sri Lanka. Working worldwide.",
+  "aboutIntro": "I'm Kasun Ranawake. For over ten years I've built brands from the first sketch to the final file, five of them as an Art Director at Ogilvy Sri Lanka, leading campaign work for brands like Nescafé. Today I run an independent practice. I take on a small number of projects at a time and stay close to each one, from the core idea to every place the brand shows up. The goal is simple: a brand that knows what it is, and looks like it everywhere.",
+  "aboutApproach": "Every project starts with one honest idea about the business. Everything else is built to serve it: the mark, the type, the color and the rules that hold them together. Then it gets tested in the real world before anything is final. Fewer elements. More conviction.",
+  "principles": [
+    "One idea, carried everywhere.",
+    "Fewer elements. More conviction.",
+    "Built to last, not to trend.",
+    "Every detail is the brand."
+  ],
+  "capabilities": [
+    "Brand identity systems",
+    "Logos & wordmarks",
+    "Typography & guidelines",
+    "Art direction",
+    "Brand motion",
+    "Web & digital"
   ],
   "experience": [
     {
@@ -87,27 +67,5 @@
         "SAS Sport, Codeways Digital and Crystald Digital."
       ]
     }
-  ],
-  "aboutHeadline": "An independent practice for brand identity and art direction. Based in Sri Lanka. Working worldwide.",
-  "aboutIntro": "I'm Kasun Ranawake. For over ten years I've built brands from the first sketch to the final file, five of them as an Art Director at Ogilvy Sri Lanka, leading campaign work for brands like Nescafé. Today I run an independent practice. I take on a small number of projects at a time and stay close to each one, from the core idea to every place the brand shows up. The goal is simple: a brand that knows what it is, and looks like it everywhere.",
-  "aboutApproach": "Every project starts with one honest idea about the business. Everything else is built to serve it: the mark, the type, the color and the rules that hold them together. Then it gets tested in the real world before anything is final. Fewer elements. More conviction.",
-  "capabilities": [
-    "Brand identity systems",
-    "Logos & wordmarks",
-    "Typography & guidelines",
-    "Art direction",
-    "Brand motion",
-    "Web & digital"
-  ],
-  "facts": [
-    {
-      "value": "10+",
-      "label": "Years in design"
-    },
-    {
-      "value": "5 years",
-      "label": "Art direction at Ogilvy"
-    }
-  ],
-  "metaDescription": "The independent practice of Kasun Ranawake: brand identity and art direction for brands with a point of view. Over ten years in, including five at Ogilvy Sri Lanka. Working worldwide."
+  ]
 }

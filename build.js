@@ -172,6 +172,7 @@ function buildProjectPage(project, index, projects, site, template) {
     PROJECT_NUMBER: String(index + 1).padStart(2, '0'),
     PROJECT_TITLE: escapeHTML(project.title),
     OVERVIEW: escapeHTML(overview).replace(/\n/g, '<br>'),
+    IDEA_HTML: project.idea && String(project.idea).trim() ? `<p class="project-idea-label">[The idea]</p><p class="project-idea">${escapeHTML(String(project.idea).trim())}</p>` : '',
     METADATA: renderMetadata(project),
     GALLERY: renderProjectMedia(project),
     PROJECT_NAVIGATION: renderProjectNavigation(projects, index),
@@ -194,8 +195,8 @@ const ASSET_VERSION = Date.now().toString(36);
 const phoneTel = (p = '') => 'tel:' + String(p).replace(/[^+\d]/g, '');
 const headAssets = () => `<link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">\n  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">\n  <link href="https://fonts.googleapis.com/css2?family=Bellefair&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/site.css?v=${ASSET_VERSION}">`;
 const headerHTML = (site) => {
@@ -424,10 +425,15 @@ function main() {
 
   // Projects added through the CMS keep their images in assets/uploads, which the reel folder scan
   // doesn't see. Put their cover and gallery images first (newest project first), then the existing reel.
-  const uploadedReel = orderedProjects.flatMap((project) => [project.cover, ...project.gallery.filter((item) => item.type !== 'video').map(gallerySource)])
-    .filter((src) => /^\/?assets\/uploads\//.test(String(src)) && /\.(avif|webp|png|jpe?g)$/i.test(String(src)))
-    .map((src) => publicPath(src));
-  const homeReelImages = [...new Set([...uploadedReel, ...getHomeReelImages()])];
+  // Reel order follows the Work page: each project's images (cover and gallery, in file-number
+  // order), newest project first; any other reel images in the assets folder come after.
+  const projectReel = orderedProjects.flatMap((project) => {
+    const imgs = [project.cover, ...project.gallery.filter((item) => item.type !== 'video').map(gallerySource)]
+      .filter((src) => /\.(avif|webp|png|jpe?g)$/i.test(String(src)) && !/-(1440|1920)\./i.test(String(src)));
+    const numbered = imgs.every((src) => mediaNumber(src) !== null);
+    return (numbered ? imgs.slice().sort((a, b) => mediaNumber(a) - mediaNumber(b)) : imgs).map((src) => publicPath(src));
+  });
+  const homeReelImages = [...new Set([...projectReel, ...getHomeReelImages()])];
   const home = shell(read('index.html'), site)
     
     .replaceAll('{{HOMEPAGE_DESCRIPTION}}', () => esc(site.metaDescription || 'Selected brand identity, art direction and visual design projects by Kasun Ranawake, an independent designer with over ten years of experience.'))
@@ -464,6 +470,11 @@ function main() {
     .replace('{{ABOUT_INTRO}}', () => esc(site.aboutIntro || ''))
     .replace('{{ABOUT_APPROACH}}', () => esc(site.aboutApproach || ''))
     .replace('{{CAPABILITIES}}', () => renderCapabilities(site))
+    .replace('{{PRINCIPLES_HTML}}', () => {
+      const items = (site.principles || []).map((p) => String(p || '').trim()).filter(Boolean);
+      return items.length ? '<h2 class="studio-label studio-label--principles">[Principles]</h2><ol class="studio-principles">' +
+        items.map((p, i) => '<li><span class="studio-num">' + String(i + 1).padStart(2, '0') + '</span><span>' + escapeHTML(p) + '</span></li>').join('') + '</ol>' : '';
+    })
     .replace('{{FACTS}}', () => renderFacts(site))
     .replace('{{EXPERIENCE_LIST}}', () => renderExperience(site))
     .replaceAll('{{OG_IMAGE}}', absoluteURL(projects[0].cover));
@@ -486,6 +497,8 @@ function main() {
   const urls = [`${BASE_URL}/`, `${BASE_URL}/about/`, `${BASE_URL}/work/`, ...projects.map((project) => `${BASE_URL}/projects/${project.slug}/`)];
   write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `  <url><loc>${url}</loc></url>`).join('\n')}\n</urlset>\n`);
   write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${BASE_URL}/sitemap.xml\n`);
+  // Browsers and search engines still request /favicon.ico at the site root.
+  if (fs.existsSync(path.join(ROOT, 'assets', 'favicon.ico'))) fs.copyFileSync(path.join(ROOT, 'assets', 'favicon.ico'), path.join(OUT, 'favicon.ico'));
   console.log(`Built homepage, about page and ${projects.length} project pages into dist/`);
 }
 

@@ -62,6 +62,10 @@ content:
       - name: summary
         label: Short project summary
         type: text
+      - name: idea
+        label: The idea (one line)
+        type: string
+        description: One short sentence that sums up the thinking, shown above the overview. For example, Let the buildings do the talking.
       - name: overview
         label: Project overview
         type: text
@@ -126,44 +130,43 @@ content:
     path: data/site.json
     format: json
     fields:
-      - name: heroEyebrow
-        label: Homepage small label
-        type: string
-      - name: heroTitle
-        label: Homepage headline (large)
-        type: string
-      - name: introHeadline
-        label: Homepage intro paragraph
+      - name: metaDescription
+        label: Homepage search description (Google and link previews)
         type: text
-      - name: statement
-        label: About statement (homepage)
-        type: text
-      - name: facts
-        label: Homepage quick facts
+      - name: email
+        label: Contact email (contact panel)
+        type: string
+      - name: socials
+        label: Social links (contact panel)
         type: object
         list: true
         fields:
-          - name: value
-            label: Big text (for example 10+)
-            type: string
           - name: label
-            label: Small text
+            label: Platform name
+            type: string
+          - name: url
+            label: Profile URL
             type: string
       - name: aboutHeadline
-        label: About page statement (large headline)
+        label: Studio page statement (large headline)
         type: text
       - name: aboutIntro
-        label: About page introduction
+        label: Studio page introduction
         type: text
       - name: aboutApproach
-        label: About page approach
+        label: Studio page [Approach] text
         type: text
+      - name: principles
+        label: Studio page [Principles]
+        type: string
+        list: true
+        description: Short one-line principles, numbered automatically. Three or four reads best.
       - name: capabilities
-        label: Capabilities (About page)
+        label: Studio page [Disciplines]
         type: string
         list: true
       - name: experience
-        label: Experience (About page)
+        label: Studio page [Experience]
         type: object
         list: true
         fields:
@@ -180,45 +183,6 @@ content:
             label: Short description
             type: string
             list: true
-      - name: services
-        label: Services
-        type: object
-        list: true
-        fields:
-          - name: title
-            label: Service name
-            type: string
-          - name: description
-            label: Description
-            type: text
-          - name: items
-            label: What is included
-            type: string
-            list: true
-      - name: contactHeading
-        label: Contact heading
-        type: string
-      - name: email
-        label: Contact email
-        type: string
-      - name: phone
-        label: Contact phone
-        type: string
-      - name: socials
-        label: Social links
-        type: object
-        list: true
-        fields:
-          - name: label
-            label: Platform name
-            type: string
-          - name: url
-            label: Profile URL
-            type: string
-      - name: metaDescription
-        label: Homepage search description (SEO)
-        type: text
-
 settings:
   content:
     merge: true
