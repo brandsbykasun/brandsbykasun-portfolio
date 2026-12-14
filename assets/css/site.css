@@ -3435,3 +3435,22 @@ html body .site-menu :focus-visible{outline-color:#F2F0EB!important}
 
 /* Work cards: a film hero plays in the card (owner rule 2026-12-14). Same box and crop as card images. */
 html body .project-card .project-media video{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;border:0!important;outline:0!important;pointer-events:none}
+
+/* ONE background colour everywhere (owner rule 2026-12-14): every surface uses the page colour --paper,
+   white in light mode and #111 in dark. Only the Switch button changes it. Image wells, galleries and frames
+   must never get their own tint. --tile is now the page colour too, so any rule that uses it inherits the same colour.
+   (The always-dark phone menu overlay is the one deliberate exception.) */
+:root{--tile:var(--paper)}
+html[data-theme="dark"]{--tile:var(--paper)}
+html body .project-gallery,
+html body .gallery-item,
+html body .gallery-media,
+html body .project-media,
+html body .project-card .project-media,
+html body .work-archive .project-media,
+html[data-theme] body .project-gallery,
+html[data-theme] body .gallery-item,
+html[data-theme] body .gallery-media,
+html[data-theme] body .project-media,
+html[data-theme] body .project-card .project-media{background:var(--paper)!important;background-color:var(--paper)!important}
+html body .skip-link{background:var(--paper)!important;color:var(--ink)!important}
