@@ -8,6 +8,7 @@ This file is the permanent project memory for Claude on this repository. It hold
 - **Don't re-investigate.** Don't reread the whole project or reopen issues logged here as resolved, unless there's a real reason. Use what's recorded, then open only the files the current task needs.
 - **Keep it current, briefly.** After an important change or decision, add a short entry to **Change log** and **Status**. Skip minor actions, don't duplicate, keep it concise.
 - **Improve, but keep the look.** The owner trusts Claude's technical judgment. Keep improving the site, but preserve the established appearance unless the owner asks for a design change. Show visible changes on a branch preview first (see the About redesign entry). Keep scale restrained: the owner rejected an oversized project-page redesign.
+- **Log every Cloudflare change (owner's standing request, 2026-12-14).** Any change made in the Cloudflare dashboard or API that affects the site gets a dated entry in **Cloudflare log** below, and the **Cloudflare setup (current)** snapshot is updated in the same commit. That covers DNS records, rules, Email Routing, Pages projects and settings, analytics, SSL and security. Record old values before deleting or replacing anything, so it can be restored.
 - **Communicate plainly.** The owner is a designer, not a developer: explain in plain language and do the uploading for them.
 
 ## Project
@@ -45,6 +46,48 @@ To commit without git, use the GitHub Git Data API via `gh api`:
 Because there is no local Node.js, `build.js` can't be run locally; the Cloudflare build is the check. If that build fails, Cloudflare keeps serving the previous deployment.
 
 **Testing gotcha:** header links have a 180ms colour transition. In a background browser tab it doesn't advance, so computed colours read stale. Confirm colours with a screenshot.
+
+## Cloudflare setup (current)
+
+Keep this snapshot true. Update it whenever anything below changes, and add a line to the Cloudflare log.
+
+- **Account:** the owner's Cloudflare account (signed in with the owner's Gmail). Claude works in the dashboard only after the owner signs in; Claude never enters passwords.
+- **Domain:** registered at Namecheap. Nameservers are `desiree.ns.cloudflare.com` and `kareem.ns.cloudflare.com`, so Cloudflare runs all DNS. Free plan.
+- **DNS records (brandsbykasun.com):**
+  - `brandsbykasun.com` CNAME → `brandsbykasun-portfolio.pages.dev` (proxied)
+  - `www` CNAME → `brandsbykasun-portfolio.pages.dev` (proxied)
+  - MX `route1/2/3.mx.cloudflare.net` (priorities 32/43/63, managed by Email Routing, locked)
+  - TXT `cf2024-1._domainkey` (DKIM, Email Routing, locked)
+  - TXT SPF `v=spf1 include:_spf.mx.cloudflare.net ~all` (Email Routing; unlocked, so it can be edited)
+  - TXT two `google-site-verification=…` records (keep them; Google Search Console / Workspace verification)
+- **Rules:** one Single Redirect, "Redirect from WWW to root": `https://www.*` → `https://${1}`, 301, query string kept.
+- **Email Routing:** enabled. `hello@brandsbykasun.com` forwards to `brandsbykasun@gmail.com` (verified destination). The catch-all is disabled, so other addresses bounce with `550 5.1.1`. The Activity log has proven unreliable (it stayed empty while mail was delivered); test with a real email and a bounce test instead.
+- **Web Analytics:** on for brandsbykasun.com (automatic setup).
+- **Pages projects:**
+  - `brandsbykasun-portfolio`: production (builds `main`) plus branch previews at `<branch>.brandsbykasun-portfolio.pages.dev`. It's connected to the GitHub repo.
+  - `brandsbykasun-preview`: old and unused. Automatic deployments are disabled, so it no longer builds. It can't be deleted from the dashboard ("too many deployments"); full removal needs an API script that deletes its deployments first. Its pages.dev root still serves an old copy.
+- **Set by the repo, not the dashboard:** `_headers` (security headers, plus `X-Robots-Tag: noindex` on `*.pages.dev`) and `_redirects` (`/services/` → `/about/`, `/contact/` → `/`), both written by `build.js`.
+
+## Cloudflare log
+
+Newest last. Every dashboard or API change that affects the site, with old values where something was removed.
+
+- **2026-12-14 (06:18 UTC):** Email Routing enabled on the zone; destination `brandsbykasun@gmail.com` added and verified.
+- **2026-12-14:** Redirect Rule added: www → apex (301, query string kept). Verified: `www.brandsbykasun.com/work/` → `brandsbykasun.com/work/`.
+- **2026-12-14:** Web Analytics checked; it was already on (automatic setup). No change.
+- **2026-12-14:** Email Routing rule `hello@brandsbykasun.com` → `brandsbykasun@gmail.com` created.
+- **2026-12-14:** DNS deleted, with the owner's approval. These were leftover Namecheap email forwarding records:
+  - MX `eforward1.registrar-servers.com` (10)
+  - MX `eforward2.registrar-servers.com` (10)
+  - MX `eforward3.registrar-servers.com` (10)
+  - MX `eforward4.registrar-servers.com` (15)
+  - MX `eforward5.registrar-servers.com` (20)
+  - TXT `v=spf1 include:spf.efwd.registrar-servers.com ~all`
+- **2026-12-14:** DNS added by Email Routing ("Add missing records"): MX `route1/2/3.mx.cloudflare.net` (32/43/63), DKIM TXT `cf2024-1._domainkey`, SPF TXT `v=spf1 include:_spf.mx.cloudflare.net ~all`. Delivery to hello@ was confirmed by a test email that arrived 15:19.
+- **2026-12-14:** Pages project `brandsbykasun-preview`: deletion was refused ("too many deployments"). Branch control was changed instead: automatic production deployments OFF, preview branches set to None. The old values were: production branch `portfolio-refresh` with automatic deployments on, previews on all non-production branches.
+- **Possible later changes:**
+  - For Gmail "Send mail as" hello@, change the SPF to `v=spf1 include:_spf.mx.cloudflare.net include:_spf.google.com ~all`.
+  - A DMARC record is suggested by Cloudflare's recommendations panel; not added yet.
 
 ## Site map
 
@@ -213,10 +256,10 @@ Because there is no local Node.js, `build.js` can't be run locally; the Cloudfla
   - The name is drawn large and scaled down (sharp), and it is measured after `document.fonts.ready` (max 1.2s).
   - Pending CSS hides the wordmark, header groups, sections and footer parts until it starts. The 2s fail-safe and the gate are unchanged (desktop with a fine pointer, at least 1025px wide, no reduced motion, once per visit).
   - The `.intro-tagline` and `.intro-hint` CSS is now unused.
-- **(2026-12-15), home reel: no white flash, 2x speed, approved.** Slides after the first are `loading="lazy"`, so on a first visit the reel switched to images that hadn't downloaded and showed a blank frame. `site.js` now preloads 3 slides ahead (`warm`), and auto-advance (`advance`) waits until the next image is loaded and decoded; broken images are skipped. The timer is 550ms (was 1100). Manual prev/next is unchanged.
-- **(2026-12-15), Studio sub-descriptions, approved (6136ef9).** A block at the end of `site.css`: `.studio-text` and `.studio-role` are `clamp(16px,1.2vw,18px)`, and `.studio-detail` is `clamp(15px,1.1vw,17px)` in `var(--ink)` (it was 14px muted).
-- **(2026-12-15), project page bottom navigation, approved (Domino spirit).** `renderProjectNavigation` in `build.js` outputs a `.pn` strip under a hairline: `[← Previous]` title · `[NN / NN]` All work (links to /work/) · `[Next →]` title. It wraps around, so the last project's Next is the first. `project-template.html` uses `<nav class="pn">`. CSS is the "Project pages: bottom navigation strip" block: Bebas labels 13px and titles 20–26px; on phones it's prev/next side by side with the index below (labels 12px, titles 18px). It replaces the large "Next project" / "All selected work ↗" block; the old `.project-navigation`, `.project-next-link`, `.nav-label` and `.nav-title` CSS is now unused and can go in a cleanup.
-- **(2026-12-15), Cloudflare dashboard work, done with the owner signed in**
+- **(2026-12-14), home reel: no white flash, 2x speed, approved.** Slides after the first are `loading="lazy"`, so on a first visit the reel switched to images that hadn't downloaded and showed a blank frame. `site.js` now preloads 3 slides ahead (`warm`), and auto-advance (`advance`) waits until the next image is loaded and decoded; broken images are skipped. The timer is 550ms (was 1100). Manual prev/next is unchanged.
+- **(2026-12-14), Studio sub-descriptions, approved (6136ef9).** A block at the end of `site.css`: `.studio-text` and `.studio-role` are `clamp(16px,1.2vw,18px)`, and `.studio-detail` is `clamp(15px,1.1vw,17px)` in `var(--ink)` (it was 14px muted).
+- **(2026-12-14), project page bottom navigation, approved (Domino spirit).** `renderProjectNavigation` in `build.js` outputs a `.pn` strip under a hairline: `[← Previous]` title · `[NN / NN]` All work (links to /work/) · `[Next →]` title. It wraps around, so the last project's Next is the first. `project-template.html` uses `<nav class="pn">`. CSS is the "Project pages: bottom navigation strip" block: Bebas labels 13px and titles 20–26px; on phones it's prev/next side by side with the index below (labels 12px, titles 18px). It replaces the large "Next project" / "All selected work ↗" block; the old `.project-navigation`, `.project-next-link`, `.nav-label` and `.nav-title` CSS is now unused and can go in a cleanup.
+- **(2026-12-14), Cloudflare dashboard work, done with the owner signed in**
   - Redirect Rule: `https://www.*` goes to `https://${1}` (301, query string kept). Verified: www.brandsbykasun.com/work/ gives a 301 to brandsbykasun.com/work/.
   - Web Analytics: already on (automatic setup).
   - Email Routing: the rule sends hello@brandsbykasun.com to brandsbykasun@gmail.com (destination verified). The owner approved deleting the old Namecheap forwarding records: MX `eforward1–5.registrar-servers.com` (prio 10/10/10/15/20) and TXT `v=spf1 include:spf.efwd.registrar-servers.com ~all`. Cloudflare's MX, DKIM and SPF (`v=spf1 include:_spf.mx.cloudflare.net ~all`) were then added. The API status is "ready". **Working:** a test from another Gmail arrived at 15:19, mailed-by brandsbykasun.com. Early tests seemed lost, but Cloudflare's Activity log stayed EMPTY even for delivered mail, so don't trust it; a bounce test to a nonexistent address (Cloudflare replies `550 5.1.1 Address does not exist.`) proves mail reaches Cloudflare. `site.json` email is now hello@brandsbykasun.com. For Gmail "Send mail as", the SPF needs `include:_spf.google.com` too.
