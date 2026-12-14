@@ -3454,3 +3454,18 @@ html[data-theme] body .gallery-media,
 html[data-theme] body .project-media,
 html[data-theme] body .project-card .project-media{background:var(--paper)!important;background-color:var(--paper)!important}
 html body .skip-link{background:var(--paper)!important;color:var(--ink)!important}
+
+/* Contact panel, inverted (owner request 2026-12-14): DARK on the white site, LIGHT on the dark site.
+   It swaps the colour variables inside the panel only; everything in it already uses var(--ink)/var(--paper).
+   This is a deliberate exception to the one-background rule, like the always-dark phone menu. */
+html body .contact-panel{--paper:#111111;--ink:#F2F0EB;--muted:#AAA7A0;--line:#393936;background:var(--paper)!important;color:var(--ink)!important;border-top-color:var(--ink)!important}
+html[data-theme="dark"] body .contact-panel{--paper:#FFFFFF;--ink:#111111;--muted:#555555;--line:#D5D5D2}
+html body .contact-panel .contact-panel-intro,html body .contact-panel .contact-panel-intro p,html body .contact-panel .contact-panel-statement,html[data-theme] body .contact-panel .contact-panel-intro p{color:var(--ink)!important}
+html[data-theme="dark"] body .contact-panel :is(h1,h2,h3,h4,h5,h6,p,a){color:var(--ink)!important}
+html body .contact-panel a:hover,html body .contact-panel button:hover,html[data-theme] body .contact-panel .contact-panel-follow a:hover{color:var(--ink)!important}
+@media (hover:hover) and (pointer:fine){
+  html body .contact-panel,html body .contact-panel *{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2724%27%20height%3D%2724%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M3%202L3%2018.5L7.6%2014.6L9.9%2019.6L12.6%2018.4L10.4%2013.6L16.4%2013.6Z%27%20fill%3D%27%23F2F0EB%27%2F%3E%3C%2Fsvg%3E") 3 2,auto}
+  html body .contact-panel :is(a[href],button),html body .contact-panel :is(a[href],button) *{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2724%27%20height%3D%2724%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M3%202L3%2018.5L7.6%2014.6L9.9%2019.6L12.6%2018.4L10.4%2013.6L16.4%2013.6Z%27%20fill%3D%27%23F2F0EB%27%20transform%3D%27matrix(-1%200%200%201%2024%200)%27%2F%3E%3C%2Fsvg%3E") 21 2,pointer!important}
+  html[data-theme="dark"] body .contact-panel,html[data-theme="dark"] body .contact-panel *{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2724%27%20height%3D%2724%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M3%202L3%2018.5L7.6%2014.6L9.9%2019.6L12.6%2018.4L10.4%2013.6L16.4%2013.6Z%27%20fill%3D%27%23111%27%2F%3E%3C%2Fsvg%3E") 3 2,auto}
+  html[data-theme="dark"] body .contact-panel :is(a[href],button),html[data-theme="dark"] body .contact-panel :is(a[href],button) *{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2724%27%20height%3D%2724%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M3%202L3%2018.5L7.6%2014.6L9.9%2019.6L12.6%2018.4L10.4%2013.6L16.4%2013.6Z%27%20fill%3D%27%23111%27%20transform%3D%27matrix(-1%200%200%201%2024%200)%27%2F%3E%3C%2Fsvg%3E") 21 2,pointer!important}
+}
