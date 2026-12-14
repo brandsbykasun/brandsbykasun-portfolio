@@ -571,7 +571,8 @@ function main() {
   orderedProjects.forEach((project, index) => buildProjectPage(project, index, orderedProjects, site, projectTemplate));
 
   // Old addresses from earlier versions of the site, sent somewhere real (the #services section no longer exists).
-  write('_redirects', '/services/ /about/ 301\n/contact/ / 301\n');
+  // /approach/ was reported as a 404 by Google Search Console (2026-12-15).
+  write('_redirects', '/services/ /about/ 301\n/approach/ /about/ 301\n/contact/ / 301\n');
   // The Cloudflare *.pages.dev addresses (production and branch previews) serve full copies of the site;
   // tell search engines not to index them, so only brandsbykasun.com is indexed. The real domain is unaffected.
   write('_headers', '/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n\nhttps://:project.pages.dev/*\n  X-Robots-Tag: noindex\n\nhttps://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex\n');
