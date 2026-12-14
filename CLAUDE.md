@@ -9,6 +9,7 @@ This file is the permanent project memory for Claude on this repository. It hold
 - **Keep it current, briefly.** After an important change or decision, add a short entry to **Change log** and **Status**. Skip minor actions, don't duplicate, keep it concise.
 - **Improve, but keep the look.** The owner trusts Claude's technical judgment. Keep improving the site, but preserve the established appearance unless the owner asks for a design change. Show visible changes on a branch preview first (see the About redesign entry). Keep scale restrained: the owner rejected an oversized project-page redesign.
 - **Log every Cloudflare change (owner's standing request, 2026-12-14).** Any change made in the Cloudflare dashboard or API that affects the site gets a dated entry in **Cloudflare log** below, and the **Cloudflare setup (current)** snapshot is updated in the same commit. That covers DNS records, rules, Email Routing, Pages projects and settings, analytics, SSL and security. Record old values before deleting or replacing anything, so it can be restored.
+- **Keep this file complete, ALWAYS (owner's standing order, 2026-12-14: "PERIOD, ALWAYS!").** Every change that settles a design rule, a shared component, a CSS convention or something that must never change goes into **Design system (current truth)** below, in the same commit as the code. If a later decision replaces an earlier one, edit that section to the new truth and mark the old Change log entry as superseded. A session should be able to rebuild the site's look from that section alone.
 - **Communicate plainly.** The owner is a designer, not a developer: explain in plain language and do the uploading for them.
 
 ## Project
@@ -25,10 +26,81 @@ This file is the permanent project memory for Claude on this repository. It hold
 2. **Test on the live site before editing.** Inject the CSS/JS into https://brandsbykasun.com in a browser and measure before and after at 320, 360 and 375px and at desktop (1024, 1440, 1890). Then commit.
 3. **Add CSS fixes as a separate, commented block at the end of `assets/css/site.css`.** Don't rewrite the existing stacked rules. Many use `!important` and high specificity, so check what you're overriding first. For example, `body:not(.home-page) main#main` beats `body.project-page #main`.
 4. **The header and footer markup lives only in `build.js`** (`headerHTML`, `footerHTML`). Never add page-specific header or footer markup.
-5. **Typography:** titles and labels use Bebas Neue; description and body paragraphs use Oswald (applied in the contact panel and the About page). The wordmark is "KASUN RANAWAKE" in Bebas. `assets/fonts/SmithSignature.ttf` (the old script logo) is no longer used. Keep it unless the owner confirms it can be deleted. Fonts load from Google Fonts in `build.js` (`headAssets`).
+5. **Typography:** see **Design system → Type** below; that is the current truth. In short: Bebas Neue for titles, names and labels; Oswald for paragraphs; IBM Plex Mono for small data labels (never on the homepage). `assets/fonts/SmithSignature.ttf` (the old script logo) is unused; keep it unless the owner confirms deletion.
 6. **Dark mode** is `html[data-theme="dark"]` and swaps the CSS variables `--ink` and `--paper` (plus `--muted`). Use those variables rather than hard-coded `#111` or `#fff`.
 7. **Keep CSS braces balanced.** `build.js` (`assertStylesheetHealthy`) fails the build otherwise. Keep `data/*.json` valid JSON.
 8. Don't rename or delete media based only on the filename. `assets/Stduio-00.mp4` is misspelled, but `data/projects.json` references it; rename both together or not at all.
+
+## Design system (current truth)
+
+This section is the authority on how the site looks and is built. Change logs below explain history; this section says what is true NOW. Update it whenever any of it changes.
+
+### Never change (without the owner explicitly asking)
+- **The look:** a white page, near-black ink, Bebas Neue display type, a fixed centred "KASUN RANAWAKE" wordmark, bracket labels like `[Experience]`, hairline rules, generous white space. Domino New York (dominony.com) is the reference spirit; never copy their lines or assets.
+- **Restrained scale.** The owner rejected an oversized redesign ("way too big"). Improve with modest steps (a few px), never by enlarging layouts or titles unless asked.
+- **No mono font on the homepage.** No text on the homepage may use IBM Plex Mono.
+- **Honesty:** the three projects are **self-initiated concepts**. Never imply client work. Never claim more than the CV supports ("over ten years" / "10+", since 2015).
+- **Privacy:** never publish the phone number or the street address (Padukka). Location is shown as "Colombo, Sri Lanka".
+- **Wording the owner dislikes:** "leaving things out" / "removing" / "fewer elements" style lines on the homepage.
+- **No "Start a project" call to action** anywhere (removed on purpose). Contact goes only through the header/footer Contact and the contact panel.
+- **Visible changes go to a branch preview first**, then to `main` only after the owner says "Yes, publish it".
+
+### Colour (CSS variables in `:root`, `site.css`)
+- Light: `--paper:#FFFFFF`, `--ink:#111111`, `--muted:#555555`, `--line:#D5D5D2`, `--tile:#F4F4F1`. Body copy often renders #333 via older rules.
+- Dark (`html[data-theme="dark"]`): `--paper:#111111`, `--ink:#F2F0EB`, `--muted:#AAA7A0`, `--line:#393936`, `--tile:#1B1B19`.
+- Always use the variables, never hard-coded colours, so dark mode works. The phone menu overlay is ALWAYS dark (#111 and #F2F0EB, locked).
+- `meta theme-color` is `#FFFFFF` on every page, and `site.js` `applyTheme` switches it to `#111111` in dark mode. Keep these equal to `--paper`.
+- The theme choice is saved in `localStorage` `kasun-theme`; the header button "Switch ◐/☼" toggles it.
+
+### Type
+- **Fonts:** Bebas Neue, Oswald (400/500) and IBM Plex Mono (400), all from ONE Google Fonts request in `build.js` `headAssets`. Don't add fonts.
+- **Bebas Neue:** the wordmark, titles, project names, nav, section labels (`[Disciplines]`, `[Approach]`, `[Principles]`, `[Experience]`), detail values, principle lines.
+- **Oswald:** paragraphs (Studio intro, approach, experience details, project overview, contact panel intro in uppercase 500).
+- **IBM Plex Mono = data, not words** (Domino's rule). It's used for 11px uppercase small labels: Work card `[01]` number, year and discipline (10–11px); on project pages `[The idea]`, "Project overview", "Project details", the Discipline/Scope/Year/Client labels, image captions and the `.pn` tags; on Studio the experience `[1]` and principle `01` numbers (12px); and the 404 label. Never for headings, names, values or paragraphs. Never on the homepage.
+- **Minimum size 11px** anywhere (phone readability rule).
+- **Never scale text UP with transforms, and never put `will-change` on text**: both blur it. For animated text, draw it at the large size and scale down.
+
+### Shared components (one source each; never duplicate per page)
+- **Header** (`headerHTML` in `build.js`): Work · Studio | wordmark (links home, no Home button) | Contact · Switch.
+  - Current page is underlined via `aria-current` (`site.js`): Work on `/work/` and `/projects/*`, Studio on `/about/`.
+  - Phones (≤760px): MENU · wordmark · SWITCH. MENU opens the `#site-menu` full-screen dark overlay with [01] Work, [02] Studio, [03] Contact.
+- **Contact panel** `#contact-panel` (also in `headerHTML`): a slide-down dialog opened by any `[data-contact-open]`. It shows `[New work]`, `hello@brandsbykasun.com` (from `site.json` `email`) and socials (LinkedIn, Instagram @brandsby_kasun, Dribbble, Upwork) from `site.json`. Everything is visible on open; nothing collapses.
+- **Footer** (`footerHTML`):
+  - Left corner: "Independent / Design practice".
+  - Centre: © {auto year} Kasun Ranawake · WORK, STUDIO, CONTACT.
+  - Right corner: "Colombo, Sri Lanka" plus a live Asia/Colombo clock.
+- **Project bottom nav `.pn`** (`renderProjectNavigation`): a hairline, then `[← Previous]` title · `[NN / NN]` All work · `[Next →]` title. It wraps around, in newest-first order.
+- **Work card** (`renderProjectCard`):
+  - Mono `[NN]`, then the image, then the Bebas title with a mono year, then the mono discipline line (plus "· Self-initiated" when the client is self-initiated).
+  - The image link is `aria-hidden` and `tabindex="-1"`, so the title is the one accessible link.
+- **Homepage reel:**
+  - Project images newest-first, in file-number order, 550ms each.
+  - It preloads ahead and never shows a blank frame.
+- **Homepage intro** (desktop ≥1025px, fine pointer, once per visit): the name alone on white, held 700ms, then a 1300ms glide into the header while the page fades in. Any input skips it.
+- **Custom cursor:** a minimal bold arrow; over clickables the SAME arrow mirrored (the owner insisted). Light in dark mode.
+- **Favicon:** a single "K" from the real Bebas Neue outline, #F2F0EB on #111 (`assets/favicon.svg` plus `favicon.ico` 16/32/48).
+- **404:** "[404] Page not found", the Dieter Rams quote, "This page took that literally.", Work/Studio/Home links, and a giant faint 404.
+
+### Layout and breakpoints
+- Phone ≤760px; tablet 761–1024px; desktop ≥1025px. Fix bugs inside the narrowest matching media query.
+- Horizontal inset matches the header edge: `clamp(10px,1vw,20px)` (about 14px at 1440).
+- The phone homepage fits one screen (no scroll) at 320×568 up to 412×915. The desktop homepage scrolls inside `main.home-main`.
+- Project pages: title and overview on top; a sticky details column left, the gallery right; media in file-number order (lowest = hero).
+- Studio: a huge centred statement, then a hairline and three columns ([Disciplines] | [Approach] + [Principles] | [Experience]). It becomes 2 columns at 761–1024px and 1 on phones.
+
+### CSS conventions
+- **Append, don't rewrite.** Every change is a new commented block at the END of `assets/css/site.css`, with the date and the reason. Older stacked rules use `!important` and high specificity. Check what wins first (computed style in a browser), then match or beat that specificity, e.g. `html body.project-page …` or `html body:not(.home-page) main …`.
+- Scope page-specific rules by body class (`home-page`, `page-about`, `project-page`) or `:not(.home-page)`.
+- Keep braces balanced (`assertStylesheetHealthy` fails the build otherwise). Check with a brace count after every edit.
+- Use the CSS variables for colour. Use `clamp()` for gentle fluid sizes. Hover feedback is `opacity:.55`.
+- Unused leftovers, safe to delete in a cleanup: `.project-navigation`, `.project-next-link`, `.nav-label`, `.nav-title`, `.cta-line`, `.intro-tagline`, `.intro-hint`, `pj-*`.
+
+### Content and build conventions
+- Content comes only from `data/site.json` and `data/projects.json` (edited in Pages CMS). Templates hold structure; `build.js` renders.
+- Order is newest-first everywhere: the build reverses the CMS order.
+- Gallery files must end in numbers (Name-01…); the lowest is the hero; a `00` video can lead.
+- Uploads: images about 2000px WebP/JPG under 1 MB; MP4 under 20 MB (Cloudflare rejects files over 25 MB).
+- Voice: American spelling. An independent *practice*. Short declaratives, point of view first.
 
 ## How changes are shipped
 
@@ -41,7 +113,7 @@ To commit without git, use the GitHub Git Data API via `gh api`:
 3. Create a tree with `base_tree` set to the current commit's tree (`POST git/trees`).
 4. Create a commit with `parent` set to the current `main` (`POST git/commits`).
 5. Update the ref with `PATCH git/refs/heads/main` and `force:false`.
-6. Watch `commits/<sha>/check-runs` until both Cloudflare Pages checks show `success`, then verify on the live site.
+6. Watch `commits/<sha>/check-runs` until the Cloudflare Pages check (`brandsbykasun-portfolio`) shows `success`, then verify on the live site. Cloudflare can serve the previous build for ~10–20s after success; re-check before concluding something failed.
 
 Because there is no local Node.js, `build.js` can't be run locally; the Cloudflare build is the check. If that build fails, Cloudflare keeps serving the previous deployment.
 
@@ -92,9 +164,9 @@ Newest last. Every dashboard or API change that affects the site, with old value
 ## Site map
 
 - `/`: home. It has a fixed header, the hero, an auto-cycling project reel (built from every top-level image in `assets/` except the `-1440` and `-1920` variants), a typing "belief" line and the footer. Its scroll container is `main.home-main`.
-- `/work/`: project grid.
-- `/about/` (labelled "Studio" in the menu): the statement hero plus the [Capabilities], [Approach] and [Experience] index, from `about-template.html` and `data/site.json`. The body has class `page-about`.
-- `/projects/<slug>/`: Aterra, Formwork and Gudfellas, built from `project-template.html` (two-column layout: details left, gallery right). The body has class `project-page`.
+- `/work/`: project grid (title "Selected Brand Identity Work | Kasun Ranawake"). Uses `layout.html`, as does the 404 page.
+- `/about/` (labelled "Studio" in the menu): the statement hero plus the [Disciplines], [Approach] + [Principles] and [Experience] index, from `about-template.html` and `data/site.json`. It ends with [Experience]. The body has class `page-about`.
+- `/projects/<slug>/`: Aterra, Formwork and Gudfellas, built from `project-template.html` (two-column layout: details left, gallery right, then the `.pn` prev/index/next strip). The body has class `project-page`.
 - The contact panel is the `#contact-panel` slide-down dialog, opened by `[data-contact-open]`.
 
 ## Change log
@@ -214,12 +286,12 @@ Newest last. Every dashboard or API change that affects the site, with old value
   - Work, Studio and Home links.
   - A giant 7%-opacity "404" anchored to the bottom.
 - **(2026-12-15), essentials pass, approved by the owner**
-  - **Typefaces:** Bebas and Oswald, plus IBM Plex Mono (400), kept **only** for very small labels and meta tags: the Work card [01] number, year and discipline. This is the owner's choice, using the original 10–11px rules. `headAssets` loads one Google Fonts request. Don't add other fonts.
-  - **Favicon:** `assets/favicon.svg` is "KR", drawn as paths in #F2F0EB on #111. `assets/favicon.ico` (16/32/48 PNG-in-ICO) is copied to `dist/favicon.ico` by `build.js`.
+  - **Typefaces** (mono scope SUPERSEDED 2026-12-14; see Design system → Type): Bebas and Oswald, plus IBM Plex Mono (400), at that time kept only for very small labels and meta tags: the Work card [01] number, year and discipline. This is the owner's choice, using the original 10–11px rules. `headAssets` loads one Google Fonts request. Don't add other fonts.
+  - **Favicon** (SUPERSEDED 2026-12-14 by the single Bebas "K"): `assets/favicon.svg` was "KR", drawn as paths in #F2F0EB on #111. `assets/favicon.ico` (16/32/48 PNG-in-ICO) is copied to `dist/favicon.ico` by `build.js`.
   - **CMS:** `site.json` was trimmed to used fields only. The phone, services, facts, hero, statement and contactHeading fields were removed; the phone must never return to the repo. The `.pages.yml` site fields are labelled by page.
   - **New fields:** `principles` (Studio [Principles], numbered, under [Approach]) and project `idea` ([The idea] above the overview, Bebas 24–32px; omitted when empty).
-  - **Reel:** no shuffle, about 1.1s per image. The order is the project images (cover plus gallery, file-number order), newest project first, then any other folder images. The old random shuffle had made "newest first" untrue.
-- **(2026-12-15), homepage scroll intro (desktop), the owner's idea, approved**
+  - **Reel:** no shuffle, about 1.1s per image (now 550ms, see the reel entry of 2026-12-14). The order is the project images (cover plus gallery, file-number order), newest project first, then any other folder images. The old random shuffle had made "newest first" untrue.
+- **(2026-12-15), homepage scroll intro (desktop), the owner's idea, approved** (SUPERSEDED by the automatic intro v3; the gate and fail-safe still apply)
   - **Gate:** an inline `<head>` script in `index.html` adds `html.intro-pending`. Conditions: at least 1025px wide, hover with a fine pointer, no reduced motion, no URL hash, and `sessionStorage kr-intro-seen` not set, so it plays once per visit. A 2s CSS fail-safe makes the page visible even if JS fails.
   - **`site.js`** ("Homepage scroll intro", in its own `{}` block; don't redeclare names at function scope):
     - The real header elements (wordmark, Work, Studio, Contact, Switch) start centred, with the name scaled up to 3.2×, and move home via individual `translate` and `scale`. This doesn't touch the wordmark's own centring transform; a per-element drift term `kx`/`ky` corrects the centre for scaling.
@@ -234,8 +306,8 @@ Newest last. Every dashboard or API change that affects the site, with old value
   - `_redirects`: `/services/` goes to `/about/`, and `/contact/` goes to `/` (both 301).
   - Homepage and Studio meta descriptions are at most 141 characters.
   - The crawl found 129 URLs with 0 broken. Cloudflare's `/cdn-cgi/l/email-protection` is email obfuscation, not a bug.
-  - Open, needing the owner: `www.brandsbykasun.com` serves the site (canonical tags cover it; a 301 needs a Cloudflare dashboard Redirect Rule). No analytics yet. Email is Gmail; a domain address via Cloudflare Email Routing was suggested.
-- **(2026-12-15), copy fixes, approved:** removed the repeated "Fewer elements. More conviction." from [Approach] (it is Principle 02); "Agency & in-house" is now "Earlier roles"; a quiet "Start a project ↗" line (`.cta-line`, opens the contact panel) ends the Studio page and every project page.
+  - Then open, all RESOLVED on 2026-12-14 (see the Cloudflare log): the www → apex 301, Web Analytics, and the hello@ domain email.
+- **(2026-12-15), copy fixes, approved:** removed the repeated "Fewer elements. More conviction." from [Approach] (it is Principle 02); "Agency & in-house" is now "Earlier roles"; a quiet "Start a project ↗" line (`.cta-line`) was added to Studio and project pages (REMOVED from both on 2026-12-14 at the owner's request).
 - **(2026-12-15), scroll intro v2, the "poster" version, approved.** It replaces the first version, which looked like "the whole site is a name and four links" and blurred the name.
   - The navigation (Work/Studio, Contact/Switch) and the footer corners (practice label, Colombo clock) are visible and still from the first frame.
   - Only the wordmark moves. It is drawn at its real large size (inline `font-size` with `!important`, about 102px at 1440px wide) and scaled DOWN to 1/big as it travels into the header, with drift correction for its own translate(-50%,-50%). **Never scale text up**, and don't use `will-change` on it: both cause blur.
@@ -293,3 +365,5 @@ Known issues, deliberately left alone unless the owner asks:
 - `assets/css/site.css` (~87KB after the cleanup) still has 815 `!important` and stacked override blocks for the same elements in different selectors. A deeper rewrite (merging blocks, removing `!important`) would change specificity and needs a page-by-page computed-style comparison like the cleanup's. Only do it if asked.
 - Some CSS comments are stale. For example, one says Bebas Neue is "locally hosted", but it is loaded from Google Fonts.
 - The `Stduio-00.mp4` filename typo (see rule 8).
+- The Studio page has no JSON-LD yet (planned for the SEO phase: ProfilePage/Person).
+- The old Pages project `brandsbykasun-preview` still serves a frozen copy at its pages.dev root (builds are off; deleting it needs an API script).
