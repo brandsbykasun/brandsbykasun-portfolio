@@ -41,6 +41,7 @@ This section is the authority on how the site looks and is built. Change logs be
 - **No mono font on the homepage.** No text on the homepage may use IBM Plex Mono.
 - **Honesty:** the three projects are **self-initiated concepts**. Never imply client work. Never claim more than the CV supports ("over ten years" / "10+", since 2015).
 - **Privacy:** never publish the phone number or the street address (Padukka). Location is shown as "Colombo, Sri Lanka".
+- **"Sri Lanka" appears ONLY in the footer ("COLOMBO, SRI LANKA") and in the experience entry "Ogilvy Sri Lanka"** (owner, 2026-12-14). Not in headlines, intros, meta/OG descriptions or JSON-LD. Elsewhere Ogilvy is just "Ogilvy". (The `Asia/Colombo` clock time zone in `site.js` is fine.)
 - **No client or brand names from past agency work** (owner's request, 2026-12-14). Never mention Nescafé, or other brands handled at Ogilvy or other employers, anywhere on the site (copy, alt text, meta, JSON-LD, file names). Describe agency work generically.
 - **Wording the owner dislikes:** "leaving things out" / "removing" / "fewer elements" style lines on the homepage.
 - **No "Start a project" call to action** anywhere (removed on purpose). Contact goes only through the header/footer Contact and the contact panel.
@@ -75,7 +76,7 @@ This section is the authority on how the site looks and is built. Change logs be
   - Mono `[NN]`, then the image, then the Bebas title with a mono year, then the mono discipline line (plus "· Self-initiated" when the client is self-initiated).
   - The image link is `aria-hidden` and `tabindex="-1"`, so the title is the one accessible link.
 - **Homepage reel:**
-  - Project images newest-first, in file-number order, 550ms each.
+  - Project images newest-first, in file-number order, 275ms each (owner doubled the speed twice: 1100 → 550 → 275).
   - It preloads ahead and never shows a blank frame.
 - **Homepage intro** (desktop ≥1025px, fine pointer, once per visit): the name alone on white, held 700ms, then a 1300ms glide into the header while the page fades in. Any input skips it.
 - **Custom cursor:** a minimal bold arrow; over clickables the SAME arrow mirrored (the owner insisted). Light in dark mode.
@@ -231,7 +232,7 @@ Newest last. Every dashboard or API change that affects the site, with old value
   - Key lines:
     - Home hero (`index.html`): "An independent practice / building brands with / a point of view."
     - Home belief: "Curiosity starts the work. Clarity shapes it. Consistency makes it last." (changed 2026-12-14; the owner dislikes "leaving things out / removing" language)
-    - Studio headline: "An independent practice for brand identity and art direction. Based in Sri Lanka. Working worldwide."
+    - Studio headline: "An independent practice for brand identity and art direction. Working worldwide." ("Based in Sri Lanka" removed 2026-12-14)
     - Studio section label: [Disciplines].
     - Contact panel: "founders, studios and teams who want a brand with a point of view…", with the label [New work].
     - 404: "Nothing here. See the work ↗"
@@ -351,6 +352,7 @@ Newest last. Every dashboard or API change that affects the site, with old value
   - Work cards: the image link has `aria-hidden="true" tabindex="-1"` (no aria-label), so assistive tech gets one link per card, the title. Mouse clicks on the image still work.
   - Project Scope: `.detail-services` has `role="list"` and its spans `role="listitem"`. It looks the same.
   - Already fine, no change: the contact panel shows the email and 4 socials on open, and project pages carry the CreativeWork JSON-LD. The Studio page has no JSON-LD yet (an SEO-phase item).
+- **(2026-12-14), reel 2x faster again (275ms) and "Sri Lanka" limited to the footer plus "Ogilvy Sri Lanka" in [Experience].** Edited: `site.json` aboutHeadline, aboutIntro ("Art Director at Ogilvy") and metaDescription ("five at Ogilvy"); `about-template.html` meta, OG and Twitter descriptions. Verified on all pages.
 - **(2026-12-14), Nescafé removed (owner request).** A search of all 142 repo files found it only in `data/site.json`. `aboutIntro` now reads "…Art Director at Ogilvy Sri Lanka, leading campaign work. Today…", and the Ogilvy `details` read "Led art direction across campaign, digital and social work, from first concept through client approval, and reviewed junior designers' work." The rule is in Design system → Never change.
 - **(2026-12-14), Cloudflare dashboard work, done with the owner signed in**
   - Redirect Rule: `https://www.*` goes to `https://${1}` (301, query string kept). Verified: www.brandsbykasun.com/work/ gives a 301 to brandsbykasun.com/work/.

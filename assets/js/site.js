@@ -135,8 +135,8 @@
     const start = () => {
       stop();
       if (!reduceMotion && slides.length > 1 && !document.hidden) {
-        // 0.55s per image (owner asked for 2x the earlier 1.1s); waits if the next image isn't loaded.
-        timer = window.setInterval(advance, 550);
+        // 0.275s per image (owner asked to double the speed again, 2026-12-14); waits if the next image isn't loaded.
+        timer = window.setInterval(advance, 275);
       }
     };
     previous?.addEventListener('click', () => { showSlide(active - 1); start(); });
