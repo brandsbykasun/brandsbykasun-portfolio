@@ -70,6 +70,8 @@
 @layer legacy{
   :root{color-scheme:light;--paper:var(--color-white);--ink:var(--color-ink);--muted:var(--color-grey-555);--line:var(--color-line);--tile:var(--color-tile);--accent:var(--color-accent);--small:11px;--text:15px;--mid:clamp(19px,1.6vw,24px);--big:clamp(34px,4vw,56px);--gap:clamp(14px,1.45vw,22px);--edge:clamp(20px,2.8vw,42px);--space:52px;--cols:repeat(4,minmax(0,1fr))}
   *,::before,::after{box-sizing:border-box}
+  /* No blue tap box on phones (owner, 2026-12-15). Keyboard focus keeps its own marker. */
+  *{-webkit-tap-highlight-color:transparent}
   html{scroll-padding-top:24px;-webkit-text-size-adjust:100%}
   body{margin:0;font:400 var(--text)/1.5 var(--font);-webkit-font-smoothing:antialiased}
   h1,h2,h3,p,ul,figure{margin:0;padding:0}

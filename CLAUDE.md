@@ -48,6 +48,7 @@ This file is the permanent project memory for Claude on this repository. It hold
 - 2026-12-14: Code rules adopted: one stylesheet with variables, no `!important`, one component per repeated thing, a short decision log.
 - 2026-12-14: Stylesheet rewritten: 0 `!important` via cascade layers, colours and fonts as tokens, build fails on `!important`. Proven visually identical.
 - 2026-12-14: Stylesheet grouped by component (one section each), type/spacing/gutter tokens added, CSS for old designs removed. Proven identical.
+- 2026-12-15: No blue tap highlight on phones (removed site-wide).
 - 2026-12-15: Google Search Console set up (Domain property, sitemap submitted); old `/approach/` redirects to Studio.
 - 2026-12-14: SEO: one Person/WebSite in structured data on every page; Studio ProfilePage; breadcrumbs; project share image = hero; image sitemap. Never "Sri Lanka", address or phone in structured data.
 
@@ -141,6 +142,7 @@ This section is the authority on how the site looks and is built. Change logs be
   - The 5 hover rules (light, dark, phone menu, contact panel ×2) must all use the hand.
   - Check: the computed `cursor` on `.project-title` / panel links / menu links decodes to a `<rect>` hand of the right colour.
 - **Favicon:** a single "K" from the real Bebas Neue outline, #F2F0EB on #111 (`assets/favicon.svg` plus `favicon.ico` 16/32/48).
+- **No tap highlight on phones (owner, 2026-12-15):** `*{-webkit-tap-highlight-color:transparent}` in the Base section removes the browser's light-blue box when a link or button is tapped. Keep it off; tap feedback comes from the page itself.
 - **Keyboard focus marker:** `:focus-visible` is a 1px `var(--ink)` outline, offset 4px (light #F2F0EB inside the dark phone menu). It replaces the old 2px #8D744E accent box. Mouse users never see it.
 - **Share image:** `assets/og/og-image.png` (1200×630, white, "KASUN RANAWAKE" in Bebas 150px, corner labels "Independent / Design practice" and "Brand identity / & art direction"). Used as og:image/twitter:image on home, Work, Studio and 404 via `SHARE_IMAGE` in `build.js`; project pages use their own cover. It was rendered from the Bebas TTF; redo it the same way if the wording changes. It contains no location (the Sri Lanka rule).
 - **404:** "[404] Page not found", the Dieter Rams quote, "This page took that literally.", Work/Studio/Home links, and a giant faint 404.
