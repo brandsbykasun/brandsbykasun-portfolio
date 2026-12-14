@@ -62,6 +62,7 @@ This section is the authority on how the site looks and is built. Change logs be
 - **Oswald:** paragraphs (Studio intro, approach, experience details, project overview, contact panel intro in uppercase 500).
 - **IBM Plex Mono = data, not words** (Domino's rule). It's used for 11px uppercase small labels: Work card `[01]` number, year and discipline (10–11px); on project pages `[The idea]`, "Project overview", "Project details", the Discipline/Scope/Year/Client labels, image captions and the `.pn` tags; on Studio the section labels `[Disciplines]`, `[Approach]`, `[Principles]` and `[Experience]` (11px) plus the experience `[1]` and principle `01` numbers (12px); and the 404 label. Never for headings, names, values or paragraphs. Never on the homepage.
 - **Minimum size 11px** anywhere (phone readability rule).
+- **The wordmark is the largest text in the header zone.** Page labels near it must stay smaller: the Work page "Selected work" label is 24px desktop / 20px phone, against the 32/26px wordmark (owner, 2026-12-14).
 - **Never scale text UP with transforms, and never put `will-change` on text**: both blur it. For animated text, draw it at the large size and scale down.
 
 ### Shared components (one source each; never duplicate per page)
@@ -357,6 +358,7 @@ Newest last. Every dashboard or API change that affects the site, with old value
   - Work cards: the image link has `aria-hidden="true" tabindex="-1"` (no aria-label), so assistive tech gets one link per card, the title. Mouse clicks on the image still work.
   - Project Scope: `.detail-services` has `role="list"` and its spans `role="listitem"`. It looks the same.
   - Already fine, no change: the contact panel shows the email and 4 socials on open, and project pages carry the CreativeWork JSON-LD. The Studio page has no JSON-LD yet (an SEO-phase item).
+- **(2026-12-14), Work "Selected work" label smaller (owner request).** It was 33px/28px, bigger than the wordmark, so they competed; it is now 24px/20px via a block at the end of `site.css`.
 - **(2026-12-14), contact panel inverted (owner request).** Text contrast was checked: main text 16.6:1 (dark panel) and 18.9:1 (light panel); grey labels unchanged at 3.5–5.3:1. Fixed along the way: intro text hard-coded #333, and email/links forced light by the global dark-mode rule.
 - **(2026-12-14), one background colour everywhere (owner request).** The audit found: project gallery #F7F7F5 (stayed light even in dark mode), image frames #F4F4F1 (light) and #1B1B19 (dark, from `html[data-theme="dark"] .gallery-media`), Work card wells #F4F4F1/#1B1B19, and the skip link #F1F1F1. All now `--paper`. Already invisible, left alone: the hidden reel controls and the desktop-hidden menu button. Verified on all 7 page types in light/dark × 1440/375.
 - **(2026-12-14), Work cards play a film hero (owner request).** `renderProjectCard` outputs a `<video>` when the first ordered item is a video. The CSS block "Work cards: a film hero plays in the card" gives it the same box and crop as images; `site.js` pauses it under reduced motion. Verified: it plays, it matches the other cards' size (454×307 at 1440), and the reel is unchanged.

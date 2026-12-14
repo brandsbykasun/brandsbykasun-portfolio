@@ -3469,3 +3469,8 @@ html body .contact-panel a:hover,html body .contact-panel button:hover,html[data
   html[data-theme="dark"] body .contact-panel,html[data-theme="dark"] body .contact-panel *{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2724%27%20height%3D%2724%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M3%202L3%2018.5L7.6%2014.6L9.9%2019.6L12.6%2018.4L10.4%2013.6L16.4%2013.6Z%27%20fill%3D%27%23111%27%2F%3E%3C%2Fsvg%3E") 3 2,auto}
   html[data-theme="dark"] body .contact-panel :is(a[href],button),html[data-theme="dark"] body .contact-panel :is(a[href],button) *{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2724%27%20height%3D%2724%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M3%202L3%2018.5L7.6%2014.6L9.9%2019.6L12.6%2018.4L10.4%2013.6L16.4%2013.6Z%27%20fill%3D%27%23111%27%20transform%3D%27matrix(-1%200%200%201%2024%200)%27%2F%3E%3C%2Fsvg%3E") 21 2,pointer!important}
 }
+
+/* Work page "Selected work" label (owner request 2026-12-14): smaller than the KASUN RANAWAKE wordmark so it
+   doesn't compete with it. Was 33px desktop / 28px phone (bigger than the 32/26px wordmark); now 24px / 20px. */
+html body:not(.home-page) .work-page-label{font-size:24px!important}
+@media(max-width:760px){html body:not(.home-page) .work-page-label{font-size:20px!important}}
