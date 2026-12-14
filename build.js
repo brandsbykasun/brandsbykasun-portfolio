@@ -106,6 +106,34 @@ function renderGalleryItem(item, index, project) {
   return `<figure class="gallery-item ${layout}"><div class="gallery-media"><img src="${escapeHTML(src)}"${imageSrcset} sizes="${sizes}" width="${dimensions.w}" height="${dimensions.h}" alt="${escapeHTML(item.alt || project.title)}" loading="lazy" decoding="async"></div>${caption}</figure>`;
 }
 
+// Project page media: the cover plus the gallery, in file-number order, so the lowest number
+// (Name-01, or a 00 video) is always the hero at the top. If any file has no number at the end
+// of its name, the original order is kept: cover first, then the gallery as listed in the CMS.
+const mediaNumber = (value) => { const m = String(value || '').match(/[-_](\d{1,3})\.[a-z0-9]+$/i); return m ? Number(m[1]) : null; };
+function renderProjectMedia(project) {
+  const coverItem = { type: 'image', src: project.cover, alt: project.coverAlt || project.title, isCover: true };
+  const seen = new Set();
+  let items = [coverItem, ...(project.gallery || [])].filter((item) => {
+    const key = cleanPath(gallerySource(item));
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  if (items.every((item) => mediaNumber(gallerySource(item)) !== null)) {
+    items = items.map((item, i) => ({ item, i })).sort((a, b) => (mediaNumber(gallerySource(a.item)) - mediaNumber(gallerySource(b.item))) || (a.i - b.i)).map(({ item }) => item);
+  }
+  return items.map((item, i) => {
+    const hero = i === 0;
+    if (item.isCover) {
+      const dims = imageSize(project.cover);
+      const srcset = responsiveSrcset(project.cover);
+      return `<figure class="gallery-item"><div class="gallery-media"><img src="${escapeHTML(publicPath(project.cover))}"${srcset ? ` srcset="${escapeHTML(srcset)}"` : ''} sizes="(max-width: 960px) 100vw, 70vw" width="${dims.w}" height="${dims.h}" alt="${escapeHTML(item.alt)}" ${hero ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div></figure>`;
+    }
+    const html = renderGalleryItem(item, i, project);
+    return hero ? html.replace('loading="lazy"', 'fetchpriority="high"') : html;
+  }).join('\n');
+}
+
 function renderProjectNavigation(projects, index) {
   const next = projects[index + 1];
   if (!next) {
@@ -145,7 +173,7 @@ function buildProjectPage(project, index, projects, site, template) {
     PROJECT_TITLE: escapeHTML(project.title),
     OVERVIEW: escapeHTML(overview).replace(/\n/g, '<br>'),
     METADATA: renderMetadata(project),
-    GALLERY: (project.gallery || []).map((item, i) => renderGalleryItem(item, i, project)).join('\n'),
+    GALLERY: renderProjectMedia(project),
     PROJECT_NAVIGATION: renderProjectNavigation(projects, index),
     AVAILABILITY: escapeHTML(site.availability || ''),
     EMAIL: escapeHTML(site.email || ''),

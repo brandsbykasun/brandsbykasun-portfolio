@@ -75,6 +75,7 @@ content:
         description: Optional search description. Keep it specific to this project.
       - name: gallery
         label: Project gallery
+        description: Name files with a number at the end (dose-of-island-01, -02 ...). The project page shows the cover and gallery in number order, so the lowest number is the hero at the top (a 00 video goes before 01).
         type: object
         list: true
         fields:

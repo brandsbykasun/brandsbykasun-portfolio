@@ -154,6 +154,11 @@ Because there is no local Node.js, `build.js` can't be run locally; the Cloudfla
   - `.pages.yml`: the cover is required, with upload guidance (WebP/JPG about 2000px, under 1 MB; MP4 under 20 MB, because **Cloudflare rejects files over 25 MB, which blocks deploys**) and slug rules.
   - Verified with a throwaway branch (`cms-test`, deleted) containing a fake uploaded project and a broken draft: the build passed, the new project came first everywhere, and the broken one was skipped.
   - Scrolling: pages scroll normally as projects are added (tested with 12 cards). Scrollbars simply don't show while content fits.
+- **(2026-12-15), small owner requests**
+  - Contact panel intro is uppercase Oswald 500, and the `[New work]` label no longer wraps.
+  - "Illustration & characters" was removed from the Studio disciplines; illustration is no longer mentioned anywhere (the experience line is "Identity systems and brand motion for clients worldwide.").
+  - The ↗ arrow on Work page project images was removed (`.project-media::after`).
+  - **Project page media order:** `renderProjectMedia` in `build.js` shows the cover plus the gallery sorted by the number at the end of each filename, so the lowest (Name-01, or a 00 video) is the hero. Gudfellas now opens with `Stduio-00.mp4`, with `Studio-06` (the Work card cover) in its numbered place. If any file lacks a trailing number, the order falls back to cover first, then the CMS order. The CMS gallery description tells the owner to number files.
   - Preview method: push a non-main branch, and Cloudflare builds it at `https://<branch>.brandsbykasun-portfolio.pages.dev`. That gives a real build without local Node. Use it for any visible change and let the owner approve before going to `main`.
 
 ## Status
