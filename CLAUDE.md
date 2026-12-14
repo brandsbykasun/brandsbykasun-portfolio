@@ -49,6 +49,7 @@ This file is the permanent project memory for Claude on this repository. It hold
 - 2026-12-14: Stylesheet rewritten: 0 `!important` via cascade layers, colours and fonts as tokens, build fails on `!important`. Proven visually identical.
 - 2026-12-14: Stylesheet grouped by component (one section each), type/spacing/gutter tokens added, CSS for old designs removed. Proven identical.
 - 2026-12-15: No blue tap highlight on phones (removed site-wide).
+- 2026-12-15: Bing Webmaster Tools set up (imported from Search Console, sitemap submitted).
 - 2026-12-15: Contact panel top edge has no visible line (border matches the panel).
 - 2026-12-15: Google Search Console set up (Domain property, sitemap submitted); old `/approach/` redirects to Studio.
 - 2026-12-14: SEO: one Person/WebSite in structured data on every page; Studio ProfilePage; breadcrumbs; project share image = hero; image sitemap. Never "Sri Lanka", address or phone in structured data.
@@ -159,6 +160,7 @@ This section is the authority on how the site looks and is built. Change logs be
 - **Share image per page:** home, Work, Studio and 404 use `assets/og/og-image.png`; each project uses its HERO still (`projectHeroStill`, the same as the Work thumbnail; a 00 film uses its poster), not the CMS cover.
 - **`sitemap.xml`** lists the 6 pages and, for each project, every still image (hero first) as an image sitemap, so the work can show in Google Images. It's built automatically, so new CMS projects are added.
 - **Titles:** Home "Kasun Ranawake | Brand Identity & Art Direction"; Studio "Studio | Kasun Ranawake, Brand Identity & Art Direction"; Work "Selected Brand Identity Work | Kasun Ranawake"; projects "<Name> <Type> Brand Identity | Kasun Ranawake" (`seoTitle` in the CMS). Descriptions stay at most about 155 characters.
+- **Bing Webmaster Tools (2026-12-15):** `https://brandsbykasun.com/` imported from Google Search Console (owner signed in with Google, read-only access granted by the owner), so no separate verification is needed. `sitemap.xml` submitted by hand (Domain properties don't pass sitemaps over). Covers Bing, DuckDuckGo and AI assistants that search via Bing.
 - **Google Search Console:** Domain property `brandsbykasun.com` in the owner's Google account (brandsbykasun@gmail.com), verified automatically by the existing `google-site-verification` TXT record in Cloudflare DNS (never delete those records). The sitemap was resubmitted on 2026-12-15 and read successfully (6 pages). Re-crawl was requested for Home, Studio, Work and Gudfellas. Not-indexed items are expected: redirects (www, http, old addresses), Cloudflare's `/cdn-cgi/l/email-protection` (email obfuscation) and old `/approach/` (now redirected to `/about/`). Claude uses it only when the owner is signed in.
 ### Layout and breakpoints
 - Phone ≤760px; tablet 761–1024px; desktop ≥1025px. Fix bugs inside the narrowest matching media query.
