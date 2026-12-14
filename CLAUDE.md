@@ -265,6 +265,11 @@ Newest last. Every dashboard or API change that affects the site, with old value
   - An extra `html body.project-page …` rule beats the older 13px readability rules.
   - **The homepage must have no mono** (owner's rule; verified 0 mono elements).
   - Unchanged: titles, detail values, paragraphs, header, footer, contact panel and the Studio section labels. Rule 5's "mono only on Work cards" is now superseded by this entry.
+- **(2026-12-14), favicon: a single "K" in real Bebas Neue, chosen by the owner** over a Bebas "KR". It replaces the hand-drawn "KR" paths.
+  - The K outline was taken from the Bebas Neue TTF (Google Fonts, unitsPerEm 1000, cap height 700): `M41 700L151 700L151 405L291 700L401 700L270 443L403 0L288 0L195 312L151 223L151 0L41 0L41 700Z`.
+  - `assets/favicon.svg` draws it #F2F0EB on #111, cap height 40px in a 64 box (scale 0.0571, flipped).
+  - `assets/favicon.ico` holds 16/32/48 PNGs rendered from that SVG.
+  - To redo it for other letters, read the glyph outlines from the font file the same way.
 - **(2026-12-14), Cloudflare dashboard work, done with the owner signed in**
   - Redirect Rule: `https://www.*` goes to `https://${1}` (301, query string kept). Verified: www.brandsbykasun.com/work/ gives a 301 to brandsbykasun.com/work/.
   - Web Analytics: already on (automatic setup).
@@ -279,5 +284,4 @@ The owner's requests are shipped and verified live. The site email is hello@bran
 Known issues, deliberately left alone unless the owner asks:
 - `assets/css/site.css` (~87KB after the cleanup) still has 815 `!important` and stacked override blocks for the same elements in different selectors. A deeper rewrite (merging blocks, removing `!important`) would change specificity and needs a page-by-page computed-style comparison like the cleanup's. Only do it if asked.
 - Some CSS comments are stale. For example, one says Bebas Neue is "locally hosted", but it is loaded from Google Fonts.
-- `/favicon.ico` returns 404. The SVG favicon works.
 - The `Stduio-00.mp4` filename typo (see rule 8).
