@@ -49,6 +49,7 @@ This file is the permanent project memory for Claude on this repository. It hold
 - 2026-12-14: Stylesheet rewritten: 0 `!important` via cascade layers, colours and fonts as tokens, build fails on `!important`. Proven visually identical.
 - 2026-12-14: Stylesheet grouped by component (one section each), type/spacing/gutter tokens added, CSS for old designs removed. Proven identical.
 - 2026-12-15: No blue tap highlight on phones (removed site-wide).
+- 2026-12-15: Gmail sends as hello@brandsbykasun.com; SPF now includes Google.
 - 2026-12-15: Bing Webmaster Tools set up (imported from Search Console, sitemap submitted).
 - 2026-12-15: Contact panel top edge has no visible line (border matches the panel).
 - 2026-12-15: Google Search Console set up (Domain property, sitemap submitted); old `/approach/` redirects to Studio.
@@ -221,7 +222,7 @@ Keep this snapshot true. Update it whenever anything below changes, and add a li
   - `www` CNAME → `brandsbykasun-portfolio.pages.dev` (proxied)
   - MX `route1/2/3.mx.cloudflare.net` (priorities 32/43/63, managed by Email Routing, locked)
   - TXT `cf2024-1._domainkey` (DKIM, Email Routing, locked)
-  - TXT SPF `v=spf1 include:_spf.mx.cloudflare.net ~all` (Email Routing; unlocked, so it can be edited)
+  - TXT SPF `v=spf1 include:_spf.mx.cloudflare.net include:_spf.google.com ~all` (Email Routing plus Gmail sending; changed 2026-12-15)
   - TXT two `google-site-verification=…` records (keep them; Google Search Console / Workspace verification)
 - **Rules:** one Single Redirect, "Redirect from WWW to root": `https://www.*` → `https://${1}`, 301, query string kept.
 - **Email Routing:** enabled. `hello@brandsbykasun.com` forwards to `brandsbykasun@gmail.com` (verified destination). The catch-all is disabled, so other addresses bounce with `550 5.1.1`. The Activity log has proven unreliable (it stayed empty while mail was delivered); test with a real email and a bounce test instead.
@@ -248,8 +249,8 @@ Newest last. Every dashboard or API change that affects the site, with old value
   - TXT `v=spf1 include:spf.efwd.registrar-servers.com ~all`
 - **2026-12-14:** DNS added by Email Routing ("Add missing records"): MX `route1/2/3.mx.cloudflare.net` (32/43/63), DKIM TXT `cf2024-1._domainkey`, SPF TXT `v=spf1 include:_spf.mx.cloudflare.net ~all`. Delivery to hello@ was confirmed by a test email that arrived 15:19.
 - **2026-12-14:** Pages project `brandsbykasun-preview`: deletion was refused ("too many deployments"). Branch control was changed instead: automatic production deployments OFF, preview branches set to None. The old values were: production branch `portfolio-refresh` with automatic deployments on, previews on all non-production branches.
+- **2026-12-15:** SPF TXT on `brandsbykasun.com` changed so Gmail can send as hello@. Old value: `v=spf1 include:_spf.mx.cloudflare.net ~all`. New value: `v=spf1 include:_spf.mx.cloudflare.net include:_spf.google.com ~all`. Confirmed live via 1.1.1.1. (Gmail "Send mail as" hello@brandsbykasun.com was added the same day: smtp.gmail.com:587, TLS, username brandsbykasun@gmail.com with an app password the owner created; 2-Step Verification was turned on by the owner to allow app passwords. If the owner's Google password changes, the app password stops working: create a new one and update it in Gmail → Settings → Accounts → Send mail as → edit info.)
 - **Possible later changes:**
-  - For Gmail "Send mail as" hello@, change the SPF to `v=spf1 include:_spf.mx.cloudflare.net include:_spf.google.com ~all`.
   - A DMARC record is suggested by Cloudflare's recommendations panel; not added yet.
 
 ## Site map
@@ -472,7 +473,7 @@ Newest last. Every dashboard or API change that affects the site, with old value
 
 ## Status
 
-The owner's requests are shipped and verified live. The site email is hello@brandsbykasun.com (forwards to Gmail). Optional: Gmail "Send mail as" hello@ (owner creates the app password; add `include:_spf.google.com` to SPF). SEO on-site work is done (2026-12-14) and Google Search Console is set up (2026-12-15). Check Search Console in a few weeks for impressions and any new errors.
+The owner's requests are shipped and verified live. The site email is hello@brandsbykasun.com: it forwards to Gmail, and Gmail can send as hello@ (set up 2026-12-15). SEO on-site work is done (2026-12-14) and Google Search Console is set up (2026-12-15). Check Search Console in a few weeks for impressions and any new errors.
 
 Known issues, deliberately left alone unless the owner asks:
 - RESOLVED 2026-12-14: `site.css` has 0 `!important` and is grouped by component (about 81KB).
