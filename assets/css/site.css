@@ -3357,11 +3357,11 @@ html body .about-studio .studio-label--principles{margin-top:clamp(32px,3vw,48px
 .studio-principles li{display:grid;grid-template-columns:2.4em minmax(0,1fr);column-gap:8px;align-items:baseline}
 html body .about-studio .studio-principles li > span:last-child{font-size:clamp(22px,1.75vw,32px)!important;line-height:1.08!important;color:var(--ink)}
 
-/* Homepage scroll intro (2026-12-15, owner's idea; desktop only; poster version: nav and corners in place, only the name moves). site.js moves the real header
+/* Homepage scroll intro (2026-12-15, owner's idea; desktop only; automatic version: the name alone, then it glides into the header while everything fades in). site.js moves the real header
    elements with individual translate/scale. intro-pending hides the page until the first frame is
    placed; a 2s fail-safe reveals everything even if the script never runs. */
 @keyframes kr-intro-failsafe{to{visibility:visible}}
-html.intro-pending .site-header .wordmark,html.intro-pending main.home-main > section,html.intro-pending .shared-footer__copyright,html.intro-pending .shared-footer__nav{visibility:hidden;animation:kr-intro-failsafe 0s 2s forwards}
+html.intro-pending .site-header .wordmark,html.intro-pending .site-header .header-group-left,html.intro-pending .site-header .header-group-right,html.intro-pending main.home-main > section,html.intro-pending .shared-footer__copyright,html.intro-pending .shared-footer__nav,html.intro-pending .shared-footer__left,html.intro-pending .shared-footer__right{visibility:hidden;animation:kr-intro-failsafe 0s 2s forwards}
 html.intro-active body{overflow:hidden}
 html.intro-active .site-header .wordmark{transform-origin:center center}
 .intro-tagline{position:fixed;left:50%;translate:-50% 0;margin:0;z-index:210;font-family:"Oswald",Arial,sans-serif!important;font-weight:500!important;font-size:16px!important;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);pointer-events:none;white-space:nowrap}

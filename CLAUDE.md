@@ -206,6 +206,13 @@ Because there is no local Node.js, `build.js` can't be run locally; the Cloudfla
   - The CMS client field explains it. Real client projects later: put the client's name in Client.
   - Instagram is @brandsby_kasun (correct).
   - The owner is setting up hello@brandsbykasun.com with Cloudflare Email Routing (free). Once it works, switch `site.json` email to it.
+- **(2026-12-15), intro v3, AUTOMATIC, approved. This is the current version; the v1/v2 scroll notes above are history.**
+  - The page opens on white with only the name, large and centred. There's no tagline, no buttons and no [Scroll] cue.
+  - It holds for `HOLD` = 700ms, then glides for `TRAVEL` = 1300ms (eased, time-based on `performance.now`) straight up into the header. The header nav groups, footer corners, footer copyright and nav, and the main sections fade in over the second half.
+  - Any click, wheel, key or touch skips to the end.
+  - The name is drawn large and scaled down (sharp), and it is measured after `document.fonts.ready` (max 1.2s).
+  - Pending CSS hides the wordmark, header groups, sections and footer parts until it starts. The 2s fail-safe and the gate are unchanged (desktop with a fine pointer, at least 1025px wide, no reduced motion, once per visit).
+  - The `.intro-tagline` and `.intro-hint` CSS is now unused.
   - Preview method: push a non-main branch, and Cloudflare builds it at `https://<branch>.brandsbykasun-portfolio.pages.dev`. That gives a real build without local Node. Use it for any visible change and let the owner approve before going to `main`.
 
 ## Status

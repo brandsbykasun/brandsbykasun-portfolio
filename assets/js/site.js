@@ -441,48 +441,40 @@
     });
   }
 
-  /* Homepage scroll intro (desktop only, once per visit; revised 2026-12-15 to the "poster" version).
-     It opens like a poster: the navigation and the footer corners are already in their places, and the
-     name sits large in the centre with a one-line descriptor and a [Scroll] cue. Scrolling moves ONLY the
-     name up into the header while the page fades in. For sharpness the name is drawn at its full large
-     size (inline font-size) and scaled DOWN as it travels; it is never scaled up, which caused blur.
-     Scrolling back up at the top reverses it. Esc or Enter skips to the end; everything stays clickable.
+  /* Homepage intro (desktop only, once per visit; revised 2026-12-15 to automatic).
+     The page opens on white with only the name, large in the centre. After a short beat it glides
+     up into its place in the header on its own, and the navigation, footer corners and page content
+     fade in around it. Any click, wheel, key or touch skips straight to the end.
+     Sharpness: the name is drawn at its real large size (inline font-size) and scaled DOWN, never up.
+     Fonts: it waits for document.fonts.ready (max 1.2s) before measuring, so widths are exact.
      Skipped for reduced motion, touch, narrow screens and repeat visits (gate in index.html). */
   { // own block scope so the intro's names never clash with the rest of this file
   const root = document.documentElement;
   const introMain = document.querySelector('main.home-main');
   const name = document.querySelector('.site-header .wordmark');
   if (root.classList.contains('intro-pending') && introMain && name) {
-    const tagline = document.createElement('p');
-    tagline.className = 'intro-tagline';
-    tagline.setAttribute('aria-hidden', 'true');
-    tagline.textContent = 'Brand identity & art direction';
-    const hint = document.createElement('p');
-    hint.className = 'intro-hint';
-    hint.setAttribute('aria-hidden', 'true');
-    hint.textContent = '[Scroll]';
-    document.body.append(tagline, hint);
-    // Fade the homepage content in, but leave the footer corners (practice label and Colombo clock) visible throughout.
-    const fade = [...introMain.querySelectorAll(':scope > section, .shared-footer__copyright, .shared-footer__nav')];
+    const HOLD = 700;     // ms the name rests in the centre
+    const TRAVEL = 1300;  // ms for the glide into the header
+    const fade = [
+      ...document.querySelectorAll('.site-header .header-group-left, .site-header .header-group-right'),
+      ...introMain.querySelectorAll(':scope > section, .shared-footer__copyright, .shared-footer__nav, .shared-footer__left, .shared-footer__right')
+    ];
     const setFade = (value) => fade.forEach((el) => { el.style.opacity = value; });
-
-    const DISTANCE = 700; // wheel distance for the full move
-    let target = 0;
-    let current = 0;
-    let frame = 0;
-    let L = null;
     const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     const clamp = (v) => Math.min(1, Math.max(0, v));
     const centre = (r) => [r.left + r.width / 2, r.top + r.height / 2];
     const reset = () => { name.style.removeProperty('font-size'); name.style.translate = ''; name.style.scale = ''; };
+    let L = null;
+    let startTime = 0;
+    let frame = 0;
+    let done = false;
 
     const measure = () => {
       reset();
-      const vw = window.innerWidth;
       const vh = window.innerHeight;
       const base = name.getBoundingClientRect();
       const baseFont = parseFloat(window.getComputedStyle(name).fontSize);
-      const big = Math.min(3.2, (vw * 0.62) / base.width);
+      const big = Math.min(3.2, (window.innerWidth * 0.62) / base.width);
       name.style.setProperty('font-size', (baseFont * big).toFixed(2) + 'px', 'important');
       const bigRect = name.getBoundingClientRect();
       const end = 1 / big;
@@ -492,87 +484,61 @@
       name.style.scale = '';
       const [bx, by] = centre(bigRect);
       const [sx, sy] = centre(scaled);
-      const nameCy = vh * 0.44;
-      // Start directly below the name's final spot (the header centre), so it travels straight up;
-      // the viewport centre can differ by the scrollbar width and made the path drift sideways.
       const finalCentre = centre(base);
-      L = { start: [finalCentre[0], nameCy], final: finalCentre, end, bx, by, kx: (sx - bx) / (end - 1), ky: (sy - by) / (end - 1) };
-      tagline.style.top = (nameCy + bigRect.height / 2 + 18) + 'px';
+      // Start straight below the final spot (header centre), so the name travels straight up.
+      L = { start: [finalCentre[0], vh * 0.46], final: finalCentre, end, bx, by, kx: (sx - bx) / (end - 1), ky: (sy - by) / (end - 1) };
     };
 
-    const paint = () => {
-      const t = ease(current);
+    const paint = (progress) => {
+      const t = ease(progress);
       const s = 1 + (L.end - 1) * t;
       const dx = L.start[0] + (L.final[0] - L.start[0]) * t;
       const dy = L.start[1] + (L.final[1] - L.start[1]) * t;
-      const cx = L.bx + (s - 1) * L.kx;
-      const cy = L.by + (s - 1) * L.ky;
-      name.style.translate = `${(dx - cx).toFixed(2)}px ${(dy - cy).toFixed(2)}px`;
+      name.style.translate = `${(dx - (L.bx + (s - 1) * L.kx)).toFixed(2)}px ${(dy - (L.by + (s - 1) * L.ky)).toFixed(2)}px`;
       name.style.scale = String(s);
-      setFade(String(clamp((current - 0.55) / 0.45)));
-      tagline.style.opacity = String(clamp(1 - current * 2.5));
-      hint.style.opacity = String(clamp(1 - current * 4));
+      setFade(String(clamp((progress - 0.5) / 0.5)));
     };
 
     const finish = () => {
+      if (done) return;
+      done = true;
+      if (frame) cancelAnimationFrame(frame);
       reset();
       setFade('');
-      tagline.style.opacity = '0';
-      hint.style.opacity = '0';
-      root.classList.remove('intro-active');
+      root.classList.remove('intro-active', 'intro-pending');
       try { sessionStorage.setItem('kr-intro-seen', '1'); } catch (e) { /* private mode */ }
+      ['wheel', 'keydown', 'pointerdown', 'touchstart'].forEach((type) => window.removeEventListener(type, skip, true));
     };
+    function skip() { finish(); }
 
-    const tick = () => {
+    const tick = (now) => {
       frame = 0;
-      current += (target - current) * 0.16;
-      if (Math.abs(target - current) < 0.001) current = target;
-      paint();
-      if (current >= 1 && target >= 1) { finish(); return; }
-      if (current !== target) frame = requestAnimationFrame(tick);
-    };
-    const go = (value) => {
-      target = clamp(value);
-      if (!root.classList.contains('intro-active')) { root.classList.add('intro-active'); measure(); }
-      if (!frame) frame = requestAnimationFrame(tick);
+      if (done) return;
+      const progress = clamp((now - startTime - HOLD) / TRAVEL);
+      paint(progress);
+      if (progress >= 1) { finish(); return; }
+      frame = requestAnimationFrame(tick);
     };
 
     root.classList.add('intro-active');
     measure();
-    paint();
-    // On a first visit the web fonts may still be downloading, so the first measurement uses a
-    // fallback font of a different width and every later position is off. Keep the name hidden
-    // (intro-pending) until the fonts are ready, then measure again; never wait more than 1.2s.
-    let revealed = false;
-    const reveal = () => {
-      if (revealed) return;
-      revealed = true;
-      if (root.classList.contains('intro-active')) { measure(); paint(); }
-      root.classList.remove('intro-pending');
-    };
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(reveal, reveal);
-    window.setTimeout(reveal, 1200);
-    // If a font finishes loading later anyway, re-measure so the path stays exact.
-    document.fonts?.addEventListener?.('loadingdone', () => { if (root.classList.contains('intro-active')) { measure(); paint(); } });
+    paint(0);
+    ['wheel', 'keydown', 'pointerdown', 'touchstart'].forEach((type) => window.addEventListener(type, skip, { capture: true, passive: true }));
 
-    window.addEventListener('wheel', (event) => {
-      if (root.classList.contains('intro-active')) {
-        event.preventDefault();
-        go(target + event.deltaY / DISTANCE);
-      } else if (event.deltaY < 0 && introMain.scrollTop <= 0) {
-        // Back at the top and scrolling up: run the intro in reverse.
-        event.preventDefault();
-        current = 1;
-        go(1 + event.deltaY / DISTANCE);
-      }
-    }, { passive: false });
-    window.addEventListener('keydown', (event) => {
-      if (!root.classList.contains('intro-active')) return;
-      if (['ArrowDown', 'PageDown', ' '].includes(event.key)) { event.preventDefault(); go(target + 0.25); }
-      if (['ArrowUp', 'PageUp'].includes(event.key)) { event.preventDefault(); go(target - 0.25); }
-      if (event.key === 'Escape' || event.key === 'Enter') go(1);
-    });
-    window.addEventListener('resize', () => { if (root.classList.contains('intro-active')) { measure(); paint(); } });
+    // Start once the fonts are ready (exact widths), never waiting more than 1.2s.
+    let started = false;
+    const begin = () => {
+      if (started || done) return;
+      started = true;
+      measure();
+      paint(0);
+      root.classList.remove('intro-pending');
+      startTime = performance.now();
+      frame = requestAnimationFrame(tick);
+    };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(begin, begin);
+    window.setTimeout(begin, 1200);
+    window.addEventListener('resize', () => { if (!done && L) { measure(); } });
   }
   }
 
