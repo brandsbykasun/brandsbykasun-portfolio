@@ -45,6 +45,7 @@ This section is the authority on how the site looks and is built. Change logs be
 - **No client or brand names from past agency work** (owner's request, 2026-12-14). Never mention Nescafé, or other brands handled at Ogilvy or other employers, anywhere on the site (copy, alt text, meta, JSON-LD, file names). Describe agency work generically.
 - **Wording the owner dislikes:** "leaving things out" / "removing" / "fewer elements" style lines on the homepage.
 - **No "Start a project" call to action** anywhere (removed on purpose). Contact goes only through the header/footer Contact and the contact panel.
+- **The homepage slideshow is LOCKED (owner, 2026-12-14): "dont touch it, make it unclickable, keep it that way."** Slides are NOT links and must never become links or get captions or hover tags. Don't change its order, timing (275ms), sources or markup unless the owner explicitly asks. Note: `build.js` scans every top-level image in `assets/` into the reel, so never put non-reel images (share images, icons) at the top level of `assets/`; use a subfolder such as `assets/og/`.
 - **Visible changes go to a branch preview first**, then to `main` only after the owner says "Yes, publish it".
 
 ### Colour (CSS variables in `:root`, `site.css`)
@@ -73,6 +74,7 @@ This section is the authority on how the site looks and is built. Change logs be
   - Right corner: "Colombo, Sri Lanka" plus a live Asia/Colombo clock.
 - **Project bottom nav `.pn`** (`renderProjectNavigation`): a hairline, then `[← Previous]` title · `[NN / NN]` All work · `[Next →]` title. It wraps around, in newest-first order.
 - **Work card** (`renderProjectCard`):
+  - **Thumbnail = the project's HERO, never a random cover** (owner rule 2026-12-14). `projectHeroStill()` takes the first item of `orderedProjectMedia()` (the same lowest-file-number order as the project page: Name-00 / Name-01…). If that item is a video, it uses the video's `poster`; with no poster, the next still image. Gudfellas therefore shows `Studio-01` (the poster of the `Stduio-00` film), not the `Studio-06` website shot. Its `cover` field still feeds the LOCKED homepage reel, which is unchanged.
   - Mono `[NN]`, then the image, then the Bebas title with a mono year, then the mono discipline line (plus "· Self-initiated" when the client is self-initiated).
   - The image link is `aria-hidden` and `tabindex="-1"`, so the title is the one accessible link.
 - **Homepage reel:**
@@ -81,6 +83,8 @@ This section is the authority on how the site looks and is built. Change logs be
 - **Homepage intro** (desktop ≥1025px, fine pointer, once per visit): the name alone on white, held 700ms, then a 1300ms glide into the header while the page fades in. Any input skips it.
 - **Custom cursor:** a minimal bold arrow; over clickables the SAME arrow mirrored (the owner insisted). Light in dark mode.
 - **Favicon:** a single "K" from the real Bebas Neue outline, #F2F0EB on #111 (`assets/favicon.svg` plus `favicon.ico` 16/32/48).
+- **Keyboard focus marker:** `:focus-visible` is a 1px `var(--ink)` outline, offset 4px (light #F2F0EB inside the dark phone menu). It replaces the old 2px #8D744E accent box. Mouse users never see it.
+- **Share image:** `assets/og/og-image.png` (1200×630, white, "KASUN RANAWAKE" in Bebas 150px, corner labels "Independent / Design practice" and "Brand identity / & art direction"). Used as og:image/twitter:image on home, Work, Studio and 404 via `SHARE_IMAGE` in `build.js`; project pages use their own cover. It was rendered from the Bebas TTF; redo it the same way if the wording changes. It contains no location (the Sri Lanka rule).
 - **404:** "[404] Page not found", the Dieter Rams quote, "This page took that literally.", Work/Studio/Home links, and a giant faint 404.
 
 ### Layout and breakpoints
@@ -100,7 +104,7 @@ This section is the authority on how the site looks and is built. Change logs be
 ### Content and build conventions
 - Content comes only from `data/site.json` and `data/projects.json` (edited in Pages CMS). Templates hold structure; `build.js` renders.
 - Order is newest-first everywhere: the build reverses the CMS order.
-- Gallery files must end in numbers (Name-01…); the lowest is the hero; a `00` video can lead.
+- Gallery files must end in numbers (Name-01…); the lowest is the hero AND the Work thumbnail; a `00` video can lead (give it a poster, which becomes the thumbnail). The `.pages.yml` cover and gallery descriptions say this.
 - Uploads: images about 2000px WebP/JPG under 1 MB; MP4 under 20 MB (Cloudflare rejects files over 25 MB).
 - Voice: American spelling. An independent *practice*. Short declaratives, point of view first.
 
@@ -352,6 +356,8 @@ Newest last. Every dashboard or API change that affects the site, with old value
   - Work cards: the image link has `aria-hidden="true" tabindex="-1"` (no aria-label), so assistive tech gets one link per card, the title. Mouse clicks on the image still work.
   - Project Scope: `.detail-services` has `role="list"` and its spans `role="listitem"`. It looks the same.
   - Already fine, no change: the contact panel shows the email and 4 socials on open, and project pages carry the CreativeWork JSON-LD. The Studio page has no JSON-LD yet (an SEO-phase item).
+- **(2026-12-14), Work thumbnails follow each project's hero (owner request).** `build.js`: the ordering is now shared (`orderedProjectMedia`), and `renderProjectCard` uses `projectHeroStill`. Gudfellas changed from `Studio-06` to `Studio-01`; Formwork and Aterra were already `-01`. Verified: the reel is identical to live.
+- **(2026-12-14), essentialist review follow-ups, approved.** The slideshow is locked as-is (rule in Never change). More projects later, by the owner (no Archive until about 8). Done: the thin ink keyboard focus marker and the branded share image (see Shared components). Rejected on purpose: generic additions such as scroll animations, hover effects everywhere, testimonials, a blog or popups.
 - **(2026-12-14), Studio section labels in mono, approved.** A block at the end of `site.css`: `html body.page-about .about-studio .studio-label` is IBM Plex Mono 11px caps (was Bebas 15px), matching the project-page labels. The role/date lines stay Bebas (the owner wanted them larger and more visible).
 - **(2026-12-14), reel 2x faster again (275ms) and "Sri Lanka" limited to the footer plus "Ogilvy Sri Lanka" in [Experience].** Edited: `site.json` aboutHeadline, aboutIntro ("Art Director at Ogilvy") and metaDescription ("five at Ogilvy"); `about-template.html` meta, OG and Twitter descriptions. Verified on all pages.
 - **(2026-12-14), Nescafé removed (owner request).** A search of all 142 repo files found it only in `data/site.json`. `aboutIntro` now reads "…Art Director at Ogilvy Sri Lanka, leading campaign work. Today…", and the Ogilvy `details` read "Led art direction across campaign, digital and social work, from first concept through client approval, and reviewed junior designers' work." The rule is in Design system → Never change.

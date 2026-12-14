@@ -3427,3 +3427,8 @@ html body.project-page .project-details .detail-label,html body.project-page .pr
 /* Studio page: section labels in mono (owner request 2026-12-14), matching the mono labels on project pages.
    [Disciplines] [Approach] [Principles] [Experience] only; everything else on Studio stays as it is. */
 html body.page-about .about-studio .studio-label{font-family:"IBM Plex Mono",monospace!important;font-weight:400!important;font-size:11px!important;line-height:1.3!important;letter-spacing:.03em!important;text-transform:uppercase!important}
+
+/* Keyboard focus marker (2026-12-14): a thin ink hairline box instead of the old 2px #8D744E (off-brand accent).
+   Shows only for keyboard focus (:focus-visible); mouse users never see it. Follows the theme via var(--ink). */
+html body :focus-visible{outline:1px solid var(--ink)!important;outline-offset:4px!important}
+html body .site-menu :focus-visible{outline-color:#F2F0EB!important}

@@ -111,7 +111,7 @@ function renderGalleryItem(item, index, project) {
 // (Name-01, or a 00 video) is always the hero at the top. If any file has no number at the end
 // of its name, the original order is kept: cover first, then the gallery as listed in the CMS.
 const mediaNumber = (value) => { const m = String(value || '').match(/[-_](\d{1,3})\.[a-z0-9]+$/i); return m ? Number(m[1]) : null; };
-function renderProjectMedia(project) {
+function orderedProjectMedia(project) {
   const coverItem = { type: 'image', src: project.cover, alt: project.coverAlt || project.title, isCover: true };
   const seen = new Set();
   let items = [coverItem, ...(project.gallery || [])].filter((item) => {
@@ -123,6 +123,24 @@ function renderProjectMedia(project) {
   if (items.every((item) => mediaNumber(gallerySource(item)) !== null)) {
     items = items.map((item, i) => ({ item, i })).sort((a, b) => (mediaNumber(gallerySource(a.item)) - mediaNumber(gallerySource(b.item))) || (a.i - b.i)).map(({ item }) => item);
   }
+  return items;
+}
+// The project's hero as a still image, for the Work card thumbnail (owner rule 2026-12-14):
+// the first item of the project page (lowest file number: Name-00 / Name-01 …). If that first item is a
+// video, use its poster; with no poster, the next still image in order. Falls back to the cover.
+function projectHeroStill(project) {
+  const items = orderedProjectMedia(project);
+  const first = items[0];
+  if (first && first.type === 'video' && first.poster) {
+    const alt = (items.find((i) => i.type !== 'video' && cleanPath(gallerySource(i)) === cleanPath(first.poster)) || {}).alt;
+    return { src: first.poster, alt: alt || first.alt || project.coverAlt || project.title };
+  }
+  const still = items.find((i) => i.type !== 'video');
+  if (still) return { src: gallerySource(still), alt: still.alt || project.coverAlt || project.title };
+  return { src: project.cover, alt: project.coverAlt || project.title };
+}
+function renderProjectMedia(project) {
+  const items = orderedProjectMedia(project);
   return items.map((item, i) => {
     const hero = i === 0;
     if (item.isCover) {
@@ -280,6 +298,10 @@ function getHomeReelImages() {
     .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
     .map((name) => `/assets/${name}`);
 }
+// Branded share image (1200x630, KASUN RANAWAKE in Bebas) for home, Work, Studio and 404. Project pages keep their own cover.
+// It lives in assets/og/ ON PURPOSE: the homepage reel scans top-level assets/ images, and the reel is locked.
+const SHARE_IMAGE = `${BASE_URL}/assets/og/og-image.png`;
+
 // altMap: image path -> description written in the project data (cover alt or gallery alt), for SEO and screen readers.
 function renderHomeSlides(images, altMap = {}) {
   return images.map((src, index) => {
@@ -296,14 +318,15 @@ function renderHomeSlides(images, altMap = {}) {
 }
 function renderProjectCard(project, index) {
   const esc = escapeHTML;
-  const dims = imageSize(project.cover);
-  const srcset = responsiveSrcset(project.cover);
+  const thumb = projectHeroStill(project); // the project's hero (first image), not necessarily `cover`
+  const dims = imageSize(thumb.src);
+  const srcset = responsiveSrcset(thumb.src);
   const title = esc(project.title);
   const href = `/projects/${esc(project.slug)}/`;
   return `<article class="project-card" data-category="${esc(project.category || 'other')}">
       <p class="project-number" aria-hidden="true">[${String(index + 1).padStart(2, '0')}]</p>
       <a class="project-media" href="${href}" aria-hidden="true" tabindex="-1">
-        <img src="${esc(publicPath(project.cover))}"${srcset ? ` srcset="${esc(srcset)}"` : ''} sizes="(max-width: 760px) 50vw, 33vw" width="${dims.w}" height="${dims.h}" alt="${esc(project.coverAlt || project.title)}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
+        <img src="${esc(publicPath(thumb.src))}"${srcset ? ` srcset="${esc(srcset)}"` : ''} sizes="(max-width: 760px) 50vw, 33vw" width="${dims.w}" height="${dims.h}" alt="${esc(thumb.alt)}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
       </a>
       <div class="project-card-copy">
         <div class="project-card-top"><a class="project-title" href="${href}">${title}</a><span class="project-year">${esc(project.year || '')}</span></div>
@@ -445,7 +468,7 @@ function main() {
   const home = shell(read('index.html'), site)
     
     .replaceAll('{{HOMEPAGE_DESCRIPTION}}', () => esc(site.metaDescription || 'Selected brand identity, art direction and visual design projects by Kasun Ranawake, an independent designer with over ten years of experience.'))
-    .replaceAll('{{HOMEPAGE_IMAGE}}', absoluteURL(projects[0].cover))
+    .replaceAll('{{HOMEPAGE_IMAGE}}', SHARE_IMAGE)
     .replace('{{PERSON_SCHEMA}}', () => JSON.stringify(personLD).replace(/</g, '\\u003c'))
     .replace('{{HERO_EYEBROW}}', () => esc(site.heroEyebrow || 'Brand identity & visual design'))
     .replace('{{HERO_TITLE}}', () => esc(site.heroTitle || 'I build brand identities.').replace('art direction', '<em class="hero-italic">art direction</em>').replace('furniture', '<em class="hero-italic">furniture</em>'))
@@ -470,7 +493,7 @@ function main() {
     .replaceAll('{{TITLE}}', 'Selected Brand Identity Work | Kasun Ranawake')
     .replaceAll('{{DESCRIPTION}}', 'Selected brand identity and art direction from the independent practice of Kasun Ranawake.')
     .replaceAll('{{CANONICAL}}', `${BASE_URL}/work/`)
-    .replaceAll('{{OG_IMAGE}}', absoluteURL(projects[0].cover))
+    .replaceAll('{{OG_IMAGE}}', SHARE_IMAGE)
     .replace('{{ROBOTS}}', '')
     .replace('{{JSON_LD}}', JSON.stringify({ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Selected Brand Identity Work', url: `${BASE_URL}/work/` }).replace(/</g, '\\u003c'))
     .replace('{{MAIN}}', `<section class="work-archive" aria-label="Selected work">
@@ -492,13 +515,13 @@ function main() {
     })
     .replace('{{FACTS}}', () => renderFacts(site))
     .replace('{{EXPERIENCE_LIST}}', () => renderExperience(site))
-    .replaceAll('{{OG_IMAGE}}', absoluteURL(projects[0].cover));
+    .replaceAll('{{OG_IMAGE}}', SHARE_IMAGE);
   out('about/index.html', aboutPage);
 
   const layout = shell(read('layout.html'), site);
   out('404.html', layout
     .replaceAll('{{TITLE}}', 'Page not found | Kasun Ranawake').replaceAll('{{DESCRIPTION}}', 'This page could not be found.')
-    .replaceAll('{{CANONICAL}}', `${BASE_URL}/`).replaceAll('{{OG_IMAGE}}', absoluteURL(projects[0].cover))
+    .replaceAll('{{CANONICAL}}', `${BASE_URL}/`).replaceAll('{{OG_IMAGE}}', SHARE_IMAGE)
     .replace('{{ROBOTS}}', '<meta name="robots" content="noindex">')
     .replace('{{JSON_LD}}', '{}')
     .replace('{{MAIN}}', '<section class="nf" aria-labelledby="nf-title"><h1 id="nf-title" class="nf-label">[404] Page not found</h1><figure class="nf-quote"><blockquote><p>“Good design is as little design as possible.”</p></blockquote><figcaption>Dieter Rams</figcaption></figure><p class="nf-aside">This page took that literally.</p><nav class="nf-links" aria-label="Where to next"><a href="/work/">Work</a><a href="/about/">Studio</a><a href="/">Home</a></nav><p class="nf-giant" aria-hidden="true">404</p></section>'));

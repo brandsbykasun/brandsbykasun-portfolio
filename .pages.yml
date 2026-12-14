@@ -52,7 +52,7 @@ content:
         label: Cover image
         type: image
         required: true
-        description: Shown on the Work page and first in the homepage reel. Use WebP or JPG, about 2000px wide and under 1 MB.
+        description: Shown first in the homepage reel. The Work page thumbnail is the project's hero (its lowest-numbered file, e.g. name-00 or name-01; for a 00 video, its poster image). Use WebP or JPG, about 2000px wide and under 1 MB.
         options:
           path: assets/uploads
           extensions: [jpg, jpeg, png, webp, avif]
@@ -80,7 +80,7 @@ content:
         description: Optional search description. Keep it specific to this project.
       - name: gallery
         label: Project gallery
-        description: Name files with a number at the end (dose-of-island-01, -02 ...). The project page shows the cover and gallery in number order, so the lowest number is the hero at the top (a 00 video goes before 01).
+        description: Name files with a number at the end (dose-of-island-01, -02 ...). The project page shows the cover and gallery in number order, so the lowest number is the hero at the top (a 00 video goes before 01). The hero is also the project's Work page thumbnail; for a 00 video, add a poster image, which becomes the thumbnail.
         type: object
         list: true
         fields:
