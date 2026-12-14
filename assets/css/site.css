@@ -3310,7 +3310,7 @@ html body.project-page .project-navigation .nav-title{font-size:clamp(26px,2.4vw
 
 /* Contact panel (2026-12-14, owner's request): description in uppercase Oswald. Labels like
    [NEW WORK] never wrap, and the label column fits its text so the social links stay on one line. */
-html body .contact-panel .contact-panel-intro p{text-transform:uppercase!important;letter-spacing:.01em!important;font-weight:500!important}
+html body .contact-panel .contact-panel-intro p{text-transform:uppercase!important;letter-spacing:.01em!important;font-weight:500!important;line-height:1.35!important}
 html body .contact-panel .contact-panel-row > span,html body .contact-panel .contact-panel-follow > span{white-space:nowrap}
 html body .contact-panel .contact-panel-row,html body .contact-panel .contact-panel-follow{grid-template-columns:max-content minmax(0,1fr)!important}
 
