@@ -41,6 +41,7 @@ This section is the authority on how the site looks and is built. Change logs be
 - **No mono font on the homepage.** No text on the homepage may use IBM Plex Mono.
 - **Honesty:** the three projects are **self-initiated concepts**. Never imply client work. Never claim more than the CV supports ("over ten years" / "10+", since 2015).
 - **Privacy:** never publish the phone number or the street address (Padukka). Location is shown as "Colombo, Sri Lanka".
+- **No client or brand names from past agency work** (owner's request, 2026-12-14). Never mention Nescafé, or other brands handled at Ogilvy or other employers, anywhere on the site (copy, alt text, meta, JSON-LD, file names). Describe agency work generically.
 - **Wording the owner dislikes:** "leaving things out" / "removing" / "fewer elements" style lines on the homepage.
 - **No "Start a project" call to action** anywhere (removed on purpose). Contact goes only through the header/footer Contact and the contact panel.
 - **Visible changes go to a branch preview first**, then to `main` only after the owner says "Yes, publish it".
@@ -350,6 +351,7 @@ Newest last. Every dashboard or API change that affects the site, with old value
   - Work cards: the image link has `aria-hidden="true" tabindex="-1"` (no aria-label), so assistive tech gets one link per card, the title. Mouse clicks on the image still work.
   - Project Scope: `.detail-services` has `role="list"` and its spans `role="listitem"`. It looks the same.
   - Already fine, no change: the contact panel shows the email and 4 socials on open, and project pages carry the CreativeWork JSON-LD. The Studio page has no JSON-LD yet (an SEO-phase item).
+- **(2026-12-14), Nescafé removed (owner request).** A search of all 142 repo files found it only in `data/site.json`. `aboutIntro` now reads "…Art Director at Ogilvy Sri Lanka, leading campaign work. Today…", and the Ogilvy `details` read "Led art direction across campaign, digital and social work, from first concept through client approval, and reviewed junior designers' work." The rule is in Design system → Never change.
 - **(2026-12-14), Cloudflare dashboard work, done with the owner signed in**
   - Redirect Rule: `https://www.*` goes to `https://${1}` (301, query string kept). Verified: www.brandsbykasun.com/work/ gives a 301 to brandsbykasun.com/work/.
   - Web Analytics: already on (automatic setup).
