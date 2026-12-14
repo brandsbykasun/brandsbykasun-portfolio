@@ -3478,3 +3478,12 @@ html body:not(.home-page) .work-page-label{font-size:24px!important}
 /* Hover cursor (owner request 2026-12-14): over anything clickable the pointer becomes a minimal SOLID HAND,
    mirrored (thumb to the right), dark #111 on the light site and #F2F0EB on the dark site / dark panels.
    Hotspot 14 2 = fingertip. It replaces the mirrored arrow in all 5 hover-cursor rules (light, dark, phone menu, contact panel x2). */
+
+/* Phone homepage spacing (owner request 2026-12-14): headline slightly larger and a little lower (more air under
+   the wordmark), and the belief line lifted off the footer. Everything scales with screen height so the page still
+   fits ONE screen at 320x568 … 412x915; the extra space comes out of the reel's box (its content/behaviour unchanged). */
+@media(max-width:760px){
+  html body.home-page .home-statement h1{font-size:clamp(34px,10.4vw,42px)!important}
+  html body.home-page .home-statement{margin-top:clamp(0px,calc((100vh - 600px) * .12),14px)!important}
+  html body.home-page .home-belief{margin-bottom:clamp(0px,calc((100vh - 580px) * .1),36px)!important}
+}
