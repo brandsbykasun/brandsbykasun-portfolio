@@ -171,7 +171,7 @@ Because there is no local Node.js, `build.js` can't be run locally; the Cloudfla
   - Work, Studio and Home links.
   - A giant 7%-opacity "404" anchored to the bottom.
 - **(2026-12-15), essentials pass, approved by the owner**
-  - **Typefaces:** Bebas plus Oswald only. `headAssets` loads one Google Fonts request (`Bebas+Neue` and `Oswald:wght@400;500`). The Work card number, year and discipline are Bebas, not IBM Plex Mono. Don't add fonts.
+  - **Typefaces:** Bebas and Oswald, plus IBM Plex Mono (400), kept **only** for very small labels and meta tags: the Work card [01] number, year and discipline. This is the owner's choice, using the original 10–11px rules. `headAssets` loads one Google Fonts request. Don't add other fonts.
   - **Favicon:** `assets/favicon.svg` is "KR", drawn as paths in #F2F0EB on #111. `assets/favicon.ico` (16/32/48 PNG-in-ICO) is copied to `dist/favicon.ico` by `build.js`.
   - **CMS:** `site.json` was trimmed to used fields only. The phone, services, facts, hero, statement and contactHeading fields were removed; the phone must never return to the repo. The `.pages.yml` site fields are labelled by page.
   - **New fields:** `principles` (Studio [Principles], numbered, under [Approach]) and project `idea` ([The idea] above the overview, Bebas 24–32px; omitted when empty).
