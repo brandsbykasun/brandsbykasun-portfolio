@@ -199,6 +199,12 @@ Because there is no local Node.js, `build.js` can't be run locally; the Cloudfla
   - `.intro-tagline` reads "Brand identity & art direction" (Oswald 500), and the [Scroll] cue is in mono.
   - The fade covers `main.home-main > section` plus the footer copyright and nav only, so the corners stay visible.
   - The gate and fail-safe are unchanged (the pending state hides the wordmark, sections, copyright and nav).
+- **(2026-12-15), honest work labels, approved.** All three projects (Aterra, Formwork, Gudfellas) are **self-initiated concepts**; the owner has had no client brand projects since going freelance. **Never write copy that implies they are client work.**
+  - `projects.json`: `client: "Self-initiated"` gives a "Client: Self-initiated" row on project pages, and `renderProjectCard` appends "· Self-initiated" to the card label. Overviews and seoDescriptions say "self-initiated … concept …".
+  - The Studio "Independent" line reads "Building a body of self-initiated identity work. Open for new commissions."
+  - The CMS client field explains it. Real client projects later: put the client's name in Client.
+  - Instagram is @brandsby_kasun (correct).
+  - The owner is setting up hello@brandsbykasun.com with Cloudflare Email Routing (free). Once it works, switch `site.json` email to it.
   - Preview method: push a non-main branch, and Cloudflare builds it at `https://<branch>.brandsbykasun-portfolio.pages.dev`. That gives a real build without local Node. Use it for any visible change and let the owner approve before going to `main`.
 
 ## Status

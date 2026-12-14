@@ -301,7 +301,7 @@ function renderProjectCard(project, index) {
       </a>
       <div class="project-card-copy">
         <div class="project-card-top"><a class="project-title" href="${href}">${title}</a><span class="project-year">${esc(project.year || '')}</span></div>
-        <span class="project-discipline">${esc(project.discipline || categoryLabel(project.category))}</span>
+        <span class="project-discipline">${esc([project.discipline || categoryLabel(project.category), /^self[- ]initiated$/i.test(String(project.client || '').trim()) ? 'Self-initiated' : ''].filter(Boolean).join(' · '))}</span>
       </div>
     </article>`;
 }

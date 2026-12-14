@@ -41,6 +41,7 @@ content:
       - name: client
         label: Client
         type: string
+        description: The client's name, or Self-initiated for your own concept projects (shown on the project page and the Work card).
       - name: year
         label: Year
         type: string
