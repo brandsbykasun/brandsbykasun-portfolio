@@ -14,7 +14,7 @@ This file is the permanent project memory for Claude on this repository. It hold
 
 - This is the portfolio site of Kasun Ranawake, an independent brand identity designer and art director. Live at https://brandsbykasun.com/.
 - It is a static site built by `node build.js` from `data/*.json` and the HTML templates into `dist/`. There are no dependencies.
-- Cloudflare Pages builds and deploys `main` automatically. Two Pages projects run on each commit: `brandsbykasun-portfolio` (production) and `brandsbykasun-preview`.
+- Cloudflare Pages builds and deploys `main` automatically. Only the Pages project `brandsbykasun-portfolio` builds (production plus branch previews). The old `brandsbykasun-preview` project has its builds disabled.
 - Content is edited through Pages CMS (`.pages.yml`), which writes `data/site.json`, `data/projects.json` and `assets/uploads/`.
 - Design reference the owner admires: https://www.dominony.com/ (Domino New York).
 
@@ -213,11 +213,17 @@ Because there is no local Node.js, `build.js` can't be run locally; the Cloudfla
   - The name is drawn large and scaled down (sharp), and it is measured after `document.fonts.ready` (max 1.2s).
   - Pending CSS hides the wordmark, header groups, sections and footer parts until it starts. The 2s fail-safe and the gate are unchanged (desktop with a fine pointer, at least 1025px wide, no reduced motion, once per visit).
   - The `.intro-tagline` and `.intro-hint` CSS is now unused.
+- **(2026-12-15), home reel: no white flash, 2x speed, approved.** Slides after the first are `loading="lazy"`, so on a first visit the reel switched to images that hadn't downloaded and showed a blank frame. `site.js` now preloads 3 slides ahead (`warm`), and auto-advance (`advance`) waits until the next image is loaded and decoded; broken images are skipped. The timer is 550ms (was 1100). Manual prev/next is unchanged.
+- **(2026-12-15), Cloudflare dashboard work, done with the owner signed in**
+  - Redirect Rule: `https://www.*` goes to `https://${1}` (301, query string kept). Verified: www.brandsbykasun.com/work/ gives a 301 to brandsbykasun.com/work/.
+  - Web Analytics: already on (automatic setup).
+  - Email Routing: the rule sends hello@brandsbykasun.com to brandsbykasun@gmail.com (destination verified). The owner approved deleting the old Namecheap forwarding records: MX `eforward1–5.registrar-servers.com` (prio 10/10/10/15/20) and TXT `v=spf1 include:spf.efwd.registrar-servers.com ~all`. Cloudflare's MX, DKIM and SPF (`v=spf1 include:_spf.mx.cloudflare.net ~all`) were then added. The API status is "ready". **Open:** test mails from Gmail never reached Cloudflare (empty log). Keep `site.json` email as Gmail until delivery works. For Gmail "Send mail as", the SPF needs `include:_spf.google.com` too.
+  - Pages project `brandsbykasun-preview` couldn't be deleted ("too many deployments"), so its automatic deployments are DISABLED (production and preview). It no longer builds or adds a GitHub check; only `brandsbykasun-portfolio` runs now. Its root (brandsbykasun-preview.pages.dev) still serves an old copy without noindex; canonical tags cover it. Full deletion needs an API script to remove deployments.
   - Preview method: push a non-main branch, and Cloudflare builds it at `https://<branch>.brandsbykasun-portfolio.pages.dev`. That gives a real build without local Node. Use it for any visible change and let the owner approve before going to `main`.
 
 ## Status
 
-The owner's requests are all shipped and verified live, and nothing is pending.
+The owner's requests are shipped and verified live. **Pending:** hello@ email delivery (see the Cloudflare dashboard entry). Then the SEO phase.
 
 Known issues, deliberately left alone unless the owner asks:
 - `assets/css/site.css` (~87KB after the cleanup) still has 815 `!important` and stacked override blocks for the same elements in different selectors. A deeper rewrite (merging blocks, removing `!important`) would change specificity and needs a page-by-page computed-style comparison like the cleanup's. Only do it if asked.

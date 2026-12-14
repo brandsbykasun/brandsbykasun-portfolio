@@ -92,8 +92,34 @@
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let active = 0;
     let timer = null;
+    let pending = false;
+    // No white flash: slides after the first are lazy, so fetch a few ahead and
+    // only auto-advance once the next image has fully loaded and decoded.
+    const imgAt = (i) => slides[(i + slides.length) % slides.length].querySelector('img');
+    const warm = (from) => {
+      for (let k = 1; k <= 3; k++) {
+        const img = imgAt(from + k);
+        if (img && img.loading === 'lazy') img.loading = 'eager';
+      }
+    };
+    const advance = () => {
+      if (pending) return;
+      let target = active + 1;
+      // Skip any image that failed to load, so a broken file never shows as a blank frame.
+      for (let tries = 0; tries < slides.length; tries++) {
+        const img = imgAt(target);
+        if (!img || !img.complete || img.naturalWidth > 0) break;
+        target++;
+      }
+      const img = imgAt(target);
+      if (img && !img.complete) { warm(active); return; } // not ready yet: hold this image a little longer
+      pending = true;
+      const done = () => { pending = false; showSlide(target); };
+      if (img && img.decode) img.decode().then(done, done); else done();
+    };
     const showSlide = (index) => {
       active = (index + slides.length) % slides.length;
+      warm(active);
       slides.forEach((slide, i) => {
         const current = i === active;
         slide.classList.toggle('is-active', current);
@@ -107,8 +133,8 @@
     const start = () => {
       stop();
       if (!reduceMotion && slides.length > 1 && !document.hidden) {
-        // About a second per image: calm enough to see each piece of work (was 0.2s).
-        timer = window.setInterval(() => showSlide(active + 1), 1100);
+        // 0.55s per image (owner asked for 2x the earlier 1.1s); waits if the next image isn't loaded.
+        timer = window.setInterval(advance, 550);
       }
     };
     previous?.addEventListener('click', () => { showSlide(active - 1); start(); });
