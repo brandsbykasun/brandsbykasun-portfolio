@@ -185,6 +185,13 @@ Because there is no local Node.js, `build.js` can't be run locally; the Cloudfla
     - On finish the inline styles are cleared and `kr-intro-seen` is set.
   - CSS is in the "Homepage scroll intro" block (`.intro-hint`, [Scroll] in mono).
   - Testing note: the hidden browser pane pauses requestAnimationFrame, so screenshots advance the animation. Check JS syntax with `new Function(src)` in the browser before publishing, since there's no local Node.
+- **(2026-12-15), pre-SEO hardening**
+  - `_headers` adds `X-Robots-Tag: noindex` for `https://:project.pages.dev/*` and `https://:version.:project.pages.dev/*`, so Cloudflare copies are never indexed. **Verify brandsbykasun.com itself never gets this header.**
+  - Homepage reel images now carry alt text from the project data (`renderHomeSlides(images, altMap)`).
+  - `_redirects`: `/services/` goes to `/about/`, and `/contact/` goes to `/` (both 301).
+  - Homepage and Studio meta descriptions are at most 141 characters.
+  - The crawl found 129 URLs with 0 broken. Cloudflare's `/cdn-cgi/l/email-protection` is email obfuscation, not a bug.
+  - Open, needing the owner: `www.brandsbykasun.com` serves the site (canonical tags cover it; a 301 needs a Cloudflare dashboard Redirect Rule). No analytics yet. Email is Gmail; a domain address via Cloudflare Email Routing was suggested.
   - Preview method: push a non-main branch, and Cloudflare builds it at `https://<branch>.brandsbykasun-portfolio.pages.dev`. That gives a real build without local Node. Use it for any visible change and let the owner approve before going to `main`.
 
 ## Status

@@ -274,14 +274,16 @@ function getHomeReelImages() {
     .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
     .map((name) => `/assets/${name}`);
 }
-function renderHomeSlides(images) {
+// altMap: image path -> description written in the project data (cover alt or gallery alt), for SEO and screen readers.
+function renderHomeSlides(images, altMap = {}) {
   return images.map((src, index) => {
     const esc = escapeHTML;
     const dims = imageSize(src);
     const srcset = responsiveSrcset(src);
+    const alt = altMap[publicPath(src)] || '';
     return `<div class="home-reel-slide${index === 0 ? ' is-active' : ''}" data-reel-slide aria-hidden="${index === 0 ? 'false' : 'true'}">
       <div class="home-reel-image">
-        <img src="${esc(publicPath(src))}"${srcset ? ` srcset="${esc(srcset)}"` : ''} sizes="(max-width: 700px) 92vw, 82vw" width="${dims.w}" height="${dims.h}" alt="" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
+        <img src="${esc(publicPath(src))}"${srcset ? ` srcset="${esc(srcset)}"` : ''} sizes="(max-width: 700px) 92vw, 82vw" width="${dims.w}" height="${dims.h}" alt="${esc(alt)}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
       </div>
     </div>`;
   }).join('');
@@ -443,7 +445,14 @@ function main() {
     .replace('{{HERO_TITLE}}', () => esc(site.heroTitle || 'I build brand identities.').replace('art direction', '<em class="hero-italic">art direction</em>').replace('furniture', '<em class="hero-italic">furniture</em>'))
     .replace('{{INTRO_HEADLINE}}', () => esc(site.introHeadline || ''))
     .replaceAll('{{PROJECT_COUNT}}', String(homeReelImages.length).padStart(2, '0'))
-    .replace('{{HOME_SLIDES}}', () => renderHomeSlides(homeReelImages))
+    .replace('{{HOME_SLIDES}}', () => {
+      const altMap = {};
+      orderedProjects.forEach((project) => {
+        altMap[publicPath(project.cover)] = project.coverAlt || project.title;
+        project.gallery.forEach((item) => { if (item.type !== 'video') altMap[publicPath(gallerySource(item))] = item.alt || project.title; });
+      });
+      return renderHomeSlides(homeReelImages, altMap);
+    })
     .replace('{{FILTERS}}', renderFilters(projects.slice(0, 4)))
     .replace('{{PROJECT_GRID}}', () => orderedProjects.slice(0, 4).map(renderProjectCard).join('\n'))
     .replaceAll('{{ABOUT_STATEMENT}}', () => esc(site.statement || ''))
@@ -492,8 +501,11 @@ function main() {
   // Next-project links follow the Work page order (newest first), ending with "All selected work".
   orderedProjects.forEach((project, index) => buildProjectPage(project, index, orderedProjects, site, projectTemplate));
 
-  write('_redirects', '/services/ /#services 301\n/contact/ /#contact 301\n');
-  write('_headers', '/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n');
+  // Old addresses from earlier versions of the site, sent somewhere real (the #services section no longer exists).
+  write('_redirects', '/services/ /about/ 301\n/contact/ / 301\n');
+  // The Cloudflare *.pages.dev addresses (production and branch previews) serve full copies of the site;
+  // tell search engines not to index them, so only brandsbykasun.com is indexed. The real domain is unaffected.
+  write('_headers', '/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n\nhttps://:project.pages.dev/*\n  X-Robots-Tag: noindex\n\nhttps://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex\n');
   const urls = [`${BASE_URL}/`, `${BASE_URL}/about/`, `${BASE_URL}/work/`, ...projects.map((project) => `${BASE_URL}/projects/${project.slug}/`)];
   write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `  <url><loc>${url}</loc></url>`).join('\n')}\n</urlset>\n`);
   write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${BASE_URL}/sitemap.xml\n`);
