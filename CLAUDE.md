@@ -48,6 +48,7 @@ This file is the permanent project memory for Claude on this repository. It hold
 - 2026-12-14: Code rules adopted: one stylesheet with variables, no `!important`, one component per repeated thing, a short decision log.
 - 2026-12-14: Stylesheet rewritten: 0 `!important` via cascade layers, colours and fonts as tokens, build fails on `!important`. Proven visually identical.
 - 2026-12-14: Stylesheet grouped by component (one section each), type/spacing/gutter tokens added, CSS for old designs removed. Proven identical.
+- 2026-12-14: SEO: one Person/WebSite in structured data on every page; Studio ProfilePage; breadcrumbs; project share image = hero; image sitemap. Never "Sri Lanka", address or phone in structured data.
 
 ## Working agreement (from the owner)
 
@@ -143,6 +144,18 @@ This section is the authority on how the site looks and is built. Change logs be
 - **Share image:** `assets/og/og-image.png` (1200×630, white, "KASUN RANAWAKE" in Bebas 150px, corner labels "Independent / Design practice" and "Brand identity / & art direction"). Used as og:image/twitter:image on home, Work, Studio and 404 via `SHARE_IMAGE` in `build.js`; project pages use their own cover. It was rendered from the Bebas TTF; redo it the same way if the wording changes. It contains no location (the Sri Lanka rule).
 - **404:** "[404] Page not found", the Dieter Rams quote, "This page took that literally.", Work/Studio/Home links, and a giant faint 404.
 
+### SEO (current truth, 2026-12-14)
+- **Structured data (JSON-LD), built by `build.js`:** one Person (`https://brandsbykasun.com/#person`: name, jobTitle, description from `aboutHeadline`, `knowsAbout` from `capabilities`, `sameAs` from `socials`) and one WebSite (`/#website`). Every page refers to them by `@id`.
+  - Home: Person + WebSite.
+  - Studio (`/about/`): ProfilePage (mainEntity = Person) + breadcrumb Home › Studio.
+  - Work: CollectionPage with an ItemList of all projects + breadcrumb Home › Work.
+  - Project pages: CreativeWork (image = the hero still, creator = Person, genre = discipline, keywords = scope, dateCreated = year; a real client becomes `sourceOrganization`, "Self-initiated" is never put there) + breadcrumb Home › Work › Project.
+  - 404: no canonical and no structured data (it's `noindex`).
+  - Never put the street address, phone or "Sri Lanka" in structured data.
+- **Share image per page:** home, Work, Studio and 404 use `assets/og/og-image.png`; each project uses its HERO still (`projectHeroStill`, the same as the Work thumbnail; a 00 film uses its poster), not the CMS cover.
+- **`sitemap.xml`** lists the 6 pages and, for each project, every still image (hero first) as an image sitemap, so the work can show in Google Images. It's built automatically, so new CMS projects are added.
+- **Titles:** Home "Kasun Ranawake | Brand Identity & Art Direction"; Studio "Studio | Kasun Ranawake, Brand Identity & Art Direction"; Work "Selected Brand Identity Work | Kasun Ranawake"; projects "<Name> <Type> Brand Identity | Kasun Ranawake" (`seoTitle` in the CMS). Descriptions stay at most about 155 characters.
+- **Not done yet (needs the owner signed in):** Google Search Console (submit `sitemap.xml`, request indexing). Two `google-site-verification` TXT records already exist in Cloudflare DNS.
 ### Layout and breakpoints
 - Phone ≤760px; tablet 761–1024px; desktop ≥1025px. Fix bugs inside the narrowest matching media query.
 - Horizontal inset matches the header edge: `clamp(10px,1vw,20px)` (about 14px at 1440).
@@ -422,6 +435,7 @@ Newest last. Every dashboard or API change that affects the site, with old value
   - Work cards: the image link has `aria-hidden="true" tabindex="-1"` (no aria-label), so assistive tech gets one link per card, the title. Mouse clicks on the image still work.
   - Project Scope: `.detail-services` has `role="list"` and its spans `role="listitem"`. It looks the same.
   - Already fine, no change: the contact panel shows the email and 4 socials on open, and project pages carry the CreativeWork JSON-LD. The Studio page has no JSON-LD yet (an SEO-phase item).
+- **(2026-12-14), SEO pass, approved.** See Design system → SEO. Fixed: no structured data on Studio; Gudfellas shared the old `Studio-06` cover instead of its hero; project data wrongly put "Self-initiated" in `about`; the 404 had an empty `{}` data block and a canonical pointing to the homepage; the sitemap had no images. Added breadcrumbs, the Work item list and a more descriptive Studio title.
 - **(2026-12-14), stylesheet rewrite (owner rules), approved.** Step 1: all 1,068 `!important` removed using cascade layers, colours and fonts as tokens, and the build now fails on `!important`. Step 2: rules grouped into one section per component, type/spacing/gutter tokens, CSS for old designs removed (93KB → 81KB). Both steps were proven identical by computed-style comparison (see Rules for Claude Code, rule 1).
 - **(2026-12-14), phone audit before wrapping up (owner request).** The live site was audited on 7 pages × 6 sizes × light/dark: no overflow, overlaps, off-colour backgrounds or homepage scroll, the phone menu and contact panel work, and no console errors. Found and fixed, with no visible change:
   - tap targets under 24px (footer nav 19px, Work titles 16px, 404 links 18px)
@@ -452,11 +466,11 @@ Newest last. Every dashboard or API change that affects the site, with old value
 
 ## Status
 
-The owner's requests are shipped and verified live. The site email is hello@brandsbykasun.com (forwards to Gmail). Optional: Gmail "Send mail as" hello@ (owner creates the app password; add `include:_spf.google.com` to SPF). Next: the SEO phase.
+The owner's requests are shipped and verified live. The site email is hello@brandsbykasun.com (forwards to Gmail). Optional: Gmail "Send mail as" hello@ (owner creates the app password; add `include:_spf.google.com` to SPF). SEO on-site work is done (2026-12-14); next is Google Search Console with the owner signed in.
 
 Known issues, deliberately left alone unless the owner asks:
 - RESOLVED 2026-12-14: `site.css` has 0 `!important` and is grouped by component (about 81KB).
 - Some CSS comments are stale. For example, one says Bebas Neue is "locally hosted", but it is loaded from Google Fonts.
 - The `Stduio-00.mp4` filename typo (see rule 8).
-- The Studio page has no JSON-LD yet (planned for the SEO phase: ProfilePage/Person).
+- RESOLVED 2026-12-14: the Studio page has ProfilePage/Person structured data (see Design system → SEO).
 - The old Pages project `brandsbykasun-preview` still serves a frozen copy at its pages.dev root (builds are off; deleting it needs an API script).

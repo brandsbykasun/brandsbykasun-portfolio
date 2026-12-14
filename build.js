@@ -170,24 +170,29 @@ function buildProjectPage(project, index, projects, site, template) {
   const title = project.seoTitle || `${project.title} | Brand Identity by Kasun Ranawake`;
   const description = project.seoDescription || project.summary || `${project.title} project by Kasun Ranawake, independent brand identity and visual designer.`;
   const overview = project.overview || project.summary || '';
-  const jsonLD = {
-    '@context': 'https://schema.org',
-    '@type': 'CreativeWork',
-    name: project.title,
-    description,
-    url: `${BASE_URL}/projects/${project.slug}/`,
-    image: absoluteURL(project.cover),
-    creator: { '@type': 'Person', name: 'Kasun Ranawake', url: `${BASE_URL}/` },
-    ...(project.client ? { about: project.client } : {}),
-    ...(project.year ? { dateCreated: String(project.year) } : {})
-  };
+  const pageURL = `${BASE_URL}/projects/${project.slug}/`;
+  // Share image = the project's hero still (same rule as the Work thumbnail), not the CMS cover.
+  const heroImage = absoluteURL(projectHeroStill(project).src || project.cover);
+  const scope = String(project.scope || '').split(/\s*[·•]\s*/).map((s) => s.trim()).filter(Boolean);
+  const selfInitiated = /^self[- ]initiated$/i.test(String(project.client || '').trim());
+  const jsonLD = { '@context': 'https://schema.org', '@graph': [
+    {
+      '@type': 'CreativeWork', '@id': `${pageURL}#work`, name: project.title, description, url: pageURL, image: heroImage,
+      creator: { '@id': PERSON_ID }, isPartOf: { '@id': WEBSITE_ID },
+      ...(project.discipline ? { genre: String(project.discipline) } : {}),
+      ...(scope.length ? { keywords: scope.join(', ') } : {}),
+      ...(project.year ? { dateCreated: String(project.year) } : {}),
+      ...(project.client && !selfInitiated ? { sourceOrganization: { '@type': 'Organization', name: String(project.client) } } : {})
+    },
+    breadcrumbs([['Home', `${BASE_URL}/`], ['Work', `${BASE_URL}/work/`], [project.title, pageURL]])
+  ] };
   let html = template;
   const replacements = {
     SEO_TITLE: escapeHTML(title),
     SEO_DESCRIPTION: escapeHTML(description),
-    CANONICAL: `${BASE_URL}/projects/${project.slug}/`,
-    ABSOLUTE_COVER: absoluteURL(project.cover),
-    JSON_LD: JSON.stringify(jsonLD).replace(/</g, '\\u003c'),
+    CANONICAL: pageURL,
+    ABSOLUTE_COVER: heroImage,
+    JSON_LD: ldJSON(jsonLD),
     COVER: publicPath(project.cover),
     COVER_SRCSET: escapeHTML(responsiveSrcset(project.cover)),
     COVER_ALT: escapeHTML(project.coverAlt || project.title),
@@ -301,6 +306,21 @@ function getHomeReelImages() {
 // Branded share image (1200x630, KASUN RANAWAKE in Bebas) for home, Work, Studio and 404. Project pages keep their own cover.
 // It lives in assets/og/ ON PURPOSE: the homepage reel scans top-level assets/ images, and the reel is locked.
 const SHARE_IMAGE = `${BASE_URL}/assets/og/og-image.png`;
+
+// Structured data (schema.org JSON-LD). One Person and one WebSite, referenced by @id from every page,
+// so search engines connect all pages to the same person. Never add a street address, phone or "Sri Lanka" here (CLAUDE.md).
+const PERSON_ID = `${BASE_URL}/#person`;
+const WEBSITE_ID = `${BASE_URL}/#website`;
+const ldJSON = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
+const personNode = (site) => ({
+  '@type': 'Person', '@id': PERSON_ID, name: 'Kasun Ranawake', url: `${BASE_URL}/`,
+  jobTitle: 'Brand Identity Designer and Art Director',
+  ...(site.aboutHeadline ? { description: String(site.aboutHeadline) } : {}),
+  ...((site.capabilities || []).filter(Boolean).length ? { knowsAbout: site.capabilities.filter(Boolean).map(String) } : {}),
+  sameAs: (site.socials || []).map((s) => s.url).filter(Boolean)
+});
+const websiteNode = () => ({ '@type': 'WebSite', '@id': WEBSITE_ID, url: `${BASE_URL}/`, name: 'Kasun Ranawake', publisher: { '@id': PERSON_ID } });
+const breadcrumbs = (items) => ({ '@type': 'BreadcrumbList', itemListElement: items.map(([name, url], i) => ({ '@type': 'ListItem', position: i + 1, name, item: url })) });
 
 // altMap: image path -> description written in the project data (cover alt or gallery alt), for SEO and screen readers.
 function renderHomeSlides(images, altMap = {}) {
@@ -458,9 +478,7 @@ function main() {
   // Copy the complete asset directory, including local font files.
   fs.cpSync(path.join(ROOT, 'assets'), path.join(OUT, 'assets'), { recursive: true });
 
-  const personLD = { '@context': 'https://schema.org', '@graph': [
-    { '@type': 'Person', '@id': `${BASE_URL}/#person`, name: 'Kasun Ranawake', url: `${BASE_URL}/`, jobTitle: 'Brand Identity Designer and Art Director', sameAs: (site.socials || []).map((s) => s.url) },
-    { '@type': 'WebSite', '@id': `${BASE_URL}/#website`, url: `${BASE_URL}/`, name: 'Kasun Ranawake', publisher: { '@id': `${BASE_URL}/#person` } }] };
+  const personLD = { '@context': 'https://schema.org', '@graph': [personNode(site), websiteNode()] };
   const out = (file, html) => { assertNoPlaceholders(html, file); write(file, html); };
 
   // Projects added through the CMS keep their images in assets/uploads, which the reel folder scan
@@ -478,7 +496,7 @@ function main() {
     
     .replaceAll('{{HOMEPAGE_DESCRIPTION}}', () => esc(site.metaDescription || 'Selected brand identity, art direction and visual design projects by Kasun Ranawake, an independent designer with over ten years of experience.'))
     .replaceAll('{{HOMEPAGE_IMAGE}}', SHARE_IMAGE)
-    .replace('{{PERSON_SCHEMA}}', () => JSON.stringify(personLD).replace(/</g, '\\u003c'))
+    .replace('{{PERSON_SCHEMA}}', () => ldJSON(personLD))
     .replace('{{HERO_EYEBROW}}', () => esc(site.heroEyebrow || 'Brand identity & visual design'))
     .replace('{{HERO_TITLE}}', () => esc(site.heroTitle || 'I build brand identities.').replace('art direction', '<em class="hero-italic">art direction</em>').replace('furniture', '<em class="hero-italic">furniture</em>'))
     .replace('{{INTRO_HEADLINE}}', () => esc(site.introHeadline || ''))
@@ -504,7 +522,12 @@ function main() {
     .replaceAll('{{CANONICAL}}', `${BASE_URL}/work/`)
     .replaceAll('{{OG_IMAGE}}', SHARE_IMAGE)
     .replace('{{ROBOTS}}', '')
-    .replace('{{JSON_LD}}', JSON.stringify({ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Selected Brand Identity Work', url: `${BASE_URL}/work/` }).replace(/</g, '\\u003c'))
+    .replace('{{JSON_LD}}', () => ldJSON({ '@context': 'https://schema.org', '@graph': [
+      { '@type': 'CollectionPage', '@id': `${BASE_URL}/work/#page`, name: 'Selected Brand Identity Work', url: `${BASE_URL}/work/`,
+        isPartOf: { '@id': WEBSITE_ID }, about: { '@id': PERSON_ID },
+        mainEntity: { '@type': 'ItemList', itemListElement: orderedProjects.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${BASE_URL}/projects/${p.slug}/`, name: p.title })) } },
+      breadcrumbs([['Home', `${BASE_URL}/`], ['Work', `${BASE_URL}/work/`]])
+    ] }))
     .replace('{{MAIN}}', `<section class="work-archive" aria-label="Selected work">
       <h1 class="visually-hidden">All projects by Kasun Ranawake</h1>
       <div class="work-page-heading"><p class="work-page-label">Selected work</p></div>
@@ -524,7 +547,13 @@ function main() {
     })
     .replace('{{FACTS}}', () => renderFacts(site))
     .replace('{{EXPERIENCE_LIST}}', () => renderExperience(site))
-    .replaceAll('{{OG_IMAGE}}', SHARE_IMAGE);
+    .replaceAll('{{OG_IMAGE}}', SHARE_IMAGE)
+    .replace('{{JSON_LD}}', () => ldJSON({ '@context': 'https://schema.org', '@graph': [
+      { '@type': 'ProfilePage', '@id': `${BASE_URL}/about/#page`, url: `${BASE_URL}/about/`, name: 'Studio | Kasun Ranawake, Brand Identity & Art Direction',
+        isPartOf: { '@id': WEBSITE_ID }, mainEntity: { '@id': PERSON_ID } },
+      personNode(site), websiteNode(),
+      breadcrumbs([['Home', `${BASE_URL}/`], ['Studio', `${BASE_URL}/about/`]])
+    ] }));
   out('about/index.html', aboutPage);
 
   const layout = shell(read('layout.html'), site);
@@ -532,7 +561,9 @@ function main() {
     .replaceAll('{{TITLE}}', 'Page not found | Kasun Ranawake').replaceAll('{{DESCRIPTION}}', 'This page could not be found.')
     .replaceAll('{{CANONICAL}}', `${BASE_URL}/`).replaceAll('{{OG_IMAGE}}', SHARE_IMAGE)
     .replace('{{ROBOTS}}', '<meta name="robots" content="noindex">')
-    .replace('{{JSON_LD}}', '{}')
+    // A missing page has no canonical address and no structured data.
+    .replace(/\n\s*<link rel="canonical"[^>]*>/, '')
+    .replace(/\n\s*<script type="application\/ld\+json">\{\{JSON_LD\}\}<\/script>/, '')
     .replace('{{MAIN}}', '<section class="nf" aria-labelledby="nf-title"><h1 id="nf-title" class="nf-label">[404] Page not found</h1><figure class="nf-quote"><blockquote><p>“Good design is as little design as possible.”</p></blockquote><figcaption>Dieter Rams</figcaption></figure><p class="nf-aside">This page took that literally.</p><nav class="nf-links" aria-label="Where to next"><a href="/work/">Work</a><a href="/about/">Studio</a><a href="/">Home</a></nav><p class="nf-giant" aria-hidden="true">404</p></section>'));
 
   const projectTemplate = shell(read('project-template.html'), site, true);
@@ -545,7 +576,15 @@ function main() {
   // tell search engines not to index them, so only brandsbykasun.com is indexed. The real domain is unaffected.
   write('_headers', '/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n\nhttps://:project.pages.dev/*\n  X-Robots-Tag: noindex\n\nhttps://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex\n');
   const urls = [`${BASE_URL}/`, `${BASE_URL}/about/`, `${BASE_URL}/work/`, ...projects.map((project) => `${BASE_URL}/projects/${project.slug}/`)];
-  write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `  <url><loc>${url}</loc></url>`).join('\n')}\n</urlset>\n`);
+  // Image sitemap: each project page lists its still images (hero first), so the work can be found in Google Images.
+  const pageImages = {};
+  orderedProjects.forEach((project) => {
+    const stills = orderedProjectMedia(project).map((item) => (item.type === 'video' ? item.poster : gallerySource(item)))
+      .filter((src) => src && /\.(avif|webp|png|jpe?g)$/i.test(String(src)));
+    pageImages[`${BASE_URL}/projects/${project.slug}/`] = [...new Set(stills.map((src) => absoluteURL(src)))];
+  });
+  const xmlEsc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.map((url) => `  <url><loc>${xmlEsc(url)}</loc>${(pageImages[url] || []).map((img) => `<image:image><image:loc>${xmlEsc(img)}</image:loc></image:image>`).join('')}</url>`).join('\n')}\n</urlset>\n`);
   write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${BASE_URL}/sitemap.xml\n`);
   // Browsers and search engines still request /favicon.ico at the site root.
   if (fs.existsSync(path.join(ROOT, 'assets', 'favicon.ico'))) fs.copyFileSync(path.join(ROOT, 'assets', 'favicon.ico'), path.join(OUT, 'favicon.ico'));
