@@ -56,9 +56,9 @@ This section is the authority on how the site looks and is built. Change logs be
 
 ### Type
 - **Fonts:** Bebas Neue, Oswald (400/500) and IBM Plex Mono (400), all from ONE Google Fonts request in `build.js` `headAssets`. Don't add fonts.
-- **Bebas Neue:** the wordmark, titles, project names, nav, section labels (`[Disciplines]`, `[Approach]`, `[Principles]`, `[Experience]`), detail values, principle lines.
+- **Bebas Neue:** the wordmark, titles, project names, nav, company names, Studio role/date lines (kept large on purpose), detail values, principle lines.
 - **Oswald:** paragraphs (Studio intro, approach, experience details, project overview, contact panel intro in uppercase 500).
-- **IBM Plex Mono = data, not words** (Domino's rule). It's used for 11px uppercase small labels: Work card `[01]` number, year and discipline (10–11px); on project pages `[The idea]`, "Project overview", "Project details", the Discipline/Scope/Year/Client labels, image captions and the `.pn` tags; on Studio the experience `[1]` and principle `01` numbers (12px); and the 404 label. Never for headings, names, values or paragraphs. Never on the homepage.
+- **IBM Plex Mono = data, not words** (Domino's rule). It's used for 11px uppercase small labels: Work card `[01]` number, year and discipline (10–11px); on project pages `[The idea]`, "Project overview", "Project details", the Discipline/Scope/Year/Client labels, image captions and the `.pn` tags; on Studio the section labels `[Disciplines]`, `[Approach]`, `[Principles]` and `[Experience]` (11px) plus the experience `[1]` and principle `01` numbers (12px); and the 404 label. Never for headings, names, values or paragraphs. Never on the homepage.
 - **Minimum size 11px** anywhere (phone readability rule).
 - **Never scale text UP with transforms, and never put `will-change` on text**: both blur it. For animated text, draw it at the large size and scale down.
 
@@ -352,6 +352,7 @@ Newest last. Every dashboard or API change that affects the site, with old value
   - Work cards: the image link has `aria-hidden="true" tabindex="-1"` (no aria-label), so assistive tech gets one link per card, the title. Mouse clicks on the image still work.
   - Project Scope: `.detail-services` has `role="list"` and its spans `role="listitem"`. It looks the same.
   - Already fine, no change: the contact panel shows the email and 4 socials on open, and project pages carry the CreativeWork JSON-LD. The Studio page has no JSON-LD yet (an SEO-phase item).
+- **(2026-12-14), Studio section labels in mono, approved.** A block at the end of `site.css`: `html body.page-about .about-studio .studio-label` is IBM Plex Mono 11px caps (was Bebas 15px), matching the project-page labels. The role/date lines stay Bebas (the owner wanted them larger and more visible).
 - **(2026-12-14), reel 2x faster again (275ms) and "Sri Lanka" limited to the footer plus "Ogilvy Sri Lanka" in [Experience].** Edited: `site.json` aboutHeadline, aboutIntro ("Art Director at Ogilvy") and metaDescription ("five at Ogilvy"); `about-template.html` meta, OG and Twitter descriptions. Verified on all pages.
 - **(2026-12-14), Nescafé removed (owner request).** A search of all 142 repo files found it only in `data/site.json`. `aboutIntro` now reads "…Art Director at Ogilvy Sri Lanka, leading campaign work. Today…", and the Ogilvy `details` read "Led art direction across campaign, digital and social work, from first concept through client approval, and reviewed junior designers' work." The rule is in Design system → Never change.
 - **(2026-12-14), Cloudflare dashboard work, done with the owner signed in**
