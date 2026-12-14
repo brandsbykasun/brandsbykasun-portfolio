@@ -3313,3 +3313,6 @@ html body.project-page .project-navigation .nav-title{font-size:clamp(26px,2.4vw
 html body .contact-panel .contact-panel-intro p{text-transform:uppercase!important;letter-spacing:.01em!important;font-weight:500!important}
 html body .contact-panel .contact-panel-row > span,html body .contact-panel .contact-panel-follow > span{white-space:nowrap}
 html body .contact-panel .contact-panel-row,html body .contact-panel .contact-panel-follow{grid-template-columns:max-content minmax(0,1fr)!important}
+
+/* Work page (2026-12-14, owner's request): no arrow on project images. */
+html body .project-media::after{content:none!important;display:none!important}
