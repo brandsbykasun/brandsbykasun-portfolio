@@ -2,6 +2,43 @@
 
 This file is the permanent project memory for Claude on this repository. It holds the decisions, completed work, technical changes and established appearance of the site.
 
+## Rules for Claude Code (owner, 2026-12-14). These come first.
+
+1. **One stylesheet with design variables. No `!important`.**
+   - All CSS lives in `assets/css/site.css`. Colours, fonts, type sizes and spacing come from CSS variables in `:root` (with dark-mode values under `html[data-theme="dark"]`); never hard-code a value that has a variable.
+   - New or changed CSS never uses `!important`. If an existing rule blocks a change, fix that rule where it is (lower its specificity, remove its `!important`); never stack another override on top.
+   - **Current debt (measured 2026-12-14):** 1,068 `!important`, 90 hard-coded colours, no variables yet for fonts, sizes or spacing. A planned clean rewrite removes this, verified by a zero-difference computed-style comparison like the 2026-12-14 cleanup. Until it lands, every edit must leave the count the same or lower, never higher.
+2. **One component for each repeated thing.** Every repeated block is rendered by one function in `build.js`, and pages call it rather than copying markup:
+   - header, phone menu and contact panel: `headerHTML`
+   - footer: `footerHTML`
+   - Work card: `renderProjectCard`
+   - project media: `orderedProjectMedia` / `renderProjectMedia`
+   - project nav strip: `renderProjectNavigation`
+   - experience list: `renderExperience`
+   - capabilities: `renderCapabilities`
+
+   A new repeated element gets its own function, and its CSS is one block named after it.
+3. **Keep a short log of decisions in this file, always.** Every decision gets one dated line in **Decision log** below, in the same commit as the change. The long Change log keeps the detail.
+
+## Decision log (short; newest last)
+
+- 2026-12-14: Projects are self-initiated concepts; never imply client work.
+- 2026-12-14: No phone number or street address on the site. "Sri Lanka" appears only in the footer and in "Ogilvy Sri Lanka".
+- 2026-12-14: No client or brand names from past agency work (Nescafé removed).
+- 2026-12-14: Site email is hello@brandsbykasun.com (Cloudflare Email Routing → Gmail).
+- 2026-12-14: Fonts: Bebas (display), Oswald (paragraphs), IBM Plex Mono (data labels only, never on the homepage).
+- 2026-12-14: One background colour (`--paper`). Exceptions: the always-dark phone menu and the inverted contact panel.
+- 2026-12-14: Visible changes go to a branch preview first; publish only on "Yes, publish it".
+- 2026-12-14: Homepage slideshow is locked: not clickable, 275ms per image, sources and order unchanged.
+- 2026-12-14: Homepage intro is automatic (name alone on white, then glides into the header).
+- 2026-12-14: Work thumbnail = the project's hero (first numbered file); a film hero plays on the card; monochrome on hover.
+- 2026-12-14: Project pages end with a Domino-style prev / index / next strip; no "Start a project" call to action anywhere.
+- 2026-12-14: Cursor: solid arrow; over clickables a mirrored solid hand, always the opposite colour of the surface.
+- 2026-12-14: Favicon is a single "K" from the real Bebas Neue outline.
+- 2026-12-14: Wordmark is the largest text at the top; "Selected work" label is 24px / 20px.
+- 2026-12-14: Tap targets at least 24px; text at least 11px up to tablet; `tools/site-audit.js` must pass before publishing.
+- 2026-12-14: Code rules adopted: one stylesheet with variables, no `!important`, one component per repeated thing, a short decision log.
+
 ## Working agreement (from the owner)
 
 - **Start here.** Treat this file as the main reference. Continue the existing work; don't start over after a context reset.
@@ -24,7 +61,7 @@ This file is the permanent project memory for Claude on this repository. It hold
 
 1. **Do not change the site's appearance unless the owner explicitly asks.** Fix bugs only, as narrowly as possible: scope fixes to phones (`@media(max-width:760px)`) or to one page type when you can, so everything else stays pixel-identical. Ask before any visible change, however small.
 2. **Test on the live site before editing.** Inject the CSS/JS into https://brandsbykasun.com in a browser and measure before and after at 320, 360 and 375px and at desktop (1024, 1440, 1890). Then commit.
-3. **Add CSS fixes as a separate, commented block at the end of `assets/css/site.css`.** Don't rewrite the existing stacked rules. Many use `!important` and high specificity, so check what you're overriding first. For example, `body:not(.home-page) main#main` beats `body.project-page #main`.
+3. **(Replaced 2026-12-14 by "Rules for Claude Code" above.)** The old practice of appending `!important` override blocks to the end of `site.css` is retired. Change the rule at its source, with no `!important`, and use variables.
 4. **The header and footer markup lives only in `build.js`** (`headerHTML`, `footerHTML`). Never add page-specific header or footer markup.
 5. **Typography:** see **Design system → Type** below; that is the current truth. In short: Bebas Neue for titles, names and labels; Oswald for paragraphs; IBM Plex Mono for small data labels (never on the homepage). `assets/fonts/SmithSignature.ttf` (the old script logo) is unused; keep it unless the owner confirms deletion.
 6. **Dark mode** is `html[data-theme="dark"]` and swaps the CSS variables `--ink` and `--paper` (plus `--muted`). Use those variables rather than hard-coded `#111` or `#fff`.
@@ -104,7 +141,7 @@ This section is the authority on how the site looks and is built. Change logs be
 - Studio: a huge centred statement, then a hairline and three columns ([Disciplines] | [Approach] + [Principles] | [Experience]). It becomes 2 columns at 761–1024px and 1 on phones.
 
 ### CSS conventions
-- **Append, don't rewrite.** Every change is a new commented block at the END of `assets/css/site.css`, with the date and the reason. Older stacked rules use `!important` and high specificity. Check what wins first (computed style in a browser), then match or beat that specificity, e.g. `html body.project-page …` or `html body:not(.home-page) main …`.
+- **Rules for Claude Code apply (see the top of this file):** one stylesheet, design variables, NO `!important`, change rules at their source. The blocks appended on 2026-12-14 (each marked with a date comment) are legacy and get folded into their components in the planned rewrite. The `!important` count may only go down.
 - Scope page-specific rules by body class (`home-page`, `page-about`, `project-page`) or `:not(.home-page)`.
 - Keep braces balanced (`assertStylesheetHealthy` fails the build otherwise). Check with a brace count after every edit.
 - Use the CSS variables for colour. Use `clamp()` for gentle fluid sizes. Hover feedback is `opacity:.55`.
