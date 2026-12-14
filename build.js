@@ -475,7 +475,7 @@ function main() {
     .replaceAll('{{CANONICAL}}', `${BASE_URL}/`).replaceAll('{{OG_IMAGE}}', absoluteURL(projects[0].cover))
     .replace('{{ROBOTS}}', '<meta name="robots" content="noindex">')
     .replace('{{JSON_LD}}', '{}')
-    .replace('{{MAIN}}', '<section class="not-found"><h1>Nothing here.</h1><a href="/work/">See the work ↗</a></section>'));
+    .replace('{{MAIN}}', '<section class="nf" aria-labelledby="nf-title"><h1 id="nf-title" class="nf-label">[404] Page not found</h1><figure class="nf-quote"><blockquote><p>“Good design is as little design as possible.”</p></blockquote><figcaption>Dieter Rams</figcaption></figure><p class="nf-aside">This page took that literally.</p><nav class="nf-links" aria-label="Where to next"><a href="/work/">Work</a><a href="/about/">Studio</a><a href="/">Home</a></nav><p class="nf-giant" aria-hidden="true">404</p></section>'));
 
   const projectTemplate = shell(read('project-template.html'), site, true);
   // Next-project links follow the Work page order (newest first), ending with "All selected work".

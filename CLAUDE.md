@@ -164,6 +164,12 @@ Because there is no local Node.js, `build.js` can't be run locally; the Cloudfla
   - Links, buttons, `.project-media` and `.wordmark`: a bold link arrow (hotspot 21 2). Revised: over clickables it is the SAME arrow mirrored, which is what the owner wants, not a different link-arrow icon.
   - Dark mode and the always-dark `.site-menu` use the light (#F2F0EB) versions.
   - To change it, edit the SVG paths. Arrow (24px box): `M3 2L3 18.5L7.6 14.6L9.9 19.6L12.6 18.4L10.4 13.6L16.4 13.6Z`. Link: `M5 19L16.5 7.5M8 5.6H18.4V16`, a 3.8px square-capped stroke.
+- **(2026-12-15), 404 page, approved by the owner.** Domino puts designer quotes on its pages. The markup is in `build.js` (`404.html`, `.nf` section); the CSS is the "404 page" block.
+  - [404] Page not found label.
+  - The Dieter Rams quote "Good design is as little design as possible." in Bebas.
+  - The Oswald aside "This page took that literally."
+  - Work, Studio and Home links.
+  - A giant 7%-opacity "404" anchored to the bottom.
   - Preview method: push a non-main branch, and Cloudflare builds it at `https://<branch>.brandsbykasun-portfolio.pages.dev`. That gives a real build without local Node. Use it for any visible change and let the owner approve before going to `main`.
 
 ## Status
