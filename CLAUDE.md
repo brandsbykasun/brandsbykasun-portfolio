@@ -160,10 +160,10 @@ Because there is no local Node.js, `build.js` can't be run locally; the Cloudfla
   - The ↗ arrow on Work page project images was removed (`.project-media::after`).
   - **Project page media order:** `renderProjectMedia` in `build.js` shows the cover plus the gallery sorted by the number at the end of each filename, so the lowest (Name-01, or a 00 video) is the hero. Gudfellas now opens with `Stduio-00.mp4`, with `Studio-06` (the Work card cover) in its numbered place. If any file lacks a trailing number, the order falls back to cover first, then the CMS order. The CMS gallery description tells the owner to number files.
 - **(2026-12-15), custom cursor, approved by the owner.** The "Custom cursor" block at the end of `site.css` has inline SVG data URIs, used only under `(hover:hover) and (pointer:fine)`:
-  - Default: a bold solid arrow, #111 with a white edge (hotspot 4 3).
-  - Links, buttons, `.project-media` and `.wordmark`: a bold link arrow (hotspot 22 6), matching the site's link arrow motif.
+  - Revised the same day to a minimal version: no outline, a short tail. Default: a bold solid arrow, #111 (hotspot 3 2).
+  - Links, buttons, `.project-media` and `.wordmark`: a bold link arrow (hotspot 20 4), matching the site's link arrow motif.
   - Dark mode and the always-dark `.site-menu` use the light (#F2F0EB) versions.
-  - To change it, edit the SVG paths. Arrow: `M4 2.5V23.5L9.6 18.3L13.4 26.4L17.6 24.5L13.8 16.5H21.5Z`. Link: `M6 22L18 10M9.5 7H21V18.5`, a 6.6px edge stroke under a 3.6px fill stroke.
+  - To change it, edit the SVG paths. Arrow (24px box): `M3 2L3 18.5L7.6 14.6L9.9 19.6L12.6 18.4L10.4 13.6L16.4 13.6Z`. Link: `M5 19L16.5 7.5M8 5.6H18.4V16`, a 3.8px square-capped stroke.
   - Preview method: push a non-main branch, and Cloudflare builds it at `https://<branch>.brandsbykasun-portfolio.pages.dev`. That gives a real build without local Node. Use it for any visible change and let the owner approve before going to `main`.
 
 ## Status
