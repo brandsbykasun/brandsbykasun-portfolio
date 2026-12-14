@@ -441,87 +441,80 @@
     });
   }
 
-  /* Homepage scroll intro (desktop only, once per visit).
-     The page opens on white with the name large in the centre and Work, Studio, Contact and Switch
-     beneath it. Scrolling moves each real header element to its place (individual translate/scale,
-     so the wordmark's own centring transform is untouched) while the page fades in. Scrolling back
-     up at the top reverses it. Esc or Enter skips to the end; links and buttons work throughout.
-     Skipped for reduced motion, touch, narrow screens and repeat visits (sessionStorage). */
+  /* Homepage scroll intro (desktop only, once per visit; revised 2026-12-15 to the "poster" version).
+     It opens like a poster: the navigation and the footer corners are already in their places, and the
+     name sits large in the centre with a one-line descriptor and a [Scroll] cue. Scrolling moves ONLY the
+     name up into the header while the page fades in. For sharpness the name is drawn at its full large
+     size (inline font-size) and scaled DOWN as it travels; it is never scaled up, which caused blur.
+     Scrolling back up at the top reverses it. Esc or Enter skips to the end; everything stays clickable.
+     Skipped for reduced motion, touch, narrow screens and repeat visits (gate in index.html). */
   { // own block scope so the intro's names never clash with the rest of this file
   const root = document.documentElement;
-  const introOn = root.classList.contains('intro-pending');
   const introMain = document.querySelector('main.home-main');
-  if (introOn && introMain) {
-    const header = document.querySelector('.site-header');
-    const parts = [
-      { el: document.querySelector('.wordmark'), name: true },
-      { el: document.querySelector('.header-group-left a[data-nav="work"]') },
-      { el: document.querySelector('.header-group-left a[data-nav="about"]') },
-      { el: document.querySelector('.header-contact') },
-      { el: document.querySelector('.theme-toggle') }
-    ].filter((p) => p.el);
-    const fade = [introMain, ...document.querySelectorAll('.shared-footer__left, .shared-footer__right')];
+  const name = document.querySelector('.site-header .wordmark');
+  if (root.classList.contains('intro-pending') && introMain && name) {
+    const tagline = document.createElement('p');
+    tagline.className = 'intro-tagline';
+    tagline.setAttribute('aria-hidden', 'true');
+    tagline.textContent = 'Brand identity & art direction';
     const hint = document.createElement('p');
     hint.className = 'intro-hint';
     hint.setAttribute('aria-hidden', 'true');
     hint.textContent = '[Scroll]';
-    document.body.appendChild(hint);
+    document.body.append(tagline, hint);
+    // Fade the homepage content in, but leave the footer corners (practice label and Colombo clock) visible throughout.
+    const fade = [...introMain.querySelectorAll(':scope > section, .shared-footer__copyright, .shared-footer__nav')];
+    const setFade = (value) => fade.forEach((el) => { el.style.opacity = value; });
 
     const DISTANCE = 700; // wheel distance for the full move
     let target = 0;
     let current = 0;
     let frame = 0;
-    let layout = null;
+    let L = null;
     const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     const clamp = (v) => Math.min(1, Math.max(0, v));
+    const centre = (r) => [r.left + r.width / 2, r.top + r.height / 2];
+    const reset = () => { name.style.removeProperty('font-size'); name.style.translate = ''; name.style.scale = ''; };
 
     const measure = () => {
-      parts.forEach((p) => { p.el.style.translate = ''; p.el.style.scale = ''; });
+      reset();
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      const finals = parts.map((p) => p.el.getBoundingClientRect());
-      const nameRect = finals[0];
-      const nameScale = Math.min(3.2, (vw * 0.62) / nameRect.width);
+      const base = name.getBoundingClientRect();
+      const baseFont = parseFloat(window.getComputedStyle(name).fontSize);
+      const big = Math.min(3.2, (vw * 0.62) / base.width);
+      name.style.setProperty('font-size', (baseFont * big).toFixed(2) + 'px', 'important');
+      const bigRect = name.getBoundingClientRect();
+      const end = 1 / big;
+      // Scaling also scales the wordmark's own translate(-50%,-50%) centring; measure that drift and cancel it.
+      name.style.scale = String(end);
+      const scaled = name.getBoundingClientRect();
+      name.style.scale = '';
+      const [bx, by] = centre(bigRect);
+      const [sx, sy] = centre(scaled);
       const nameCy = vh * 0.44;
-      const buttons = finals.slice(1);
-      const gap = 34;
-      const rowWidth = buttons.reduce((sum, r) => sum + r.width, 0) + gap * (buttons.length - 1);
-      const rowCy = nameCy + (nameRect.height * nameScale) / 2 + 46;
-      let x = vw / 2 - rowWidth / 2;
-      const starts = [{ cx: vw / 2, cy: nameCy, scale: nameScale }];
-      buttons.forEach((r) => { starts.push({ cx: x + r.width / 2, cy: rowCy, scale: 1 }); x += r.width + gap; });
-      layout = finals.map((r, i) => ({ dx: starts[i].cx - (r.left + r.width / 2), dy: starts[i].cy - (r.top + r.height / 2), scale: starts[i].scale, kx: 0, ky: 0 }));
-      // Scaling also scales an element's own transform (the wordmark is centred with translate(-50%,-50%)),
-      // which drifts its centre. Measure that drift per unit of scale and cancel it while painting.
-      parts.forEach((p, i) => {
-        const s = layout[i].scale;
-        if (Math.abs(s - 1) < 0.001) return;
-        p.el.style.scale = String(s);
-        const r = p.el.getBoundingClientRect();
-        p.el.style.scale = '';
-        layout[i].kx = ((r.left + r.width / 2) - (finals[i].left + finals[i].width / 2)) / (s - 1);
-        layout[i].ky = ((r.top + r.height / 2) - (finals[i].top + finals[i].height / 2)) / (s - 1);
-      });
+      L = { start: [vw / 2, nameCy], final: centre(base), end, bx, by, kx: (sx - bx) / (end - 1), ky: (sy - by) / (end - 1) };
+      tagline.style.top = (nameCy + bigRect.height / 2 + 18) + 'px';
     };
 
     const paint = () => {
       const t = ease(current);
-      parts.forEach((p, i) => {
-        const l = layout[i];
-        const s = l.scale + (1 - l.scale) * t;
-        p.el.style.translate = `${(l.dx * (1 - t) - l.kx * (s - 1)).toFixed(2)}px ${(l.dy * (1 - t) - l.ky * (s - 1)).toFixed(2)}px`;
-        p.el.style.scale = String(s);
-      });
-      const reveal = clamp((current - 0.55) / 0.45);
-      fade.forEach((el) => { el.style.opacity = String(reveal); });
+      const s = 1 + (L.end - 1) * t;
+      const dx = L.start[0] + (L.final[0] - L.start[0]) * t;
+      const dy = L.start[1] + (L.final[1] - L.start[1]) * t;
+      const cx = L.bx + (s - 1) * L.kx;
+      const cy = L.by + (s - 1) * L.ky;
+      name.style.translate = `${(dx - cx).toFixed(2)}px ${(dy - cy).toFixed(2)}px`;
+      name.style.scale = String(s);
+      setFade(String(clamp((current - 0.55) / 0.45)));
+      tagline.style.opacity = String(clamp(1 - current * 2.5));
       hint.style.opacity = String(clamp(1 - current * 4));
-      if (header) header.style.background = current < 0.98 ? 'transparent' : '';
     };
 
     const finish = () => {
-      parts.forEach((p) => { p.el.style.translate = ''; p.el.style.scale = ''; });
-      fade.forEach((el) => { el.style.opacity = ''; });
-      if (header) header.style.background = '';
+      reset();
+      setFade('');
+      tagline.style.opacity = '0';
       hint.style.opacity = '0';
       root.classList.remove('intro-active');
       try { sessionStorage.setItem('kr-intro-seen', '1'); } catch (e) { /* private mode */ }
@@ -547,8 +540,7 @@
     root.classList.remove('intro-pending');
 
     window.addEventListener('wheel', (event) => {
-      const active = root.classList.contains('intro-active');
-      if (active) {
+      if (root.classList.contains('intro-active')) {
         event.preventDefault();
         go(target + event.deltaY / DISTANCE);
       } else if (event.deltaY < 0 && introMain.scrollTop <= 0) {
