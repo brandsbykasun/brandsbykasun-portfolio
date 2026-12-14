@@ -199,6 +199,7 @@ Because there is no local Node.js, `build.js` can't be run locally; the Cloudfla
   - `.intro-tagline` reads "Brand identity & art direction" (Oswald 500), and the [Scroll] cue is in mono.
   - The fade covers `main.home-main > section` plus the footer copyright and nav only, so the corners stay visible.
   - The gate and fail-safe are unchanged (the pending state hides the wordmark, sections, copyright and nav).
+  - Fix (same day): the intro measures only after `document.fonts.ready` (max 1.2s), and again on `loadingdone`. On a first visit, measuring before Bebas loaded used fallback-font widths, so the name drifted off-centre until the end. The name stays hidden (intro-pending) until then. The start x is the header centre (not innerWidth/2, which includes the scrollbar), so the path is straight up. Verified: x stays 837–838px along the whole path at 1690px wide.
 - **(2026-12-15), honest work labels, approved.** All three projects (Aterra, Formwork, Gudfellas) are **self-initiated concepts**; the owner has had no client brand projects since going freelance. **Never write copy that implies they are client work.**
   - `projects.json`: `client: "Self-initiated"` gives a "Client: Self-initiated" row on project pages, and `renderProjectCard` appends "· Self-initiated" to the card label. Overviews and seoDescriptions say "self-initiated … concept …".
   - The Studio "Independent" line reads "Building a body of self-initiated identity work. Open for new commissions."

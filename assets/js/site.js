@@ -493,7 +493,10 @@
       const [bx, by] = centre(bigRect);
       const [sx, sy] = centre(scaled);
       const nameCy = vh * 0.44;
-      L = { start: [vw / 2, nameCy], final: centre(base), end, bx, by, kx: (sx - bx) / (end - 1), ky: (sy - by) / (end - 1) };
+      // Start directly below the name's final spot (the header centre), so it travels straight up;
+      // the viewport centre can differ by the scrollbar width and made the path drift sideways.
+      const finalCentre = centre(base);
+      L = { start: [finalCentre[0], nameCy], final: finalCentre, end, bx, by, kx: (sx - bx) / (end - 1), ky: (sy - by) / (end - 1) };
       tagline.style.top = (nameCy + bigRect.height / 2 + 18) + 'px';
     };
 
@@ -537,7 +540,20 @@
     root.classList.add('intro-active');
     measure();
     paint();
-    root.classList.remove('intro-pending');
+    // On a first visit the web fonts may still be downloading, so the first measurement uses a
+    // fallback font of a different width and every later position is off. Keep the name hidden
+    // (intro-pending) until the fonts are ready, then measure again; never wait more than 1.2s.
+    let revealed = false;
+    const reveal = () => {
+      if (revealed) return;
+      revealed = true;
+      if (root.classList.contains('intro-active')) { measure(); paint(); }
+      root.classList.remove('intro-pending');
+    };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(reveal, reveal);
+    window.setTimeout(reveal, 1200);
+    // If a font finishes loading later anyway, re-measure so the path stays exact.
+    document.fonts?.addEventListener?.('loadingdone', () => { if (root.classList.contains('intro-active')) { measure(); paint(); } });
 
     window.addEventListener('wheel', (event) => {
       if (root.classList.contains('intro-active')) {
