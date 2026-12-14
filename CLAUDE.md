@@ -176,6 +176,15 @@ Because there is no local Node.js, `build.js` can't be run locally; the Cloudfla
   - **CMS:** `site.json` was trimmed to used fields only. The phone, services, facts, hero, statement and contactHeading fields were removed; the phone must never return to the repo. The `.pages.yml` site fields are labelled by page.
   - **New fields:** `principles` (Studio [Principles], numbered, under [Approach]) and project `idea` ([The idea] above the overview, Bebas 24–32px; omitted when empty).
   - **Reel:** no shuffle, about 1.1s per image. The order is the project images (cover plus gallery, file-number order), newest project first, then any other folder images. The old random shuffle had made "newest first" untrue.
+- **(2026-12-15), homepage scroll intro (desktop), the owner's idea, approved**
+  - **Gate:** an inline `<head>` script in `index.html` adds `html.intro-pending`. Conditions: at least 1025px wide, hover with a fine pointer, no reduced motion, no URL hash, and `sessionStorage kr-intro-seen` not set, so it plays once per visit. A 2s CSS fail-safe makes the page visible even if JS fails.
+  - **`site.js`** ("Homepage scroll intro", in its own `{}` block; don't redeclare names at function scope):
+    - The real header elements (wordmark, Work, Studio, Contact, Switch) start centred, with the name scaled up to 3.2×, and move home via individual `translate` and `scale`. This doesn't touch the wordmark's own centring transform; a per-element drift term `kx`/`ky` corrects the centre for scaling.
+    - 700px of wheel equals the full move, eased. Main and the corner labels fade in over the last 45%.
+    - Scrolling up at the top reverses it. Arrow, Page and Space keys step it; Esc or Enter skips to the end.
+    - On finish the inline styles are cleared and `kr-intro-seen` is set.
+  - CSS is in the "Homepage scroll intro" block (`.intro-hint`, [Scroll] in mono).
+  - Testing note: the hidden browser pane pauses requestAnimationFrame, so screenshots advance the animation. Check JS syntax with `new Function(src)` in the browser before publishing, since there's no local Node.
   - Preview method: push a non-main branch, and Cloudflare builds it at `https://<branch>.brandsbykasun-portfolio.pages.dev`. That gives a real build without local Node. Use it for any visible change and let the owner approve before going to `main`.
 
 ## Status
