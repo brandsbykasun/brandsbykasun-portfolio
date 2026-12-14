@@ -3500,3 +3500,16 @@ html body .project-card .project-media video{transition:filter .35s ease}
   html body .project-card .project-media img,
   html body .project-card .project-media video{transition:none}
 }
+
+/* Phone audit fixes (2026-12-14), no visible change:
+   1) Tap targets at least 24px tall (WCAG 2.2). Invisible padding enlarges the touch area, and an equal negative margin
+      keeps the layout exactly where it was. Covers the footer links, the Work card titles and the 404 links.
+   2) Readability: the Work card year and discipline are at least 11px up to tablet width (they were 10px at 768);
+      large desktops keep the owner's 10px. */
+html body .shared-footer__nav a,
+html body .work-archive .project-title,
+html body .nf-links a{padding-top:5px!important;padding-bottom:5px!important;margin-top:-5px!important;margin-bottom:-5px!important}
+@media (max-width:1024px){
+  html body:not(.home-page) .work-archive .project-year,
+  html body:not(.home-page) .work-archive .project-discipline{font-size:11px!important}
+}

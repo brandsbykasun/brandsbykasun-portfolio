@@ -61,7 +61,8 @@ This section is the authority on how the site looks and is built. Change logs be
 - **Bebas Neue:** the wordmark, titles, project names, nav, company names, Studio role/date lines (kept large on purpose), detail values, principle lines.
 - **Oswald:** paragraphs (Studio intro, approach, experience details, project overview, contact panel intro in uppercase 500).
 - **IBM Plex Mono = data, not words** (Domino's rule). It's used for 11px uppercase small labels: Work card `[01]` number, year and discipline (10–11px); on project pages `[The idea]`, "Project overview", "Project details", the Discipline/Scope/Year/Client labels, image captions and the `.pn` tags; on Studio the section labels `[Disciplines]`, `[Approach]`, `[Principles]` and `[Experience]` (11px) plus the experience `[1]` and principle `01` numbers (12px); and the 404 label. Never for headings, names, values or paragraphs. Never on the homepage.
-- **Minimum size 11px** anywhere (phone readability rule).
+- **Minimum size 11px** anywhere up to tablet width (≤1024px); large desktops may use the 10px Work card meta.
+- **Tap targets at least 24px** (WCAG 2.2) on phones and tablets. Small text links get invisible hit area via `padding-block:5px` plus `margin-block:-5px`, so the layout doesn't move (footer nav, Work card titles, 404 links). New links must follow this; `tools/site-audit.js` checks it.
 - **The wordmark is the largest text in the header zone.** Page labels near it must stay smaller: the Work page "Selected work" label is 24px desktop / 20px phone, against the 32/26px wordmark (owner, 2026-12-14).
 - **Never scale text UP with transforms, and never put `will-change` on text**: both blur it. For animated text, draw it at the large size and scale down.
 
@@ -128,6 +129,16 @@ To commit without git, use the GitHub Git Data API via `gh api`:
 4. Create a commit with `parent` set to the current `main` (`POST git/commits`).
 5. Update the ref with `PATCH git/refs/heads/main` and `force:false`.
 6. Watch `commits/<sha>/check-runs` until the Cloudflare Pages check (`brandsbykasun-portfolio`) shows `success`, then verify on the live site. Cloudflare can serve the previous build for ~10–20s after success; re-check before concluding something failed.
+
+**Site audit, required before publishing any visible change:** open the branch preview, paste `tools/site-audit.js` into the browser console and run `await siteAudit()`. It must return an empty list. It checks 7 page types × 6 sizes (320×568 … 768×1024) × light/dark for:
+- horizontal overflow and off-screen text
+- text under 11px (phones and tablet)
+- header and footer overlaps
+- the phone homepage fitting one screen
+- tap targets under 24px
+- off-colour backgrounds
+
+It takes about 75s. In the built-in browser, start it with `window.siteAudit().then(r => window.__r = r)` and read `__r` later, because one call times out at 45s. `/tools` is not deployed.
 
 Because there is no local Node.js, `build.js` can't be run locally; the Cloudflare build is the check. If that build fails, Cloudflare keeps serving the previous deployment.
 
@@ -364,6 +375,11 @@ Newest last. Every dashboard or API change that affects the site, with old value
   - Work cards: the image link has `aria-hidden="true" tabindex="-1"` (no aria-label), so assistive tech gets one link per card, the title. Mouse clicks on the image still work.
   - Project Scope: `.detail-services` has `role="list"` and its spans `role="listitem"`. It looks the same.
   - Already fine, no change: the contact panel shows the email and 4 socials on open, and project pages carry the CreativeWork JSON-LD. The Studio page has no JSON-LD yet (an SEO-phase item).
+- **(2026-12-14), phone audit before wrapping up (owner request).** The live site was audited on 7 pages × 6 sizes × light/dark: no overflow, overlaps, off-colour backgrounds or homepage scroll, the phone menu and contact panel work, and no console errors. Found and fixed, with no visible change:
+  - tap targets under 24px (footer nav 19px, Work titles 16px, 404 links 18px)
+  - 10px Work card meta at tablet width (768)
+
+  The audit is saved as `tools/site-audit.js`. After the fix it returned PASS with 0 issues.
 - **(2026-12-14), Work cards go monochrome on hover (owner request).** It's a block at the end of `site.css`. Verified: only the hovered card's preview is greyscale, and the film keeps playing.
 - **(2026-12-14), phone homepage spacing (owner request).** At ≤760px the headline is `clamp(34px,10.4vw,42px)` (was 34px) and sits lower (`.home-statement` margin-top `clamp(0px,(100vh-600px)*.12,14px)`). The belief line is lifted off the footer (`.home-belief` margin-bottom `clamp(0px,(100vh-580px)*.1,36px)`). It scales with screen height so the page still fits one screen; the space comes from the reel box, whose content and behaviour are unchanged.
   - Measured gaps (wordmark→headline / belief→footer): 390×844 59/43px (was 45/17), 412×915 62/51px, 375×667 47/21px, 360×640 43/18px.
