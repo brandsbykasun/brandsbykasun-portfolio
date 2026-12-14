@@ -75,8 +75,9 @@ function renderMetadata(project) {
   const rows = [];
   if (category) rows.push('<div class="detail-row"><span class="detail-label">Discipline</span><span class="detail-value">' + escapeHTML(category) + '</span></div>');
   if (services.length) {
-    const serviceItems = services.map((item) => '<span>' + escapeHTML(item) + '</span>').join('');
-    rows.push('<div class="detail-row"><span class="detail-label">Scope</span><span class="detail-value detail-services">' + serviceItems + '</span></div>');
+    // Read as a list by screen readers and plain-text tools; looks the same (one item per line).
+    const serviceItems = services.map((item) => '<span role="listitem">' + escapeHTML(item) + '</span>').join('');
+    rows.push('<div class="detail-row"><span class="detail-label">Scope</span><span class="detail-value detail-services" role="list">' + serviceItems + '</span></div>');
   }
   if (project.year) rows.push('<div class="detail-row"><span class="detail-label">Year</span><span class="detail-value">' + escapeHTML(project.year) + '</span></div>');
   if (project.client && String(project.client).trim()) rows.push('<div class="detail-row"><span class="detail-label">Client</span><span class="detail-value">' + escapeHTML(project.client) + '</span></div>');
@@ -301,7 +302,7 @@ function renderProjectCard(project, index) {
   const href = `/projects/${esc(project.slug)}/`;
   return `<article class="project-card" data-category="${esc(project.category || 'other')}">
       <p class="project-number" aria-hidden="true">[${String(index + 1).padStart(2, '0')}]</p>
-      <a class="project-media" href="${href}" aria-label="View ${title}">
+      <a class="project-media" href="${href}" aria-hidden="true" tabindex="-1">
         <img src="${esc(publicPath(project.cover))}"${srcset ? ` srcset="${esc(srcset)}"` : ''} sizes="(max-width: 760px) 50vw, 33vw" width="${dims.w}" height="${dims.h}" alt="${esc(project.coverAlt || project.title)}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
       </a>
       <div class="project-card-copy">
@@ -466,12 +467,12 @@ function main() {
   out('index.html', home);
 
   const workPage = shell(read('layout.html'), site)
-    .replaceAll('{{TITLE}}', 'All Projects | Kasun Ranawake')
+    .replaceAll('{{TITLE}}', 'Selected Brand Identity Work | Kasun Ranawake')
     .replaceAll('{{DESCRIPTION}}', 'Selected brand identity and art direction from the independent practice of Kasun Ranawake.')
     .replaceAll('{{CANONICAL}}', `${BASE_URL}/work/`)
     .replaceAll('{{OG_IMAGE}}', absoluteURL(projects[0].cover))
     .replace('{{ROBOTS}}', '')
-    .replace('{{JSON_LD}}', JSON.stringify({ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'All Projects', url: `${BASE_URL}/work/` }).replace(/</g, '\\u003c'))
+    .replace('{{JSON_LD}}', JSON.stringify({ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Selected Brand Identity Work', url: `${BASE_URL}/work/` }).replace(/</g, '\\u003c'))
     .replace('{{MAIN}}', `<section class="work-archive" aria-label="Selected work">
       <h1 class="visually-hidden">All projects by Kasun Ranawake</h1>
       <div class="work-page-heading"><p class="work-page-label">Selected work</p></div>

@@ -157,7 +157,7 @@ Newest last. Every dashboard or API change that affects the site, with old value
   - **Voice (keep it):** an independent *practice*, not a list of services. American voice and spelling (color, catalog). Short declaratives, confident, point of view first. No borrowed Domino lines, and no claims the CV can't support.
   - Key lines:
     - Home hero (`index.html`): "An independent practice / building brands with / a point of view."
-    - Home belief: "Curiosity starts the work. Clarity shapes it. The courage to leave things out finishes it."
+    - Home belief: "Curiosity starts the work. Clarity shapes it. Consistency makes it last." (changed 2026-12-14; the owner dislikes "leaving things out / removing" language)
     - Studio headline: "An independent practice for brand identity and art direction. Based in Sri Lanka. Working worldwide."
     - Studio section label: [Disciplines].
     - Contact panel: "founders, studios and teams who want a brand with a point of view…", with the label [New work].
@@ -271,6 +271,13 @@ Newest last. Every dashboard or API change that affects the site, with old value
   - `assets/favicon.svg` draws it #F2F0EB on #111, cap height 40px in a 64 box (scale 0.0571, flipped).
   - `assets/favicon.ico` holds 16/32/48 PNGs rendered from that SVG.
   - To redo it for other letters, read the glyph outlines from the font file the same way.
+- **(2026-12-14), external review fixes, approved.** These came from a pasted review; each claim was checked first.
+  - Home belief line: see the copy voice entry above.
+  - **theme-color:** one value, `#FFFFFF`. `layout.html` (Work and 404) had `#FAFAFA`. `applyTheme` in `site.js` now sets every `meta[name=theme-color]` to `#111111` in dark mode and `#FFFFFF` in light. The page background really is #FFFFFF (the review's "#F0F0F0" was wrong).
+  - Work `<title>` and CollectionPage name: "Selected Brand Identity Work | Kasun Ranawake".
+  - Work cards: the image link has `aria-hidden="true" tabindex="-1"` (no aria-label), so assistive tech gets one link per card, the title. Mouse clicks on the image still work.
+  - Project Scope: `.detail-services` has `role="list"` and its spans `role="listitem"`. It looks the same.
+  - Already fine, no change: the contact panel shows the email and 4 socials on open, and project pages carry the CreativeWork JSON-LD. The Studio page has no JSON-LD yet (an SEO-phase item).
 - **(2026-12-14), Cloudflare dashboard work, done with the owner signed in**
   - Redirect Rule: `https://www.*` goes to `https://${1}` (301, query string kept). Verified: www.brandsbykasun.com/work/ gives a 301 to brandsbykasun.com/work/.
   - Web Analytics: already on (automatic setup).

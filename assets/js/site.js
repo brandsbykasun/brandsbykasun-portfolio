@@ -69,6 +69,8 @@
   const applyTheme = (theme) => {
     const dark = theme === 'dark';
     root.dataset.theme = dark ? 'dark' : 'light';
+    // Keep the mobile browser bar the same colour as the page (--paper) in both themes.
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', dark ? '#111111' : '#FFFFFF'));
     if (themeToggle) {
       themeToggle.setAttribute('aria-pressed', String(dark));
       themeToggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
