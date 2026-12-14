@@ -192,6 +192,7 @@ Because there is no local Node.js, `build.js` can't be run locally; the Cloudfla
   - Homepage and Studio meta descriptions are at most 141 characters.
   - The crawl found 129 URLs with 0 broken. Cloudflare's `/cdn-cgi/l/email-protection` is email obfuscation, not a bug.
   - Open, needing the owner: `www.brandsbykasun.com` serves the site (canonical tags cover it; a 301 needs a Cloudflare dashboard Redirect Rule). No analytics yet. Email is Gmail; a domain address via Cloudflare Email Routing was suggested.
+- **(2026-12-15), copy fixes, approved:** removed the repeated "Fewer elements. More conviction." from [Approach] (it is Principle 02); "Agency & in-house" is now "Earlier roles"; a quiet "Start a project ↗" line (`.cta-line`, opens the contact panel) ends the Studio page and every project page.
   - Preview method: push a non-main branch, and Cloudflare builds it at `https://<branch>.brandsbykasun-portfolio.pages.dev`. That gives a real build without local Node. Use it for any visible change and let the owner approve before going to `main`.
 
 ## Status
