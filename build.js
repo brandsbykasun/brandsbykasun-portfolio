@@ -134,12 +134,17 @@ function renderProjectMedia(project) {
   }).join('\n');
 }
 
+// Bottom strip on project pages: [← Previous] · [NN / NN] All work · [Next →].
+// Wraps around (the last project's Next is the first), so every page has both sides.
 function renderProjectNavigation(projects, index) {
-  const next = projects[index + 1];
-  if (!next) {
-    return `<a class="project-next-link" href="/work/"><span class="nav-label">Back to all projects</span><span class="nav-title">All selected work ↗</span></a>`;
-  }
-  return `<a class="project-next-link" href="/projects/${escapeHTML(next.slug)}/"><span class="nav-label">Next project <span aria-hidden="true">↗</span></span><span class="nav-title">${escapeHTML(next.title)}</span></a>`;
+  const total = projects.length;
+  const pad = (n) => String(n).padStart(2, '0');
+  const link = (p, cls, label, rel) => `<a class="pn-item ${cls}" href="/projects/${escapeHTML(p.slug)}/" rel="${rel}"><span class="pn-label">${label}</span><span class="pn-title">${escapeHTML(p.title)}</span></a>`;
+  const all = `<a class="pn-item pn-all" href="/work/"><span class="pn-label">[${pad(index + 1)} / ${pad(total)}]</span><span class="pn-title">All work</span></a>`;
+  if (total < 2) return all;
+  const prev = projects[(index - 1 + total) % total];
+  const next = projects[(index + 1) % total];
+  return link(prev, 'pn-prev', '[<span aria-hidden="true">← </span>Previous]', 'prev') + all + link(next, 'pn-next', '[Next<span aria-hidden="true"> →</span>]', 'next');
 }
 
 function buildProjectPage(project, index, projects, site, template) {
@@ -498,7 +503,7 @@ function main() {
     .replace('{{MAIN}}', '<section class="nf" aria-labelledby="nf-title"><h1 id="nf-title" class="nf-label">[404] Page not found</h1><figure class="nf-quote"><blockquote><p>“Good design is as little design as possible.”</p></blockquote><figcaption>Dieter Rams</figcaption></figure><p class="nf-aside">This page took that literally.</p><nav class="nf-links" aria-label="Where to next"><a href="/work/">Work</a><a href="/about/">Studio</a><a href="/">Home</a></nav><p class="nf-giant" aria-hidden="true">404</p></section>'));
 
   const projectTemplate = shell(read('project-template.html'), site, true);
-  // Next-project links follow the Work page order (newest first), ending with "All selected work".
+  // Previous/next links follow the Work page order (newest first) and wrap around.
   orderedProjects.forEach((project, index) => buildProjectPage(project, index, orderedProjects, site, projectTemplate));
 
   // Old addresses from earlier versions of the site, sent somewhere real (the #services section no longer exists).
