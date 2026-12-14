@@ -153,7 +153,7 @@
       {
         "type": "video",
         "src": "/assets/Stduio-00.mp4",
-        "poster": "/assets/Studio-01.webp",
+        "poster": "/assets/posters/Studio-00-poster.webp",
         "alt": "Gudfellas Studio brand identity motion film",
         "caption": "Identity motion",
         "layout": "full"

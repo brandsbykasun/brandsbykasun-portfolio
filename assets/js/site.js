@@ -467,6 +467,11 @@
       video.pause();
       video.controls = true;
     });
+    // Work cards that play a film hero: hold on the poster still instead (no controls; the card is a link).
+    document.querySelectorAll('.project-media video[autoplay]').forEach((video) => {
+      video.removeAttribute('autoplay');
+      video.pause();
+    });
   }
 
   /* Homepage intro (desktop only, once per visit; revised 2026-12-15 to automatic).

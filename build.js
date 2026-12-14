@@ -319,14 +319,20 @@ function renderHomeSlides(images, altMap = {}) {
 function renderProjectCard(project, index) {
   const esc = escapeHTML;
   const thumb = projectHeroStill(project); // the project's hero (first image), not necessarily `cover`
+  const heroItem = orderedProjectMedia(project)[0];
   const dims = imageSize(thumb.src);
   const srcset = responsiveSrcset(thumb.src);
   const title = esc(project.title);
   const href = `/projects/${esc(project.slug)}/`;
+  // If the project's hero is a film (e.g. Name-00.mp4), the Work card plays that film (muted loop), with the
+  // still as its poster; otherwise the card shows the hero image (owner rule 2026-12-14).
+  const media = heroItem && heroItem.type === 'video'
+    ? `<video src="${esc(publicPath(gallerySource(heroItem)))}" poster="${esc(publicPath(thumb.src))}" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>`
+    : `<img src="${esc(publicPath(thumb.src))}"${srcset ? ` srcset="${esc(srcset)}"` : ''} sizes="(max-width: 760px) 50vw, 33vw" width="${dims.w}" height="${dims.h}" alt="${esc(thumb.alt)}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
   return `<article class="project-card" data-category="${esc(project.category || 'other')}">
       <p class="project-number" aria-hidden="true">[${String(index + 1).padStart(2, '0')}]</p>
       <a class="project-media" href="${href}" aria-hidden="true" tabindex="-1">
-        <img src="${esc(publicPath(thumb.src))}"${srcset ? ` srcset="${esc(srcset)}"` : ''} sizes="(max-width: 760px) 50vw, 33vw" width="${dims.w}" height="${dims.h}" alt="${esc(thumb.alt)}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
+        ${media}
       </a>
       <div class="project-card-copy">
         <div class="project-card-top"><a class="project-title" href="${href}">${title}</a><span class="project-year">${esc(project.year || '')}</span></div>

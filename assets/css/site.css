@@ -3432,3 +3432,6 @@ html body.page-about .about-studio .studio-label{font-family:"IBM Plex Mono",mon
    Shows only for keyboard focus (:focus-visible); mouse users never see it. Follows the theme via var(--ink). */
 html body :focus-visible{outline:1px solid var(--ink)!important;outline-offset:4px!important}
 html body .site-menu :focus-visible{outline-color:#F2F0EB!important}
+
+/* Work cards: a film hero plays in the card (owner rule 2026-12-14). Same box and crop as card images. */
+html body .project-card .project-media video{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;border:0!important;outline:0!important;pointer-events:none}
