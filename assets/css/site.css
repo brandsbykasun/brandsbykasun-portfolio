@@ -372,7 +372,7 @@
     .contact-panel-row,.contact-panel-follow{grid-template-columns:72px minmax(0,1fr);gap:var(--space-7)}
     .contact-panel-row a{white-space:normal;overflow-wrap:anywhere}
   }
-  .contact-panel{background:var(--paper,var(--color-white));color:var(--ink,var(--color-ink));border-top-color:var(--ink,var(--color-ink))}
+  .contact-panel{background:var(--paper,var(--color-white));color:var(--ink,var(--color-ink));border-top-color:var(--paper,var(--color-white))}
   .contact-panel-row span,.contact-panel-row a:hover{color:var(--ink,var(--color-ink))}
   html body .contact-panel .contact-panel-row > span,html body .contact-panel .contact-panel-follow > span{white-space:nowrap}
   html body .contact-panel{--paper:var(--color-ink);--ink:var(--color-cream);--muted:var(--color-warm-grey);--line:var(--color-line-dark)}
@@ -397,7 +397,7 @@
   html[data-theme="dark"] body .contact-panel .contact-panel-follow a:hover{color:var(--ink)}
   html body .contact-panel .contact-panel-intro p{text-transform:uppercase;letter-spacing:.01em;font-weight:500;line-height:1.35}
   html body .contact-panel .contact-panel-row,html body .contact-panel .contact-panel-follow{grid-template-columns:max-content minmax(0,1fr)}
-  html body .contact-panel{background:var(--paper);color:var(--ink);border-top-color:var(--ink)}
+  html body .contact-panel{background:var(--paper);color:var(--ink);border-top-color:var(--paper)}
   html body .contact-panel .contact-panel-intro,html body .contact-panel .contact-panel-intro p,html body .contact-panel .contact-panel-statement,html[data-theme] body .contact-panel .contact-panel-intro p,html[data-theme="dark"] body .contact-panel :is(h1,h2,h3,h4,h5,h6,p,a),html body .contact-panel a:hover,html body .contact-panel button:hover,html[data-theme] body .contact-panel .contact-panel-follow a:hover{color:var(--ink)}
 }
 

@@ -49,6 +49,7 @@ This file is the permanent project memory for Claude on this repository. It hold
 - 2026-12-14: Stylesheet rewritten: 0 `!important` via cascade layers, colours and fonts as tokens, build fails on `!important`. Proven visually identical.
 - 2026-12-14: Stylesheet grouped by component (one section each), type/spacing/gutter tokens added, CSS for old designs removed. Proven identical.
 - 2026-12-15: No blue tap highlight on phones (removed site-wide).
+- 2026-12-15: Contact panel top edge has no visible line (border matches the panel).
 - 2026-12-15: Google Search Console set up (Domain property, sitemap submitted); old `/approach/` redirects to Studio.
 - 2026-12-14: SEO: one Person/WebSite in structured data on every page; Studio ProfilePage; breadcrumbs; project share image = hero; image sitemap. Never "Sri Lanka", address or phone in structured data.
 
@@ -120,7 +121,7 @@ This section is the authority on how the site looks and is built. Change logs be
 - **Header** (`headerHTML` in `build.js`): Work · Studio | wordmark (links home, no Home button) | Contact · Switch.
   - Current page is underlined via `aria-current` (`site.js`): Work on `/work/` and `/projects/*`, Studio on `/about/`.
   - Phones (≤760px): MENU · wordmark · SWITCH. MENU opens the `#site-menu` full-screen dark overlay with [01] Work, [02] Studio, [03] Contact.
-- **Contact panel** `#contact-panel` (also in `headerHTML`): INVERTED against the page theme (dark panel on the light site, light panel on the dark site). It swaps `--paper`/`--ink`/`--muted`/`--line` inside `.contact-panel` (CSS block "Contact panel, inverted"), with a matching inverted cursor and a dark-mode override for the global `html[data-theme="dark"] p/a/h*` light-text rule. It's a slide-down dialog opened by any `[data-contact-open]`. It shows `[New work]`, `hello@brandsbykasun.com` (from `site.json` `email`) and socials (LinkedIn, Instagram @brandsby_kasun, Dribbble, Upwork) from `site.json`. Everything is visible on open; nothing collapses.
+- **Contact panel** `#contact-panel` (also in `headerHTML`): INVERTED against the page theme (dark panel on the light site, light panel on the dark site). It swaps `--paper`/`--ink`/`--muted`/`--line` inside `.contact-panel` (CSS block "Contact panel, inverted"), with a matching inverted cursor and a dark-mode override for the global `html[data-theme="dark"] p/a/h*` light-text rule. Its 2px top border is painted in the panel's own colour (`var(--paper)` inside the panel), so no light/dark line shows at the top edge (fixed 2026-12-15; it used to be `--ink` and read as a gap). It's a slide-down dialog opened by any `[data-contact-open]`. It shows `[New work]`, `hello@brandsbykasun.com` (from `site.json` `email`) and socials (LinkedIn, Instagram @brandsby_kasun, Dribbble, Upwork) from `site.json`. Everything is visible on open; nothing collapses.
 - **Footer** (`footerHTML`):
   - Left corner: "Independent / Design practice".
   - Centre: © {auto year} Kasun Ranawake · WORK, STUDIO, CONTACT.
