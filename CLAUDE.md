@@ -7,14 +7,16 @@ This file is the permanent project memory for Claude on this repository. It hold
 1. **One stylesheet with design variables. No `!important`.**
    - All CSS lives in `assets/css/site.css`. Colours, fonts, type sizes and spacing come from CSS variables in `:root` (with dark-mode values under `html[data-theme="dark"]`); never hard-code a value that has a variable.
    - New or changed CSS never uses `!important`. If an existing rule blocks a change, fix that rule where it is (lower its specificity, remove its `!important`); never stack another override on top.
-   - **Status (2026-12-14, after the rewrite):** 0 `!important` (was 1,068). Hard-coded colours and the 3 font stacks are design tokens in the first `:root` block (`--color-*`, `--font-display`, `--font-text`, `--font-mono`). `build.js` (`assertStylesheetHealthy`) now FAILS THE BUILD if `!important` appears, so it can't come back.
-   - **How the file is organised now:**
-     1. Design tokens.
-     2. `@layer legacy { … }`: the original base rules, in their original order.
-     3. "Rules that must win": the former `!important` rules, as plain rules outside the layer. Cascade layers make them win exactly as before.
-
-     It was proven identical by a computed-style comparison of 19.3M values (7 pages × 7 sizes × 2 themes, plus contact panel and menu states, plus the intro). The only differences were timing noise that also occurs with the old file, plus the unified font fallback (Arial).
-   - **Remaining debt (next step, same zero-diff method):** rules are not yet grouped by component, and there are no variables yet for type sizes and spacing. To change something, edit the rule where it is: if it lives in section 3, edit it there; if in the legacy layer, edit it there. Don't add a new overriding rule.2. **One component for each repeated thing.** Every repeated block is rendered by one function in `build.js`, and pages call it rather than copying markup:
+   - **Status (2026-12-14):** 0 `!important` (was 1,068). `build.js` (`assertStylesheetHealthy`) FAILS THE BUILD if `!important` appears.
+   - **How `site.css` is organised (grouped 2026-12-14):**
+     1. **Design tokens** in the first `:root`: colours `--color-*`, fonts `--font-display` / `--font-text` / `--font-mono`, type scale `--text-1` (10px) … `--text-13` (106px), spacing scale `--space-1` (4px) … `--space-16` (38px), and `--gutter` (the page inset, `clamp(10px,1vw,20px)`). Theme colours stay `--paper`, `--ink`, `--muted` and `--line`.
+     2. **One section per component**, headed `/* ===== Name ===== */`: Base, Header, Phone menu, Contact panel, Footer, Homepage, Homepage intro, Homepage slideshow, Work cards, Project page, Project navigation, Studio page, 404 page, Cursor. Then the animations and fonts.
+     3. Inside a section, rules sit in `@layer legacy { … }` (the base rules) and `@layer win { … }` (the rules that used to need `!important`). Declared order is `@layer legacy, win;`, so win always beats legacy; inside a layer, normal specificity and order apply.
+     4. A few sections are marked "(continued: must come after the rules above)": small sets of rules that must stay after another component's rules to keep the current look. Leave them where they are.
+   - **To change something:** find the component's section and edit the rule there (in `win` if it's in `win`). Use the tokens. Never add an overriding rule elsewhere; never use `!important`.
+   - **How it was proven:** a computed-style comparison of the old and new file on 7 pages × 7 sizes × light/dark (8.3M values), plus the contact panel and phone menu open (1.3M) and every intro state with animations frozen (1.2M). The only differences were timing noise that also happens with the old file (slideshow, typing line) and the removed unused colour variables.
+   - **Removed on purpose (no element on any page):** CSS for old designs: services, process steps, facts, the old hero, the old About and 404 classes, `.cta-line`, `.intro-tagline`/`.intro-hint`, `.nav-label`/`.nav-title`, `.project-navigation`/`.project-next-link`. If an old feature ever returns, write its CSS fresh, in its own component section.
+2. **One component for each repeated thing.** Every repeated block is rendered by one function in `build.js`, and pages call it rather than copying markup:
    - header, phone menu and contact panel: `headerHTML`
    - footer: `footerHTML`
    - Work card: `renderProjectCard`
@@ -44,7 +46,8 @@ This file is the permanent project memory for Claude on this repository. It hold
 - 2026-12-14: Wordmark is the largest text at the top; "Selected work" label is 24px / 20px.
 - 2026-12-14: Tap targets at least 24px; text at least 11px up to tablet; `tools/site-audit.js` must pass before publishing.
 - 2026-12-14: Code rules adopted: one stylesheet with variables, no `!important`, one component per repeated thing, a short decision log.
-- 2026-12-14: Stylesheet rewritten: 0 `!important` via cascade layers, colours and fonts as tokens, build fails on `!important`. Proven visually identical. Next: group rules by component and add size/spacing tokens.
+- 2026-12-14: Stylesheet rewritten: 0 `!important` via cascade layers, colours and fonts as tokens, build fails on `!important`. Proven visually identical.
+- 2026-12-14: Stylesheet grouped by component (one section each), type/spacing/gutter tokens added, CSS for old designs removed. Proven identical.
 
 ## Working agreement (from the owner)
 
@@ -148,11 +151,11 @@ This section is the authority on how the site looks and is built. Change logs be
 - Studio: a huge centred statement, then a hairline and three columns ([Disciplines] | [Approach] + [Principles] | [Experience]). It becomes 2 columns at 761–1024px and 1 on phones.
 
 ### CSS conventions
-- **Rules for Claude Code apply (see the top of this file):** one stylesheet, design variables, NO `!important` (the build enforces it), change rules at their source. Structure: tokens, then `@layer legacy`, then "rules that must win" (see Rules for Claude Code, status). Colours and fonts use the tokens (`var(--color-…)`, `var(--font-…)`); theme colours use `--paper`, `--ink`, `--muted` and `--line`.
+- **Rules for Claude Code apply (see the top of this file):** one stylesheet, design variables, NO `!important` (the build enforces it), change rules at their source. Structure: tokens, then one section per component (see Rules for Claude Code, rule 1). Use the tokens (`--color-*`, `--font-*`, `--text-*`, `--space-*`, `--gutter`); theme colours use `--paper`, `--ink`, `--muted` and `--line`. A new component gets its own `/* ===== Name ===== */` section, with its rules in `@layer legacy` (or `@layer win` only if it must beat existing win rules).
 - Scope page-specific rules by body class (`home-page`, `page-about`, `project-page`) or `:not(.home-page)`.
 - Keep braces balanced (`assertStylesheetHealthy` fails the build otherwise). Check with a brace count after every edit.
 - Use the CSS variables for colour. Use `clamp()` for gentle fluid sizes. Hover feedback is `opacity:.55`.
-- Unused leftovers, safe to delete in a cleanup: `.project-navigation`, `.project-next-link`, `.nav-label`, `.nav-title`, `.cta-line`, `.intro-tagline`, `.intro-hint`, `pj-*`.
+- The unused leftovers (old designs) were removed on 2026-12-14; `site.js` and `build.js` still contain some dead code for them (services, process steps, facts, hero spotlight), harmless and not rendered.
 
 ### Content and build conventions
 - Content comes only from `data/site.json` and `data/projects.json` (edited in Pages CMS). Templates hold structure; `build.js` renders.
@@ -419,6 +422,7 @@ Newest last. Every dashboard or API change that affects the site, with old value
   - Work cards: the image link has `aria-hidden="true" tabindex="-1"` (no aria-label), so assistive tech gets one link per card, the title. Mouse clicks on the image still work.
   - Project Scope: `.detail-services` has `role="list"` and its spans `role="listitem"`. It looks the same.
   - Already fine, no change: the contact panel shows the email and 4 socials on open, and project pages carry the CreativeWork JSON-LD. The Studio page has no JSON-LD yet (an SEO-phase item).
+- **(2026-12-14), stylesheet rewrite (owner rules), approved.** Step 1: all 1,068 `!important` removed using cascade layers, colours and fonts as tokens, and the build now fails on `!important`. Step 2: rules grouped into one section per component, type/spacing/gutter tokens, CSS for old designs removed (93KB → 81KB). Both steps were proven identical by computed-style comparison (see Rules for Claude Code, rule 1).
 - **(2026-12-14), phone audit before wrapping up (owner request).** The live site was audited on 7 pages × 6 sizes × light/dark: no overflow, overlaps, off-colour backgrounds or homepage scroll, the phone menu and contact panel work, and no console errors. Found and fixed, with no visible change:
   - tap targets under 24px (footer nav 19px, Work titles 16px, 404 links 18px)
   - 10px Work card meta at tablet width (768)
@@ -451,7 +455,7 @@ Newest last. Every dashboard or API change that affects the site, with old value
 The owner's requests are shipped and verified live. The site email is hello@brandsbykasun.com (forwards to Gmail). Optional: Gmail "Send mail as" hello@ (owner creates the app password; add `include:_spf.google.com` to SPF). Next: the SEO phase.
 
 Known issues, deliberately left alone unless the owner asks:
-- `assets/css/site.css` (~87KB after the cleanup) still has 815 `!important` and stacked override blocks for the same elements in different selectors. A deeper rewrite (merging blocks, removing `!important`) would change specificity and needs a page-by-page computed-style comparison like the cleanup's. Only do it if asked.
+- RESOLVED 2026-12-14: `site.css` has 0 `!important` and is grouped by component (about 81KB).
 - Some CSS comments are stale. For example, one says Bebas Neue is "locally hosted", but it is loaded from Google Fonts.
 - The `Stduio-00.mp4` filename typo (see rule 8).
 - The Studio page has no JSON-LD yet (planned for the SEO phase: ProfilePage/Person).
