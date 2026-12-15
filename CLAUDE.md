@@ -50,6 +50,7 @@ This file is the permanent project memory for Claude on this repository. It hold
 - 2026-12-14: Stylesheet grouped by component (one section each), type/spacing/gutter tokens added, CSS for old designs removed. Proven identical.
 - 2026-12-15: No blue tap highlight on phones (removed site-wide).
 - 2026-12-15: Gmail sends as hello@brandsbykasun.com; SPF now includes Google.
+- 2026-12-15: CMS test done on a branch: upload file names must be `projectname-01` style. Keep Pages CMS for now; a custom panel is a possible later project.
 - 2026-12-15: Bing Webmaster Tools set up (imported from Search Console, sitemap submitted).
 - 2026-12-15: Contact panel top edge has no visible line (border matches the panel).
 - 2026-12-15: Google Search Console set up (Domain property, sitemap submitted); old `/approach/` redirects to Studio.
@@ -180,6 +181,9 @@ This section is the authority on how the site looks and is built. Change logs be
 ### Content and build conventions
 - Content comes only from `data/site.json` and `data/projects.json` (edited in Pages CMS). Templates hold structure; `build.js` renders.
 - Order is newest-first everywhere: the build reverses the CMS order.
+- **File names: `projectname-01.jpg`, `-02`… (a hyphen or underscore before the number is required; `mediaNumber` in `build.js` ignores bare `1.jpg`, and then the CMS order is used instead).** All uploads share `assets/uploads/`, so the project name in the file name also prevents clashes. Verified with a dummy project on 2026-12-15.
+- To practise or test in the CMS without touching the live site: create a branch (e.g. `cms-test`) from `main`, open `https://app.pagescms.org/github/brandsbykasun/brandsbykasun-portfolio/cms-test/file/projects` (the branch name is in the address), check `https://cms-test.brandsbykasun-portfolio.pages.dev`, then delete the branch. Saving on `main` publishes live.
+- In Pages CMS a project = one **Cover image** (file 01) plus one **Project gallery** item per extra image or film (02, 03…); the site merges them in file-number order.
 - Gallery files must end in numbers (Name-01…); the lowest is the hero AND the Work thumbnail; a `00` video can lead (give it a poster, which becomes the thumbnail). The `.pages.yml` cover and gallery descriptions say this.
 - Uploads: images about 2000px WebP/JPG under 1 MB; MP4 under 20 MB (Cloudflare rejects files over 25 MB).
 - Voice: American spelling. An independent *practice*. Short declaratives, point of view first.
