@@ -635,8 +635,14 @@ async function driveSync(env, trigger, { force }) {
   if (!env.DRIVE_KV) return { ok: false, connected: false, error: 'Drive storage (DRIVE_KV) is not set up.' };
   const auth = await kvGet(env, 'drive:auth');
   if (!auth) return { ok: false, connected: false };
+  // One sync at a time. KV has no atomic lock, so write a token, wait, and read it back:
+  // of two runs starting together, only the last writer goes ahead. (Self-repair below
+  // cleans up if two runs ever overlap anyway.)
   if (await env.DRIVE_KV.get('drive:lock')) return { ok: true, busy: true, remaining: true };
-  await env.DRIVE_KV.put('drive:lock', '1', { expirationTtl: 60 });
+  const lockId = randomHex(8);
+  try { await env.DRIVE_KV.put('drive:lock', lockId, { expirationTtl: 90 }); } catch (e) { return { ok: true, busy: true, remaining: true }; }
+  await new Promise((res) => setTimeout(res, env.LOCK_WAIT_MS == null ? 700 : Number(env.LOCK_WAIT_MS)));
+  if ((await env.DRIVE_KV.get('drive:lock')) !== lockId) return { ok: true, busy: true, remaining: true };
 
   const state = (await kvGet(env, 'drive:state')) || { runs: [] };
   const run = { used: 0, budget: DRIVE_BUDGET };
@@ -669,6 +675,37 @@ async function driveSync(env, trigger, { force }) {
     const left = (cost) => run.budget - run.used >= cost;
     const out = () => { throw Object.assign(new Error('budget'), { budget: true }); };
 
+    // Self-repair: if two runs ever overlapped and made the same thing twice, keep the oldest
+    // and move the newer copies to Drive's trash (recoverable there for 30 days). A doubled
+    // folder's contents are moved into the kept folder first, so nothing inside is lost.
+    // Only the panel's own items are involved: it can't see anything else.
+    const IDENT = { root: [], work: [], backups: [], project: ['kr_slug'], sub: ['kr_slug', 'kr_sub'], details: ['kr_slug'], media: ['kr_slug', 'kr_src'], backup: ['kr_hash'] };
+    const patch = (id, query, body) => drive(run, token, `${DRIVE_API}/files/${id}?${query}fields=id,parents`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    for (const kind of Object.keys(IDENT)) {
+      const groups = {};
+      files.filter((f) => f.appProperties && f.appProperties.kr_kind === kind).forEach((f) => {
+        const k = IDENT[kind].map((prop) => f.appProperties[prop] || '').join('|');
+        (groups[k] = groups[k] || []).push(f);
+      });
+      for (const list of Object.values(groups)) {
+        if (list.length < 2) continue;
+        list.sort(byCreated);
+        const keep = list[0];
+        for (const extra of list.slice(1)) {
+          if (extra.mimeType === FOLDER_MIME) {
+            for (const child of files.filter((c) => (c.parents || []).includes(extra.id))) {
+              if (!left(2)) out();
+              await patch(child.id, `addParents=${keep.id}&removeParents=${extra.id}&`, {});
+              child.parents = [keep.id];
+            }
+          }
+          if (!left(2)) out();
+          await patch(extra.id, '', { trashed: true });
+          files.splice(files.indexOf(extra), 1);
+          report.cleaned = (report.cleaned || 0) + 1;
+        }
+      }
+    }
     const ensureFolder = async (props, name, parentId) => {
       let f = find((a) => Object.keys(props).every((k) => a[k] === props[k]));
       if (f && f.mimeType !== FOLDER_MIME) f = null;
@@ -763,7 +800,7 @@ async function driveSync(env, trigger, { force }) {
       if (err.reconnect) { auth.broken = err.message; await kvPut(env, 'drive:auth', auth); }
     }
   } finally {
-    await env.DRIVE_KV.delete('drive:lock').catch(() => {});
+    if ((await env.DRIVE_KV.get('drive:lock')) === lockId) await env.DRIVE_KV.delete('drive:lock').catch(() => {});
   }
   if (seen.files && seen.projects && seen.root) state.summary = summarize(seen.files, seen.projects, seen.root);
   report.requests = run.used;
