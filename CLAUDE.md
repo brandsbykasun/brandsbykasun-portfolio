@@ -50,7 +50,7 @@ This file is the permanent project memory for Claude on this repository. It hold
 - 2026-12-14: Stylesheet grouped by component (one section each), type/spacing/gutter tokens added, CSS for old designs removed. Proven identical.
 - 2026-12-15: No blue tap highlight on phones (removed site-wide).
 - 2026-12-15: Gmail sends as hello@brandsbykasun.com; SPF now includes Google.
-- 2026-12-15: Security gaps closed: HSTS header, DMARC (p=none, monitoring; enforcement needs DKIM-aligned sending), DNSSEC on. Namecheap two-factor turned on the same day; GitHub and Cloudflare two-factor are the owner's next step.
+- 2026-12-15: Security gaps closed: HSTS header, DMARC (p=none, monitoring; enforcement needs DKIM-aligned sending), DNSSEC on. Namecheap two-factor turned on the same day; Cloudflare and GitHub two-factor turned on later that day (authenticator app; recovery codes kept by the owner, never in the repo). Google already has 2-Step Verification.
 - 2026-12-15: CMS test done on a branch: upload file names must be `projectname-01` style. Keep Pages CMS for now; a custom panel is a possible later project.
 - 2026-12-15: Bing Webmaster Tools set up (imported from Search Console, sitemap submitted).
 - 2026-12-15: Contact panel top edge has no visible line (border matches the panel).
@@ -307,6 +307,7 @@ Newest last. Every dashboard or API change that affects the site, with old value
   - Four text variables set: `GOOGLE_CLIENT_ID`, `ALLOWED_EMAIL`, `ACCOUNT_ID`, `SITE_TAG`.
   - Undo: delete the Worker (Settings → Danger zone), which removes the domain too. The public site does not depend on it.
 - **2026-12-15:** Configuration Rule added on `brandsbykasun.com`: "Don't count the owner's own visits (Web Analytics)", `(http.cookie contains "kr_owner=1")` → Disable RUM. There were no configuration rules before. Undo: Rules → Configuration Rules → delete it.
+- **2026-12-15:** Cloudflare account (user profile, not the zone): two-factor authentication turned on with an authenticator app (TOTP), by the owner. Sign-in is with Google plus the app code. Recovery codes are kept by the owner.
 - **2026-12-15:** Google Cloud (not Cloudflare): the old OAuth client secret ****4Gmp of the "Studio panel" client was disabled. ****g8Di is in use.
 - **Possible later changes:**
   - Tighten DMARC after moving sending to a DKIM-aligned service is suggested by Cloudflare's recommendations panel; not added yet.
