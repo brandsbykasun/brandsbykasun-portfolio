@@ -50,7 +50,7 @@ This file is the permanent project memory for Claude on this repository. It hold
 - 2026-12-14: Stylesheet grouped by component (one section each), type/spacing/gutter tokens added, CSS for old designs removed. Proven identical.
 - 2026-12-15: No blue tap highlight on phones (removed site-wide).
 - 2026-12-15: Gmail sends as hello@brandsbykasun.com; SPF now includes Google.
-- 2026-12-15: Security gaps closed: HSTS header, DMARC (p=none, monitoring; enforcement needs DKIM-aligned sending), DNSSEC on. Two-factor on GitHub, Cloudflare and Namecheap is the owner's next step.
+- 2026-12-15: Security gaps closed: HSTS header, DMARC (p=none, monitoring; enforcement needs DKIM-aligned sending), DNSSEC on. Namecheap two-factor turned on the same day; GitHub and Cloudflare two-factor are the owner's next step.
 - 2026-12-15: CMS test done on a branch: upload file names must be `projectname-01` style. Keep Pages CMS for now; a custom panel is a possible later project.
 - 2026-12-15: Bing Webmaster Tools set up (imported from Search Console, sitemap submitted).
 - 2026-12-15: Contact panel top edge has no visible line (border matches the panel).
@@ -221,7 +221,7 @@ Because there is no local Node.js, `build.js` can't be run locally; the Cloudfla
 Keep this snapshot true. Update it whenever anything below changes, and add a line to the Cloudflare log.
 
 - **Account:** the owner's Cloudflare account (signed in with the owner's Gmail). Claude works in the dashboard only after the owner signs in; Claude never enters passwords.
-- **Domain:** registered at Namecheap. Nameservers are `desiree.ns.cloudflare.com` and `kareem.ns.cloudflare.com`, so Cloudflare runs all DNS. Free plan.
+- **Domain:** registered at Namecheap (account `brandsbykasun`; two-factor ON via authenticator app since 2026-12-15; registrar lock ON (`clientTransferProhibited`); auto-renew ON; expires 2027-12-10; Whois privacy ON). Never publish the Whois contact details. Nameservers are `desiree.ns.cloudflare.com` and `kareem.ns.cloudflare.com`, so Cloudflare runs all DNS. Free plan.
 - **DNS records (brandsbykasun.com):**
   - `brandsbykasun.com` CNAME → `brandsbykasun-portfolio.pages.dev` (proxied)
   - `www` CNAME → `brandsbykasun-portfolio.pages.dev` (proxied)
