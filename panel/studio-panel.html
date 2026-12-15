@@ -1175,6 +1175,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       if (r.uploaded) bits.push(`${r.uploaded} file${r.uploaded === 1 ? '' : 's'} copied`);
       if (r.updated) bits.push(`${r.updated} updated`);
       if (r.unchanged) bits.push(`${r.unchanged} unchanged`);
+      if (r.cleaned) bits.push(`${r.cleaned} double${r.cleaned === 1 ? '' : 's'} moved to Drive's trash`);
       if (r.remaining) bits.push('more next round');
       return bits.join(' · ') || 'Nothing new';
     };

@@ -270,6 +270,8 @@ The private dashboard for the owner is at https://admin.brandsbykasun.com.
   - **Free plan limit:** 50 outside requests per run, so a run stops at 42 and carries on next time (progress in `state.cycle`). `Sync now` in the panel repeats rounds until done. A first full copy took several rounds in tests.
   - **One at a time, and self-repair (2026-12-15):** on the first live connect, the panel's own first sync and a manual sync ran at the same moment and copied some files twice. KV has no atomic lock, so `drive:lock` now holds a random token. The run writes it, waits 0.7 s and reads it back, and only the last writer goes ahead.
     - Every full check also repairs doubles. Same identity (`kr_kind` + slug + sub/src/hash): keep the oldest, move a doubled folder's contents into the kept folder, and send the extras to Drive's trash (recoverable for 30 days).
+    - Live result (2026-12-15 16:06 UTC): it moved 20 doubles (Aterra's whole folder set, 6 Formwork files, 1 backup) to the trash. The copy is now 15 folders, 26 files matching the site byte for byte, 3 details files and 1 backup.
+    - `/api/drive/files` (signed-in only) lists the panel's own Drive items, for checking. `/api/drive/status` reports `version`.
     - This is the one exception to "never deletes", and it applies only to the panel's own accidental copies. Runs count it as `cleaned`.
   - **Storage:** KV namespace `studio-panel-drive` (binding `DRIVE_KV`). It holds `drive:auth` (the refresh token, AES-GCM encrypted with a key derived from `GOOGLE_CLIENT_SECRET`), `drive:state` (progress, totals and the last 12 runs) and `drive:lock` (60 s).
   - **If `GOOGLE_CLIENT_SECRET` changes,** the saved connection can't be read: connect Drive again from the panel.
