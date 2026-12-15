@@ -575,7 +575,8 @@ function main() {
   write('_redirects', '/services/ /about/ 301\n/approach/ /about/ 301\n/contact/ / 301\n');
   // The Cloudflare *.pages.dev addresses (production and branch previews) serve full copies of the site;
   // tell search engines not to index them, so only brandsbykasun.com is indexed. The real domain is unaffected.
-  write('_headers', '/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n\nhttps://:project.pages.dev/*\n  X-Robots-Tag: noindex\n\nhttps://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex\n');
+  // HSTS (2026-12-15): browsers always use https for this domain and its subdomains for a year.
+  write('_headers', '/*\n  Strict-Transport-Security: max-age=31536000; includeSubDomains\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n\nhttps://:project.pages.dev/*\n  X-Robots-Tag: noindex\n\nhttps://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex\n');
   const urls = [`${BASE_URL}/`, `${BASE_URL}/about/`, `${BASE_URL}/work/`, ...projects.map((project) => `${BASE_URL}/projects/${project.slug}/`)];
   // Image sitemap: each project page lists its still images (hero first), so the work can be found in Google Images.
   const pageImages = {};
