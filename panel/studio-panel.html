@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<!-- build-worker.ps1 switches this to 1 in the copy the Worker serves; opened as a file it stays 0. -->
+<meta name="panel-online" content="0">
+<title>Studio panel · brandsbykasun.com</title>
+<!--
+  Studio panel (prototype, 2026-12-15): the private dashboard for brandsbykasun.com.
+  Pages: Dashboard, Analytics, Projects, File server, Prepare images, Performance, Progress.
+  REAL data: projects, file counts and sizes (GitHub snapshot 15 Dec 2026), progress items.
+  SAMPLE data (marked "Sample"): traffic, views and speed, until Cloudflare Web Analytics
+  is connected in Stage 2. Prepare images works today and runs entirely in the browser.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff; --surface:#ffffff; --soft:#f6f6f5; --ink:#111111; --ink-2:#3a3a39; --muted:#8a8a87;
+  --line:#e6e6e3; --line-2:#d2d2ce; --area:rgba(17,17,17,.06);
+  --good:#111111; --warn:#9a5b00; --warn-bg:#fdf3e2; --bad:#b3261e; --bad-bg:#fbeceb;
+  --sans:"Inter","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --display:"Bebas Neue","Segoe UI Variable Display","Segoe UI",sans-serif;
+  --radius:12px;
+}
+html[data-theme="dark"]{
+  --bg:#0f0f0f; --surface:#151515; --soft:#1c1c1b; --ink:#f2f0eb; --ink-2:#d1cec7; --muted:#8f8c85;
+  --line:#2a2a28; --line-2:#3a3a37; --area:rgba(242,240,235,.07);
+  --warn:#f0b65a; --warn-bg:#2b2213; --bad:#ff8a80; --bad-bg:#2e1715;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:14px/1.5 var(--sans);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+a{color:inherit}
+.mono{font-family:var(--mono)}
+.label{font:500 11px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.1em}
+
+/* ===== Shell ===== */
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.side{border-right:1px solid var(--line);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;background:var(--surface)}
+.brand{padding:26px 22px 22px;border-bottom:1px solid var(--line)}
+.brand b{display:block;font:400 25px/1 var(--display);letter-spacing:.05em}
+.brand span{display:block;margin-top:6px;font:400 10px/1 var(--mono);letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.nav{padding:10px 12px;overflow:auto}
+.nav .group{font:500 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:20px 10px 10px}
+.nav a{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:7px;text-decoration:none;color:var(--ink-2);font-size:14px}
+.nav a .n{font:500 11px/1 var(--mono);color:var(--muted)}
+.nav a:hover{background:var(--soft)}
+.nav a.active{background:var(--ink);color:var(--bg)}
+.nav a.active .n{color:var(--bg);opacity:.7}
+.nav a.soon{color:var(--muted);pointer-events:none}
+.nav a .tag{margin-left:auto;font:500 9px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line-2);border-radius:4px;padding:3px 5px}
+.side-foot{margin-top:auto;padding:16px 22px;border-top:1px solid var(--line);font:400 11px/1.5 var(--mono);color:var(--muted)}
+.side-foot b{color:var(--ink);font-weight:500}
+
+.main{min-width:0;padding:30px 36px 70px}
+.head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap;padding-bottom:22px;border-bottom:1px solid var(--line);margin-bottom:26px}
+.head h1{margin:0;font:400 32px/1.15 var(--sans);letter-spacing:-.01em}
+.head .date{margin-top:6px;color:var(--muted)}
+.head-actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border-radius:7px;border:1px solid var(--line-2);background:var(--surface);cursor:pointer;font-size:13px;font-weight:500;text-decoration:none;white-space:nowrap}
+.btn:hover:not(:disabled){border-color:var(--ink)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.35;cursor:default}
+.btn svg{width:15px;height:15px}
+
+.page{display:none}
+.page.on{display:block}
+.grid{display:grid;gap:20px;margin-bottom:20px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g21{grid-template-columns:minmax(0,1.85fr) minmax(0,1fr)}
+.g12{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
+
+/* ===== Cards ===== */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;position:relative;overflow:hidden;min-width:0}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.chip{font:500 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line-2);border-radius:5px;padding:6px 8px;white-space:nowrap}
+.chip.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.sample{border-style:dashed;color:var(--muted)}
+.chip.real{color:var(--ink)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+
+.score .v{font:400 44px/1 var(--display);letter-spacing:.02em;margin-top:12px}
+.score .v small{font:400 13px/1 var(--mono);color:var(--muted);letter-spacing:0;margin-left:6px}
+.score .sub{font:400 11px/1.4 var(--mono);color:var(--muted);margin-top:4px}
+.bar{height:6px;background:var(--soft);border-radius:99px;margin:16px 0 10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:99px}
+.score .foot{font:400 11px/1.4 var(--mono);color:var(--ink-2)}
+.score .foot.muted{color:var(--muted)}
+.score .edge{position:absolute;left:0;bottom:0;height:3px;background:var(--ink)}
+.score .corner{position:absolute;top:16px;right:16px}
+
+/* ===== Charts ===== */
+.chart{width:100%;height:auto;display:block;overflow:visible}
+.chart .grid-l{stroke:var(--line);stroke-width:1}
+.chart .ax{font:400 10px var(--mono);fill:var(--muted)}
+.chart .s1{fill:none;stroke:var(--ink);stroke-width:2}
+.chart .s2{fill:none;stroke:var(--muted);stroke-width:1.4;stroke-dasharray:4 4}
+.chart .area{fill:var(--area)}
+.chart .d1{fill:var(--ink)}
+.chart .d2{fill:var(--muted)}
+.chart .hit{fill:transparent;cursor:crosshair}
+.legend{display:flex;gap:16px;justify-content:flex-end;font:400 11px/1 var(--mono);color:var(--ink-2);margin:-4px 0 8px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:16px;height:0;border-top:2px solid var(--ink);display:inline-block}
+.legend i.dash{border-top:1.5px dashed var(--muted)}
+
+.hbars{display:flex;flex-direction:column;gap:14px}
+.hb-top{display:flex;justify-content:space-between;gap:10px;font-size:13px}
+.hb-top .val{font:500 12px/1.4 var(--mono)}
+.hb-top .val small{color:var(--muted);font-weight:400;margin-left:6px}
+.hb .bar{margin:7px 0 0;height:5px}
+.hb.soft .bar i{background:var(--line-2)}
+
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line);font-size:14px}
+.list li:last-child{border-bottom:0}
+.list .end{margin-left:auto;font:400 11px/1 var(--mono);color:var(--muted);white-space:nowrap}
+.check{appearance:none;-webkit-appearance:none;width:20px;height:20px;border:1.5px solid var(--ink);border-radius:4px;margin:0;flex:none;cursor:pointer;display:grid;place-items:center}
+.check:checked{background:var(--ink)}
+.check:checked::after{content:"";width:9px;height:5px;border-left:2px solid var(--bg);border-bottom:2px solid var(--bg);transform:translateY(-1px) rotate(-45deg)}
+.check:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.list li.done span.t{color:var(--muted);text-decoration:line-through}
+
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font:500 10px/1 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);text-align:left;padding:0 10px 12px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:13px 10px 13px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-family:var(--mono);font-size:12px}
+.status{font:500 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:5px 7px;border-radius:4px;border:1px solid var(--line-2);white-space:nowrap}
+.status.live{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.status.good::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:1px}
+.spark{width:90px;height:26px;display:block}
+.spark path{fill:none;stroke:var(--ink);stroke-width:1.6}
+
+.kv{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;font-size:13px;margin:0}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;text-align:right;font-family:var(--mono);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.stack{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--soft);margin:8px 0 14px}
+.stack i{display:block;height:100%}
+.stack i:nth-child(1){background:var(--ink)}
+.stack i:nth-child(2){background:var(--muted)}
+.stack i:nth-child(3){background:var(--line-2)}
+.key{display:flex;gap:16px;flex-wrap:wrap;font:400 11px/1 var(--mono);color:var(--ink-2)}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.key i{width:9px;height:9px;border-radius:2px;display:inline-block}
+
+.roadmap{list-style:none;margin:0;padding:0;counter-reset:r}
+.roadmap li{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:start;padding:14px 0;border-bottom:1px solid var(--line)}
+.roadmap li:last-child{border-bottom:0}
+.roadmap .n{font:500 11px/1 var(--mono);width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;color:var(--muted)}
+.roadmap li.done .n{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.roadmap li.now .n{border-color:var(--ink);color:var(--ink)}
+.roadmap b{display:block;font-weight:500;font-size:14px}
+.roadmap p{margin:2px 0 0;font-size:12px;color:var(--muted)}
+
+.note{font:400 12px/1.5 var(--sans);color:var(--ink-2);background:var(--soft);border-radius:8px;padding:12px 14px}
+.note b{font-weight:600}
+
+/* ===== Prepare images ===== */
+.field{display:flex;flex-direction:column;gap:7px;margin-bottom:16px}
+.field label{font:500 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.field input{height:44px;border:1px solid var(--line-2);border-radius:8px;padding:0 14px;font:inherit;font-size:16px;background:var(--surface);color:var(--ink);outline:none}
+.field input:focus{border-color:var(--ink)}
+.field .hint{font:400 11px/1.4 var(--mono);color:var(--muted)}
+.field .hint code{color:var(--ink);font-family:var(--mono)}
+#drop{border:1.5px dashed var(--line-2);border-radius:10px;padding:30px 20px;text-align:center;cursor:pointer;background:var(--soft);transition:border-color .15s}
+#drop:hover,#drop.over{border-color:var(--ink)}
+#drop:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+#drop strong{display:block;font-weight:500;font-size:15px}
+#drop span{font:400 11px/1.6 var(--mono);color:var(--muted)}
+#drop.compact{padding:14px 18px}
+.progress{height:3px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:14px;opacity:0;transition:opacity .2s}
+.progress.on{opacity:1}
+.progress i{display:block;height:100%;width:0;background:var(--ink);transition:width .25s}
+#pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:16px}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);font:400 12px/1.5 var(--mono);padding:24px 0 6px}
+.pcard{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface);cursor:grab}
+.pcard.selected{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.pcard.dragging{opacity:.35}
+.pcard.target{box-shadow:0 0 0 2px var(--ink)}
+.thumb{aspect-ratio:4/3;background:var(--soft);position:relative;overflow:hidden}
+.thumb img,.thumb video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.pnum{position:absolute;left:7px;top:7px;font:500 10px/1 var(--mono);background:var(--surface);border-radius:4px;padding:5px 6px}
+.phero{position:absolute;left:7px;bottom:7px;font:500 9px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;background:var(--ink);color:var(--bg);border-radius:4px;padding:5px 6px}
+.ptools{position:absolute;right:7px;top:7px;display:flex;gap:4px;opacity:0;transition:opacity .15s}
+.pcard:hover .ptools,.pcard:focus-within .ptools{opacity:1}
+.ptools button{width:26px;height:26px;border-radius:6px;border:0;background:var(--surface);cursor:pointer;display:grid;place-items:center;padding:0}
+.ptools button svg{width:13px;height:13px}
+.ptools button:disabled{opacity:.35;cursor:default}
+.pmeta{padding:9px 11px 11px}
+.pname{font:500 11px/1.3 var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:6px;font:400 10px/1.3 var(--mono);color:var(--muted)}
+.pill{font:500 9px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;border-radius:4px;padding:4px 6px;white-space:nowrap}
+.pill.ok{background:var(--ink);color:var(--bg)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.pill.busy{background:var(--soft);color:var(--muted)}
+.insp-media{aspect-ratio:4/3;background:var(--soft);border-radius:8px;overflow:hidden;margin-bottom:14px}
+.insp-media img,.insp-media video{width:100%;height:100%;object-fit:contain;display:block}
+.compare{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-bottom:14px}
+.compare .box{border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+.compare .box .label{color:var(--muted);font-size:9px}
+.compare .box b{display:block;font:400 22px/1.1 var(--display);margin-top:3px}
+.compare .box span{font:400 10px/1 var(--mono);color:var(--muted)}
+.compare svg{width:14px;height:14px;color:var(--muted)}
+.warnbox{font-size:12px;border-radius:7px;padding:9px 11px;margin-top:12px;background:var(--warn-bg);color:var(--warn)}
+.warnbox.bad{background:var(--bad-bg);color:var(--bad)}
+.spin{width:11px;height:11px;border:2px solid var(--line-2);border-top-color:var(--ink);border-radius:50%;display:inline-block;vertical-align:-2px;margin-right:5px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:8px;font:400 12px/1.4 var(--mono);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:min(560px,90vw);z-index:10}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font:400 11px/1.4 var(--mono);padding:6px 9px;border-radius:5px;opacity:0;transition:opacity .1s;z-index:10;white-space:nowrap}
+
+/* ===== Smaller screens ===== */
+@media (max-width:1240px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1100px){.g21,.g12{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}
+  .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}
+  .brand{padding:16px 18px}
+  .nav{display:flex;gap:4px;overflow-x:auto;padding:8px 12px}
+  .nav .group,.side-foot,.nav a.soon{display:none}
+  .nav a{flex:none}
+  .main{padding:22px 16px 60px}
+  .g2{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:520px){.g4{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<script>
+  // Apply the saved theme before the page draws, so it doesn't flash.
+  try { if (localStorage.getItem('panel-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}
+</script>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><b>Kasun Ranawake</b><span>Studio panel // private</span></div>
+    <nav class="nav" aria-label="Panel">
+      <div class="group">Overview</div>
+      <a href="#dashboard" data-page="dashboard"><span class="n">01</span>Dashboard</a>
+      <a href="#analytics" data-page="analytics"><span class="n">02</span>Analytics</a>
+      <a href="#projects" data-page="projects"><span class="n">03</span>Projects</a>
+      <div class="group">Files</div>
+      <a href="#files" data-page="files"><span class="n">04</span>File server</a>
+      <a href="#prepare" data-page="prepare"><span class="n">05</span>Prepare images</a>
+      <a class="soon" aria-disabled="true"><span class="n">06</span>Drive sync<span class="tag">Soon</span></a>
+      <div class="group">Site</div>
+      <a href="#performance" data-page="performance"><span class="n">07</span>Performance</a>
+      <a href="#progress" data-page="progress"><span class="n">08</span>Progress</a>
+    </nav>
+    <div class="side-foot" id="sideFoot"><b>Sample</b> = example figures until Cloudflare Web Analytics is connected (Stage 2). Everything else is real.</div>
+  </aside>
+
+  <main class="main">
+    <header class="head">
+      <div>
+        <h1 id="title">Good evening, Kasun</h1>
+        <div class="date label" id="today"></div>
+      </div>
+      <div class="head-actions">
+        <a class="btn" id="signout" href="/logout" hidden>Sign out</a>
+        <button class="btn" id="theme" type="button">Switch ◐</button>
+        <a class="btn primary" href="https://brandsbykasun.com/" target="_blank" rel="noopener">Open site ↗</a>
+      </div>
+    </header>
+
+    <!-- ============ 01 DASHBOARD ============ -->
+    <section class="page" data-page="dashboard">
+      <div class="grid g4" id="dashScores"></div>
+
+      <div class="grid g21">
+        <div class="card">
+          <div class="card-head"><div class="label">Weekly traffic</div><div class="chips"><span class="chip sample" data-src="traffic">Sample</span><span class="chip">Last 7 days</span></div></div>
+          <div class="legend"><span><i></i>Visitors</span><span><i class="dash"></i>Page views ÷ 3</span></div>
+          <div id="chWeek"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="label">Visitors by hour</div><span class="chip sample" data-src="hours">Sample</span></div>
+          <div id="chHour"></div>
+          <div class="label" id="hourNote" style="color:var(--muted);margin-top:8px;font-size:10px"></div>
+        </div>
+      </div>
+
+      <div class="grid g2">
+        <div class="card">
+          <div class="card-head"><div class="label">Views per project</div><div class="chips"><span class="chip sample" data-src="pages">Sample</span><span class="chip">30 days</span></div></div>
+          <div class="hbars" id="hbProjects"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="label">Today's focus</div><span class="chip dark" id="focusCount">0 of 0</span></div>
+          <ul class="list" id="focusList"></ul>
+        </div>
+      </div>
+
+      <div class="grid g2">
+        <div class="card">
+          <div class="card-head"><div class="label">File server</div><a class="chip" href="#files" style="text-decoration:none">Open ↗</a></div>
+          <div class="hbars" id="hbStorage"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="label">Performance</div><div class="chips"><span class="chip sample" data-src="vitals">Sample</span><span class="chip">Real visitors</span></div></div>
+          <div class="hbars" id="hbVitals"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 02 ANALYTICS ============ -->
+    <section class="page" data-page="analytics">
+      <div class="grid g4" id="anaScores"></div>
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-head"><div class="label">Traffic</div><div class="chips"><span class="chip sample" data-src="traffic">Sample</span><span class="chip">Last 30 days</span></div></div>
+        <div class="legend"><span><i></i>Visitors</span><span><i class="dash"></i>Page views ÷ 3</span></div>
+        <div id="ch30"></div>
+      </div>
+      <div class="grid g2">
+        <div class="card">
+          <div class="card-head"><div class="label">Top pages</div><span class="chip sample" data-src="pages">Sample</span></div>
+          <table><thead><tr><th>Page</th><th class="num">Views</th><th class="num">Share</th></tr></thead><tbody id="tPages"></tbody></table>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="label">Where visitors come from</div><span class="chip sample" data-src="sources">Sample</span></div>
+          <div class="hbars" id="hbSources"></div>
+        </div>
+      </div>
+      <div class="grid g2">
+        <div class="card">
+          <div class="card-head"><div class="label">Countries</div><span class="chip sample" data-src="countries">Sample</span></div>
+          <div class="hbars" id="hbCountries"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="label">Devices</div><span class="chip sample" data-src="devices">Sample</span></div>
+          <div id="devices"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 03 PROJECTS ============ -->
+    <section class="page" data-page="projects">
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-head"><div class="label">All projects</div><div class="chips"><span class="chip real" data-src="projects" data-live="Projects: live">Projects: real</span><span class="chip sample" data-src="pages" data-live="Views: live">Views: sample</span></div></div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr><th>#</th><th>Project</th><th>Discipline</th><th class="num">Year</th><th class="num">Media</th><th class="num">Views · 30d</th><th>Share</th><th>Status</th></tr></thead>
+            <tbody id="tProjects"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="grid g2">
+        <div class="card">
+          <div class="card-head"><div class="label">Coming next</div><span class="chip">Pipeline</span></div>
+          <ul class="list">
+            <li><span class="t">Dose of Island</span><span class="end">In Drive · not on site</span></li>
+            <li><span class="t">Motion or illustration project</span><span class="end">Suggested</span></li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="label">How a project goes live</div></div>
+          <div class="note">Drop images in <b>Drive → Projects → name → PNGs</b>. Prepare them (page 05), add them in Pages CMS, check the preview, then say <b>"Yes, publish it"</b>. From Stage 3 the Drive part happens on its own.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 04 FILE SERVER ============ -->
+    <section class="page" data-page="files">
+      <div class="grid g4" id="fileScores"></div>
+      <div class="grid g12">
+        <div class="card">
+          <div class="card-head"><div class="label">Where your files live</div></div>
+          <ul class="roadmap">
+            <li class="done"><span class="n">1</span><div><b>Google Drive</b><p>Originals: editable files and PNGs, one folder per project. 15 GB free, with a 30-day trash and version history.</p></div><span class="chip">Source</span></li>
+            <li class="done"><span class="n">2</span><div><b>GitHub</b><p>The site's web-size copies (about 1 MB each), with every past version kept for good.</p></div><span class="chip">Backup</span></li>
+            <li class="done"><span class="n">3</span><div><b>Cloudflare</b><p>Serves the site fast worldwide. Rebuilt from GitHub on every publish.</p></div><span class="chip">Live</span></li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="label">Largest files on the site</div><span class="chip real" data-src="repo">Real · 15 Dec</span></div>
+          <table><thead><tr><th>File</th><th class="num">Size</th><th class="num">Limit</th></tr></thead><tbody id="tLargest"></tbody></table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="label">Limits to keep in mind</div><span class="chip real">Real</span></div>
+        <dl class="kv">
+          <dt>One file on the site</dt><dd>under 25 MB (Cloudflare refuses bigger)</dd>
+          <dt>Images</dt><dd>about 2000px, WebP, under 1 MB</dd>
+          <dt>Films (MP4)</dt><dd>under 20 MB</dd>
+          <dt>Files on the site</dt><dd id="filesUsed">20,000 max · 139 used</dd>
+          <dt>Site builds</dt><dd>500 a month, free</dd>
+          <dt>Google Drive</dt><dd>15 GB, shared with Gmail and Photos</dd>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ============ 05 PREPARE IMAGES ============ -->
+    <section class="page" data-page="prepare">
+      <div class="grid g4">
+        <div class="card score" id="stReady"><div class="label">Files ready</div><div class="v">0</div><div class="sub">of 0 added</div><div class="edge" style="width:0"></div></div>
+        <div class="card score" id="stSize"><div class="label">Total size</div><div class="v">0 MB</div><div class="sub">for the site</div></div>
+        <div class="card score" id="stSaved"><div class="label">Space saved</div><div class="v">0%</div><div class="sub">vs. originals</div></div>
+        <div class="card score" id="stWarn"><div class="label">Needs a look</div><div class="v">0</div><div class="sub">warnings or skipped</div></div>
+      </div>
+      <div class="grid g21">
+        <div class="card">
+          <div class="card-head"><div class="label">Project images</div>
+            <div class="chips">
+              <button class="btn" id="clear" type="button" disabled>Start over</button>
+              <button class="btn" id="saveFolder" type="button" disabled>Save into a folder</button>
+              <button class="btn primary" id="saveZip" type="button" disabled>Download ZIP</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="project">Project name</label>
+            <input id="project" type="text" placeholder="Dose of Island" autocomplete="off">
+            <div class="hint">Files will be named <code id="example">projectname-01.webp</code> · the first image is the hero and Work thumbnail</div>
+          </div>
+          <div id="drop" tabindex="0" role="button" aria-label="Add images">
+            <strong>Drop images or a project folder</strong>
+            <span>Only the PNGs folder is used · PNG, JPG, WebP, MP4 · editable files are skipped</span>
+          </div>
+          <input id="picker" type="file" multiple accept="image/png,image/jpeg,image/webp,video/mp4" hidden>
+          <div class="progress" id="progress"><i></i></div>
+          <div id="pgrid"></div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:20px">
+            <div class="card-head"><div class="label">Details</div><span class="chip" id="inspName">—</span></div>
+            <div id="inspector"><div class="empty">Select an image to see its details.</div></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div class="label">Then, in Pages CMS</div></div>
+            <ul class="roadmap">
+              <li><span class="n">1</span><div><b>Cover image</b><p>Upload <span class="mono">-01</span> (or a <span class="mono">-00</span> film).</p></div><span></span></li>
+              <li><span class="n">2</span><div><b>Project gallery</b><p>Add <span class="mono">-02</span>, <span class="mono">-03</span>… one item each.</p></div><span></span></li>
+              <li><span class="n">3</span><div><b>Film first?</b><p>Give it a poster image: that still becomes the Work thumbnail.</p></div><span></span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 07 PERFORMANCE ============ -->
+    <section class="page" data-page="performance">
+      <div class="grid g4" id="perfScores"></div>
+      <div class="grid g21">
+        <div class="card">
+          <div class="card-head"><div class="label">Loading time (LCP) per day</div><div class="chips"><span class="chip sample" data-src="vitalsDaily">Sample</span><span class="chip" id="lcpRange">Last 14 days</span></div></div>
+          <div class="legend" id="lcpLegend"><span><i></i>Phones</span><span><i class="dash"></i>Desktop</span></div>
+          <div id="chLcp"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="label">Site checks</div><span class="chip real">Real</span></div>
+          <ul class="list">
+            <li><span class="status live good">Pass</span><span class="t">Site audit, 7 pages × 6 sizes</span><span class="end">14 Dec</span></li>
+            <li><span class="status live good">Pass</span><span class="t">No text under 11px on phones</span><span class="end">14 Dec</span></li>
+            <li><span class="status live good">Pass</span><span class="t">Tap targets 24px or more</span><span class="end">14 Dec</span></li>
+            <li><span class="status live good">Pass</span><span class="t">Sitemap read by Google</span><span class="end">15 Dec</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="label">Speed per page</div><span class="chip sample" data-src="vitalsPages">Sample</span></div>
+        <div style="overflow-x:auto"><table><thead><tr><th>Page</th><th class="num">Loading (LCP)</th><th class="num">Response (INP)</th><th class="num">Stability (CLS)</th><th>Rating</th></tr></thead><tbody id="tSpeed"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- ============ 08 PROGRESS ============ -->
+    <section class="page" data-page="progress">
+      <div class="grid g4" id="progScores"></div>
+      <div class="grid g2">
+        <div class="card">
+          <div class="card-head"><div class="label">Studio panel build plan</div><span class="chip dark">Stage 1 of 6</span></div>
+          <ul class="roadmap" id="roadmap"></ul>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:20px">
+            <div class="card-head"><div class="label">To do</div><span class="chip dark" id="todoCount">0 of 0</span></div>
+            <ul class="list" id="todoList"></ul>
+          </div>
+          <div class="card">
+            <div class="card-head"><div class="label">Recent decisions</div><span class="chip real">Real</span></div>
+            <ul class="list" id="decisions"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="tip" aria-hidden="true"></div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = (n) => Number(n).toLocaleString('en-US');
+
+  // ================= DATA =================
+  // The page starts with a snapshot (real) and example figures (sample). When it's served
+  // online by the panel Worker, /api/summary replaces them with live figures (see applyLive).
+  const today = new Date();
+  const LIVE = {};   // section name → true once live figures arrived
+  function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+  const rnd = seeded(42);
+  const dayLabel = (d) => d.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' });
+  const dateLabel = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const daysBack = (n) => { const d = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate(), 12)); d.setUTCDate(d.getUTCDate() - n); return d; };
+  const sum = (list, f) => list.reduce((s, x) => s + (f ? f(x) : x), 0);
+  const pct = (part, whole) => (whole ? Math.round((part / whole) * 100) : 0);
+
+  // REAL snapshot (GitHub, 15 Dec 2026), newest first like the site
+  let PROJECTS = [
+    { slug: 'gudfellas', title: 'Gudfellas Studio', discipline: 'Creative studio · Brand identity', year: 2026, media: 9 },
+    { slug: 'formwork', title: 'Formwork Architects', discipline: 'Architecture · Studio identity', year: 2025, media: 8 },
+    { slug: 'aterra', title: 'Aterra', discipline: 'Furniture · Brand identity', year: 2026, media: 8 },
+  ];
+  const MB = 1048576;
+  let REPO = {
+    files: 139, bytes: 7.8 * MB, media: 119, mediaBytes: 7.5 * MB, historyKB: 22 * 1024,
+    largest: [
+      { path: 'assets/Stduio-00.mp4', bytes: 1.54 * MB }, { path: 'assets/Studio-03-1920.webp', bytes: 0.24 * MB },
+      { path: 'assets/Aterra-06-1920.webp', bytes: 0.22 * MB }, { path: 'assets/Aterra-01-1920.webp', bytes: 0.19 * MB },
+      { path: 'assets/Studio-03.webp', bytes: 0.19 * MB },
+    ],
+  };
+  const DECISIONS = [
+    ['Private panel online behind Google sign-in (Stage 2)', '15 Dec'],
+    ['Drive is the home of your work; only PNGs folders are read', '15 Dec'],
+    ['Content system: free version, no card anywhere', '15 Dec'],
+    ['Security: HSTS, DMARC (monitoring) and DNSSEC on', '15 Dec'],
+    ['Google Search Console and Bing set up', '15 Dec'],
+  ];
+  const ROADMAP = [
+    ['done', 'Prepare images', 'Automatic naming, resizing and WebP. Built; test with a real project.'],
+    ['now', 'Private panel', 'This dashboard online, behind "Sign in with Google", with live Cloudflare analytics.'],
+    ['', 'Connect Google Drive', 'Read-only access to the Portfolio folder; projects appear as "New from Drive".'],
+    ['', 'Automatic previews', 'A Drive upload becomes a ready-to-review preview with no clicks.'],
+    ['', 'Publish from the panel', 'Reorder, fix SEO text, then "Yes, publish it".'],
+    ['', 'Retire Pages CMS', 'Only after a few weeks of using the new system.'],
+  ];
+  const TODO_DEFAULT = [
+    { id: 't1', t: 'Test Prepare images with a real project', end: 'Stage 1' },
+    { id: 't2', t: 'Add Dose of Island to the site', end: 'Project' },
+    { id: 't3', t: 'Check Search Console impressions', end: 'Early Jan' },
+    { id: 't4', t: 'Turn on two-factor for GitHub and Cloudflare', end: 'Security' },
+  ];
+
+  // SAMPLE figures (until live figures arrive)
+  let DAYS = [];
+  for (let n = 29; n >= 0; n--) {
+    const d = daysBack(n), weekend = d.getUTCDay() === 0 || d.getUTCDay() === 6;
+    const v = Math.round(40 + (29 - n) * 0.8 + rnd() * 12 + (weekend ? -6 : 3));
+    DAYS.push({ date: d, visits: v, views: Math.round(v * (2.5 + rnd() * 0.6)) });
+  }
+  let HOURS24 = [5, 4, 3, 2, 2, 2, 2, 2, 4, 5, 7, 7, 9, 9, 10, 11, 12, 12, 14, 16, 19, 19, 14, 12];
+  let PAGES = [{ path: '/', views: 1240 }, { path: '/work/', views: 530 }, { path: '/projects/gudfellas/', views: 412 },
+    { path: '/projects/aterra/', views: 356 }, { path: '/about/', views: 310 }, { path: '/projects/formwork/', views: 289 }];
+  let SOURCES = [{ name: 'Google', visits: 41 }, { name: 'Direct', visits: 27 }, { name: 'LinkedIn', visits: 14 },
+    { name: 'Instagram', visits: 9 }, { name: 'Dribbble', visits: 5 }, { name: 'Bing', visits: 4 }];
+  let COUNTRIES = [{ name: 'United States', visits: 31 }, { name: 'Sri Lanka', visits: 22 }, { name: 'United Kingdom', visits: 12 },
+    { name: 'India', visits: 9 }, { name: 'Germany', visits: 7 }, { name: 'Other', visits: 19 }];
+  let DEVICES = [{ type: 'desktop', visits: 61 }, { type: 'mobile', visits: 35 }, { type: 'tablet', visits: 4 }];
+  let VITALS = { lcp: 1400, inp: 92, cls: 0.02, samples: 0 };   // lcp and inp in ms
+  let VDAILY = { labels: [], series: [{ name: 'Phones', values: [], style: 1, fill: true }, { name: 'Desktop', values: [], style: 2 }] };
+  for (let n = 13; n >= 0; n--) {
+    VDAILY.labels.push(dateLabel(daysBack(n)));
+    VDAILY.series[0].values.push(+(1.5 + rnd() * 0.6).toFixed(2));
+    VDAILY.series[1].values.push(+(0.9 + rnd() * 0.35).toFixed(2));
+  }
+  let VPAGES = [{ path: '/', lcp: 1600, inp: 88, cls: 0.02 }, { path: '/work/', lcp: 1300, inp: 74, cls: 0.01 },
+    { path: '/projects/gudfellas/', lcp: 1800, inp: 96, cls: 0.03 }, { path: '/about/', lcp: 1100, inp: 62, cls: 0 }];
+
+  // Friendly names for paths
+  function pageTitle(path) {
+    const clean = path.replace(/\/index\.html$/, '/').replace(/([^/])$/, '$1/');
+    const fixed = { '/': 'Home', '/work/': 'Work', '/about/': 'Studio', '/404.html/': 'Page not found' };
+    if (fixed[clean]) return fixed[clean];
+    const m = clean.match(/^\/projects\/([^/]+)\/$/);
+    if (m) { const p = PROJECTS.find((x) => x.slug === m[1]); return p ? p.title : m[1]; }
+    return path;
+  }
+  function viewsFor(path) {
+    return sum(PAGES.filter((p) => p.path.replace(/([^/])$/, '$1/') === path), (p) => p.views);
+  }
+  // Cloudflare reports some timings in microseconds; bring everything to ms (and CLS to a plain number).
+  const toMs = (v) => (v == null ? null : v > 20000 ? v / 1000 : v);
+  const toCls = (v) => (v == null ? null : v > 5 ? v / 1000 : v);
+
+  function applyLive(d) {
+    if (d.projects && d.projects.length) { PROJECTS = d.projects; LIVE.projects = true; }
+    if (d.repo) { REPO = d.repo; LIVE.repo = true; }
+    if (d.traffic) { DAYS = d.traffic.map((r) => ({ date: new Date(r.date + 'T12:00:00Z'), visits: r.visits, views: r.views })); LIVE.traffic = true; }
+    if (d.pages) { PAGES = d.pages.filter((p) => p.path); LIVE.pages = true; }
+    if (d.sources) {
+      const merged = {};
+      d.sources.forEach((s) => { const n = !s.name || s.name === 'brandsbykasun.com' ? 'Direct or internal' : s.name.replace(/^www\./, ''); merged[n] = (merged[n] || 0) + s.visits; });
+      SOURCES = Object.entries(merged).map(([name, visits]) => ({ name, visits })).sort((a, b) => b.visits - a.visits);
+      LIVE.sources = true;
+    }
+    if (d.countries) { COUNTRIES = d.countries; LIVE.countries = true; }
+    if (d.devices) { DEVICES = d.devices; LIVE.devices = true; }
+    if (d.hours) { HOURS24 = d.hours; LIVE.hours = true; }
+    if (d.vitals) { VITALS = { lcp: toMs(d.vitals.lcp), inp: toMs(d.vitals.inp), cls: toCls(d.vitals.cls), samples: d.vitals.samples }; LIVE.vitals = true; }
+    if (d.vitalsDaily) {
+      VDAILY = { labels: d.vitalsDaily.map((r) => dateLabel(new Date(r.date + 'T12:00:00Z'))),
+        series: [{ name: 'All visitors', values: d.vitalsDaily.map((r) => +((toMs(r.lcp) || 0) / 1000).toFixed(2)), style: 1, fill: true }] };
+      LIVE.vitalsDaily = true;
+    }
+    if (d.vitalsPages) { VPAGES = d.vitalsPages.map((r) => ({ path: r.path, lcp: toMs(r.lcp), inp: toMs(r.inp), cls: toCls(r.cls) })); LIVE.vitalsPages = true; }
+
+    const time = new Date(d.generated || Date.now()).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    const notLive = Object.keys(d.errors || {});
+    $('sideFoot').innerHTML = `<b>Live</b> from Cloudflare and GitHub · updated ${time}.` +
+      (notLive.length ? ` Still sample: ${esc(notLive.join(', '))}.` : '');
+    Object.keys(drawn).forEach((k) => delete drawn[k]);
+    route();
+  }
+  function markLive() {
+    document.querySelectorAll('.chip[data-src]').forEach((c) => {
+      if (!LIVE[c.dataset.src]) return;
+      c.textContent = c.dataset.live || 'Live';
+      c.classList.remove('sample'); c.classList.add('real');
+    });
+  }
+
+  // ================= CHARTS =================
+  function niceMax(v) {
+    if (!(v > 0)) return 10;
+    const p = Math.pow(10, Math.floor(Math.log10(v))); const n = v / p;
+    return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p;
+  }
+  function smooth(pts) {
+    if (!pts.length) return '';
+    let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2, t = 0.18;
+      const c1 = [p1[0] + (p2[0] - p0[0]) * t, p1[1] + (p2[1] - p0[1]) * t];
+      const c2 = [p2[0] - (p3[0] - p1[0]) * t, p2[1] - (p3[1] - p1[1]) * t];
+      d += ` C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+    }
+    return d;
+  }
+  // series: [{values, name, style: 1|2, fill}]; unit is shown in tooltips.
+  function lineChart(el, { labels, series, width = 720, height = 260, steps = 5, unit = '', every = 1, dots = true, max }) {
+    if (!labels.length) { el.innerHTML = '<div class="empty">No data yet.</div>'; return; }
+    const pad = { l: 38, r: 10, t: 12, b: 26 };
+    const iw = width - pad.l - pad.r, ih = height - pad.t - pad.b;
+    const top = max || niceMax(Math.max(...series.flatMap((s) => s.values)) * 1.05);
+    const x = (i) => pad.l + (labels.length === 1 ? iw / 2 : (i * iw) / (labels.length - 1));
+    const y = (v) => pad.t + ih - (Math.min(v, top) / top) * ih;
+    let svg = '';
+    for (let k = 0; k <= steps; k++) {
+      const v = (top * k) / steps, yy = y(v).toFixed(1);
+      svg += `<line class="grid-l" x1="${pad.l}" x2="${width - pad.r}" y1="${yy}" y2="${yy}"/>`;
+      svg += `<text class="ax" x="${pad.l - 8}" y="${(+yy + 3).toFixed(1)}" text-anchor="end">${+v.toFixed(2)}</text>`;
+    }
+    labels.forEach((l, i) => {
+      const xx = x(i).toFixed(1);
+      svg += `<line class="grid-l" x1="${xx}" x2="${xx}" y1="${pad.t}" y2="${pad.t + ih}" opacity=".6"/>`;
+      if (i % every === 0 || i === labels.length - 1) svg += `<text class="ax" x="${xx}" y="${height - 6}" text-anchor="middle">${esc(l)}</text>`;
+    });
+    series.forEach((s) => {
+      const pts = s.values.map((v, i) => [x(i), y(v)]);
+      const d = smooth(pts);
+      if (s.fill) svg += `<path class="area" d="${d} L${x(pts.length - 1).toFixed(1)},${pad.t + ih} L${pad.l},${pad.t + ih} Z"/>`;
+      svg += `<path class="s${s.style}" d="${d}"/>`;
+      if (dots) pts.forEach((p) => { svg += `<circle class="d${s.style}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${s.style === 1 ? 4 : 3}"/>`; });
+    });
+    // Hover areas: one column per label.
+    const colW = iw / Math.max(1, labels.length - 1);
+    labels.forEach((l, i) => {
+      const tip = series.map((s) => `${s.name}: ${s.tipValues ? s.tipValues[i] : s.values[i]}${unit}`).join(' · ');
+      svg += `<rect class="hit" x="${(x(i) - colW / 2).toFixed(1)}" y="${pad.t}" width="${colW.toFixed(1)}" height="${ih}" data-tip="${esc(l + ' — ' + tip)}"/>`;
+    });
+    el.innerHTML = `<svg class="chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="Line chart">${svg}</svg>`;
+  }
+  function hbars(el, rows) { // rows: [label, value, max, valueText, soft]
+    if (!rows.length) { el.innerHTML = '<div class="empty">No data yet.</div>'; return; }
+    el.innerHTML = rows.map(([label, v, max, text, soft]) => `
+      <div class="hb${soft ? ' soft' : ''}"><div class="hb-top"><span>${esc(label)}</span><span class="val">${text}</span></div>
+      <div class="bar"><i style="width:${Math.max(1.5, Math.min(100, max ? (v / max) * 100 : 0)).toFixed(1)}%"></i></div></div>`).join('');
+  }
+  // cards: [label, value, small, percent, foot, chip]; chip is 'Real', 'Sample' or 'Sample|section'.
+  function scoreCards(el, cards) {
+    el.innerHTML = cards.map(([label, v, small, p, foot, chip]) => {
+      let chipHtml = '';
+      if (chip) {
+        const [kind, src] = chip.split('|');
+        const live = src && LIVE[src];
+        chipHtml = `<span class="chip ${live || kind === 'Real' ? 'real' : 'sample'} corner">${live ? 'Live' : kind}</span>`;
+      }
+      const w = Math.max(0, Math.min(100, p || 0)).toFixed(1);
+      return `<div class="card score">${chipHtml}
+        <div class="label">${label}</div><div class="v">${v}<small>${small}</small></div>
+        <div class="bar"><i style="width:${w}%"></i></div><div class="foot">${foot}</div>
+        <div class="edge" style="width:${w}%"></div></div>`;
+    }).join('');
+  }
+  const mbText = (bytes) => (bytes / MB).toFixed(bytes < 10 * MB ? 1 : 0) + ' MB';
+  const secText = (ms) => (ms == null ? '—' : (ms / 1000).toFixed(1) + ' s');
+
+  // Chart tooltips
+  const tip = $('tip');
+  document.addEventListener('mousemove', (e) => {
+    const t = e.target.closest && e.target.closest('[data-tip]');
+    if (!t) { tip.style.opacity = 0; return; }
+    tip.textContent = t.dataset.tip; tip.style.opacity = 1;
+    const x = Math.min(e.clientX + 14, window.innerWidth - tip.offsetWidth - 10);
+    tip.style.left = x + 'px'; tip.style.top = (e.clientY - 34) + 'px';
+  });
+
+  // ================= PAGES =================
+  function weekFigures() {
+    const last = DAYS.slice(-7), prev = DAYS.slice(-14, -7);
+    const v7 = sum(last, (d) => d.visits), p7 = sum(last, (d) => d.views), vPrev = sum(prev, (d) => d.visits);
+    return { last, v7, p7, vPrev, change: vPrev ? Math.round(((v7 - vPrev) / vPrev) * 100) : null };
+  }
+  function lcpBar(ms) { return ms == null ? 0 : Math.max(4, Math.min(100, 100 * (1 - (ms / 1000 - 0.5) / 3.5))); }
+
+  function drawDashboard() {
+    const w = weekFigures();
+    scoreCards($('dashScores'), [
+      ['Visitors', fmt(w.v7), '/ 7 days', pct(w.v7, Math.max(w.v7, w.vPrev)),
+        w.change == null ? 'First week of figures' : `${w.change >= 0 ? '+' : ''}${w.change}% vs last week`, 'Sample|traffic'],
+      ['Page views', fmt(w.p7), '/ 7 days', pct(w.p7, Math.max(w.p7, w.v7 * 4)),
+        w.v7 ? `${(w.p7 / w.v7).toFixed(1)} pages per visit` : 'No visits yet', 'Sample|traffic'],
+      ['Loading (LCP)', VITALS.lcp == null ? '—' : (VITALS.lcp / 1000).toFixed(1), 's', lcpBar(VITALS.lcp),
+        VITALS.lcp == null ? 'Not enough visits yet' : VITALS.lcp <= 2500 ? 'Good: under 2.5 s' : 'Slow: over 2.5 s', 'Sample|vitals'],
+      ['Portfolio', String(PROJECTS.length), '/ 8 projects', pct(PROJECTS.length, 8), 'Archive page opens at 8', 'Real'],
+    ]);
+    lineChart($('chWeek'), { labels: w.last.map((d) => dayLabel(d.date)), series: [
+      { name: 'Visitors', values: w.last.map((d) => d.visits), style: 1, fill: true },
+      { name: 'Page views', values: w.last.map((d) => Math.round(d.views / 3)), tipValues: w.last.map((d) => d.views), style: 2 } ] });
+    const two = Array.from({ length: 12 }, (_, i) => HOURS24[2 * i] + HOURS24[2 * i + 1]);
+    lineChart($('chHour'), { labels: two.map((_, i) => String(2 * i).padStart(2, '0')), width: 330, height: 300, every: 2, unit: ' visitors',
+      series: [{ name: 'Visitors', values: two, style: 1 }] });
+    const peak = two.indexOf(Math.max(...two));
+    $('hourNote').textContent = sum(two) ? `Colombo time · busiest ${String(2 * peak).padStart(2, '0')}:00–${String(2 * peak + 2).padStart(2, '0')}:00` : 'Colombo time · no visits yet';
+    const pv = PROJECTS.map((p) => [p.title, viewsFor(`/projects/${p.slug}/`)]);
+    const home = viewsFor('/'), work = viewsFor('/work/');
+    const top = Math.max(1, home, ...pv.map((r) => r[1]));
+    hbars($('hbProjects'), pv.map(([t, v]) => [t, v, top, `${fmt(v)}<small>views</small>`])
+      .concat([['Work page (all projects)', work, top, `${fmt(work)}<small>views</small>`, true], ['Homepage', home, top, `${fmt(home)}<small>views</small>`, true]]));
+    const live = LIVE.repo ? 'live' : 'real';
+    hbars($('hbStorage'), [
+      ['GitHub · site files', REPO.bytes, 1000 * MB, `${mbText(REPO.bytes)}<small>${fmt(REPO.files)} files · ${live}</small>`],
+      ['GitHub · with full history', REPO.historyKB * 1024, 1000 * MB, `${mbText(REPO.historyKB * 1024)}<small>of ~1 GB comfortable · ${live}</small>`],
+      ['Cloudflare · files on the site', REPO.files, 20000, `${fmt(REPO.files)}<small>of 20,000 · ${live}</small>`],
+      ['Google Drive', 3.2, 15, '3.2 GB<small>of 15 GB · sample until Drive is connected</small>', true],
+    ]);
+    hbars($('hbVitals'), [
+      ['Loading (LCP)', VITALS.lcp || 0, 4000, `${secText(VITALS.lcp)}<small>good under 2.5 s</small>`],
+      ['Response (INP)', VITALS.inp || 0, 500, `${VITALS.inp == null ? '—' : Math.round(VITALS.inp) + ' ms'}<small>good under 200 ms</small>`],
+      ['Stability (CLS)', VITALS.cls || 0, 0.25, `${VITALS.cls == null ? '—' : VITALS.cls.toFixed(2)}<small>good under 0.1</small>`],
+    ]);
+    renderChecklist($('focusList'), $('focusCount'), 3);
+  }
+
+  function drawAnalytics() {
+    const sumV = sum(DAYS, (d) => d.visits), sumP = sum(DAYS, (d) => d.views);
+    const srcTotal = sum(SOURCES, (s) => s.visits), devTotal = sum(DEVICES, (s) => s.visits);
+    const topSrc = SOURCES[0] || { name: '—', visits: 0 };
+    const share = (type) => pct(sum(DEVICES.filter((d) => d.type.toLowerCase() === type), (d) => d.visits), devTotal);
+    scoreCards($('anaScores'), [
+      ['Visitors', fmt(sumV), '/ 30 days', pct(sumV, Math.max(sumV, 1)) * 0.7, 'Unique visits, last 30 days', 'Sample|traffic'],
+      ['Page views', fmt(sumP), '/ 30 days', 64, sumV ? `${(sumP / sumV).toFixed(1)} pages per visit` : 'No visits yet', 'Sample|traffic'],
+      ['Top source', `${pct(topSrc.visits, srcTotal)}%`, '', pct(topSrc.visits, srcTotal), esc(topSrc.name), 'Sample|sources'],
+      ['On phones', `${share('mobile')}%`, '', share('mobile'), `Desktop ${share('desktop')}% · tablet ${share('tablet')}%`, 'Sample|devices'],
+    ]);
+    lineChart($('ch30'), { labels: DAYS.map((d) => dateLabel(d.date)), every: 5, dots: false, width: 1100, height: 320, series: [
+      { name: 'Visitors', values: DAYS.map((d) => d.visits), style: 1, fill: true },
+      { name: 'Page views', values: DAYS.map((d) => Math.round(d.views / 3)), tipValues: DAYS.map((d) => d.views), style: 2 } ] });
+    const total = sum(PAGES, (p) => p.views);
+    $('tPages').innerHTML = PAGES.slice(0, 10).map((p) => `<tr><td>${esc(pageTitle(p.path))}<div class="mono" style="font-size:11px;color:var(--muted)">${esc(p.path)}</div></td><td class="num">${fmt(p.views)}</td><td class="num">${pct(p.views, total)}%</td></tr>`).join('')
+      || '<tr><td colspan="3" class="empty">No visits yet.</td></tr>';
+    hbars($('hbSources'), SOURCES.slice(0, 8).map((s) => [s.name, s.visits, srcTotal, `${pct(s.visits, srcTotal)}%`]));
+    const cTotal = sum(COUNTRIES, (c) => c.visits);
+    hbars($('hbCountries'), COUNTRIES.slice(0, 8).map((c) => [c.name, c.visits, cTotal, `${pct(c.visits, cTotal)}%`, c.name === 'Other']));
+    const d = share('desktop'), m = share('mobile'), t = share('tablet');
+    $('devices').innerHTML = `<div class="stack"><i style="width:${d}%"></i><i style="width:${m}%"></i><i style="width:${t}%"></i></div>
+      <div class="key"><span><i style="background:var(--ink)"></i>Desktop ${d}%</span><span><i style="background:var(--muted)"></i>Phone ${m}%</span><span><i style="background:var(--line-2)"></i>Tablet ${t}%</span></div>
+      <div class="note" style="margin-top:18px">${m >= 25 ? 'Many visitors are on phones, so the phone menu and the one-screen homepage matter.' : 'Most visitors are on desktop, where the full layout shows.'}</div>`;
+  }
+
+  function drawProjects() {
+    const views = PROJECTS.map((p) => viewsFor(`/projects/${p.slug}/`));
+    const total = sum(views);
+    $('tProjects').innerHTML = PROJECTS.map((p, i) => `<tr><td class="mono" style="font-size:12px;color:var(--muted)">${String(i + 1).padStart(2, '0')}</td>
+        <td><b style="font-weight:500">${esc(p.title)}</b><div class="mono" style="font-size:11px;color:var(--muted)">/projects/${esc(p.slug)}/</div></td>
+        <td>${esc(p.discipline || '')}</td><td class="num">${esc(p.year || '')}</td><td class="num">${p.media}</td>
+        <td class="num">${fmt(views[i])}</td>
+        <td><div class="bar" style="margin:0;width:90px"><i style="width:${pct(views[i], total)}%"></i></div></td><td><span class="status live">Live</span></td></tr>`).join('');
+  }
+
+  function drawFiles() {
+    const live = 'Real|repo';
+    scoreCards($('fileScores'), [
+      ['Site files', fmt(REPO.files), '/ 20,000', Math.max(1, pct(REPO.files, 20000)), `${mbText(REPO.bytes)} in total`, live],
+      ['Images & films', fmt(REPO.media), 'files', pct(REPO.media, REPO.files), `${mbText(REPO.mediaBytes)} · average ${Math.round(REPO.mediaBytes / Math.max(1, REPO.media) / 1024)} KB`, live],
+      ['GitHub repo', (REPO.historyKB / 1024).toFixed(0), 'MB', Math.max(1, pct(REPO.historyKB, 1024 * 1024)), 'All history included', live],
+      ['Google Drive', '3.2', '/ 15 GB', 21, 'Sample until Drive is connected', 'Sample'],
+    ]);
+    $('tLargest').innerHTML = REPO.largest.slice(0, 6).map((f) => {
+      const name = f.path.split('/').pop();
+      const limit = /\.mp4$/i.test(name) ? '25 MB' : /\.(webp|jpe?g|png)$/i.test(name) ? '1 MB' : '—';
+      return `<tr><td class="mono" style="font-size:12px">${esc(name)}</td><td class="num">${(f.bytes / MB).toFixed(2)} MB</td><td class="num" style="color:var(--muted)">${limit}</td></tr>`;
+    }).join('');
+    $('filesUsed').textContent = `20,000 max · ${fmt(REPO.files)} used`;
+  }
+
+  function drawPerformance() {
+    const good = (v, limit) => (v == null ? 0 : Math.max(4, Math.min(100, 100 * (1 - v / (limit * 2)))));
+    scoreCards($('perfScores'), [
+      ['Page loads measured', VITALS.samples ? fmt(VITALS.samples) : '—', '/ 30 days', VITALS.samples ? 100 : 0,
+        'From real visitors\' browsers', 'Sample|vitals'],
+      ['Loading (LCP)', VITALS.lcp == null ? '—' : (VITALS.lcp / 1000).toFixed(1), 's', lcpBar(VITALS.lcp), 'Good is under 2.5 s', 'Sample|vitals'],
+      ['Response (INP)', VITALS.inp == null ? '—' : String(Math.round(VITALS.inp)), 'ms', good(VITALS.inp, 200), 'Good is under 200 ms', 'Sample|vitals'],
+      ['Stability (CLS)', VITALS.cls == null ? '—' : VITALS.cls.toFixed(2), '', good(VITALS.cls, 0.1), 'Good is under 0.1', 'Sample|vitals'],
+    ]);
+    $('lcpRange').textContent = LIVE.vitalsDaily ? 'Last 30 days' : 'Last 14 days';
+    $('lcpLegend').innerHTML = VDAILY.series.map((s) => `<span><i${s.style === 2 ? ' class="dash"' : ''}></i>${esc(s.name)}</span>`).join('');
+    lineChart($('chLcp'), { labels: VDAILY.labels, every: Math.max(1, Math.round(VDAILY.labels.length / 7)), unit: ' s', max: 3, steps: 6, series: VDAILY.series });
+    const rate = (l, i, c) => (l == null ? '—' : l <= 2500 && (i == null || i <= 200) && (c == null || c <= 0.1) ? 'Good' : 'Needs work');
+    $('tSpeed').innerHTML = VPAGES.slice(0, 10).map((p) => `<tr><td>${esc(pageTitle(p.path))}</td><td class="num">${secText(p.lcp)}</td>
+      <td class="num">${p.inp == null ? '—' : Math.round(p.inp) + ' ms'}</td><td class="num">${p.cls == null ? '—' : p.cls.toFixed(2)}</td>
+      <td><span class="status good">${rate(p.lcp, p.inp, p.cls)}</span></td></tr>`).join('') || '<tr><td colspan="5" class="empty">Not enough visits yet.</td></tr>';
+  }
+
+  function drawProgress() {
+    const doneTodos = loadTodos().filter((t) => t.done).length;
+    scoreCards($('progScores'), [
+      ['Panel build', '1', '/ 6 stages', 16.7, 'Next: private panel online', 'Real'],
+      ['Projects live', String(PROJECTS.length), '/ 8', pct(PROJECTS.length, 8), 'Archive page opens at 8', 'Real'],
+      ['To do', String(doneTodos), `/ ${TODO_DEFAULT.length} done`, (doneTodos / TODO_DEFAULT.length) * 100, 'Tick items off below', ''],
+      ['Monthly cost', '$0', '', 100, 'Free plan, no card anywhere', 'Real'],
+    ]);
+    $('roadmap').innerHTML = ROADMAP.map(([st, t, p], i) => `<li class="${st}"><span class="n">${st === 'done' ? '✓' : i + 1}</span><div><b>${esc(t)}</b><p>${esc(p)}</p></div><span class="chip${st === 'now' ? ' dark' : ''}">${st === 'done' ? 'Built' : st === 'now' ? 'Next' : 'Later'}</span></li>`).join('');
+    renderChecklist($('todoList'), $('todoCount'));
+    $('decisions').innerHTML = DECISIONS.map(([t, d]) => `<li><span class="t">${esc(t)}</span><span class="end">${d}</span></li>`).join('');
+  }
+
+  // Checklist, saved on this computer
+  // Kept in memory too, so ticking works even where the browser blocks saving.
+  let todoState = {};
+  try { todoState = JSON.parse(localStorage.getItem('panel-todos') || '{}'); } catch (e) {}
+  function loadTodos() { return TODO_DEFAULT.map((t) => ({ ...t, done: !!todoState[t.id] })); }
+  function saveTodo(id, done) {
+    todoState[id] = done;
+    try { localStorage.setItem('panel-todos', JSON.stringify(todoState)); } catch (e) {}
+  }
+  function renderChecklist(ul, counter, limit) {
+    const todos = loadTodos();
+    const shown = limit ? todos.slice(0, limit) : todos;
+    ul.innerHTML = shown.map((t, i) => `<li class="${t.done ? 'done' : ''}"><input class="check" type="checkbox" data-todo="${t.id}" ${t.done ? 'checked' : ''} aria-label="${esc(t.t)}"><span class="t">${esc(t.t)}</span><span class="end">${limit ? 'P0' + (i + 1) : esc(t.end)}</span></li>`).join('');
+    counter.textContent = `${shown.filter((t) => t.done).length} of ${shown.length}`;
+  }
+  document.addEventListener('change', (e) => {
+    const box = e.target.closest('[data-todo]'); if (!box) return;
+    saveTodo(box.dataset.todo, box.checked);
+    renderChecklist($('focusList'), $('focusCount'), 3);
+    drawProgress();
+  });
+
+  // ================= ROUTER & HEADER =================
+  const TITLES = { analytics: 'Analytics', projects: 'Projects', files: 'File server', prepare: 'Prepare images', performance: 'Performance', progress: 'Progress' };
+  function greeting() {
+    const h = today.getHours();
+    return h < 12 ? 'Good morning, Kasun' : h < 18 ? 'Good afternoon, Kasun' : 'Good evening, Kasun';
+  }
+  const drawn = {};
+  const DRAW = { dashboard: drawDashboard, analytics: drawAnalytics, projects: drawProjects, files: drawFiles, performance: drawPerformance, progress: drawProgress };
+  function route() {
+    const page = (location.hash || '#dashboard').slice(1);
+    const name = document.querySelector(`.page[data-page="${page}"]`) ? page : 'dashboard';
+    document.querySelectorAll('.page').forEach((p) => p.classList.toggle('on', p.dataset.page === name));
+    document.querySelectorAll('.nav a[data-page]').forEach((a) => {
+      const on = a.dataset.page === name;
+      a.classList.toggle('active', on);
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    $('title').textContent = name === 'dashboard' ? greeting() : TITLES[name];
+    if (DRAW[name] && (!drawn[name] || name === 'progress' || name === 'dashboard')) { DRAW[name](); drawn[name] = true; }
+    markLive();
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', route);
+  $('today').textContent = today.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  function syncThemeButton() { $('theme').textContent = document.documentElement.dataset.theme === 'dark' ? 'Switch ☼' : 'Switch ◐'; }
+  $('theme').addEventListener('click', () => {
+    const dark = document.documentElement.dataset.theme !== 'dark';
+    if (dark) document.documentElement.dataset.theme = 'dark'; else delete document.documentElement.dataset.theme;
+    try { localStorage.setItem('panel-theme', dark ? 'dark' : 'light'); } catch (e) {}
+    syncThemeButton();
+  });
+  syncThemeButton();
+
+  let toastTimer;
+  function toast(text) {
+    const t = $('toast'); t.textContent = text; t.classList.add('on');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 4200);
+  }
+
+  // ================= PREPARE IMAGES =================
+  const MAX_SIDE = 2000;
+  const MAX_BYTES = 1000 * 1000;          // "under 1 MB", with room to spare
+  const FILM_WARN = 20 * 1024 * 1024;     // site rule: MP4 under 20 MB
+  const FILM_LIMIT = 25 * 1024 * 1024;    // Cloudflare refuses files over 25 MB
+  const SMALL_SIDE = 1200;                // warn: may look soft as a hero
+  const pgrid = $('pgrid'), drop = $('drop'), picker = $('picker');
+  let items = [], nextId = 1, selectedId = null, skippedCount = 0, droppedFolderName = '';
+  let queue = Promise.resolve();
+  const ICON = {
+    left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
+    right: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
+    remove: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+    arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>'
+  };
+
+  function slug() {
+    return $('project').value.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
+  }
+  function goodItems() { return items.filter((it) => !it.error); }
+  function newName(item) {
+    const good = goodItems(); const index = good.indexOf(item);
+    if (index < 0) return 'Not included';
+    // A film placed first leads the project as 00; images then start at 01.
+    const start = good[0] && good[0].kind === 'video' ? 0 : 1;
+    return `${slug() || 'projectname'}-${String(start + index).padStart(2, '0')}.${item.kind === 'video' ? 'mp4' : 'webp'}`;
+  }
+  const IMAGE_EXT = /\.(png|jpe?g|webp)$/i, VIDEO_EXT = /\.mp4$/i;
+  const kindOf = (f) => (IMAGE_EXT.test(f.name) ? 'image' : VIDEO_EXT.test(f.name) ? 'video' : null);
+
+  // Reads a dropped folder. If it holds a folder whose name starts with "PNG",
+  // only that folder (or folders) is used; "Editable files" is never read.
+  async function readEntry(entry) {
+    if (entry.isFile) return [await new Promise((res, rej) => entry.file(res, rej))];
+    const reader = entry.createReader(); const children = [];
+    for (;;) { const batch = await new Promise((res, rej) => reader.readEntries(res, rej)); if (!batch.length) break; children.push(...batch); }
+    const pngDirs = children.filter((c) => c.isDirectory && /^png/i.test(c.name.trim()));
+    const pick = pngDirs.length ? pngDirs : children.filter((c) => !(c.isDirectory && /^editable/i.test(c.name.trim())));
+    let out = []; for (const c of pick) out = out.concat(await readEntry(c)); return out;
+  }
+  const naturalSort = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+
+  function addFiles(files) {
+    const skipped = [], fresh = [];
+    files.sort(naturalSort).forEach((file) => {
+      const kind = kindOf(file);
+      if (!kind) { skipped.push(file.name); return; }
+      fresh.push({ id: nextId++, file, kind, url: URL.createObjectURL(file), out: null, error: null, warn: null, busy: true });
+    });
+    skippedCount += skipped.length;
+    items = items.concat(fresh);
+    if (!$('project').value.trim() && droppedFolderName) $('project').value = droppedFolderName;
+    if (selectedId === null && fresh.length) selectedId = fresh[0].id;
+    updateExample();
+    if (skipped.length) toast(`Skipped ${skipped.length === 1 ? '1 file that isn\'t' : skipped.length + ' files that aren\'t'} PNG, JPG, WebP or MP4: ${skipped.slice(0, 4).join(', ')}${skipped.length > 4 ? '…' : ''}`);
+    fresh.forEach((item) => { queue = queue.then(() => processItem(item)); });
+  }
+
+  const toBlob = (canvas, type, q) => new Promise((res) => canvas.toBlob(res, type, q));
+  // Downscale in halving steps for a clean result, then to the exact size.
+  function drawScaled(source, w, h, tw, th) {
+    let cur = source, cw = w, ch = h;
+    while (cw / 2 >= tw * 1.0001 && ch / 2 >= th) {
+      const c = document.createElement('canvas'); c.width = Math.round(cw / 2); c.height = Math.round(ch / 2);
+      const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(cur, 0, 0, c.width, c.height);
+      cur = c; cw = c.width; ch = c.height;
+    }
+    const out = document.createElement('canvas'); out.width = tw; out.height = th;
+    const ctx = out.getContext('2d'); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(cur, 0, 0, tw, th);
+    return out;
+  }
+  async function convertImage(file) {
+    let bmp;
+    try { bmp = await createImageBitmap(file); } catch (e) { throw new Error("Can't read this file. Export it again as PNG or JPG."); }
+    const w = bmp.width, h = bmp.height, scale = Math.min(1, MAX_SIDE / Math.max(w, h));
+    let tw = Math.round(w * scale), th = Math.round(h * scale);
+    try {
+      for (let round = 0; round < 6; round++) {
+        const canvas = drawScaled(bmp, w, h, tw, th);
+        for (const q of [0.9, 0.85, 0.8, 0.75, 0.7, 0.64, 0.58]) {
+          const blob = await toBlob(canvas, 'image/webp', q);
+          if (!blob || blob.type !== 'image/webp') throw new Error("This browser can't make WebP files. Open this page in Chrome or Edge.");
+          if (blob.size < MAX_BYTES) return { blob, w: tw, h: th, q, srcW: w, srcH: h };
+        }
+        tw = Math.round(tw * 0.9); th = Math.round(th * 0.9);
+      }
+    } finally { bmp.close(); }
+    throw new Error("Couldn't get this image under 1 MB.");
+  }
+  async function processItem(item) {
+    if (!items.includes(item)) return;
+    if (item.kind === 'video') {
+      if (item.file.size > FILM_LIMIT) item.error = `Film is ${mb(item.file.size)}. Cloudflare refuses files over 25 MB: compress it first.`;
+      else if (item.file.size > FILM_WARN) item.warn = `Film is ${mb(item.file.size)}. Keep films under 20 MB.`;
+      item.out = item.error ? null : { blob: item.file };
+    } else {
+      try {
+        item.out = await convertImage(item.file);
+        item.outUrl = URL.createObjectURL(item.out.blob);
+        if (Math.max(item.out.srcW, item.out.srcH) < SMALL_SIDE) item.warn = `Small original (${item.out.srcW}×${item.out.srcH}px). It may look soft on large screens.`;
+      } catch (e) { item.error = e.message; }
+    }
+    item.busy = false;
+    renderPrep();
+  }
+
+  const mb = (b) => (b / 1048576).toFixed(b < 10485760 ? 2 : 1) + ' MB';
+  const size = (b) => (b < 1048576 ? Math.round(b / 1024) + ' KB' : mb(b));
+  function pillFor(it) {
+    if (it.busy) return '<span class="pill busy"><span class="spin"></span>Working</span>';
+    if (it.error) return '<span class="pill bad">Skipped</span>';
+    if (it.warn) return '<span class="pill warn">Check</span>';
+    return '<span class="pill ok">Ready</span>';
+  }
+  function renderPrep() {
+    drop.classList.toggle('compact', items.length > 0);
+    pgrid.innerHTML = !items.length ? '<div class="empty">No images yet. Drop a project folder above to begin.</div>'
+      : items.map((it, i) => {
+        const media = it.kind === 'video' ? `<video src="${it.url}" muted loop playsinline autoplay></video>` : `<img src="${it.outUrl || it.url}" alt="">`;
+        const name = newName(it);
+        const num = it.error ? '—' : name.match(/-(\d+)\./)[1];
+        const dim = it.busy ? 'Preparing…' : it.error ? 'Not included' : it.kind === 'video' ? `Film · ${size(it.file.size)}` : `${it.out.w}×${it.out.h} · ${size(it.out.blob.size)}`;
+        return `<div class="pcard${it.id === selectedId ? ' selected' : ''}" draggable="true" data-id="${it.id}" tabindex="0" aria-label="${esc(name)}">
+          <div class="thumb">${media}<span class="pnum">${num}</span>${i === 0 && !it.error ? '<span class="phero">Hero</span>' : ''}
+            <div class="ptools">
+              <button type="button" data-act="left" title="Move earlier" aria-label="Move earlier" ${i === 0 ? 'disabled' : ''}>${ICON.left}</button>
+              <button type="button" data-act="right" title="Move later" aria-label="Move later" ${i === items.length - 1 ? 'disabled' : ''}>${ICON.right}</button>
+              <button type="button" data-act="remove" title="Remove" aria-label="Remove">${ICON.remove}</button>
+            </div></div>
+          <div class="pmeta"><div class="pname">${esc(name)}</div><div class="prow"><span>${dim}</span>${pillFor(it)}</div></div></div>`;
+      }).join('');
+    renderPrepStats(); renderInspector();
+  }
+  function setScore(id, v, sub, pct) {
+    const el = $(id); el.querySelector('.v').textContent = v; el.querySelector('.sub').textContent = sub;
+    const edge = el.querySelector('.edge'); if (edge) edge.style.width = (pct || 0) + '%';
+  }
+  function renderPrepStats() {
+    const good = goodItems(), done = items.filter((it) => !it.busy), busy = items.length - done.length;
+    const outTotal = good.reduce((s, it) => s + (it.out && !it.busy ? it.out.blob.size : 0), 0);
+    const inTotal = good.filter((it) => !it.busy).reduce((s, it) => s + it.file.size, 0);
+    const warnings = items.filter((it) => it.warn || it.error).length + skippedCount;
+    const readyN = good.filter((it) => !it.busy).length;
+    setScore('stReady', String(readyN), `of ${items.length} added`, items.length ? (readyN / items.length) * 100 : 0);
+    setScore('stSize', outTotal ? size(outTotal) : '0 MB', 'for the site');
+    setScore('stSaved', inTotal ? Math.max(0, Math.round((1 - outTotal / inTotal) * 100)) + '%' : '0%', inTotal ? `${size(inTotal)} → ${size(outTotal)}` : 'vs. originals');
+    setScore('stWarn', String(warnings), 'warnings or skipped');
+    const p = $('progress'); p.classList.toggle('on', busy > 0);
+    p.querySelector('i').style.width = items.length ? (done.length / items.length) * 100 + '%' : '0';
+    const ready = good.length && !busy && slug();
+    $('saveZip').disabled = !ready;
+    $('saveFolder').disabled = !ready || !window.showDirectoryPicker;
+    $('saveFolder').title = window.showDirectoryPicker ? '' : 'Not available here: use Download ZIP';
+    $('clear').disabled = !items.length;
+  }
+  function renderInspector() {
+    const box = $('inspector'), it = items.find((x) => x.id === selectedId);
+    if (!it) { $('inspName').textContent = '—'; box.innerHTML = '<div class="empty">Select an image to see its details.</div>'; return; }
+    $('inspName').textContent = it.error ? 'Skipped' : newName(it);
+    let body = `<div class="insp-media">${it.kind === 'video' ? `<video src="${it.url}" muted loop playsinline autoplay controls></video>` : `<img src="${it.outUrl || it.url}" alt="">`}</div>`;
+    if (it.busy) body += '<div class="empty"><span class="spin"></span>Preparing this image…</div>';
+    else if (it.kind === 'image' && it.out) {
+      body += `<div class="compare"><div class="box"><div class="label">Original</div><b>${size(it.file.size)}</b><span>${it.out.srcW}×${it.out.srcH}</span></div>${ICON.arrow}
+        <div class="box"><div class="label">For the site</div><b>${size(it.out.blob.size)}</b><span>${it.out.w}×${it.out.h}</span></div></div>`;
+    }
+    const pos = items.indexOf(it);
+    body += `<dl class="kv"><dt>From</dt><dd title="${esc(it.file.name)}">${esc(it.file.name)}</dd><dt>Saves as</dt><dd>${esc(newName(it))}</dd>
+      <dt>Type</dt><dd>${it.kind === 'video' ? 'Film, kept as is' : 'WebP image'}</dd>${it.out && it.out.q ? `<dt>Quality</dt><dd>${Math.round(it.out.q * 100)}</dd>` : ''}
+      <dt>Position</dt><dd>${pos + 1} of ${items.length}${pos === 0 ? ' · Hero' : ''}</dd></dl>`;
+    if (it.warn) body += `<div class="warnbox">${esc(it.warn)}</div>`;
+    if (it.error) body += `<div class="warnbox bad">${esc(it.error)}</div>`;
+    box.innerHTML = body;
+  }
+  function updateExample() { $('example').textContent = `${slug() || 'projectname'}-01.webp`; renderPrep(); }
+  function move(id, delta) {
+    const i = items.findIndex((it) => it.id === id), j = i + delta;
+    if (i < 0 || j < 0 || j >= items.length) return;
+    [items[i], items[j]] = [items[j], items[i]]; renderPrep();
+  }
+  let dragId = null;
+  pgrid.addEventListener('dragstart', (e) => {
+    const c = e.target.closest('.pcard'); if (!c) return;
+    dragId = Number(c.dataset.id); c.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(dragId));
+  });
+  pgrid.addEventListener('dragend', () => { dragId = null; renderPrep(); });
+  pgrid.addEventListener('dragover', (e) => {
+    if (dragId === null) return; const c = e.target.closest('.pcard'); if (!c) return;
+    e.preventDefault(); pgrid.querySelectorAll('.target').forEach((x) => x.classList.remove('target'));
+    if (Number(c.dataset.id) !== dragId) c.classList.add('target');
+  });
+  pgrid.addEventListener('drop', (e) => {
+    if (dragId === null) return; e.preventDefault(); e.stopPropagation();
+    const c = e.target.closest('.pcard'); if (!c) return;
+    const from = items.findIndex((it) => it.id === dragId), to = items.findIndex((it) => it.id === Number(c.dataset.id));
+    if (from < 0 || to < 0 || from === to) return;
+    const [m] = items.splice(from, 1); items.splice(to, 0, m); dragId = null; renderPrep();
+  });
+  pgrid.addEventListener('click', (e) => {
+    const c = e.target.closest('.pcard'); if (!c) return;
+    const id = Number(c.dataset.id), btn = e.target.closest('button[data-act]');
+    if (!btn) { selectedId = id; renderPrep(); return; }
+    if (btn.dataset.act === 'left') move(id, -1);
+    if (btn.dataset.act === 'right') move(id, 1);
+    if (btn.dataset.act === 'remove') {
+      const it = items.find((x) => x.id === id);
+      URL.revokeObjectURL(it.url); if (it.outUrl) URL.revokeObjectURL(it.outUrl);
+      items = items.filter((x) => x.id !== id);
+      if (selectedId === id) selectedId = items.length ? items[0].id : null;
+      renderPrep();
+    }
+  });
+  pgrid.addEventListener('keydown', (e) => {
+    const c = e.target.closest('.pcard'); if (!c || e.target !== c) return;
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectedId = Number(c.dataset.id); renderPrep(); }
+  });
+  drop.addEventListener('click', () => picker.click());
+  drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); picker.click(); } });
+  picker.addEventListener('change', () => { addFiles([...picker.files]); picker.value = ''; });
+  ['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => { if (dragId !== null) return; e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, () => drop.classList.remove('over')));
+  drop.addEventListener('drop', async (e) => {
+    if (dragId !== null) return; e.preventDefault();
+    const entries = [...e.dataTransfer.items].map((i) => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
+    if (!entries.length) { addFiles([...e.dataTransfer.files]); return; }
+    const folder = entries.find((en) => en.isDirectory);
+    if (folder && entries.length === 1) droppedFolderName = folder.name;
+    let found = []; for (const en of entries) found = found.concat(await readEntry(en));
+    addFiles(found);
+  });
+  // Files dropped outside the drop area are ignored, so the browser doesn't open them.
+  window.addEventListener('dragover', (e) => e.preventDefault());
+  window.addEventListener('drop', (e) => e.preventDefault());
+  $('project').addEventListener('input', updateExample);
+  $('clear').addEventListener('click', () => {
+    items.forEach((it) => { URL.revokeObjectURL(it.url); if (it.outUrl) URL.revokeObjectURL(it.outUrl); });
+    items = []; selectedId = null; skippedCount = 0; droppedFolderName = '';
+    renderPrep(); toast('Cleared. Ready for the next project.');
+  });
+  const outputs = () => goodItems().map((it) => ({ name: newName(it), blob: it.out.blob }));
+  $('saveFolder').addEventListener('click', async () => {
+    let dir;
+    try { dir = await window.showDirectoryPicker({ mode: 'readwrite' }); } catch (e) { return; }
+    try {
+      const files = outputs();
+      for (const f of files) {
+        const h = await dir.getFileHandle(f.name, { create: true });
+        const w = await h.createWritable(); await w.write(f.blob); await w.close();
+      }
+      toast(`Saved ${files.length} files into "${dir.name}".`);
+    } catch (e) { toast(`Couldn't save into that folder (${e.message}). Use Download ZIP instead.`); }
+  });
+  $('saveZip').addEventListener('click', async () => {
+    const files = outputs(), zip = await makeZip(files), a = document.createElement('a');
+    a.href = URL.createObjectURL(zip); a.download = `${slug()}-images.zip`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    toast(`Downloaded ${a.download} (${files.length} files). Right-click it → Extract All.`);
+  });
+
+  // Minimal ZIP writer (files stored as they are; WebP and MP4 are already compressed).
+  const CRC_TABLE = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  async function makeZip(files) {
+    const enc = new TextEncoder(), d = new Date();
+    const time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+    const date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    const parts = [], central = []; let offset = 0;
+    for (const f of files) {
+      const data = new Uint8Array(await f.blob.arrayBuffer()), name = enc.encode(f.name), crc = crc32(data);
+      const lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+      lh.setUint16(10, time, true); lh.setUint16(12, date, true); lh.setUint32(14, crc, true);
+      lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+      parts.push(lh, name, data);
+      const ch = new DataView(new ArrayBuffer(46));
+      ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+      ch.setUint16(10, 0, true); ch.setUint16(12, time, true); ch.setUint16(14, date, true); ch.setUint32(16, crc, true);
+      ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true); ch.setUint16(28, name.length, true);
+      ch.setUint16(30, 0, true); ch.setUint16(32, 0, true); ch.setUint16(34, 0, true); ch.setUint16(36, 0, true);
+      ch.setUint32(38, 0, true); ch.setUint32(42, offset, true);
+      central.push(ch, name); offset += 30 + name.length + data.length;
+    }
+    const cdSize = central.reduce((s, p) => s + p.byteLength, 0), end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(4, 0, true); end.setUint16(6, 0, true);
+    end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+    end.setUint32(12, cdSize, true); end.setUint32(16, offset, true); end.setUint16(20, 0, true);
+    return new Blob([...parts, ...central, end], { type: 'application/zip' });
+  }
+
+  // Exposed for testing only.
+  window.__prep = { addFiles, makeZip, outputs, applyLive, get items() { return items; }, get todos() { return todoState; } };
+  renderPrep();
+  route();
+
+  // Online (served by the panel Worker): load live figures. Opened as a file: keep the snapshot.
+  if (document.querySelector('meta[name="panel-online"]').content === '1') {
+    $('signout').hidden = false;
+    fetch('/api/summary', { credentials: 'same-origin' })
+      .then((r) => (r.status === 401 ? location.reload() : r.ok ? r.json() : Promise.reject(r.status)))
+      .then((d) => { if (d) applyLive(d); })
+      .catch(() => { $('sideFoot').textContent = "Live figures couldn't load just now. Showing the last snapshot."; });
+  }
+})();
+</script>
+</body>
+</html>

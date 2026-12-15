@@ -1,0 +1,10 @@
+# Studio panel — Cloudflare Worker settings (deployed by Workers Builds from this folder).
+# Settings and secrets live in the Cloudflare dashboard, never here (see SETUP.md).
+name = "studio-panel"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+keep_vars = true
+routes = [
+  { pattern = "admin.brandsbykasun.com", custom_domain = true }
+]

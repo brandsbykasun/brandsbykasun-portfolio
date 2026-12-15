@@ -56,6 +56,7 @@ This file is the permanent project memory for Claude on this repository. It hold
 - 2026-12-15: Contact panel top edge has no visible line (border matches the panel).
 - 2026-12-15: Google Search Console set up (Domain property, sitemap submitted); old `/approach/` redirects to Studio.
 - 2026-12-14: SEO: one Person/WebSite in structured data on every page; Studio ProfilePage; breadcrumbs; project share image = hero; image sitemap. Never "Sri Lanka", address or phone in structured data.
+- 2026-12-15: Studio panel: a private dashboard at admin.brandsbykasun.com. It's a Cloudflare Worker built from `panel/`, with Google sign-in for the owner only, live Web Analytics and Prepare images. It costs $0 and needs no card. Never put secrets in `panel/`.
 
 ## Working agreement (from the owner)
 
@@ -74,6 +75,7 @@ This file is the permanent project memory for Claude on this repository. It hold
 - Cloudflare Pages builds and deploys `main` automatically. Only the Pages project `brandsbykasun-portfolio` builds (production plus branch previews). The old `brandsbykasun-preview` project has its builds disabled.
 - Content is edited through Pages CMS (`.pages.yml`), which writes `data/site.json`, `data/projects.json` and `assets/uploads/`.
 - Design reference the owner admires: https://www.dominony.com/ (Domino New York).
+- `panel/` is the owner's private **Studio panel**, not part of the public site: `build.js` copies only `assets/` and the pages it renders, so nothing in `panel/` is published at brandsbykasun.com. See **How changes are shipped → Studio panel**.
 
 ## Rules (do not break)
 
@@ -215,6 +217,24 @@ It takes about 75s. In the built-in browser, start it with `window.siteAudit().t
 Because there is no local Node.js, `build.js` can't be run locally; the Cloudflare build is the check. If that build fails, Cloudflare keeps serving the previous deployment.
 
 **Testing gotcha:** header links have a 180ms colour transition. In a background browser tab it doesn't advance, so computed colours read stale. Confirm colours with a screenshot.
+
+### Studio panel (`panel/`)
+
+The private dashboard for the owner is at https://admin.brandsbykasun.com.
+- **Pages:** Dashboard, Analytics, Projects, File server, Prepare images, Performance, Progress.
+- **Look:** monochrome, mono labels, numbered nav. It follows a reference the owner supplied and uses the site's fonts. It is NOT the public site, so the site's "keep the look" rules don't bind it, but keep it calm and consistent.
+- **Files:**
+  - `worker.src.js`: the Worker. It handles Google sign-in, a signed session cookie (7 days) and `/api/summary`.
+  - `studio-panel.html`: the dashboard page. Opened as a local file, it shows a snapshot plus "Sample" figures.
+  - `build-worker.ps1`: bundles the two into `worker.js`, the file Cloudflare runs. Run it after every edit and commit `worker.js` too.
+  - `wrangler.toml`: name `studio-panel`, custom domain `admin.brandsbykasun.com`, no workers.dev URL, `keep_vars = true` so dashboard settings survive deploys.
+  - `SETUP.md`: the owner's setup steps.
+- **Live figures:** `/api/summary` reads the Cloudflare Web Analytics GraphQL datasets `rumPageloadEventsAdaptiveGroups` and `rumWebVitalsEventsAdaptiveGroups`, one query per section. It also reads GitHub (`projects.json`, file tree). A section that fails stays "Sample" and is named in the sidebar.
+- **Settings:** names only, set in Cloudflare → Workers → studio-panel → Settings.
+  - Text: `GOOGLE_CLIENT_ID`, `ALLOWED_EMAIL`, `ACCOUNT_ID`, `SITE_TAG`.
+  - Secrets, entered by the owner only: `GOOGLE_CLIENT_SECRET`, `CF_API_TOKEN` (Account Analytics: Read).
+- **Google sign-in:** Google Cloud project `studio-panel-517807` (no billing). Its OAuth client "Studio panel" is External, in Testing mode, with the owner as the only test user. Its redirect URI is `https://admin.brandsbykasun.com/auth/callback`.
+- **Tests:** 31 Worker checks (sign-in, refusals, tampered/expired cookies, sections) passed against mocks on 2026-12-15.
 
 ## Cloudflare setup (current)
 
@@ -481,6 +501,8 @@ Newest last. Every dashboard or API change that affects the site, with old value
   - Preview method: push a non-main branch, and Cloudflare builds it at `https://<branch>.brandsbykasun-portfolio.pages.dev`. That gives a real build without local Node. Use it for any visible change and let the owner approve before going to `main`.
 
 ## Status
+
+Studio panel (2026-12-15): built and in `panel/`. Being connected: the Google OAuth client is done; the Cloudflare Worker, domain and secrets are next. When finished, add a Cloudflare log entry.
 
 The owner's requests are shipped and verified live. The site email is hello@brandsbykasun.com: it forwards to Gmail, and Gmail can send as hello@ (set up 2026-12-15). SEO on-site work is done (2026-12-14) and Google Search Console is set up (2026-12-15). Check Search Console in a few weeks for impressions and any new errors.
 
