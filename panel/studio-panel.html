@@ -13,8 +13,9 @@
   built to grow into a home for other digital products later.
   Dark by default (light via the theme button). Font: Apple's system font on Apple devices,
   Inter elsewhere (the closest free match to SF Pro).
-  Live data from /api/summary when served by the Worker; a snapshot plus "Sample" figures
-  when opened as a local file. Prepare images works either way and runs in the browser.
+  Live data from /api/summary when served by the Worker. No made-up figures: where there is
+  no real figure yet, the page says so. Visitor figures count from a clean start (STATS_FROM)
+  and leave out the owner's visits and bots. Prepare images works anywhere and runs in the browser.
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -365,7 +366,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       <p>New work in a project's PNGs folder will show up here on its own.</p>
       <a class="btn block" href="#progress">See the plan</a>
     </div>
-    <div class="side-status" id="sideFoot"><b>Sample</b> figures until the panel is online.</div>
+    <div class="side-status" id="sideFoot">No live figures yet.</div>
     <label class="owner-toggle" id="ownerToggle" hidden title="Your visits on this device are left out of the analytics">
       <span class="switch"><input id="ownerSwitch" type="checkbox"><i></i></span>Don't count my visits here
     </label>
@@ -392,12 +393,12 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 
       <div class="grid g21">
         <div class="card">
-          <div class="card-head"><div class="label">Weekly traffic</div><div class="chips"><span class="chip sample" data-src="traffic">Sample</span><span class="chip">Last 7 days</span></div></div>
+          <div class="card-head"><div class="label">Weekly traffic</div><div class="chips"><span class="chip sample" data-src="traffic">No data</span><span class="chip">Last 7 days</span></div></div>
           <div class="legend"><span><i></i>Visitors</span><span><i class="dash"></i>Page views ÷ 3</span></div>
           <div id="chWeek"></div>
         </div>
         <div class="card">
-          <div class="card-head"><div class="label">Visitors by hour</div><span class="chip sample" data-src="hours">Sample</span></div>
+          <div class="card-head"><div class="label">Visitors by hour</div><span class="chip sample" data-src="hours">No data</span></div>
           <div id="chHour"></div>
           <div class="label" id="hourNote" style="color:var(--muted);margin-top:8px;font-size:10px"></div>
         </div>
@@ -405,7 +406,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 
       <div class="grid g2">
         <div class="card">
-          <div class="card-head"><div class="label">Views per project</div><div class="chips"><span class="chip sample" data-src="pages">Sample</span><span class="chip">30 days</span></div></div>
+          <div class="card-head"><div class="label">Views per project</div><div class="chips"><span class="chip sample" data-src="pages">No data</span><span class="chip">30 days</span></div></div>
           <div class="hbars" id="hbProjects"></div>
         </div>
         <div class="card">
@@ -420,7 +421,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
           <div class="hbars" id="hbStorage"></div>
         </div>
         <div class="card">
-          <div class="card-head"><div class="label">Performance</div><div class="chips"><span class="chip sample" data-src="vitals">Sample</span><span class="chip">Real visitors</span></div></div>
+          <div class="card-head"><div class="label">Performance</div><div class="chips"><span class="chip sample" data-src="vitals">No data</span><span class="chip">Real visitors</span></div></div>
           <div class="hbars" id="hbVitals"></div>
         </div>
       </div>
@@ -430,27 +431,27 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     <section class="page" data-page="analytics">
       <div class="grid g4" id="anaScores"></div>
       <div class="card" style="margin-bottom:20px">
-        <div class="card-head"><div class="label">Traffic</div><div class="chips"><span class="chip sample" data-src="traffic">Sample</span><span class="chip">Last 30 days</span></div></div>
+        <div class="card-head"><div class="label">Traffic</div><div class="chips"><span class="chip sample" data-src="traffic">No data</span><span class="chip">Last 30 days</span></div></div>
         <div class="legend"><span><i></i>Visitors</span><span><i class="dash"></i>Page views ÷ 3</span></div>
         <div id="ch30"></div>
       </div>
       <div class="grid g2">
         <div class="card">
-          <div class="card-head"><div class="label">Top pages</div><span class="chip sample" data-src="pages">Sample</span></div>
+          <div class="card-head"><div class="label">Top pages</div><span class="chip sample" data-src="pages">No data</span></div>
           <table><thead><tr><th>Page</th><th class="num">Views</th><th class="num">Share</th></tr></thead><tbody id="tPages"></tbody></table>
         </div>
         <div class="card">
-          <div class="card-head"><div class="label">Where visitors come from</div><span class="chip sample" data-src="sources">Sample</span></div>
+          <div class="card-head"><div class="label">Where visitors come from</div><span class="chip sample" data-src="sources">No data</span></div>
           <div class="hbars" id="hbSources"></div>
         </div>
       </div>
       <div class="grid g2">
         <div class="card">
-          <div class="card-head"><div class="label">Countries</div><span class="chip sample" data-src="countries">Sample</span></div>
+          <div class="card-head"><div class="label">Countries</div><span class="chip sample" data-src="countries">No data</span></div>
           <div class="hbars" id="hbCountries"></div>
         </div>
         <div class="card">
-          <div class="card-head"><div class="label">Devices</div><span class="chip sample" data-src="devices">Sample</span></div>
+          <div class="card-head"><div class="label">Devices</div><span class="chip sample" data-src="devices">No data</span></div>
           <div id="devices"></div>
         </div>
       </div>
@@ -459,7 +460,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     <!-- ============ 03 PROJECTS ============ -->
     <section class="page" data-page="projects">
       <div class="card" style="margin-bottom:20px">
-        <div class="card-head"><div class="label">All projects</div><div class="chips"><span class="chip real" data-src="projects" data-live="Projects: live">Projects: real</span><span class="chip sample" data-src="pages" data-live="Views: live">Views: sample</span></div></div>
+        <div class="card-head"><div class="label">All projects</div><div class="chips"><span class="chip real" data-src="projects" data-live="Projects: live">Projects: real</span><span class="chip sample" data-src="pages" data-live="Views: live">Views: no data</span></div></div>
         <div style="overflow-x:auto">
           <table>
             <thead><tr><th>#</th><th>Project</th><th>Discipline</th><th class="num">Year</th><th class="num">Media</th><th class="num">Views · 30d</th><th>Share</th><th>Status</th></tr></thead>
@@ -564,7 +565,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       <div class="grid g4" id="perfScores"></div>
       <div class="grid g21">
         <div class="card">
-          <div class="card-head"><div class="label">Loading time (LCP) per day</div><div class="chips"><span class="chip sample" data-src="vitalsDaily">Sample</span><span class="chip" id="lcpRange">Last 14 days</span></div></div>
+          <div class="card-head"><div class="label">Loading time (LCP) per day</div><div class="chips"><span class="chip sample" data-src="vitalsDaily">No data</span><span class="chip" id="lcpRange">Last 14 days</span></div></div>
           <div class="legend" id="lcpLegend"><span><i></i>Phones</span><span><i class="dash"></i>Desktop</span></div>
           <div id="chLcp"></div>
         </div>
@@ -579,7 +580,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
         </div>
       </div>
       <div class="card">
-        <div class="card-head"><div class="label">Speed per page</div><span class="chip sample" data-src="vitalsPages">Sample</span></div>
+        <div class="card-head"><div class="label">Speed per page</div><span class="chip sample" data-src="vitalsPages">No data</span></div>
         <div style="overflow-x:auto"><table><thead><tr><th>Page</th><th class="num">Loading (LCP)</th><th class="num">Response (INP)</th><th class="num">Stability (CLS)</th><th>Rating</th></tr></thead><tbody id="tSpeed"></tbody></table></div>
       </div>
     </section>
@@ -620,8 +621,6 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   // online by the panel Worker, /api/summary replaces them with live figures (see applyLive).
   const today = new Date();
   const LIVE = {};   // section name → true once live figures arrived
-  function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
-  const rnd = seeded(42);
   const dayLabel = (d) => d.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' });
   const dateLabel = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
   const daysBack = (n) => { const d = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate(), 12)); d.setUTCDate(d.getUTCDate() - n); return d; };
@@ -667,30 +666,17 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     { id: 't5', t: 'Keep the 2FA recovery codes somewhere safe', end: 'Security' },
   ];
 
-  // SAMPLE figures (until live figures arrive)
+  // Visitor figures: empty until real ones arrive from /api/summary. No made-up numbers, ever.
   let DAYS = [];
-  for (let n = 29; n >= 0; n--) {
-    const d = daysBack(n), weekend = d.getUTCDay() === 0 || d.getUTCDay() === 6;
-    const v = Math.round(40 + (29 - n) * 0.8 + rnd() * 12 + (weekend ? -6 : 3));
-    DAYS.push({ date: d, visits: v, views: Math.round(v * (2.5 + rnd() * 0.6)) });
-  }
-  let HOURS24 = [5, 4, 3, 2, 2, 2, 2, 2, 4, 5, 7, 7, 9, 9, 10, 11, 12, 12, 14, 16, 19, 19, 14, 12];
-  let PAGES = [{ path: '/', views: 1240 }, { path: '/work/', views: 530 }, { path: '/projects/gudfellas/', views: 412 },
-    { path: '/projects/aterra/', views: 356 }, { path: '/about/', views: 310 }, { path: '/projects/formwork/', views: 289 }];
-  let SOURCES = [{ name: 'Google', visits: 41 }, { name: 'Direct', visits: 27 }, { name: 'LinkedIn', visits: 14 },
-    { name: 'Instagram', visits: 9 }, { name: 'Dribbble', visits: 5 }, { name: 'Bing', visits: 4 }];
-  let COUNTRIES = [{ name: 'United States', visits: 31 }, { name: 'Sri Lanka', visits: 22 }, { name: 'United Kingdom', visits: 12 },
-    { name: 'India', visits: 9 }, { name: 'Germany', visits: 7 }, { name: 'Other', visits: 19 }];
-  let DEVICES = [{ type: 'desktop', visits: 61 }, { type: 'mobile', visits: 35 }, { type: 'tablet', visits: 4 }];
-  let VITALS = { lcp: 1400, inp: 92, cls: 0.02, samples: 0 };   // lcp and inp in ms
-  let VDAILY = { labels: [], series: [{ name: 'Phones', values: [], style: 1, fill: true }, { name: 'Desktop', values: [], style: 2 }] };
-  for (let n = 13; n >= 0; n--) {
-    VDAILY.labels.push(dateLabel(daysBack(n)));
-    VDAILY.series[0].values.push(+(1.5 + rnd() * 0.6).toFixed(2));
-    VDAILY.series[1].values.push(+(0.9 + rnd() * 0.35).toFixed(2));
-  }
-  let VPAGES = [{ path: '/', lcp: 1600, inp: 88, cls: 0.02 }, { path: '/work/', lcp: 1300, inp: 74, cls: 0.01 },
-    { path: '/projects/gudfellas/', lcp: 1800, inp: 96, cls: 0.03 }, { path: '/about/', lcp: 1100, inp: 62, cls: 0 }];
+  let HOURS24 = new Array(24).fill(0);
+  let PAGES = [];
+  let SOURCES = [];
+  let COUNTRIES = [];
+  let DEVICES = [];
+  let VITALS = { lcp: null, inp: null, cls: null, samples: 0 };   // lcp and inp in ms
+  let VDAILY = { labels: [], series: [{ name: 'All visitors', values: [], style: 1, fill: true }] };
+  let VPAGES = [];
+  let STATS_FROM = null;   // the clean start: figures count from this moment
 
   // Friendly names for paths
   function pageTitle(path) {
@@ -715,6 +701,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   })();
 
   function applyLive(d) {
+    STATS_FROM = d.statsFrom || null;
     if (d.projects && d.projects.length) { PROJECTS = d.projects; LIVE.projects = true; }
     if (d.repo) { REPO = d.repo; LIVE.repo = true; }
     if (d.traffic) { DAYS = d.traffic.map((r) => ({ date: new Date(r.date + 'T12:00:00Z'), visits: r.visits, views: r.views })); LIVE.traffic = true; }
@@ -728,7 +715,11 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     if (d.countries) { COUNTRIES = d.countries.filter((c) => c.visits > 0).map((c) => ({ name: countryName(c.name), visits: c.visits })); LIVE.countries = true; }
     if (d.devices) { DEVICES = d.devices; LIVE.devices = true; }
     if (d.hours) { HOURS24 = d.hours; LIVE.hours = true; }
-    if (d.vitals) { VITALS = { lcp: toMs(d.vitals.lcp), inp: toMs(d.vitals.inp), cls: toCls(d.vitals.cls), samples: d.vitals.samples }; LIVE.vitals = true; }
+    // vitals can be null when there aren't enough visits yet: still "live", just empty.
+    if ('vitals' in d && !(d.errors || {}).vitals) {
+      VITALS = d.vitals ? { lcp: toMs(d.vitals.lcp), inp: toMs(d.vitals.inp), cls: toCls(d.vitals.cls), samples: d.vitals.samples } : { lcp: null, inp: null, cls: null, samples: 0 };
+      LIVE.vitals = true;
+    }
     if (d.vitalsDaily) {
       VDAILY = { labels: d.vitalsDaily.map((r) => dateLabel(new Date(r.date + 'T12:00:00Z'))),
         series: [{ name: 'All visitors', values: d.vitalsDaily.map((r) => +((toMs(r.lcp) || 0) / 1000).toFixed(2)), style: 1, fill: true }] };
@@ -738,7 +729,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 
     const time = new Date(d.generated || Date.now()).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
     const notLive = Object.keys(d.errors || {});
-    $('sideFoot').innerHTML = `<b>● Live</b> · updated ${time}. Visitor figures are Cloudflare's rounded estimates.` +
+    $('sideFoot').innerHTML = `<b>● Live</b> · updated ${time}.${STATS_FROM ? ` Counting since ${sinceText()}, your visits excluded.` : ''}${d.botsExcluded === false ? ' Bots included.' : ''}` +
       (notLive.length ? ` Still sample: ${esc(notLive.join(', '))}.` : '');
     Object.keys(drawn).forEach((k) => delete drawn[k]);
     route();
@@ -782,6 +773,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     const top = max || niceMax(Math.max(...series.flatMap((s) => s.values)) * 1.05);
     // pick 4 or 5 guide lines so the scale shows whole numbers where possible
     if (!max && top % steps !== 0 && top % 5 === 0) steps = 5;
+    if (!max && top < steps) steps = Math.max(1, top);   // tiny counts: no half-visits on the scale
     const x = (i) => pad.l + (labels.length === 1 ? iw / 2 : (i * iw) / (labels.length - 1));
     const y = (v) => pad.t + ih - (Math.min(v, top) / top) * ih;
     const f1 = (n) => n.toFixed(1);
@@ -859,7 +851,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   };
   const icon = (label) => `<span class="ico"><svg class="i" viewBox="0 0 24 24">${ICON_PATHS[ICON_FOR[label]] || ICON_PATHS.grid}</svg></span>`;
 
-  // cards: [label, value, small, percent, foot, chip, tone]; chip is 'Real', 'Sample' or 'Sample|section'.
+  // cards: [label, value, small, percent, foot, chip, tone]; chip is 'Real', or 'Sample|section' (shows 'Live' once that section's real figures arrive, otherwise 'No data').
   // Cards are neutral; a tone (amber/red) is only given when a figure needs attention.
   function scoreCards(el, cards) {
     el.innerHTML = cards.map(([label, v, small, p, foot, chip, tone], i) => {
@@ -867,7 +859,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       if (chip) {
         const [kind, src] = chip.split('|');
         const live = src && LIVE[src];
-        chipHtml = `<span class="chip ${live || kind === 'Real' ? 'real' : 'sample'} corner">${live ? 'Live' : kind}</span>`;
+        chipHtml = `<span class="chip ${live || kind === 'Real' ? 'real' : 'sample'} corner">${live ? 'Live' : kind === 'Sample' ? 'No data' : kind}</span>`;
       }
       const w = Math.max(0, Math.min(100, p || 0)).toFixed(1);
       const footHtml = String(foot).replace(/^([+-]\d+%)/, (m) => `<span class="${m[0] === '-' ? 'down' : 'up'}">${m}</span>`);
@@ -891,86 +883,110 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   });
 
   // ================= PAGES =================
+  // Honest empty states: when there's no real figure yet, say so instead of showing one.
+  const NONE = '—';
+  const sinceText = () => (STATS_FROM ? new Date(STATS_FROM).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : null);
+  const emptyNote = (el, text) => { el.innerHTML = `<div class="empty">${text}</div>`; };
+  const notYet = () => (LIVE.traffic ? `No visits yet${sinceText() ? ` since ${sinceText()}` : ''}.` : 'No visitor figures yet. They appear here once the panel is online.');
+
   function weekFigures() {
     const last = DAYS.slice(-7), prev = DAYS.slice(-14, -7);
     const v7 = sum(last, (d) => d.visits), p7 = sum(last, (d) => d.views), vPrev = sum(prev, (d) => d.visits);
-    return { last, v7, p7, vPrev, change: vPrev ? Math.round(((v7 - vPrev) / vPrev) * 100) : null };
+    return { last, v7, p7, vPrev, change: prev.length === 7 && vPrev ? Math.round(((v7 - vPrev) / vPrev) * 100) : null };
   }
   function lcpBar(ms) { return ms == null ? 0 : Math.max(4, Math.min(100, 100 * (1 - (ms / 1000 - 0.5) / 3.5))); }
+  const hasTraffic = () => LIVE.traffic && sum(DAYS, (d) => d.views) > 0;
 
   function drawDashboard() {
     const w = weekFigures();
+    const t = LIVE.traffic;
     scoreCards($('dashScores'), [
-      ['Visitors', fmt(w.v7), '/ 7 days', pct(w.v7, Math.max(w.v7, w.vPrev)),
-        w.change == null ? 'First week of figures' : `${w.change >= 0 ? '+' : ''}${w.change}% vs last week`, 'Sample|traffic'],
-      ['Page views', fmt(w.p7), '/ 7 days', pct(w.p7, Math.max(w.p7, w.v7 * 4)),
-        w.v7 ? `${(w.p7 / w.v7).toFixed(1)} pages per visit` : 'No visits yet', 'Sample|traffic'],
-      ['Loading (LCP)', VITALS.lcp == null ? '—' : (VITALS.lcp / 1000).toFixed(1), 's', lcpBar(VITALS.lcp),
+      ['Visitors', t ? fmt(w.v7) : NONE, t ? '/ 7 days' : '', t ? pct(w.v7, Math.max(w.v7, w.vPrev, 1)) : 0,
+        !t ? 'Waiting for live figures' : w.change == null ? `Counting since ${sinceText() || 'the clean start'}` : `${w.change >= 0 ? '+' : ''}${w.change}% vs last week`, 'Sample|traffic'],
+      ['Page views', t ? fmt(w.p7) : NONE, t ? '/ 7 days' : '', t && w.p7 ? pct(w.p7, Math.max(w.p7, w.v7 * 4)) : 0,
+        t && w.v7 ? `${(w.p7 / w.v7).toFixed(1)} pages per visit` : t ? 'No visits yet' : 'Waiting for live figures', 'Sample|traffic'],
+      ['Loading (LCP)', VITALS.lcp == null ? NONE : (VITALS.lcp / 1000).toFixed(1), VITALS.lcp == null ? '' : 's', lcpBar(VITALS.lcp),
         VITALS.lcp == null ? 'Not enough visits yet' : VITALS.lcp <= 2500 ? 'Good: under 2.5 s' : 'Slow: over 2.5 s', 'Sample|vitals', rateTone(VITALS.lcp, 2500, 4000)],
       ['Portfolio', String(PROJECTS.length), '/ 8 projects', pct(PROJECTS.length, 8), 'Archive page opens at 8', 'Real'],
     ]);
-    lineChart($('chWeek'), { labels: w.last.map((d) => dayLabel(d.date)), series: [
-      { name: 'Visitors', values: w.last.map((d) => d.visits), style: 1, fill: true },
-      { name: 'Page views', values: w.last.map((d) => Math.round(d.views / 3)), tipValues: w.last.map((d) => d.views), style: 2 } ] });
+    if (hasTraffic()) {
+      lineChart($('chWeek'), { labels: w.last.map((d) => dayLabel(d.date)), series: [
+        { name: 'Visitors', values: w.last.map((d) => d.visits), style: 1, fill: true },
+        { name: 'Page views', values: w.last.map((d) => Math.round(d.views / 3)), tipValues: w.last.map((d) => d.views), style: 2 } ] });
+    } else emptyNote($('chWeek'), notYet());
     const two = Array.from({ length: 12 }, (_, i) => HOURS24[2 * i] + HOURS24[2 * i + 1]);
-    lineChart($('chHour'), { labels: two.map((_, i) => String(2 * i).padStart(2, '0')), unit: ' visitors',
-      series: [{ name: 'Visitors', values: two, style: 1, fill: true }] });
-    const peak = two.indexOf(Math.max(...two));
-    $('hourNote').textContent = sum(two) ? `Colombo time · busiest ${String(2 * peak).padStart(2, '0')}:00–${String(2 * peak + 2).padStart(2, '0')}:00` : 'Colombo time · no visits yet';
-    const pv = PROJECTS.map((p) => [p.title, viewsFor(`/projects/${p.slug}/`)]);
-    const home = viewsFor('/'), work = viewsFor('/work/');
-    const top = Math.max(1, home, ...pv.map((r) => r[1]));
-    hbars($('hbProjects'), pv.map(([t, v]) => [t, v, top, `${fmt(v)}<small>views</small>`])
-      .concat([['Work page (all projects)', work, top, `${fmt(work)}<small>views</small>`, true], ['Homepage', home, top, `${fmt(home)}<small>views</small>`, true]]));
-    const live = LIVE.repo ? 'live' : 'real';
+    if (LIVE.hours && sum(two) > 0) {
+      lineChart($('chHour'), { labels: two.map((_, i) => String(2 * i).padStart(2, '0')), unit: ' visitors',
+        series: [{ name: 'Visitors', values: two, style: 1, fill: true }] });
+      const peak = two.indexOf(Math.max(...two));
+      $('hourNote').textContent = `Colombo time · busiest ${String(2 * peak).padStart(2, '0')}:00–${String(2 * peak + 2).padStart(2, '0')}:00`;
+    } else { emptyNote($('chHour'), notYet()); $('hourNote').textContent = 'Colombo time'; }
+    if (LIVE.pages && PAGES.length) {
+      const pv = PROJECTS.map((p) => [p.title, viewsFor(`/projects/${p.slug}/`)]);
+      const home = viewsFor('/'), work = viewsFor('/work/');
+      const top = Math.max(1, home, ...pv.map((r) => r[1]));
+      hbars($('hbProjects'), pv.map(([tt, v]) => [tt, v, top, `${fmt(v)}<small>views</small>`])
+        .concat([['Work page (all projects)', work, top, `${fmt(work)}<small>views</small>`, true], ['Homepage', home, top, `${fmt(home)}<small>views</small>`, true]]));
+    } else emptyNote($('hbProjects'), notYet());
+    const live = LIVE.repo ? 'live' : `snapshot ${dateLabel(new Date(Date.UTC(2026, 11, 15, 12)))}`;
     hbars($('hbStorage'), [
       ['GitHub · site files', REPO.bytes, 1000 * MB, `${mbText(REPO.bytes)}<small>${fmt(REPO.files)} files · ${live}</small>`],
       ['GitHub · with full history', REPO.historyKB * 1024, 1000 * MB, `${mbText(REPO.historyKB * 1024)}<small>of ~1 GB comfortable · ${live}</small>`],
       ['Cloudflare · files on the site', REPO.files, 20000, `${fmt(REPO.files)}<small>of 20,000 · ${live}</small>`],
-      ['Google Drive', 3.2, 15, '3.2 GB<small>of 15 GB · sample until Drive is connected</small>', true],
+      ['Google Drive', 0, 1, `${NONE}<small>not connected yet (Stage 3)</small>`, true],
     ]);
-    hbars($('hbVitals'), [
-      ['Loading (LCP)', VITALS.lcp || 0, 4000, `${secText(VITALS.lcp)}<small>good under 2.5 s</small>`, false, rateTone(VITALS.lcp, 2500, 4000)],
-      ['Response (INP)', VITALS.inp || 0, 500, `${VITALS.inp == null ? '—' : Math.round(VITALS.inp) + ' ms'}<small>good under 200 ms</small>`, false, rateTone(VITALS.inp, 200, 500)],
-      ['Stability (CLS)', VITALS.cls || 0, 0.25, `${VITALS.cls == null ? '—' : VITALS.cls.toFixed(2)}<small>good under 0.1</small>`, false, rateTone(VITALS.cls, 0.1, 0.25)],
-    ]);
+    if (VITALS.lcp != null) {
+      hbars($('hbVitals'), [
+        ['Loading (LCP)', VITALS.lcp || 0, 4000, `${secText(VITALS.lcp)}<small>good under 2.5 s</small>`, false, rateTone(VITALS.lcp, 2500, 4000)],
+        ['Response (INP)', VITALS.inp || 0, 500, `${VITALS.inp == null ? NONE : Math.round(VITALS.inp) + ' ms'}<small>good under 200 ms</small>`, false, rateTone(VITALS.inp, 200, 500)],
+        ['Stability (CLS)', VITALS.cls || 0, 0.25, `${VITALS.cls == null ? NONE : VITALS.cls.toFixed(2)}<small>good under 0.1</small>`, false, rateTone(VITALS.cls, 0.1, 0.25)],
+      ]);
+    } else emptyNote($('hbVitals'), LIVE.vitals ? 'Not enough visits yet to measure speed.' : 'Speed figures appear here once the panel is online.');
     renderChecklist($('focusList'), $('focusCount'), 3);
   }
 
   function drawAnalytics() {
+    const t = LIVE.traffic;
     const sumV = sum(DAYS, (d) => d.visits), sumP = sum(DAYS, (d) => d.views);
     const srcTotal = sum(SOURCES, (s) => s.visits), devTotal = sum(DEVICES, (s) => s.visits);
-    const topSrc = SOURCES[0] || { name: '—', visits: 0 };
+    const topSrc = SOURCES[0];
     const share = (type) => pct(sum(DEVICES.filter((d) => d.type.toLowerCase() === type), (d) => d.visits), devTotal);
+    const period = DAYS.length && DAYS.length < 30 ? `/ ${DAYS.length} day${DAYS.length === 1 ? '' : 's'}` : '/ 30 days';
     scoreCards($('anaScores'), [
-      ['Visitors', fmt(sumV), '/ 30 days', pct(sumV, Math.max(sumV, 1)) * 0.7, 'Unique visits, last 30 days', 'Sample|traffic'],
-      ['Page views', fmt(sumP), '/ 30 days', 64, sumV ? `${(sumP / sumV).toFixed(1)} pages per visit` : 'No visits yet', 'Sample|traffic'],
-      ['Top source', `${pct(topSrc.visits, srcTotal)}%`, '', pct(topSrc.visits, srcTotal), esc(topSrc.name), 'Sample|sources'],
-      ['On phones', `${share('mobile')}%`, '', share('mobile'), `Desktop ${share('desktop')}% · tablet ${share('tablet')}%`, 'Sample|devices'],
+      ['Visitors', t ? fmt(sumV) : NONE, t ? period : '', t && sumV ? 70 : 0, t ? `Since ${sinceText() || 'the clean start'} · your visits excluded` : 'Waiting for live figures', 'Sample|traffic'],
+      ['Page views', t ? fmt(sumP) : NONE, t ? period : '', t && sumP ? 64 : 0, t && sumV ? `${(sumP / sumV).toFixed(1)} pages per visit` : t ? 'No visits yet' : 'Waiting for live figures', 'Sample|traffic'],
+      ['Top source', topSrc ? `${pct(topSrc.visits, srcTotal)}%` : NONE, '', topSrc ? pct(topSrc.visits, srcTotal) : 0, topSrc ? esc(topSrc.name) : 'No visits yet', 'Sample|sources'],
+      ['On phones', devTotal ? `${share('mobile')}%` : NONE, '', devTotal ? share('mobile') : 0, devTotal ? `Desktop ${share('desktop')}% · tablet ${share('tablet')}%` : 'No visits yet', 'Sample|devices'],
     ]);
-    lineChart($('ch30'), { labels: DAYS.map((d) => dateLabel(d.date)), every: 5, height: 280, series: [
-      { name: 'Visitors', values: DAYS.map((d) => d.visits), style: 1, fill: true },
-      { name: 'Page views', values: DAYS.map((d) => Math.round(d.views / 3)), tipValues: DAYS.map((d) => d.views), style: 2 } ] });
+    if (hasTraffic()) {
+      lineChart($('ch30'), { labels: DAYS.map((d) => dateLabel(d.date)), every: 5, height: 280, series: [
+        { name: 'Visitors', values: DAYS.map((d) => d.visits), style: 1, fill: true },
+        { name: 'Page views', values: DAYS.map((d) => Math.round(d.views / 3)), tipValues: DAYS.map((d) => d.views), style: 2 } ] });
+    } else emptyNote($('ch30'), notYet());
     const total = sum(PAGES, (p) => p.views);
     $('tPages').innerHTML = PAGES.slice(0, 10).map((p) => `<tr><td>${esc(pageTitle(p.path))}<div class="mono" style="font-size:11px;color:var(--muted)">${esc(p.path)}</div></td><td class="num">${fmt(p.views)}</td><td class="num">${pct(p.views, total)}%</td></tr>`).join('')
-      || '<tr><td colspan="3" class="empty">No visits yet.</td></tr>';
-    hbars($('hbSources'), SOURCES.slice(0, 8).map((s) => [s.name, s.visits, srcTotal, `${pct(s.visits, srcTotal)}%`]));
+      || `<tr><td colspan="3" class="empty">${notYet()}</td></tr>`;
+    if (SOURCES.length) hbars($('hbSources'), SOURCES.slice(0, 8).map((s) => [s.name, s.visits, srcTotal, `${pct(s.visits, srcTotal)}%`]));
+    else emptyNote($('hbSources'), notYet());
     const cTotal = sum(COUNTRIES, (c) => c.visits);
-    hbars($('hbCountries'), COUNTRIES.slice(0, 8).map((c) => [c.name, c.visits, cTotal, `${pct(c.visits, cTotal)}%`, c.name === 'Other']));
-    const d = share('desktop'), m = share('mobile'), t = share('tablet');
-    $('devices').innerHTML = `<div class="stack"><i style="width:${d}%"></i><i style="width:${m}%"></i><i style="width:${t}%"></i></div>
-      <div class="key"><span><i style="background:var(--ink)"></i>Desktop ${d}%</span><span><i style="background:var(--muted)"></i>Phone ${m}%</span><span><i style="background:var(--line-2)"></i>Tablet ${t}%</span></div>
-      <div class="note" style="margin-top:18px">${m >= 25 ? 'Many visitors are on phones, so the phone menu and the one-screen homepage matter.' : 'Most visitors are on desktop, where the full layout shows.'}</div>`;
+    if (COUNTRIES.length) hbars($('hbCountries'), COUNTRIES.slice(0, 8).map((c) => [c.name, c.visits, cTotal, `${pct(c.visits, cTotal)}%`]));
+    else emptyNote($('hbCountries'), notYet());
+    if (devTotal) {
+      const d = share('desktop'), m = share('mobile'), tb = share('tablet');
+      $('devices').innerHTML = `<div class="stack"><i style="width:${d}%"></i><i style="width:${m}%"></i><i style="width:${tb}%"></i></div>
+        <div class="key"><span><i style="background:var(--ink)"></i>Desktop ${d}%</span><span><i style="background:var(--muted)"></i>Phone ${m}%</span><span><i style="background:var(--faint)"></i>Tablet ${tb}%</span></div>`;
+    } else emptyNote($('devices'), notYet());
   }
 
   function drawProjects() {
     const views = PROJECTS.map((p) => viewsFor(`/projects/${p.slug}/`));
     const total = sum(views);
+    const known = LIVE.pages;
     $('tProjects').innerHTML = PROJECTS.map((p, i) => `<tr><td class="mono" style="font-size:12px;color:var(--muted)">${String(i + 1).padStart(2, '0')}</td>
         <td><b style="font-weight:500">${esc(p.title)}</b><div class="mono" style="font-size:11px;color:var(--muted)">/projects/${esc(p.slug)}/</div></td>
         <td>${esc(p.discipline || '')}</td><td class="num">${esc(p.year || '')}</td><td class="num">${p.media}</td>
-        <td class="num">${fmt(views[i])}</td>
-        <td><div class="bar" style="margin:0;width:90px"><i style="width:${pct(views[i], total)}%"></i></div></td><td><span class="status live">Live</span></td></tr>`).join('');
+        <td class="num">${known ? fmt(views[i]) : NONE}</td>
+        <td>${known && total ? `<div class="bar" style="margin:0;width:90px"><i style="width:${pct(views[i], total)}%"></i></div>` : `<span style="color:var(--faint)">${NONE}</span>`}</td><td><span class="status live">Live</span></td></tr>`).join('');
   }
 
   function drawFiles() {
@@ -979,11 +995,11 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       ['Site files', fmt(REPO.files), '/ 20,000', Math.max(1, pct(REPO.files, 20000)), `${mbText(REPO.bytes)} in total`, live],
       ['Images & films', fmt(REPO.media), 'files', pct(REPO.media, REPO.files), `${mbText(REPO.mediaBytes)} · average ${Math.round(REPO.mediaBytes / Math.max(1, REPO.media) / 1024)} KB`, live],
       ['GitHub repo', (REPO.historyKB / 1024).toFixed(0), 'MB', Math.max(1, pct(REPO.historyKB, 1024 * 1024)), 'All history included', live],
-      ['Google Drive', '3.2', '/ 15 GB', 21, 'Sample until Drive is connected', 'Sample'],
+      ['Google Drive', NONE, '', 0, 'Not connected yet (Stage 3)', ''],
     ]);
     $('tLargest').innerHTML = REPO.largest.slice(0, 6).map((f) => {
       const name = f.path.split('/').pop();
-      const limit = /\.mp4$/i.test(name) ? '25 MB' : /\.(webp|jpe?g|png)$/i.test(name) ? '1 MB' : '—';
+      const limit = /\.mp4$/i.test(name) ? '25 MB' : /\.(webp|jpe?g|png)$/i.test(name) ? '1 MB' : NONE;
       return `<tr><td class="mono" style="font-size:12px">${esc(name)}</td><td class="num">${(f.bytes / MB).toFixed(2)} MB</td><td class="num" style="color:var(--muted)">${limit}</td></tr>`;
     }).join('');
     $('filesUsed').textContent = `20,000 max · ${fmt(REPO.files)} used`;
@@ -992,18 +1008,19 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   function drawPerformance() {
     const good = (v, limit) => (v == null ? 0 : Math.max(4, Math.min(100, 100 * (1 - v / (limit * 2)))));
     scoreCards($('perfScores'), [
-      ['Page loads measured', VITALS.samples ? fmt(VITALS.samples) : '—', '/ 30 days', VITALS.samples ? 100 : 0,
+      ['Page loads measured', VITALS.samples ? fmt(VITALS.samples) : NONE, VITALS.samples ? `since ${sinceText() || 'start'}` : '', VITALS.samples ? 100 : 0,
         'From real visitors\' browsers', 'Sample|vitals'],
-      ['Loading (LCP)', VITALS.lcp == null ? '—' : (VITALS.lcp / 1000).toFixed(1), 's', lcpBar(VITALS.lcp), 'Good is under 2.5 s', 'Sample|vitals', rateTone(VITALS.lcp, 2500, 4000)],
-      ['Response (INP)', VITALS.inp == null ? '—' : String(Math.round(VITALS.inp)), 'ms', good(VITALS.inp, 200), 'Good is under 200 ms', 'Sample|vitals', rateTone(VITALS.inp, 200, 500)],
-      ['Stability (CLS)', VITALS.cls == null ? '—' : VITALS.cls.toFixed(2), '', good(VITALS.cls, 0.1), 'Good is under 0.1', 'Sample|vitals', rateTone(VITALS.cls, 0.1, 0.25)],
+      ['Loading (LCP)', VITALS.lcp == null ? NONE : (VITALS.lcp / 1000).toFixed(1), VITALS.lcp == null ? '' : 's', lcpBar(VITALS.lcp), 'Good is under 2.5 s', 'Sample|vitals', rateTone(VITALS.lcp, 2500, 4000)],
+      ['Response (INP)', VITALS.inp == null ? NONE : String(Math.round(VITALS.inp)), VITALS.inp == null ? '' : 'ms', good(VITALS.inp, 200), 'Good is under 200 ms', 'Sample|vitals', rateTone(VITALS.inp, 200, 500)],
+      ['Stability (CLS)', VITALS.cls == null ? NONE : VITALS.cls.toFixed(2), '', good(VITALS.cls, 0.1), 'Good is under 0.1', 'Sample|vitals', rateTone(VITALS.cls, 0.1, 0.25)],
     ]);
-    $('lcpRange').textContent = LIVE.vitalsDaily ? 'Last 30 days' : 'Last 14 days';
-    $('lcpLegend').innerHTML = VDAILY.series.map((s) => `<span><i${s.style === 2 ? ' class="dash"' : ''}></i>${esc(s.name)}</span>`).join('');
-    lineChart($('chLcp'), { labels: VDAILY.labels, every: Math.max(1, Math.round(VDAILY.labels.length / 7)), unit: ' s', max: 3, steps: 6, series: VDAILY.series });
-    const rate = (l, i, c) => (l == null ? '—' : l <= 2500 && (i == null || i <= 200) && (c == null || c <= 0.1) ? 'Good' : 'Needs work');
+    $('lcpRange').textContent = sinceText() ? `Since ${sinceText()}` : 'Last 30 days';
+    $('lcpLegend').innerHTML = VDAILY.labels.length ? VDAILY.series.map((s) => `<span><i${s.style === 2 ? ' class="dash"' : ''}></i>${esc(s.name)}</span>`).join('') : '';
+    if (VDAILY.labels.length) lineChart($('chLcp'), { labels: VDAILY.labels, every: Math.max(1, Math.round(VDAILY.labels.length / 7)), unit: ' s', max: 3, steps: 6, series: VDAILY.series });
+    else emptyNote($('chLcp'), LIVE.vitalsDaily ? 'Not enough visits yet to measure speed.' : 'Speed figures appear here once the panel is online.');
+    const rate = (l, i, c) => (l == null ? NONE : l <= 2500 && (i == null || i <= 200) && (c == null || c <= 0.1) ? 'Good' : 'Needs work');
     $('tSpeed').innerHTML = VPAGES.slice(0, 10).map((p) => { const r = rate(p.lcp, p.inp, p.cls); return `<tr><td>${esc(pageTitle(p.path))}</td><td class="num">${secText(p.lcp)}</td>
-      <td class="num">${p.inp == null ? '—' : Math.round(p.inp) + ' ms'}</td><td class="num">${p.cls == null ? '—' : p.cls.toFixed(2)}</td>
+      <td class="num">${p.inp == null ? NONE : Math.round(p.inp) + ' ms'}</td><td class="num">${p.cls == null ? NONE : p.cls.toFixed(2)}</td>
       <td><span class="status ${r === 'Needs work' ? 'ni' : 'good'}">${r}</span></td></tr>`; }).join('') || '<tr><td colspan="5" class="empty">Not enough visits yet.</td></tr>';
   }
 

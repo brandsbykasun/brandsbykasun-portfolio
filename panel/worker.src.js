@@ -213,7 +213,7 @@ async function finishLogin(request, url, env) {
 // ---------- live figures ----------
 async function summary(url, env, ctx) {
   const cache = typeof caches !== 'undefined' ? caches.default : null;
-  const key = new Request(`${url.origin}/__panel-cache/summary-v1`);
+  const key = new Request(`${url.origin}/__panel-cache/summary-v2`);
   if (cache && !url.searchParams.has('fresh')) {
     const hit = await cache.match(key);
     if (hit) return json(await hit.json());
@@ -270,12 +270,22 @@ async function gql(env, query, variables) {
   return data.data.viewer.accounts[0];
 }
 
+// Clean start: the panel only counts visits from this moment on. Everything before it
+// included the owner's own visits and setup tests, and Cloudflare can't delete old visits.
+// Override with a STATS_FROM text setting (ISO time, e.g. 2026-12-15T15:45:00Z) to reset later.
+const STATS_FROM_DEFAULT = '2026-12-15T15:35:00Z';
+function statsFrom(env) {
+  const t = Date.parse(String(env.STATS_FROM || STATS_FROM_DEFAULT).trim());
+  return Number.isNaN(t) ? null : new Date(t);
+}
+
 // One query per section, so one failing section never hides the others.
-function rumQuery(dataset, fields, { dims, order, limit }) {
+// `bot: 0` leaves out traffic Cloudflare recognises as bots (the dashboard's "exclude bots").
+function rumQuery(dataset, fields, { dims, order, limit }, bots = false) {
   return `query($a: string!, $s: string!, $from: Time!, $to: Time!) {
     viewer { accounts(filter: { accountTag: $a }) {
       rows: ${dataset}(
-        filter: { AND: [{ datetime_geq: $from, datetime_leq: $to }, { siteTag: $s }] }
+        filter: { AND: [{ datetime_geq: $from, datetime_leq: $to }, { siteTag: $s }${bots ? '' : ', { bot: 0 }'}] }
         limit: ${limit}${order ? `\n        orderBy: [${order}]` : ''}
       ) { ${fields}${dims ? ` dimensions { ${dims} }` : ''} }
     } }
@@ -284,32 +294,39 @@ function rumQuery(dataset, fields, { dims, order, limit }) {
 
 async function analytics(env, out) {
   const now = new Date();
-  const day0 = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - 29));
-  const week0 = new Date(now.getTime() - 7 * 86400000);
+  const start = statsFrom(env);
+  const later = (a, b) => (b && b > a ? b : a);
+  const day0 = later(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - 29)), start);
+  const week0 = later(new Date(now.getTime() - 7 * 86400000), start);
+  out.statsFrom = start ? start.toISOString() : null;
+  if (start && start > now) return; // nothing to count yet
   const vars = (from) => ({ a: String(env.ACCOUNT_ID).trim(), s: String(env.SITE_TAG).trim(), from: from.toISOString(), to: now.toISOString() });
   const PL = 'rumPageloadEventsAdaptiveGroups';
   const WV = 'rumWebVitalsEventsAdaptiveGroups';
   const LOADS = 'count sum { visits }';
   const VITALS = 'count quantiles { largestContentfulPaintP75 interactionToNextPaintP75 cumulativeLayoutShiftP75 }';
+  // the days shown: from the clean start (or 30 days back) up to today
+  const firstDay = Date.UTC(day0.getUTCFullYear(), day0.getUTCMonth(), day0.getUTCDate());
+  const dayCount = Math.floor((Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) - firstDay) / 86400000) + 1;
 
   const sections = {
-    traffic: [rumQuery(PL, LOADS, { dims: 'date', order: 'date_ASC', limit: 60 }), day0, (rows) => {
+    traffic: [{ dims: 'date', order: 'date_ASC', limit: 60 }, PL, LOADS, day0, (rows) => {
       const byDate = Object.fromEntries(rows.map((r) => [r.dimensions.date, r]));
-      return Array.from({ length: 30 }, (_, i) => {
-        const d = new Date(day0.getTime() + i * 86400000).toISOString().slice(0, 10);
+      return Array.from({ length: dayCount }, (_, i) => {
+        const d = new Date(firstDay + i * 86400000).toISOString().slice(0, 10);
         const r = byDate[d];
         return { date: d, visits: r ? r.sum.visits : 0, views: r ? r.count : 0 };
       });
     }],
-    pages: [rumQuery(PL, LOADS, { dims: 'requestPath', order: 'count_DESC', limit: 60 }), day0,
+    pages: [{ dims: 'requestPath', order: 'count_DESC', limit: 60 }, PL, LOADS, day0,
       (rows) => rows.map((r) => ({ path: r.dimensions.requestPath, views: r.count, visits: r.sum.visits }))],
-    sources: [rumQuery(PL, LOADS, { dims: 'refererHost', order: 'sum_visits_DESC', limit: 20 }), day0,
+    sources: [{ dims: 'refererHost', order: 'sum_visits_DESC', limit: 20 }, PL, LOADS, day0,
       (rows) => rows.map((r) => ({ name: r.dimensions.refererHost || '', visits: r.sum.visits }))],
-    countries: [rumQuery(PL, LOADS, { dims: 'countryName', order: 'sum_visits_DESC', limit: 20 }), day0,
+    countries: [{ dims: 'countryName', order: 'sum_visits_DESC', limit: 20 }, PL, LOADS, day0,
       (rows) => rows.map((r) => ({ name: r.dimensions.countryName || 'Unknown', visits: r.sum.visits }))],
-    devices: [rumQuery(PL, LOADS, { dims: 'deviceType', order: 'sum_visits_DESC', limit: 10 }), day0,
+    devices: [{ dims: 'deviceType', order: 'sum_visits_DESC', limit: 10 }, PL, LOADS, day0,
       (rows) => rows.map((r) => ({ type: r.dimensions.deviceType || 'unknown', visits: r.sum.visits }))],
-    hours: [rumQuery(PL, LOADS, { dims: 'datetimeHour', order: 'datetimeHour_ASC', limit: 200 }), week0, (rows) => {
+    hours: [{ dims: 'datetimeHour', order: 'datetimeHour_ASC', limit: 200 }, PL, LOADS, week0, (rows) => {
       // Colombo is UTC+5:30, so each UTC hour starting at :00 lands at :30 local; count it in that local hour.
       const buckets = new Array(24).fill(0);
       rows.forEach((r) => {
@@ -318,20 +335,29 @@ async function analytics(env, out) {
       });
       return buckets;
     }],
-    vitals: [rumQuery(WV, VITALS, { limit: 1 }), day0, (rows) => {
+    vitals: [{ limit: 1 }, WV, VITALS, day0, (rows) => {
       const r = rows[0];
-      if (!r) return null;
+      if (!r || !r.count) return null;
       return { samples: r.count, lcp: r.quantiles.largestContentfulPaintP75, inp: r.quantiles.interactionToNextPaintP75, cls: r.quantiles.cumulativeLayoutShiftP75 };
     }],
-    vitalsDaily: [rumQuery(WV, VITALS, { dims: 'date', order: 'date_ASC', limit: 60 }), day0,
+    vitalsDaily: [{ dims: 'date', order: 'date_ASC', limit: 60 }, WV, VITALS, day0,
       (rows) => rows.map((r) => ({ date: r.dimensions.date, lcp: r.quantiles.largestContentfulPaintP75 }))],
-    vitalsPages: [rumQuery(WV, VITALS, { dims: 'requestPath', order: 'count_DESC', limit: 12 }), day0,
+    vitalsPages: [{ dims: 'requestPath', order: 'count_DESC', limit: 12 }, WV, VITALS, day0,
       (rows) => rows.map((r) => ({ path: r.dimensions.requestPath, samples: r.count, lcp: r.quantiles.largestContentfulPaintP75, inp: r.quantiles.interactionToNextPaintP75, cls: r.quantiles.cumulativeLayoutShiftP75 }))],
   };
 
-  await Promise.all(Object.entries(sections).map(async ([name, [query, from, shape]]) => {
+  out.botsExcluded = true;
+  await Promise.all(Object.entries(sections).map(async ([name, [opts, dataset, fields, from, shape]]) => {
     try {
-      const acc = await gql(env, query, vars(from));
+      let acc;
+      try {
+        acc = await gql(env, rumQuery(dataset, fields, opts), vars(from));
+      } catch (err) {
+        // If this dataset can't filter bots, fall back to all traffic (and say so).
+        if (!/bot/i.test(String(err.message))) throw err;
+        acc = await gql(env, rumQuery(dataset, fields, opts, true), vars(from));
+        out.botsExcluded = false;
+      }
       out[name] = shape(acc.rows || []);
     } catch (err) {
       out.errors[name] = String(err.message || err).slice(0, 200);

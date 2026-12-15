@@ -58,6 +58,7 @@ This file is the permanent project memory for Claude on this repository. It hold
 - 2026-12-14: SEO: one Person/WebSite in structured data on every page; Studio ProfilePage; breadcrumbs; project share image = hero; image sitemap. Never "Sri Lanka", address or phone in structured data.
 - 2026-12-15: Studio panel: a private dashboard at admin.brandsbykasun.com. It's a Cloudflare Worker built from `panel/`, with Google sign-in for the owner only, live Web Analytics and Prepare images. It costs $0 and needs no card. Never put secrets in `panel/`.
 - 2026-12-15: Studio panel v2: dark SaaS design (Apple system font / Inter), built to host other digital products later. The owner's own visits are excluded from Web Analytics (owner cookie + Configuration Rule).
+- 2026-12-15: Panel shows only real figures: no sample or placeholder data anywhere. Visitor figures count from a clean start (2026-12-15 15:35 UTC) and exclude the owner's visits and bots.
 
 ## Working agreement (from the owner)
 
@@ -248,6 +249,10 @@ The private dashboard for the owner is at https://admin.brandsbykasun.com.
 - **Google sign-in:** Google Cloud project `studio-panel-517807` (no billing). Its OAuth client "Studio panel" is External, in Testing mode, with the owner as the only test user. Its redirect URI is `https://admin.brandsbykasun.com/auth/callback`.
 - **Tests:** 34 Worker checks (sign-in, refusals, tampered/expired cookies, sections, sign-in error reasons) passed against mocks on 2026-12-15.
 - **Units (checked on live data, 2026-12-15):** Web Analytics returns LCP and INP in microseconds (LCP 704000 = 0.7 s) and CLS as a plain number. Countries come as ISO codes; the page shows full names. The figures are Cloudflare's sampled estimates (round tens) and include the owner's own visits and Claude's tests.
+- **No placeholder data (owner, 2026-12-15):** the panel never shows made-up figures. Without real data it shows an empty state ("No visits yet since …", "Not enough visits yet", "Not connected yet"), and chips say "No data" until a section is Live.
+- **Clean start:** visitor and speed figures count only from `STATS_FROM_DEFAULT` in `worker.src.js` (2026-12-15T15:35:00Z). Earlier data mixed in the owner's visits and setup tests, and Cloudflare can't delete past visits.
+  - To move the start, add a Worker text setting `STATS_FROM` (ISO time).
+  - Queries also filter `bot: 0`. If a dataset rejects that filter, the Worker retries without it, and the panel says "Bots included".
 - **Own visits excluded (2026-12-15):** signing in sets `kr_owner=1` (`Domain=brandsbykasun.com`, 400 days, no personal data) on that browser, and the Configuration Rule "Don't count the owner's own visits" turns Web Analytics off for requests carrying it.
   - The sidebar switch "Don't count my visits here" calls `/api/owner-device` to turn it off or on, and `kr_owner_off=1` remembers a "count me" choice.
   - Sign in once on each device and browser (phone too).
