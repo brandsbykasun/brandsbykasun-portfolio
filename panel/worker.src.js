@@ -12,6 +12,12 @@
 //   CF_API_TOKEN          secret  Cloudflare API token with Account → Account Analytics → Read
 //   ACCOUNT_ID            text    Cloudflare account ID
 //   SITE_TAG              text    Web Analytics site tag for brandsbykasun.com
+//   DRIVE_KV              KV      (binding in wrangler.toml) Drive connection + sync progress
+//
+// Drive sync (drive.src section below): every project on the site's Work page is copied
+// into the owner's Google Drive, every 15 minutes (cron) and on "Sync now". It only adds
+// and updates, never deletes. It uses Google's drive.file permission: the panel can only
+// see the folders and files it made itself.
 //
 // Built into worker.js by build-worker.ps1, which adds PANEL_HTML (the dashboard page).
 
@@ -27,6 +33,10 @@ export default {
     } catch (err) {
       return new Response('Something went wrong in the panel. Try again in a minute.', { status: 500, headers: headers('text/plain') });
     }
+  },
+  // Cron trigger (wrangler.toml): copy any new or changed work to Google Drive.
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(driveSync(env, 'schedule', {}).catch(() => {}));
   },
 };
 
@@ -50,6 +60,10 @@ async function handle(request, env, ctx) {
   if (url.pathname === '/api/summary') return summary(url, env, ctx);
   if (url.pathname === '/api/check-token') return checkToken(env);
   if (url.pathname === '/api/owner-device') return ownerDevice(request, url);
+  if (url.pathname === '/drive/connect') return startDriveConnect(url, env);
+  if (url.pathname === '/api/drive/status') return json(await driveStatus(env));
+  if (url.pathname === '/api/drive/sync' && request.method === 'POST') return json(await driveSync(env, 'manual', { force: url.searchParams.get('force') === '1' }));
+  if (url.pathname === '/api/drive/disconnect' && request.method === 'POST') return json(await driveDisconnect(env));
   if (url.pathname === '/' || url.pathname === '/index.html') return page(PANEL_HTML, 200);
   return new Response('Not found', { status: 404, headers: headers('text/plain') });
 }
@@ -162,6 +176,9 @@ function startLogin(url, env) {
 }
 
 async function finishLogin(request, url, env) {
+  // The same Google return address serves the Drive connection; its own state cookie tells them apart.
+  const driveState = readCookie(request, 'drive_state');
+  if (driveState && url.searchParams.get('state') === driveState) return finishDriveConnect(request, url, env);
   const clearState = cookie('panel_state', '', 0);
   const code = url.searchParams.get('code');
   const state = url.searchParams.get('state');
@@ -404,6 +421,405 @@ async function projectList(out) {
   } catch (err) {
     out.errors.projects = String(err.message || err).slice(0, 200);
   }
+}
+
+// ---------- Google Drive sync ----------
+// What it makes in the owner's Drive (all marked with appProperties, so the panel can find
+// its own folders again even if they are renamed or moved):
+//   brandsbykasun.com/
+//     Work/
+//       <Project title>/
+//         Website copy/      ← the project's images and films exactly as on the site + About this project.txt
+//         PNGs/              ← for the owner's finished images (the panel doesn't touch these)
+//         Editable files/    ← for the owner's working files (the panel doesn't touch these)
+//     Site backups/          ← a dated copy of the site's content files each time they change
+// The source of truth is the live site: data/projects.json (the Work page) from the repo's
+// main branch, and each image or film from brandsbykasun.com.
+const SITE = 'https://brandsbykasun.com';
+const DRIVE_API = 'https://www.googleapis.com/drive/v3';
+const DRIVE_UPLOAD = 'https://www.googleapis.com/upload/drive/v3';
+const DRIVE_SCOPE = 'openid email https://www.googleapis.com/auth/drive.file';
+const FOLDER_MIME = 'application/vnd.google-apps.folder';
+// Workers Free allows 50 outside requests per run; keep a margin. A run that runs out
+// stops cleanly and the next run (or the next "Sync now" round) carries on.
+const DRIVE_BUDGET = 42;
+const DAILY_CHECK_MS = 24 * 3600 * 1000;
+const SUBFOLDERS = [['copy', 'Website copy'], ['pngs', 'PNGs'], ['edit', 'Editable files']];
+const ROOT_NAME = 'brandsbykasun.com';
+
+async function sha256hex(text) {
+  const d = await crypto.subtle.digest('SHA-256', enc(text));
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+// The Drive refresh token is stored encrypted (AES-GCM, key derived from the Google client secret).
+async function driveKey(env) {
+  const raw = await crypto.subtle.digest('SHA-256', enc('studio-panel-drive-v1:' + String(env.GOOGLE_CLIENT_SECRET).trim()));
+  return crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+}
+async function sealToken(env, token) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await driveKey(env), enc(token));
+  return { iv: toB64url(iv), data: toB64url(data) };
+}
+async function openToken(env, sealed) {
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64url(sealed.iv) }, await driveKey(env), fromB64url(sealed.data));
+  return new TextDecoder().decode(plain);
+}
+
+const kvGet = async (env, key) => { const v = await env.DRIVE_KV.get(key); return v ? JSON.parse(v) : null; };
+const kvPut = (env, key, value) => env.DRIVE_KV.put(key, JSON.stringify(value));
+
+// ----- connecting -----
+function startDriveConnect(url, env) {
+  if (!env.DRIVE_KV) return redirect('/?drive=nokv#drive');
+  const state = randomHex(16);
+  const q = new URLSearchParams({
+    client_id: String(env.GOOGLE_CLIENT_ID).trim(),
+    redirect_uri: `${url.origin}/auth/callback`,
+    response_type: 'code',
+    scope: DRIVE_SCOPE,
+    access_type: 'offline',
+    prompt: 'consent',
+    login_hint: String(env.ALLOWED_EMAIL).trim(),
+    state,
+  });
+  return redirect(`https://accounts.google.com/o/oauth2/v2/auth?${q}`, [cookie('drive_state', state, 600)]);
+}
+
+async function finishDriveConnect(request, url, env) {
+  const clear = cookie('drive_state', '', 0);
+  const back = (why) => redirect(`/?drive=${why}#drive`, [clear]);
+  if (!(await readSession(request, env))) return back('signin');
+  if (url.searchParams.get('error')) return back('cancelled');
+  const code = url.searchParams.get('code');
+  if (!code) return back('cancelled');
+  const res = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      code,
+      client_id: String(env.GOOGLE_CLIENT_ID).trim(),
+      client_secret: String(env.GOOGLE_CLIENT_SECRET).trim(),
+      redirect_uri: `${url.origin}/auth/callback`,
+      grant_type: 'authorization_code',
+    }),
+  });
+  if (!res.ok) return back('google');
+  const tokens = await res.json();
+  let claims = {};
+  try { claims = JSON.parse(new TextDecoder().decode(fromB64url(String(tokens.id_token).split('.')[1]))); } catch (e) { return back('google'); }
+  const allowed = String(env.ALLOWED_EMAIL).trim().toLowerCase();
+  if (claims.aud !== String(env.GOOGLE_CLIENT_ID).trim() || !claims.email_verified || String(claims.email).toLowerCase() !== allowed) return back('wrongaccount');
+  // Google lets people untick the Drive box on the consent screen.
+  if (!String(tokens.scope || '').split(' ').includes('https://www.googleapis.com/auth/drive.file')) return back('noscope');
+  if (!tokens.refresh_token) return back('norefresh');
+  await kvPut(env, 'drive:auth', { v: 1, token: await sealToken(env, tokens.refresh_token), email: allowed, connectedAt: new Date().toISOString() });
+  return back('connected');
+}
+
+async function driveDisconnect(env) {
+  if (!env.DRIVE_KV) return { ok: false };
+  const auth = await kvGet(env, 'drive:auth');
+  if (auth) {
+    try {
+      const token = await openToken(env, auth.token);
+      await fetch('https://oauth2.googleapis.com/revoke', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ token }) });
+    } catch (e) { /* already invalid: removing it is enough */ }
+    await env.DRIVE_KV.delete('drive:auth');
+  }
+  return { ok: true, connected: false };
+}
+
+async function accessToken(env, auth, run) {
+  run.used += 1;
+  let refresh;
+  try { refresh = await openToken(env, auth.token); } catch (e) { throw Object.assign(new Error('The saved Drive connection can no longer be read (the Google client secret changed). Connect Drive again.'), { reconnect: true }); }
+  const res = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ client_id: String(env.GOOGLE_CLIENT_ID).trim(), client_secret: String(env.GOOGLE_CLIENT_SECRET).trim(), refresh_token: refresh, grant_type: 'refresh_token' }),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok || !body.access_token) {
+    const reconnect = body.error === 'invalid_grant';
+    throw Object.assign(new Error(reconnect ? 'Google ended the Drive connection (access removed or expired). Connect Drive again.' : `Google token error: ${body.error || res.status}`), { reconnect });
+  }
+  return body.access_token;
+}
+
+// ----- Drive calls (each counts against the run's budget) -----
+async function drive(run, token, url, init = {}) {
+  run.used += 1;
+  const res = await fetch(url, { ...init, headers: { authorization: `Bearer ${token}`, ...(init.headers || {}) } });
+  if (!res.ok) {
+    let msg = `Drive answered ${res.status}`;
+    try { const b = await res.json(); if (b.error && b.error.message) msg += `: ${b.error.message}`; } catch (e) {}
+    throw new Error(msg.slice(0, 220));
+  }
+  return res.status === 204 ? null : res.json();
+}
+const FILE_FIELDS = 'id,name,mimeType,parents,size,createdTime,modifiedTime,appProperties';
+
+async function listOwnFiles(run, token) {
+  const files = [];
+  let pageToken = '';
+  do {
+    const q = new URLSearchParams({ q: 'trashed = false', pageSize: '1000', fields: `nextPageToken,files(${FILE_FIELDS})`, spaces: 'drive' });
+    if (pageToken) q.set('pageToken', pageToken);
+    const page = await drive(run, token, `${DRIVE_API}/files?${q}`);
+    files.push(...(page.files || []));
+    pageToken = page.nextPageToken || '';
+  } while (pageToken && run.used < run.budget - 4);
+  return files;
+}
+
+async function createFolder(run, token, name, parent, props) {
+  return drive(run, token, `${DRIVE_API}/files?fields=${FILE_FIELDS}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ name, mimeType: FOLDER_MIME, parents: parent ? [parent] : undefined, appProperties: props }),
+  });
+}
+
+// Upload new content (no id) or a new version of an existing file (id). Drive keeps old versions.
+async function uploadFile(run, token, { id, name, parent, mime, props, data }) {
+  const meta = id ? { name, appProperties: props } : { name, parents: [parent], appProperties: props };
+  const boundary = 'kr' + randomHex(12);
+  const body = new Blob([
+    `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n`,
+    `--${boundary}\r\nContent-Type: ${mime}\r\n\r\n`, data, `\r\n--${boundary}--`,
+  ]);
+  const url = id ? `${DRIVE_UPLOAD}/files/${id}?uploadType=multipart&fields=${FILE_FIELDS}` : `${DRIVE_UPLOAD}/files?uploadType=multipart&fields=${FILE_FIELDS}`;
+  return drive(run, token, url, { method: id ? 'PATCH' : 'POST', headers: { 'content-type': `multipart/related; boundary=${boundary}` }, body });
+}
+
+async function renameFile(run, token, id, name) {
+  return drive(run, token, `${DRIVE_API}/files/${id}?fields=${FILE_FIELDS}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name }) });
+}
+
+// ----- what the site has -----
+function projectMedia(p) {
+  const out = [];
+  const add = (src, label) => {
+    if (!src || typeof src !== 'string' || !src.startsWith('/') || out.some((m) => m.src === src)) return;
+    out.push({ src, name: decodeURIComponent(src.split('/').pop()), label });
+  };
+  add(p.cover, `Cover${p.coverAlt ? `: ${p.coverAlt}` : ''}`);
+  (Array.isArray(p.gallery) ? p.gallery : []).forEach((g) => {
+    add(g.src, [g.caption, g.alt].filter(Boolean).join(': '));
+    add(g.poster, `Poster frame for ${decodeURIComponent(String(g.src || '').split('/').pop())}`);
+  });
+  return out;
+}
+
+function projectDetails(p, media) {
+  const line = (k, v) => (v ? `${k}: ${v}\n` : '');
+  const para = (k, v) => (v ? `\n${k}\n${v}\n` : '');
+  return `${p.title}\n${p.discipline || ''}\n\n${line('Client', p.client)}${line('Year', p.year)}${line('Scope', p.scope)}${line('Category', p.category)}`
+    + `Live page: ${SITE}/projects/${p.slug}/\n${para('Idea', p.idea)}${para('Summary', p.summary)}${para('Overview', p.overview)}`
+    + `\nImages and films in this folder (in the order the site shows them)\n${media.map((m, i) => `${String(i + 1).padStart(2, '0')}. ${m.name}${m.label ? ` — ${m.label}` : ''}`).join('\n')}\n`
+    + `\nCopied from brandsbykasun.com by the Studio panel. This folder is kept in step with the site; files here are updated, never deleted.\n`;
+}
+
+const clip = (s, n = 100) => String(s == null ? '' : s).slice(0, n);
+function nowLabel() {
+  // Colombo time for file names: 2026-12-15 21.05
+  return new Date(Date.now() + 5.5 * 3600000).toISOString().slice(0, 16).replace('T', ' ').replace(':', '.');
+}
+
+// ----- one sync run -----
+async function driveSync(env, trigger, { force }) {
+  if (!env.DRIVE_KV) return { ok: false, connected: false, error: 'Drive storage (DRIVE_KV) is not set up.' };
+  const auth = await kvGet(env, 'drive:auth');
+  if (!auth) return { ok: false, connected: false };
+  if (await env.DRIVE_KV.get('drive:lock')) return { ok: true, busy: true, remaining: true };
+  await env.DRIVE_KV.put('drive:lock', '1', { expirationTtl: 60 });
+
+  const state = (await kvGet(env, 'drive:state')) || { runs: [] };
+  const run = { used: 0, budget: DRIVE_BUDGET };
+  const report = { at: new Date().toISOString(), trigger, folders: 0, uploaded: 0, updated: 0, unchanged: 0, errors: [] };
+  const seen = { files: null, projects: null, root: null };
+  try {
+    run.used += 1;
+    const pjRes = await fetch(`https://raw.githubusercontent.com/${REPO}/main/data/projects.json`, { headers: { 'user-agent': 'studio-panel' }, cf: { cacheTtl: 30 } });
+    if (!pjRes.ok) throw new Error(`Couldn't read the Work page list (GitHub answered ${pjRes.status}).`);
+    const pjText = await pjRes.text();
+    const projects = JSON.parse(pjText);
+    seen.projects = projects;
+    const pjHash = await sha256hex(pjText);
+
+    const due = force || state.cycle || pjHash !== state.pjHash || !state.lastFullCheck || Date.now() - Date.parse(state.lastFullCheck) > DAILY_CHECK_MS;
+    state.lastChecked = report.at;
+    if (!due) {
+      await kvPut(env, 'drive:state', state);
+      return { ok: true, connected: true, remaining: false, nothingToDo: true, state: publicState(state) };
+    }
+    if (!state.cycle || (force && !state.cycle.force)) state.cycle = { startedAt: report.at, done: [], force: !!force };
+    const done = new Set(state.cycle.done);
+    const markDone = (k) => { if (!done.has(k)) { done.add(k); state.cycle.done.push(k); } };
+
+    const token = await accessToken(env, auth, run);
+    const files = await listOwnFiles(run, token);
+    seen.files = files;
+    const byCreated = (a, b) => String(a.createdTime).localeCompare(String(b.createdTime));
+    const find = (pred) => files.filter((f) => f.appProperties && pred(f.appProperties, f)).sort(byCreated)[0] || null;
+    const left = (cost) => run.budget - run.used >= cost;
+    const out = () => { throw Object.assign(new Error('budget'), { budget: true }); };
+
+    const ensureFolder = async (props, name, parentId) => {
+      let f = find((a) => Object.keys(props).every((k) => a[k] === props[k]));
+      if (f && f.mimeType !== FOLDER_MIME) f = null;
+      if (!f) {
+        if (!left(1)) out();
+        f = await createFolder(run, token, name, parentId, props);
+        files.push(f);
+        report.folders += 1;
+      } else if (f.name !== name && props.kr_kind === 'project') {
+        if (!left(1)) out();
+        await renameFile(run, token, f.id, name);
+        f.name = name;
+      }
+      return f;
+    };
+
+    const root = await ensureFolder({ kr_kind: 'root' }, ROOT_NAME, null);
+    const work = await ensureFolder({ kr_kind: 'work' }, 'Work', root.id);
+    const backups = await ensureFolder({ kr_kind: 'backups' }, 'Site backups', root.id);
+    state.rootId = root.id;
+    seen.root = root;
+
+    // Site backups: a dated copy of the Work page data whenever it changes.
+    if (pjHash !== state.backupHash) {
+      if (!left(1)) out();
+      await uploadFile(run, token, { name: `Work page data ${nowLabel()}.json`, parent: backups.id, mime: 'application/json', props: { kr_kind: 'backup', kr_hash: pjHash.slice(0, 40) }, data: pjText });
+      state.backupHash = pjHash;
+      report.uploaded += 1;
+    }
+
+    // Newest first, as on the Work page.
+    for (const p of projects.slice().reverse()) {
+      if (!p || !p.slug) continue;
+      const slug = clip(p.slug, 60);
+      const folder = await ensureFolder({ kr_kind: 'project', kr_slug: slug }, clip(p.title || p.slug, 120), work.id);
+      const subs = {};
+      for (const [sub, name] of SUBFOLDERS) subs[sub] = await ensureFolder({ kr_kind: 'sub', kr_slug: slug, kr_sub: sub }, name, folder.id);
+
+      const media = projectMedia(p);
+      const text = projectDetails(p, media);
+      const tHash = (await sha256hex(text)).slice(0, 40);
+      const about = find((a) => a.kr_kind === 'details' && a.kr_slug === slug);
+      if (!about || about.appProperties.kr_hash !== tHash) {
+        if (!left(1)) out();
+        const f = await uploadFile(run, token, { id: about && about.id, name: 'About this project.txt', parent: subs.copy.id, mime: 'text/plain; charset=UTF-8', props: { kr_kind: 'details', kr_slug: slug, kr_hash: tHash }, data: text });
+        if (!about) files.push(f); else about.appProperties = f.appProperties;
+        report[about ? 'updated' : 'uploaded'] += 1;
+      }
+
+      for (const m of media) {
+        const key = `${slug}|${m.src}`;
+        if (done.has(key)) continue;
+        if (!left(3)) out();
+        const existing = find((a) => a.kr_kind === 'media' && a.kr_slug === slug && a.kr_src === clip(m.src));
+        run.used += 1;
+        const res = await fetch(SITE + m.src.split('/').map((s) => encodeURIComponent(decodeURIComponent(s))).join('/'), { headers: { 'user-agent': 'studio-panel-drive-sync' } });
+        if (!res.ok) {
+          if (res.body && res.body.cancel) await res.body.cancel();
+          report.errors.push(`${m.name}: the site answered ${res.status}`);
+          markDone(key);
+          continue;
+        }
+        const etag = clip(res.headers.get('etag') || '', 80);
+        const size = res.headers.get('content-length') || '';
+        const a = existing && existing.appProperties;
+        if (a && etag && a.kr_etag === etag && (!size || a.kr_size === size)) {
+          if (res.body && res.body.cancel) await res.body.cancel();
+          report.unchanged += 1;
+          markDone(key);
+          continue;
+        }
+        const data = await res.arrayBuffer();
+        const mime = (res.headers.get('content-type') || 'application/octet-stream').split(';')[0];
+        const props = { kr_kind: 'media', kr_slug: slug, kr_src: clip(m.src), kr_etag: etag, kr_size: String(data.byteLength) };
+        const f = await uploadFile(run, token, { id: existing && existing.id, name: m.name, parent: subs.copy.id, mime, props, data });
+        if (existing) { existing.appProperties = f.appProperties; existing.size = f.size; report.updated += 1; } else { files.push(f); report.uploaded += 1; }
+        markDone(key);
+      }
+    }
+
+    // Finished a whole pass.
+    state.cycle = null;
+    state.pjHash = pjHash;
+    state.lastFullCheck = report.at;
+    report.remaining = false;
+  } catch (err) {
+    if (err.budget) {
+      report.remaining = true; // carries on next round
+    } else {
+      report.errors.push(String(err.message || err).slice(0, 220));
+      report.remaining = false;
+      if (err.reconnect) { auth.broken = err.message; await kvPut(env, 'drive:auth', auth); }
+    }
+  } finally {
+    await env.DRIVE_KV.delete('drive:lock').catch(() => {});
+  }
+  if (seen.files && seen.projects && seen.root) state.summary = summarize(seen.files, seen.projects, seen.root);
+  report.requests = run.used;
+  const worthKeeping = report.folders || report.uploaded || report.updated || report.errors.length || trigger !== 'schedule';
+  if (worthKeeping) state.runs = [report, ...(state.runs || [])].slice(0, 12);
+  if (!report.remaining && !report.errors.length) state.lastSuccess = report.at;
+  await kvPut(env, 'drive:state', state);
+  return { ok: !report.errors.length, connected: true, remaining: report.remaining, report, state: publicState(state) };
+}
+
+function summarize(files, projects, root) {
+  const media = files.filter((f) => f.appProperties && (f.appProperties.kr_kind === 'media' || f.appProperties.kr_kind === 'details'));
+  const bytes = media.reduce((s, f) => s + Number(f.size || 0), 0);
+  const folderOf = (slug) => files.find((f) => f.appProperties && f.appProperties.kr_kind === 'project' && f.appProperties.kr_slug === slug);
+  return {
+    rootId: root.id,
+    files: media.length,
+    bytes,
+    projects: projects.slice().reverse().filter((p) => p && p.slug).map((p) => {
+      const mine = media.filter((f) => f.appProperties.kr_slug === p.slug && f.appProperties.kr_kind === 'media');
+      const folder = folderOf(p.slug);
+      return { slug: p.slug, title: p.title, onSite: projectMedia(p).length, inDrive: mine.length, bytes: mine.reduce((s, f) => s + Number(f.size || 0), 0), folderId: folder ? folder.id : null };
+    }),
+  };
+}
+
+function publicState(state) {
+  return {
+    rootId: state.rootId || null,
+    lastChecked: state.lastChecked || null,
+    lastFullCheck: state.lastFullCheck || null,
+    lastSuccess: state.lastSuccess || null,
+    inProgress: !!state.cycle,
+    summary: state.summary || null,
+    runs: (state.runs || []).slice(0, 12),
+  };
+}
+
+async function driveStatus(env) {
+  if (!env.DRIVE_KV) return { available: false, connected: false };
+  const [auth, state] = await Promise.all([kvGet(env, 'drive:auth'), kvGet(env, 'drive:state')]);
+  const out = { available: true, connected: !!auth, ...publicState(state || {}) };
+  if (!auth) return out;
+  out.email = auth.email;
+  out.connectedAt = auth.connectedAt;
+  out.reconnect = auth.broken || null;
+  if (auth.broken) return out;
+  try {
+    const run = { used: 0, budget: 4 };
+    const token = await accessToken(env, auth, run);
+    const about = await drive(run, token, `${DRIVE_API}/about?fields=storageQuota`);
+    const q = about.storageQuota || {};
+    out.quota = { used: Number(q.usage || 0), limit: Number(q.limit || 0) };
+  } catch (err) {
+    out.quotaError = String(err.message || err).slice(0, 200);
+    if (err.reconnect) { auth.broken = err.message; await kvPut(env, 'drive:auth', auth); out.reconnect = err.message; }
+  }
+  return out;
 }
 
 // ---------- small pages ----------

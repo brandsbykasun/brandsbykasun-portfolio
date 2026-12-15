@@ -59,6 +59,7 @@ This file is the permanent project memory for Claude on this repository. It hold
 - 2026-12-15: Studio panel: a private dashboard at admin.brandsbykasun.com. It's a Cloudflare Worker built from `panel/`, with Google sign-in for the owner only, live Web Analytics and Prepare images. It costs $0 and needs no card. Never put secrets in `panel/`.
 - 2026-12-15: Studio panel v2: dark SaaS design (Apple system font / Inter), built to host other digital products later. The owner's own visits are excluded from Web Analytics (owner cookie + Configuration Rule).
 - 2026-12-15: Panel shows only real figures: no sample or placeholder data anywhere. Visitor figures count from a clean start (2026-12-15 15:35 UTC) and exclude the owner's visits and bots.
+- 2026-12-15: Drive sync: every project on the Work page is copied into the owner's Google Drive (brandsbykasun.com → Work → project → Website copy), every 15 minutes and on "Sync now". It only adds and updates, never deletes. It uses Google's narrowest permission (drive.file), so the panel only sees its own folders.
 
 ## Working agreement (from the owner)
 
@@ -223,7 +224,7 @@ Because there is no local Node.js, `build.js` can't be run locally; the Cloudfla
 ### Studio panel (`panel/`)
 
 The private dashboard for the owner is at https://admin.brandsbykasun.com.
-- **Pages:** Dashboard, Analytics, Projects, File server, Prepare images, Performance, Progress.
+- **Pages:** Dashboard, Analytics, Projects, File server, Drive sync, Prepare images, Performance, Progress.
 - **Look (v2, 2026-12-15):** dark by default (light via the theme button; choice saved in `localStorage` `panel-theme`), modern SaaS layout after a reference the owner supplied.
   - **Sidebar:** workspace card, search box (`/` to focus), icon nav grouped Portfolio site / Files / Studio, and a `Products` group ready for future digital products.
   - **Rest of the page:** a next-step card and an owner row with sign-out; rounded cards, hatched chart fills.
@@ -260,6 +261,20 @@ The private dashboard for the owner is at https://admin.brandsbykasun.com.
 - **Token check:** `/api/check-token` (signed-in only) reports the stored analytics token's shape (length, `cfut_` prefix, stray spaces, last 4 characters as shown in Cloudflare's token list) and Cloudflare's own verify result. It never shows the token.
 - **Pasting secrets:** the Cloudflare and Google dashboards can overwrite the clipboard when clicked. Copy a secret by selecting its text, then paste it straight away without clicking anything else. Never click on those pages between the owner's copy and paste.
 - **Analytics token:** `Studio panel analytics (read-only)` (Account Analytics: Read, no expiry). To replace it, use Roll in My Profile → API tokens, then rotate `CF_API_TOKEN`.
+- **Drive sync (2026-12-15):** the Worker copies the Work page into the owner's Google Drive.
+  - **Folders it makes:** `brandsbykasun.com/Work/<project title>/` with `Website copy` (the site's images and films plus `About this project.txt`), `PNGs` and `Editable files` (the owner's; the panel never touches them), and `brandsbykasun.com/Site backups/` (a dated `Work page data <date>.json` each time `data/projects.json` changes).
+  - **Source:** `data/projects.json` from `main` (raw.githubusercontent.com) and each file from the live site. Cover, gallery items and film posters are copied; the resized variants (`-1440`, `-480`…) are not.
+  - **Never deletes.** A changed file becomes a new version of the same Drive file (Drive keeps old versions). A project taken off the site keeps its Drive folder. A renamed project keeps its folder, renamed. A file removed in Drive is copied again at the next full check.
+  - **Finding its own things:** every folder and file carries `appProperties` (`kr_kind`, `kr_slug`, `kr_sub`, `kr_src`, `kr_etag`, `kr_size`, `kr_hash`), so renaming or moving them in Drive doesn't break the sync. Change detection uses the site's ETag and size.
+  - **When:** cron every 15 minutes (`wrangler.toml`). A run with nothing new is one request to GitHub. A full check happens when `projects.json` changes, once a day, or on `Sync now`.
+  - **Free plan limit:** 50 outside requests per run, so a run stops at 42 and carries on next time (progress in `state.cycle`). `Sync now` in the panel repeats rounds until done. A first full copy took several rounds in tests.
+  - **Storage:** KV namespace `studio-panel-drive` (binding `DRIVE_KV`). It holds `drive:auth` (the refresh token, AES-GCM encrypted with a key derived from `GOOGLE_CLIENT_SECRET`), `drive:state` (progress, totals and the last 12 runs) and `drive:lock` (60 s).
+  - **If `GOOGLE_CLIENT_SECRET` changes,** the saved connection can't be read: connect Drive again from the panel.
+  - **Connect:** `/drive/connect` (signed-in only) asks Google for `openid email drive.file` with offline access, and comes back through `/auth/callback` (a `drive_state` cookie tells it apart from sign-in). It checks the account is `ALLOWED_EMAIL` and that the Drive box was ticked.
+  - **Endpoints (signed-in only):** `/api/drive/status` (connection, totals, Drive quota, runs), `POST /api/drive/sync[?force=1]`, `POST /api/drive/disconnect` (revokes the token; files stay in Drive).
+  - **Google side:** Drive API enabled in `studio-panel-517807`. Data access lists `.../auth/drive.file` (Google classes it non-sensitive). The panel can't read files the owner uploads by hand: Drive's `drive.file` permission only covers files the app made. Reading the owner's PNGs later (stage 4) needs a different approach.
+  - **Testing mode:** while the Google app is in Testing mode, Google ends offline access after 7 days. The app must be "In production" for the sync to keep running (non-sensitive scopes need no Google review).
+  - **Tests:** 43 Drive checks against a fake Drive, KV and site passed on 2026-12-15, 84 Worker checks in all. They cover the structure, no duplicates, changed files, renames, removed projects, files deleted in Drive, a site 404, the lock, the schedule, lost access, disconnecting, and staying under 50 requests per run.
 - **Sign-in errors:** if Google refuses, the sign-in page shows Google's short reason code, such as `invalid_client` (a wrong client secret). Codes only, never keys.
 
 ## Cloudflare setup (current)
@@ -289,6 +304,8 @@ Keep this snapshot true. Update it whenever anything below changes, and add a li
   - No workers.dev URL.
   - Text variables: `GOOGLE_CLIENT_ID`, `ALLOWED_EMAIL`, `ACCOUNT_ID`, `SITE_TAG`.
   - Secrets: `GOOGLE_CLIENT_SECRET` and `CF_API_TOKEN`, entered by the owner.
+  - KV namespace `studio-panel-drive` (id `66753b5157bf412c81a42dea67ad2971`), bound as `DRIVE_KV` in `panel/wrangler.toml`.
+  - Cron trigger `*/15 * * * *` (Drive sync), set in `panel/wrangler.toml`. Workers Free allows 5 per account; this is the only one.
 - **Configuration Rules:** one, "Don't count the owner's own visits (Web Analytics)": `(http.cookie contains "kr_owner=1")` → Disable Real User Monitoring (RUM). Active.
 - **Set by the repo, not the dashboard:** `_headers` (security headers including HSTS `max-age=31536000; includeSubDomains` since 2026-12-15, plus `X-Robots-Tag: noindex` on `*.pages.dev`) and `_redirects` (`/services/` and `/approach/` → `/about/`, `/contact/` → `/`), both written by `build.js`.
 
@@ -320,6 +337,8 @@ Newest last. Every dashboard or API change that affects the site, with old value
 - **2026-12-15:** Configuration Rule added on `brandsbykasun.com`: "Don't count the owner's own visits (Web Analytics)", `(http.cookie contains "kr_owner=1")` → Disable RUM. There were no configuration rules before. Undo: Rules → Configuration Rules → delete it.
 - **2026-12-15:** Cloudflare account (user profile, not the zone): two-factor authentication turned on with an authenticator app (TOTP), by the owner. Sign-in is with Google plus the app code. Recovery codes are kept by the owner.
 - **2026-12-15:** Google Cloud (not Cloudflare): the old OAuth client secret ****4Gmp of the "Studio panel" client was disabled. ****g8Di is in use.
+- **2026-12-15:** KV namespace `studio-panel-drive` created (new; nothing replaced) for Drive sync. The Worker `studio-panel` got a `DRIVE_KV` binding and a cron trigger `*/15 * * * *`, both through `panel/wrangler.toml`. Undo: remove both from `wrangler.toml`, deploy, then delete the namespace (Storage & databases → KV).
+- **2026-12-15:** Google Cloud (not Cloudflare), project `studio-panel-517807`: Google Drive API enabled; the scope `https://www.googleapis.com/auth/drive.file` was added to Data access (there were no scopes listed before).
 - **Possible later changes:**
   - Tighten DMARC after moving sending to a DKIM-aligned service is suggested by Cloudflare's recommendations panel; not added yet.
 

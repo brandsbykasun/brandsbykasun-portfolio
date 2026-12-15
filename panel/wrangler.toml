@@ -8,3 +8,12 @@ keep_vars = true
 routes = [
   { pattern = "admin.brandsbykasun.com", custom_domain = true }
 ]
+
+# Drive sync: the saved Drive connection (encrypted) and sync progress.
+[[kv_namespaces]]
+binding = "DRIVE_KV"
+id = "66753b5157bf412c81a42dea67ad2971"
+
+# Drive sync runs every 15 minutes (Workers Free allows 5 schedules per account).
+[triggers]
+crons = ["*/15 * * * *"]

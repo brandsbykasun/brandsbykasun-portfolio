@@ -221,6 +221,13 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 
 .note{font-size:13px;line-height:1.55;color:var(--ink-2);background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .note b{font-weight:600;color:var(--ink)}
+.tree{list-style:none;margin:0;padding:0;font-size:13.5px}
+.tree li{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.tree li:last-child{border-bottom:0}
+.tree .i{width:15px;height:15px;color:var(--muted);flex:none}
+.tree .d1{padding-left:18px}.tree .d2{padding-left:36px}.tree .d3{padding-left:54px}
+.tree .end{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
+.drive-actions{display:flex;gap:8px;flex-wrap:wrap}
 
 /* ===== Prepare images ===== */
 .field{display:flex;flex-direction:column;gap:7px;margin-bottom:16px}
@@ -352,7 +359,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       <div class="group">Files</div>
       <a href="#files" data-page="files"><svg class="i" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>File server</a>
       <a href="#prepare" data-page="prepare"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/></svg>Prepare images</a>
-      <a class="soon" aria-disabled="true"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Drive sync<span class="tag">Soon</span></a>
+      <a href="#drive" data-page="drive"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Drive sync<span class="tag" id="driveTag">Set up</span></a>
       <div class="group">Studio</div>
       <a href="#progress" data-page="progress"><svg class="i" viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Progress</a>
       <div class="sep"></div>
@@ -362,9 +369,9 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     </nav>
     <div class="promo">
       <div class="pi"><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v5"/><path d="m9.5 13.5 2.5-2.5 2.5 2.5"/></svg></div>
-      <b>Next: connect Google Drive</b>
-      <p>New work in a project's PNGs folder will show up here on its own.</p>
-      <a class="btn block" href="#progress">See the plan</a>
+      <b id="promoTitle">Keep a copy in Google Drive</b>
+      <p id="promoText">Every project on your Work page, copied into your Drive on its own.</p>
+      <a class="btn block" href="#drive" id="promoBtn">Set up Drive sync</a>
     </div>
     <div class="side-status" id="sideFoot">No live figures yet.</div>
     <label class="owner-toggle" id="ownerToggle" hidden title="Your visits on this device are left out of the analytics">
@@ -478,7 +485,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
         </div>
         <div class="card">
           <div class="card-head"><div class="label">How a project goes live</div></div>
-          <div class="note">Drop images in <b>Drive → Projects → name → PNGs</b>. Prepare them (page 05), add them in Pages CMS, check the preview, then say <b>"Yes, publish it"</b>. From Stage 3 the Drive part happens on its own.</div>
+          <div class="note">Keep your images in <b>Drive → brandsbykasun.com → Work → project → PNGs</b>. Prepare them (Prepare images), add them in Pages CMS, check the preview, then say <b>"Yes, publish it"</b>. Once it's live, <b>Drive sync</b> copies the published project into its <b>Website copy</b> folder on its own.</div>
         </div>
       </div>
     </section>
@@ -490,7 +497,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
         <div class="card">
           <div class="card-head"><div class="label">Where your files live</div></div>
           <ul class="roadmap">
-            <li class="done"><span class="n">1</span><div><b>Google Drive</b><p>Originals: editable files and PNGs, one folder per project. 15 GB free, with a 30-day trash and version history.</p></div><span class="chip">Source</span></li>
+            <li class="done"><span class="n">1</span><div><b>Google Drive</b><p>One folder per project: your editable files and PNGs, plus a copy of everything published on the site (kept in step by Drive sync). 15 GB free, with a 30-day trash and version history.</p></div><span class="chip">Home</span></li>
             <li class="done"><span class="n">2</span><div><b>GitHub</b><p>The site's web-size copies (about 1 MB each), with every past version kept for good.</p></div><span class="chip">Backup</span></li>
             <li class="done"><span class="n">3</span><div><b>Cloudflare</b><p>Serves the site fast worldwide. Rebuilt from GitHub on every publish.</p></div><span class="chip">Live</span></li>
           </ul>
@@ -510,6 +517,40 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
           <dt>Site builds</dt><dd>500 a month, free</dd>
           <dt>Google Drive</dt><dd>15 GB, shared with Gmail and Photos</dd>
         </dl>
+      </div>
+    </section>
+
+    <!-- ============ DRIVE SYNC ============ -->
+    <section class="page" data-page="drive">
+      <div class="grid g4" id="driveScores"></div>
+      <div class="grid g21">
+        <div class="card">
+          <div class="card-head"><div class="label">Your projects in Drive</div><div class="drive-actions" id="driveActions"></div></div>
+          <div style="overflow-x:auto"><table><thead><tr><th>Project</th><th class="num">Files</th><th class="num">Size</th><th>Status</th><th></th></tr></thead><tbody id="tDrive"></tbody></table></div>
+          <div class="label" id="driveProgress" style="color:var(--muted);margin-top:12px;font-size:11px"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="label">Folders in your Drive</div><a class="chip" id="driveRootLink" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener" style="text-decoration:none">Open ↗</a></div>
+          <ul class="tree" id="driveTree"></ul>
+        </div>
+      </div>
+      <div class="grid g2">
+        <div class="card">
+          <div class="card-head"><div class="label">Recent syncs</div><span class="chip">Every 15 min</span></div>
+          <ul class="list" id="driveRuns"></ul>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="label">How it works</div><span class="chip real">Real</span></div>
+          <dl class="kv">
+            <dt>What is copied</dt><dd>every project on the Work page</dd>
+            <dt>Which files</dt><dd>images and films as on the site, plus details</dd>
+            <dt>When</dt><dd>every 15 minutes, and on Sync now</dd>
+            <dt>Deleting</dt><dd>never: it only adds and updates</dd>
+            <dt>Changed file</dt><dd>new version; Drive keeps the old one</dd>
+            <dt>Panel can see</dt><dd>only the folders it made</dd>
+          </dl>
+          <div class="note" id="driveConn" style="margin-top:16px"></div>
+        </div>
       </div>
     </section>
 
@@ -590,7 +631,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       <div class="grid g4" id="progScores"></div>
       <div class="grid g2">
         <div class="card">
-          <div class="card-head"><div class="label">Studio panel build plan</div><span class="chip dark">Stage 3 of 6</span></div>
+          <div class="card-head"><div class="label">Studio panel build plan</div><span class="chip dark">Stage 4 of 6</span></div>
           <ul class="roadmap" id="roadmap"></ul>
         </div>
         <div>
@@ -643,6 +684,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     ],
   };
   const DECISIONS = [
+    ['Drive sync: every Work page project is copied to Drive; never deletes', '15 Dec'],
+    ['Panel shows real figures only; counting restarted clean', '15 Dec'],
     ['Two-factor on for Cloudflare and GitHub (authenticator app)', '15 Dec'],
     ['Panel: dark SaaS design; your own visits are no longer counted', '15 Dec'],
     ['Private panel online behind Google sign-in (Stage 2)', '15 Dec'],
@@ -654,8 +697,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   const ROADMAP = [
     ['done', 'Prepare images', 'Automatic naming, resizing and WebP. Built; test with a real project.'],
     ['done', 'Private panel', 'Online at admin.brandsbykasun.com, behind Google sign-in, with live analytics.'],
-    ['now', 'Connect Google Drive', 'Read-only access to the Portfolio folder; projects appear as "New from Drive".'],
-    ['', 'Automatic previews', 'A Drive upload becomes a ready-to-review preview with no clicks.'],
+    ['done', 'Drive sync', 'Every project on the Work page is copied to Google Drive, every 15 minutes.'],
+    ['now', 'New work from Drive', 'PNGs dropped in a project\'s Drive folder become a ready-to-review preview.'],
     ['', 'Publish from the panel', 'Reorder, fix SEO text, then "Yes, publish it".'],
     ['', 'Retire Pages CMS', 'Only after a few weeks of using the new system.'],
   ];
@@ -847,7 +890,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   const ICON_FOR = {
     'Visitors': 'users', 'Page views': 'eye', 'Loading (LCP)': 'gauge', 'Portfolio': 'grid', 'Top source': 'link', 'On phones': 'phone',
     'Site files': 'file', 'Images & films': 'image', 'GitHub repo': 'branch', 'Google Drive': 'cloud', 'Page loads measured': 'activity',
-    'Response (INP)': 'pointer', 'Stability (CLS)': 'layers', 'Panel build': 'hammer', 'Projects live': 'grid', 'To do': 'check', 'Monthly cost': 'wallet',
+    'Response (INP)': 'pointer', 'Stability (CLS)': 'layers', 'Drive': 'cloud', 'Copied to Drive': 'image', 'Drive storage': 'layers', 'Last sync': 'activity', 'Panel build': 'hammer', 'Projects live': 'grid', 'To do': 'check', 'Monthly cost': 'wallet',
   };
   const icon = (label) => `<span class="ico"><svg class="i" viewBox="0 0 24 24">${ICON_PATHS[ICON_FOR[label]] || ICON_PATHS.grid}</svg></span>`;
 
@@ -933,7 +976,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       ['GitHub · site files', REPO.bytes, 1000 * MB, `${mbText(REPO.bytes)}<small>${fmt(REPO.files)} files · ${live}</small>`],
       ['GitHub · with full history', REPO.historyKB * 1024, 1000 * MB, `${mbText(REPO.historyKB * 1024)}<small>of ~1 GB comfortable · ${live}</small>`],
       ['Cloudflare · files on the site', REPO.files, 20000, `${fmt(REPO.files)}<small>of 20,000 · ${live}</small>`],
-      ['Google Drive', 0, 1, `${NONE}<small>not connected yet (Stage 3)</small>`, true],
+      driveStorageRow(),
     ]);
     if (VITALS.lcp != null) {
       hbars($('hbVitals'), [
@@ -995,7 +1038,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       ['Site files', fmt(REPO.files), '/ 20,000', Math.max(1, pct(REPO.files, 20000)), `${mbText(REPO.bytes)} in total`, live],
       ['Images & films', fmt(REPO.media), 'files', pct(REPO.media, REPO.files), `${mbText(REPO.mediaBytes)} · average ${Math.round(REPO.mediaBytes / Math.max(1, REPO.media) / 1024)} KB`, live],
       ['GitHub repo', (REPO.historyKB / 1024).toFixed(0), 'MB', Math.max(1, pct(REPO.historyKB, 1024 * 1024)), 'All history included', live],
-      ['Google Drive', NONE, '', 0, 'Not connected yet (Stage 3)', ''],
+      driveCard(),
     ]);
     $('tLargest').innerHTML = REPO.largest.slice(0, 6).map((f) => {
       const name = f.path.split('/').pop();
@@ -1027,7 +1070,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   function drawProgress() {
     const doneTodos = loadTodos().filter((t) => t.done).length;
     scoreCards($('progScores'), [
-      ['Panel build', '2', '/ 6 stages', 33.3, 'Next: connect Google Drive', 'Real'],
+      ['Panel build', '3', '/ 6 stages', 50, 'Next: new work from Drive', 'Real'],
       ['Projects live', String(PROJECTS.length), '/ 8', pct(PROJECTS.length, 8), 'Archive page opens at 8', 'Real'],
       ['To do', String(doneTodos), `/ ${TODO_DEFAULT.length} done`, (doneTodos / TODO_DEFAULT.length) * 100, 'Tick items off below', ''],
       ['Monthly cost', '$0', '', 100, 'Free plan, no card anywhere', 'Real'],
@@ -1036,6 +1079,157 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     renderChecklist($('todoList'), $('todoCount'));
     $('decisions').innerHTML = DECISIONS.map(([t, d]) => `<li><span class="t">${esc(t)}</span><span class="end">${d}</span></li>`).join('');
   }
+
+  // ================= DRIVE SYNC =================
+  // Filled from /api/drive/status when the panel is online. Nothing here is made up.
+  let DRIVE = null;            // null = not known yet (offline, or still loading)
+  let driveBusy = false;
+  const ago = (iso) => {
+    if (!iso) return NONE;
+    const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
+    if (m < 1) return 'just now';
+    if (m < 60) return `${m} min ago`;
+    const h = Math.round(m / 60);
+    if (h < 24) return `${h} h ago`;
+    return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  };
+  const gbText = (b) => (b >= 1073741824 ? (b / 1073741824).toFixed(1) + ' GB' : mbText(b));
+  const driveOn = () => !!(DRIVE && DRIVE.connected && !DRIVE.reconnect);
+  const folderUrl = (id) => (id ? `https://drive.google.com/drive/folders/${encodeURIComponent(id)}` : 'https://drive.google.com/drive/my-drive');
+  function driveTotals() {
+    const s = DRIVE && DRIVE.summary;
+    if (!s) return null;
+    const onSite = sum(s.projects, (p) => p.onSite), inDrive = sum(s.projects, (p) => p.inDrive);
+    return { onSite, inDrive, files: s.files, bytes: s.bytes };
+  }
+  function driveStorageRow() {
+    const tt = driveTotals();
+    if (!driveOn()) return ['Google Drive', 0, 1, `${NONE}<small>${DRIVE && DRIVE.reconnect ? 'reconnect needed' : 'Drive sync not set up'}</small>`, true];
+    if (!tt) return ['Google Drive · site copy', 0, 1, `${NONE}<small>first sync not finished</small>`, true];
+    const q = DRIVE.quota;
+    return ['Google Drive · site copy', tt.bytes, q && q.limit ? q.limit : 15 * 1073741824, `${mbText(tt.bytes)}<small>${fmt(tt.inDrive)} of ${fmt(tt.onSite)} files · live</small>`];
+  }
+  function driveCard() {
+    const tt = driveTotals(), q = DRIVE && DRIVE.quota;
+    if (!driveOn()) return ['Google Drive', NONE, '', 0, DRIVE && DRIVE.reconnect ? 'Reconnect needed' : 'Drive sync not set up yet', ''];
+    return ['Google Drive', q ? gbText(q.used) : NONE, q && q.limit ? `/ ${gbText(q.limit)}` : '', q && q.limit ? Math.max(1, pct(q.used, q.limit)) : 0,
+      tt ? `Site copy: ${fmt(tt.inDrive)} files, ${mbText(tt.bytes)}` : 'First sync not finished', 'Real'];
+  }
+  function updateDriveChrome() {
+    const tag = $('driveTag');
+    const on = driveOn();
+    tag.textContent = on ? 'On' : DRIVE && DRIVE.reconnect ? 'Fix' : 'Set up';
+    tag.classList.toggle('live', on);
+    $('promoTitle').textContent = on ? 'Drive copy is on' : DRIVE && DRIVE.reconnect ? 'Drive needs reconnecting' : 'Keep a copy in Google Drive';
+    $('promoText').textContent = on
+      ? `Your Work page is copied to Drive every 15 minutes. Last checked ${ago(DRIVE.lastChecked)}.`
+      : 'Every project on your Work page, copied into your Drive on its own.';
+    $('promoBtn').textContent = on ? 'Open Drive sync' : 'Set up Drive sync';
+  }
+  function drawDrive() {
+    const online = document.querySelector('meta[name="panel-online"]').content === '1';
+    const on = driveOn(), tt = driveTotals(), q = DRIVE && DRIVE.quota;
+    const last = DRIVE && (DRIVE.runs || [])[0];
+    const complete = tt && tt.inDrive >= tt.onSite && !(DRIVE && DRIVE.inProgress);
+    scoreCards($('driveScores'), [
+      ['Drive', on ? 'On' : DRIVE && DRIVE.reconnect ? 'Fix' : 'Off', '', on ? 100 : 0,
+        on ? esc(DRIVE.email || '') : DRIVE && DRIVE.reconnect ? 'Connect Drive again' : DRIVE ? 'Not connected yet' : online ? 'Checking…' : 'Opens when the panel is online', on ? 'Real' : ''],
+      ['Copied to Drive', tt && on ? fmt(tt.inDrive) : NONE, tt && on ? `/ ${fmt(tt.onSite)} files` : '', tt && on ? pct(tt.inDrive, Math.max(1, tt.onSite)) : 0,
+        !on ? 'Images and films from the site' : !tt ? 'First sync not finished' : complete ? 'Everything on the site is in Drive' : 'Still copying: press Sync now', on && tt ? 'Real' : ''],
+      ['Drive storage', on && q ? gbText(q.used) : NONE, on && q && q.limit ? `/ ${gbText(q.limit)}` : '', on && q && q.limit ? Math.max(1, pct(q.used, q.limit)) : 0,
+        on && tt ? `Site copy uses ${mbText(tt.bytes)}` : 'Shared with Gmail and Photos', on && q ? 'Real' : ''],
+      ['Last sync', on && DRIVE.lastChecked ? ago(DRIVE.lastChecked) : NONE, '', on && DRIVE.lastChecked ? 100 : 0,
+        on ? (last && last.errors && last.errors.length ? 'Last run had a problem: see below' : 'Checks every 15 minutes') : 'Every 15 minutes once set up', on && DRIVE.lastChecked ? 'Real' : ''],
+    ]);
+    const acts = $('driveActions');
+    if (on) {
+      acts.innerHTML = `<a class="btn" href="${folderUrl(DRIVE.rootId)}" target="_blank" rel="noopener">Open in Drive</a><button class="btn primary" id="driveSyncBtn" type="button"${driveBusy ? ' disabled' : ''}>${driveBusy ? 'Syncing…' : 'Sync now'}</button>`;
+    } else {
+      acts.innerHTML = online ? `<a class="btn primary" href="/drive/connect">Connect Google Drive</a>` : '<span class="chip sample">Offline copy</span>';
+    }
+    const s = DRIVE && DRIVE.summary;
+    $('tDrive').innerHTML = on && s ? s.projects.map((pr) => {
+      const full = pr.inDrive >= pr.onSite;
+      return `<tr><td><b style="font-weight:500">${esc(pr.title)}</b><div class="mono" style="font-size:11px;color:var(--muted)">Work → ${esc(pr.title)} → Website copy</div></td>
+        <td class="num">${fmt(pr.inDrive)} / ${fmt(pr.onSite)}</td><td class="num">${mbText(pr.bytes)}</td>
+        <td><span class="status ${full ? 'live good' : 'ni'}">${full ? 'In Drive' : 'Copying'}</span></td>
+        <td>${pr.folderId ? `<a class="chip" href="${folderUrl(pr.folderId)}" target="_blank" rel="noopener" style="text-decoration:none">Open ↗</a>` : ''}</td></tr>`;
+    }).join('') : `<tr><td colspan="5" class="empty">${on ? 'Press Sync now to make the first copy.' : 'Connect Google Drive and your Work page projects will be copied here.'}</td></tr>`;
+    $('driveRootLink').href = folderUrl(on && DRIVE.rootId);
+    const FOLDER = '<svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+    const names = s ? s.projects.map((pr) => pr.title) : PROJECTS.map((pr) => pr.title);
+    const first = names[0] || 'Project';
+    $('driveTree').innerHTML = [
+      ['', 'brandsbykasun.com', 'made by the panel'],
+      ['d1', 'Work', `${names.length} project${names.length === 1 ? '' : 's'}`],
+      ['d2', first, 'one folder per project'],
+      ['d3', 'Website copy', 'kept in step with the site'],
+      ['d3', 'PNGs', 'yours: finished images'],
+      ['d3', 'Editable files', 'yours: working files'],
+      ['d1', 'Site backups', 'dated copy on each change'],
+    ].map(([d, n, e]) => `<li class="${d}">${FOLDER}<span>${esc(n)}</span><span class="end">${esc(e)}</span></li>`).join('');
+    const runs = (DRIVE && DRIVE.runs) || [];
+    const runText = (r) => {
+      const bits = [];
+      if (r.folders) bits.push(`${r.folders} folder${r.folders === 1 ? '' : 's'} made`);
+      if (r.uploaded) bits.push(`${r.uploaded} file${r.uploaded === 1 ? '' : 's'} copied`);
+      if (r.updated) bits.push(`${r.updated} updated`);
+      if (r.unchanged) bits.push(`${r.unchanged} unchanged`);
+      if (r.remaining) bits.push('more next round');
+      return bits.join(' · ') || 'Nothing new';
+    };
+    $('driveRuns').innerHTML = on && runs.length ? runs.slice(0, 6).map((r) => {
+      const bad = r.errors && r.errors.length;
+      return `<li><span class="status ${bad ? 'ni' : 'live good'}">${bad ? 'Problem' : 'OK'}</span><span class="t">${esc(bad ? r.errors[0] : runText(r))}</span><span class="end">${r.trigger === 'schedule' ? 'Auto' : 'You'} · ${ago(r.at)}</span></li>`;
+    }).join('') : `<li><span class="t" style="color:var(--muted)">${on ? 'No syncs yet.' : 'Syncs will be listed here.'}</span></li>`;
+    $('driveConn').innerHTML = on
+      ? `Connected to <b>${esc(DRIVE.email || '')}</b> since ${esc(new Date(DRIVE.connectedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }))}. Google's narrowest Drive permission: the panel can't see anything else in your Drive. <a href="#drive" id="driveDisconnect">Disconnect</a>`
+      : DRIVE && DRIVE.reconnect
+        ? `<b>Reconnect needed.</b> ${esc(DRIVE.reconnect)} <a href="/drive/connect">Connect again</a>`
+        : 'Connecting asks Google for one permission: <b>only the files this panel makes</b>. It can\'t see or change anything else in your Drive.';
+    updateDriveChrome();
+  }
+  function setDrive(d) {
+    DRIVE = d;
+    updateDriveChrome();
+    drawn.files = false;
+    const name = document.querySelector('.page.on')?.dataset.page;
+    if (name === 'drive' || name === 'dashboard' || name === 'files') { DRAW[name](); markLive(); }
+  }
+  function loadDrive() {
+    return fetch('/api/drive/status', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((d) => { if (d) setDrive(d); }).catch(() => {});
+  }
+  // Sync now: one round copies what fits in a single Cloudflare run (about 15 files);
+  // keep going round by round until everything is in Drive.
+  async function driveSyncNow() {
+    if (driveBusy) return;
+    driveBusy = true; drawDrive();
+    let copied = 0, rounds = 0, last = null;
+    try {
+      for (; rounds < 25; rounds++) {
+        const r = await fetch(`/api/drive/sync${rounds === 0 ? '?force=1' : ''}`, { method: 'POST', credentials: 'same-origin' });
+        if (r.status === 401) { location.reload(); return; }
+        last = await r.json();
+        if (last.report) copied += (last.report.uploaded || 0) + (last.report.updated || 0);
+        $('driveProgress').textContent = `Syncing… ${copied} file${copied === 1 ? '' : 's'} copied so far`;
+        if (last.busy) await new Promise((res) => setTimeout(res, 4000));
+        if (!last.remaining) break;
+      }
+    } catch (e) { last = { ok: false, report: { errors: ["Couldn't reach the panel. Try again in a minute."] } }; }
+    driveBusy = false;
+    $('driveProgress').textContent = '';
+    const errs = last && last.report && last.report.errors;
+    toast(errs && errs.length ? `Sync stopped: ${errs[0]}` : copied ? `Done: ${copied} file${copied === 1 ? '' : 's'} copied to Drive.` : 'Done: Drive already matches the site.');
+    await loadDrive();
+  }
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('#driveSyncBtn')) driveSyncNow();
+    if (e.target.closest('#driveDisconnect')) {
+      e.preventDefault();
+      if (!confirm('Disconnect Google Drive? Your files stay in Drive; the panel just stops copying.')) return;
+      fetch('/api/drive/disconnect', { method: 'POST', credentials: 'same-origin' }).then(() => { toast('Drive disconnected. Your files are still in Drive.'); loadDrive(); });
+    }
+  });
 
   // Checklist, saved on this computer
   // Kept in memory too, so ticking works even where the browser blocks saving.
@@ -1060,10 +1254,10 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   });
 
   // ================= ROUTER & HEADER =================
-  const TITLES = { dashboard: 'Dashboard', analytics: 'Analytics', projects: 'Projects', files: 'File server', prepare: 'Prepare images', performance: 'Performance', progress: 'Progress' };
+  const TITLES = { dashboard: 'Dashboard', analytics: 'Analytics', projects: 'Projects', files: 'File server', drive: 'Drive sync', prepare: 'Prepare images', performance: 'Performance', progress: 'Progress' };
   const greeting = () => 'Welcome back, Kasun';
   const drawn = {};
-  const DRAW = { dashboard: drawDashboard, analytics: drawAnalytics, projects: drawProjects, files: drawFiles, performance: drawPerformance, progress: drawProgress };
+  const DRAW = { dashboard: drawDashboard, analytics: drawAnalytics, projects: drawProjects, files: drawFiles, drive: drawDrive, performance: drawPerformance, progress: drawProgress };
   function route() {
     const page = (location.hash || '#dashboard').slice(1);
     const name = document.querySelector(`.page[data-page="${page}"]`) ? page : 'dashboard';
@@ -1076,7 +1270,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     $('title').textContent = name === 'dashboard' ? greeting() : TITLES[name];
     $('crumb').textContent = TITLES[name];
     document.title = `${TITLES[name]} · Studio`;
-    if (DRAW[name] && (!drawn[name] || name === 'progress' || name === 'dashboard')) { DRAW[name](); drawn[name] = true; }
+    if (DRAW[name] && (!drawn[name] || name === 'progress' || name === 'dashboard' || name === 'drive')) { DRAW[name](); drawn[name] = true; }
     markLive();
     window.scrollTo(0, 0);
   }
@@ -1425,7 +1619,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   }
 
   // Exposed for testing only.
-  window.__prep = { addFiles, makeZip, outputs, applyLive, get items() { return items; }, get todos() { return todoState; } };
+  window.__prep = { addFiles, makeZip, outputs, applyLive, setDrive, get items() { return items; }, get todos() { return todoState; } };
   renderPrep();
   route();
 
@@ -1437,6 +1631,22 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       .then((d) => { if (d) applyLive(d); })
       .catch(() => { $('sideFoot').textContent = "Live figures couldn't load just now. Showing the last snapshot."; });
 
+    loadDrive().then(() => {
+      const back = new URLSearchParams(location.search).get('drive');
+      if (!back) return;
+      history.replaceState(null, '', location.pathname + location.hash);
+      const msgs = {
+        cancelled: 'Drive wasn\'t connected: Google sign-in was cancelled.',
+        noscope: 'Drive wasn\'t connected: the Drive box was left unticked on Google\'s screen. Try again and tick it.',
+        norefresh: 'Google didn\'t give lasting access. Try connecting again.',
+        wrongaccount: 'That Google account isn\'t the studio\'s. Connect with the studio\'s account.',
+        google: 'Google didn\'t confirm the connection. Try again.',
+        signin: 'Sign in to the panel first, then connect Drive.',
+        nokv: 'Drive storage isn\'t set up in Cloudflare yet.',
+      };
+      if (back === 'connected') { toast('Google Drive connected. Making the first copy now…'); location.hash = '#drive'; driveSyncNow(); }
+      else if (msgs[back]) toast(msgs[back]);
+    });
     // "Don't count my visits here": a cookie for brandsbykasun.com that a Cloudflare
     // Configuration Rule uses to switch Web Analytics off for this browser.
     const sw = $('ownerSwitch');
