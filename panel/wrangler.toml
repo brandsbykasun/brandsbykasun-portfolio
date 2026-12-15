@@ -14,6 +14,7 @@ routes = [
 binding = "DRIVE_KV"
 id = "66753b5157bf412c81a42dea67ad2971"
 
-# Drive sync runs every 15 minutes (Workers Free allows 5 schedules per account).
+# No schedule: Drive sync runs when the site is published (GitHub Action → /api/drive/hook).
+# The empty list removes the 15-minute schedule that was here until 2026-12-15.
 [triggers]
-crons = ["*/15 * * * *"]
+crons = []

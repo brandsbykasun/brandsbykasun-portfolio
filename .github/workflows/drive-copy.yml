@@ -1,0 +1,50 @@
+# Copy published work to Google Drive.
+# Runs only when the Work page or its images change on main (a publish), never on a schedule.
+# It tells the Studio panel (admin.brandsbykasun.com) which commit was published; the panel
+# copies what changed into Drive → brandsbykasun.com → Work → <project> → Website copy.
+# No secrets: the panel checks GitHub's own signed token (OIDC), which names this repository,
+# the main branch and the commit.
+name: Copy published work to Google Drive
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'data/projects.json'
+      - 'assets/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: drive-copy
+  cancel-in-progress: false
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Tell the Studio panel what was published
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PANEL: https://admin.brandsbykasun.com
+        run: |
+          set -euo pipefail
+          # The published files and their GitHub ids, so the panel copies only what changed.
+          gh api "repos/${GITHUB_REPOSITORY}/git/trees/${GITHUB_SHA}?recursive=1" > tree.json
+          jq --arg sha "$GITHUB_SHA" '{sha: $sha, files: ([.tree[] | select(.type == "blob" and ((.path | startswith("assets/")) or .path == "data/projects.json")) | {key: .path, value: {sha: .sha, size: .size}}] | from_entries)}' tree.json > payload.json
+          # Large changes take a few rounds (the panel runs on Cloudflare's free plan).
+          for round in $(seq 1 20); do
+            TOKEN=$(curl -sSf -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=${PANEL}" | jq -r .value)
+            RES=$(curl -sS -X POST -H "Authorization: Bearer ${TOKEN}" -H "content-type: application/json" --data @payload.json "${PANEL}/api/drive/hook")
+            echo "Round ${round}: $(echo "$RES" | jq -c '{ok, remaining, busy, changes: .report.changes, errors: (.report.errors // .error)}')"
+            if [ "$(echo "$RES" | jq -r '.busy // false')" = "true" ]; then sleep 15; continue; fi
+            if [ "$(echo "$RES" | jq -r '.remaining // false')" != "true" ]; then
+              if [ "$(echo "$RES" | jq -r '.connected // true')" = "false" ]; then echo "Drive isn't connected in the panel; nothing copied."; exit 0; fi
+              [ "$(echo "$RES" | jq -r '.ok')" = "true" ] && exit 0 || exit 1
+            fi
+          done
+          echo "Still copying after 20 rounds"; exit 1

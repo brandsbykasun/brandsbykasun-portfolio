@@ -370,7 +370,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     <div class="promo">
       <div class="pi"><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v5"/><path d="m9.5 13.5 2.5-2.5 2.5 2.5"/></svg></div>
       <b id="promoTitle">Keep a copy in Google Drive</b>
-      <p id="promoText">Every project on your Work page, copied into your Drive on its own.</p>
+      <p id="promoText">Every project on your Work page, copied into your Drive each time you publish.</p>
       <a class="btn block" href="#drive" id="promoBtn">Set up Drive sync</a>
     </div>
     <div class="side-status" id="sideFoot">No live figures yet.</div>
@@ -536,17 +536,18 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       </div>
       <div class="grid g2">
         <div class="card">
-          <div class="card-head"><div class="label">Recent syncs</div><span class="chip">Every 15 min</span></div>
+          <div class="card-head"><div class="label">Recent copies</div><span class="chip">After each publish</span></div>
           <ul class="list" id="driveRuns"></ul>
         </div>
         <div class="card">
           <div class="card-head"><div class="label">How it works</div><span class="chip real">Real</span></div>
           <dl class="kv">
             <dt>What is copied</dt><dd>every project on the Work page</dd>
-            <dt>Which files</dt><dd>images and films as on the site, plus details</dd>
-            <dt>When</dt><dd>every 15 minutes, and on Sync now</dd>
-            <dt>Deleting</dt><dd>never: it only adds and updates</dd>
-            <dt>Changed file</dt><dd>new version; Drive keeps the old one</dd>
+            <dt>Which files</dt><dd>images and films as published, plus details</dd>
+            <dt>When</dt><dd>each time you publish (no schedule)</dd>
+            <dt>Changed file</dt><dd>replaces the old one in place</dd>
+            <dt>Image taken out</dt><dd>taken out of the copy too</dd>
+            <dt>Change history</dt><dd>dated list in each project folder</dd>
             <dt>Panel can see</dt><dd>only the folders it made</dd>
           </dl>
           <div class="note" id="driveConn" style="margin-top:16px"></div>
@@ -1122,8 +1123,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     tag.classList.toggle('live', on);
     $('promoTitle').textContent = on ? 'Drive copy is on' : DRIVE && DRIVE.reconnect ? 'Drive needs reconnecting' : 'Keep a copy in Google Drive';
     $('promoText').textContent = on
-      ? `Your Work page is copied to Drive every 15 minutes. Last checked ${ago(DRIVE.lastChecked)}.`
-      : 'Every project on your Work page, copied into your Drive on its own.';
+      ? `Copied to Drive each time you publish. Last copy ${ago(DRIVE.lastSync)}.`
+      : 'Every project on your Work page, copied into your Drive each time you publish.';
     $('promoBtn').textContent = on ? 'Open Drive sync' : 'Set up Drive sync';
   }
   function drawDrive() {
@@ -1138,8 +1139,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
         !on ? 'Images and films from the site' : !tt ? 'First sync not finished' : complete ? 'Everything on the site is in Drive' : 'Still copying: press Sync now', on && tt ? 'Real' : ''],
       ['Drive storage', on && q ? gbText(q.used) : NONE, on && q && q.limit ? `/ ${gbText(q.limit)}` : '', on && q && q.limit ? Math.max(1, pct(q.used, q.limit)) : 0,
         on && tt ? `Site copy uses ${mbText(tt.bytes)}` : 'Shared with Gmail and Photos', on && q ? 'Real' : ''],
-      ['Last sync', on && DRIVE.lastChecked ? ago(DRIVE.lastChecked) : NONE, '', on && DRIVE.lastChecked ? 100 : 0,
-        on ? (last && last.errors && last.errors.length ? 'Last run had a problem: see below' : 'Checks every 15 minutes') : 'Every 15 minutes once set up', on && DRIVE.lastChecked ? 'Real' : ''],
+      ['Last sync', on && DRIVE.lastSync ? ago(DRIVE.lastSync) : NONE, '', on && DRIVE.lastSync ? 100 : 0,
+        on ? (last && last.errors && last.errors.length ? 'Last run had a problem: see below' : 'Runs after each publish') : 'Runs after each publish once set up', on && DRIVE.lastSync ? 'Real' : ''],
     ]);
     const acts = $('driveActions');
     if (on) {
@@ -1163,7 +1164,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       ['', 'brandsbykasun.com', 'made by the panel'],
       ['d1', 'Work', `${names.length} project${names.length === 1 ? '' : 's'}`],
       ['d2', first, 'one folder per project'],
-      ['d3', 'Website copy', 'kept in step with the site'],
+      ['d3', 'Website copy', 'updated on each publish'],
       ['d3', 'PNGs', 'yours: finished images'],
       ['d3', 'Editable files', 'yours: working files'],
       ['d1', 'Site backups', 'dated copy on each change'],
@@ -1172,16 +1173,16 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     const runText = (r) => {
       const bits = [];
       if (r.folders) bits.push(`${r.folders} folder${r.folders === 1 ? '' : 's'} made`);
-      if (r.uploaded) bits.push(`${r.uploaded} file${r.uploaded === 1 ? '' : 's'} copied`);
-      if (r.updated) bits.push(`${r.updated} updated`);
-      if (r.unchanged) bits.push(`${r.unchanged} unchanged`);
+      if (r.uploaded) bits.push(`${r.uploaded} file${r.uploaded === 1 ? '' : 's'} added`);
+      if (r.updated) bits.push(`${r.updated} replaced`);
+      if (r.removed) bits.push(`${r.removed} taken out`);
       if (r.cleaned) bits.push(`${r.cleaned} double${r.cleaned === 1 ? '' : 's'} moved to Drive's trash`);
       if (r.remaining) bits.push('more next round');
-      return bits.join(' · ') || 'Nothing new';
+      return bits.join(' · ') || 'Nothing changed';
     };
     $('driveRuns').innerHTML = on && runs.length ? runs.slice(0, 6).map((r) => {
       const bad = r.errors && r.errors.length;
-      return `<li><span class="status ${bad ? 'ni' : 'live good'}">${bad ? 'Problem' : 'OK'}</span><span class="t">${esc(bad ? r.errors[0] : runText(r))}</span><span class="end">${r.trigger === 'schedule' ? 'Auto' : 'You'} · ${ago(r.at)}</span></li>`;
+      return `<li><span class="status ${bad ? 'ni' : 'live good'}">${bad ? 'Problem' : 'OK'}</span><span class="t">${esc(bad ? r.errors[0] : runText(r))}${!bad && r.changes && r.changes.length ? `<div style="font-size:12px;color:var(--muted);margin-top:2px">${esc(r.changes.slice(0, 3).join(' · '))}${r.changes.length > 3 ? ` · +${r.changes.length - 3} more` : ''}</div>` : ''}</span><span class="end">${r.trigger === 'publish' ? 'Publish' : 'You'} · ${ago(r.at)}</span></li>`;
     }).join('') : `<li><span class="t" style="color:var(--muted)">${on ? 'No syncs yet.' : 'Syncs will be listed here.'}</span></li>`;
     $('driveConn').innerHTML = on
       ? `Connected to <b>${esc(DRIVE.email || '')}</b> since ${esc(new Date(DRIVE.connectedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }))}. Google's narrowest Drive permission: the panel can't see anything else in your Drive. <a href="#drive" id="driveDisconnect">Disconnect</a>`
@@ -1200,7 +1201,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   function loadDrive() {
     return fetch('/api/drive/status', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((d) => { if (d) setDrive(d); }).catch(() => {});
   }
-  // Sync now: one round copies what fits in a single Cloudflare run (about 15 files);
+  // Sync now: copies whatever main holds now (normally the GitHub Action does this after each
+  // publish). One round copies what fits in a single Cloudflare run (about 20 files);
   // keep going round by round until everything is in Drive.
   async function driveSyncNow() {
     if (driveBusy) return;
@@ -1208,7 +1210,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     let copied = 0, rounds = 0, last = null;
     try {
       for (; rounds < 25; rounds++) {
-        const r = await fetch(`/api/drive/sync${rounds === 0 ? '?force=1' : ''}`, { method: 'POST', credentials: 'same-origin' });
+        const r = await fetch('/api/drive/sync', { method: 'POST', credentials: 'same-origin' });
         if (r.status === 401) { location.reload(); return; }
         last = await r.json();
         if (last.report) copied += (last.report.uploaded || 0) + (last.report.updated || 0);

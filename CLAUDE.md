@@ -60,6 +60,7 @@ This file is the permanent project memory for Claude on this repository. It hold
 - 2026-12-15: Studio panel v2: dark SaaS design (Apple system font / Inter), built to host other digital products later. The owner's own visits are excluded from Web Analytics (owner cookie + Configuration Rule).
 - 2026-12-15: Panel shows only real figures: no sample or placeholder data anywhere. Visitor figures count from a clean start (2026-12-15 15:35 UTC) and exclude the owner's visits and bots.
 - 2026-12-15: Drive sync: every project on the Work page is copied into the owner's Google Drive (brandsbykasun.com → Work → project → Website copy), every 15 minutes and on "Sync now". It only adds and updates, never deletes. It uses Google's narrowest permission (drive.file), so the panel only sees its own folders.
+- 2026-12-15 (owner): Drive sync runs only when the site is published, not on a schedule. Changed files replace the Drive file, images taken out of a project are taken out of its copy, and each project folder has a dated "Change history.txt". The 15-minute schedule was removed.
 
 ## Working agreement (from the owner)
 
@@ -261,26 +262,44 @@ The private dashboard for the owner is at https://admin.brandsbykasun.com.
 - **Token check:** `/api/check-token` (signed-in only) reports the stored analytics token's shape (length, `cfut_` prefix, stray spaces, last 4 characters as shown in Cloudflare's token list) and Cloudflare's own verify result. It never shows the token.
 - **Pasting secrets:** the Cloudflare and Google dashboards can overwrite the clipboard when clicked. Copy a secret by selecting its text, then paste it straight away without clicking anything else. Never click on those pages between the owner's copy and paste.
 - **Analytics token:** `Studio panel analytics (read-only)` (Account Analytics: Read, no expiry). To replace it, use Roll in My Profile → API tokens, then rotate `CF_API_TOKEN`.
-- **Drive sync (2026-12-15):** the Worker copies the Work page into the owner's Google Drive.
-  - **Folders it makes:** `brandsbykasun.com/Work/<project title>/` with `Website copy` (the site's images and films plus `About this project.txt`), `PNGs` and `Editable files` (the owner's; the panel never touches them), and `brandsbykasun.com/Site backups/` (a dated `Work page data <date>.json` each time `data/projects.json` changes).
-  - **Source:** `data/projects.json` from `main` (raw.githubusercontent.com) and each file from the live site. Cover, gallery items and film posters are copied; the resized variants (`-1440`, `-480`…) are not.
-  - **Never deletes.** A changed file becomes a new version of the same Drive file (Drive keeps old versions). A project taken off the site keeps its Drive folder. A renamed project keeps its folder, renamed. A file removed in Drive is copied again at the next full check.
-  - **Finding its own things:** every folder and file carries `appProperties` (`kr_kind`, `kr_slug`, `kr_sub`, `kr_src`, `kr_etag`, `kr_size`, `kr_hash`), so renaming or moving them in Drive doesn't break the sync. Change detection uses the site's ETag and size.
-  - **When:** cron every 15 minutes (`wrangler.toml`). A run with nothing new is one request to GitHub. A full check happens when `projects.json` changes, once a day, or on `Sync now`.
-  - **Free plan limit:** 50 outside requests per run, so a run stops at 42 and carries on next time (progress in `state.cycle`). `Sync now` in the panel repeats rounds until done. A first full copy took several rounds in tests.
-  - **One at a time, and self-repair (2026-12-15):** on the first live connect, the panel's own first sync and a manual sync ran at the same moment and copied some files twice. KV has no atomic lock, so `drive:lock` now holds a random token. The run writes it, waits 0.7 s and reads it back, and only the last writer goes ahead.
-    - Every full check also repairs doubles. Same identity (`kr_kind` + slug + sub/src/hash): keep the oldest, move a doubled folder's contents into the kept folder, and send the extras to Drive's trash (recoverable for 30 days).
-    - Live result (2026-12-15 16:06 UTC): it moved 20 doubles (Aterra's whole folder set, 6 Formwork files, 1 backup) to the trash. The copy is now 15 folders, 26 files matching the site byte for byte, 3 details files and 1 backup.
-    - `/api/drive/files` (signed-in only) lists the panel's own Drive items, for checking. `/api/drive/status` reports `version`.
-    - This is the one exception to "never deletes", and it applies only to the panel's own accidental copies. Runs count it as `cleaned`.
-  - **Storage:** KV namespace `studio-panel-drive` (binding `DRIVE_KV`). It holds `drive:auth` (the refresh token, AES-GCM encrypted with a key derived from `GOOGLE_CLIENT_SECRET`), `drive:state` (progress, totals and the last 12 runs) and `drive:lock` (60 s).
-  - **If `GOOGLE_CLIENT_SECRET` changes,** the saved connection can't be read: connect Drive again from the panel.
-  - **Connect:** `/drive/connect` (signed-in only) asks Google for `openid email drive.file` with offline access, and comes back through `/auth/callback` (a `drive_state` cookie tells it apart from sign-in). It checks the account is `ALLOWED_EMAIL` and that the Drive box was ticked.
-  - **Endpoints (signed-in only):** `/api/drive/status` (connection, totals, Drive quota, runs), `POST /api/drive/sync[?force=1]`, `POST /api/drive/disconnect` (revokes the token; files stay in Drive).
-  - **Google side:** Drive API enabled in `studio-panel-517807`. Data access lists `.../auth/drive.file` (Google classes it non-sensitive). The panel can't read files the owner uploads by hand: Drive's `drive.file` permission only covers files the app made. Reading the owner's PNGs later (stage 4) needs a different approach.
-  - **Privacy page:** `https://admin.brandsbykasun.com/privacy` is public (no sign-in). Google requires one to publish the sign-in app. It describes exactly what the panel does with Google data; keep it true if Drive or sign-in use changes.
-  - **Publishing status:** "In production" since 2026-12-15 (published by the owner), so Drive access doesn't expire after 7 days as it would in Testing mode. Non-sensitive scopes need no Google review. Branding was filled in for this: home page `https://brandsbykasun.com/`, privacy `https://admin.brandsbykasun.com/privacy`, authorised domain `brandsbykasun.com`.
-  - **Tests:** 49 Drive checks against a fake Drive, KV and site passed on 2026-12-15, 90 Worker checks in all. They include two syncs started at once, and self-repair of doubled folders and files. They cover the structure, no duplicates, changed files, renames, removed projects, files deleted in Drive, a site 404, the lock, the schedule, lost access, disconnecting, and staying under 50 requests per run.
+- **Drive sync (2026-12-15; on publish since the owner asked, same day):** the Worker keeps a copy of the published Work page in the owner's Google Drive.
+  - **Folders:** `brandsbykasun.com/Work/<project title>/` with `Website copy`, `PNGs` and `Editable files`; also `brandsbykasun.com/Site backups/`.
+    - `Website copy` holds the project's images and films as published, `About this project.txt` and `Change history.txt`.
+    - `PNGs` and `Editable files` are the owner's; the panel can't see files the owner adds there.
+    - `Site backups` gets a dated `Work page data <date>.json` whenever `data/projects.json` changes.
+  - **When (owner, 2026-12-15): only on publish, no schedule.** `.github/workflows/drive-copy.yml` runs on pushes to `main` that touch `data/projects.json` or `assets/**` (plus a manual "Run workflow").
+    - It sends the commit sha and every file's GitHub blob id/size to `POST /api/drive/hook`, and repeats rounds until done.
+    - The hook takes no shared secret: it verifies GitHub's signed OIDC token (JWKS at token.actions.githubusercontent.com). It requires issuer, audience = the panel's origin, repository = this repo, ref `refs/heads/main`, event push/workflow_dispatch and a commit sha, and the body's sha must equal the token's.
+    - Files are read from `raw.githubusercontent.com` at that exact commit, so there is no waiting for the Pages deploy.
+    - `wrangler.toml` has `crons = []`, which removed the old 15-minute schedule.
+  - **What changes do:** unchanged files cost nothing (same blob id).
+    - A changed file replaces the Drive file in place: same file, new content. Drive keeps its own version history of the old one for 30 days.
+    - An image taken out of a project goes from its Website copy to Drive's trash.
+    - A new image is added. A renamed project keeps its folder, renamed.
+    - A project taken off the Work page keeps its Drive copy, and the history notes it once.
+    - Each change is a dated line (Sri Lanka time, newest first) in the project's `Change history.txt` and in the panel's "Recent copies". The history is kept in KV `drive:state.history` (up to 300 entries per project) and rewritten to Drive on change.
+    - Copies made before blob ids were used (2026-12-15, by size) are adopted by matching size, without uploading again.
+  - **Sync now** (panel) reads `main` from the GitHub API (commit plus tree, unauthenticated) and does the same.
+  - **Finding its own things:** `appProperties` on every item: `kr_kind` (root, work, backups, project, sub, media, details, history, backup), `kr_slug`, `kr_sub`, `kr_src`, `kr_blob`, `kr_size`, `kr_hash`.
+  - **One at a time, and self-repair:** on the first live connect, two syncs overlapped and copied some files twice.
+    - `drive:lock` holds a random token: write it, wait 0.7 s, read it back, and only the last writer goes ahead. The GitHub workflow also has a concurrency group.
+    - Every run repairs doubles: keep the oldest, move a doubled folder's contents into it, trash the extra. It moved 20 extras on 2026-12-15 16:06 UTC.
+  - **Free plan limit:** 50 outside requests per run; a run stops at 42 and the next round carries on.
+  - **Storage:** KV namespace `studio-panel-drive` (binding `DRIVE_KV`).
+    - `drive:auth`: the refresh token, AES-GCM encrypted with a key derived from `GOOGLE_CLIENT_SECRET`. If that secret changes, connect Drive again.
+    - `drive:state`: totals, the last 15 runs and the history.
+    - `drive:lock`.
+  - **Connect:** `/drive/connect` (signed-in only) asks for `openid email drive.file` with offline access, through `/auth/callback` (a `drive_state` cookie tells it apart from sign-in). It checks the account is `ALLOWED_EMAIL` and that the Drive box was ticked.
+  - **Endpoints:**
+    - `/api/drive/hook`: GitHub only, as above.
+    - Signed-in only: `/api/drive/status` (with `version`), `/api/drive/files` (the panel's own Drive items, for checking), `POST /api/drive/sync`, `POST /api/drive/disconnect`.
+  - **Google side:** project `studio-panel-517807`.
+    - Drive API enabled; Data access lists `.../auth/drive.file` (non-sensitive).
+    - Publishing status "In production" since 2026-12-15, so access doesn't expire after 7 days.
+    - Branding: home `https://brandsbykasun.com/`, privacy `https://admin.brandsbykasun.com/privacy`, authorised domain `brandsbykasun.com`.
+    - Reading the owner's own PNGs later (stage 4) needs a different approach: drive.file can't see them.
+  - **Privacy page:** `https://admin.brandsbykasun.com/privacy` is public. Keep it true if the use of Google data changes.
+  - **Tests:** 48 Drive checks against a fake Drive, KV, GitHub and GitHub OIDC passed on 2026-12-15, 89 Worker checks in all. They include forged, wrong-repo, wrong-branch, expired and other-site tokens being refused.
 - **Sign-in errors:** if Google refuses, the sign-in page shows Google's short reason code, such as `invalid_client` (a wrong client secret). Codes only, never keys.
 
 ## Cloudflare setup (current)
@@ -311,7 +330,7 @@ Keep this snapshot true. Update it whenever anything below changes, and add a li
   - Text variables: `GOOGLE_CLIENT_ID`, `ALLOWED_EMAIL`, `ACCOUNT_ID`, `SITE_TAG`.
   - Secrets: `GOOGLE_CLIENT_SECRET` and `CF_API_TOKEN`, entered by the owner.
   - KV namespace `studio-panel-drive` (id `66753b5157bf412c81a42dea67ad2971`), bound as `DRIVE_KV` in `panel/wrangler.toml`.
-  - Cron trigger `*/15 * * * *` (Drive sync), set in `panel/wrangler.toml`. Workers Free allows 5 per account; this is the only one.
+  - No cron trigger. The 15-minute Drive sync schedule (added and removed 2026-12-15) was replaced by the GitHub workflow `drive-copy.yml`, which calls `/api/drive/hook` on publish.
 - **Configuration Rules:** one, "Don't count the owner's own visits (Web Analytics)": `(http.cookie contains "kr_owner=1")` → Disable Real User Monitoring (RUM). Active.
 - **Set by the repo, not the dashboard:** `_headers` (security headers including HSTS `max-age=31536000; includeSubDomains` since 2026-12-15, plus `X-Robots-Tag: noindex` on `*.pages.dev`) and `_redirects` (`/services/` and `/approach/` → `/about/`, `/contact/` → `/`), both written by `build.js`.
 
@@ -347,6 +366,8 @@ Newest last. Every dashboard or API change that affects the site, with old value
 - **2026-12-15:** Google Cloud (not Cloudflare), project `studio-panel-517807`: Google Drive API enabled; the scope `https://www.googleapis.com/auth/drive.file` was added to Data access (there were no scopes listed before). Branding: home page, privacy link and authorised domain `brandsbykasun.com` added (all were empty). The owner then published the app: Testing → In production. Undo: Audience → Back to testing (Drive access would then expire after 7 days).
 - **Possible later changes:**
   - Tighten DMARC after moving sending to a DKIM-aligned service is suggested by Cloudflare's recommendations panel; not added yet.
+
+- **2026-12-15:** Worker `studio-panel`: cron trigger `*/15 * * * *` removed (`crons = []` in `panel/wrangler.toml`); Drive sync now runs on publish through the GitHub workflow `.github/workflows/drive-copy.yml` (repo file, not Cloudflare). Old value: `*/15 * * * *`.
 
 ## Site map
 

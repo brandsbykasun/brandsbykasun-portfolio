@@ -14,10 +14,11 @@
 //   SITE_TAG              text    Web Analytics site tag for brandsbykasun.com
 //   DRIVE_KV              KV      (binding in wrangler.toml) Drive connection + sync progress
 //
-// Drive sync (drive.src section below): every project on the site's Work page is copied
-// into the owner's Google Drive, every 15 minutes (cron) and on "Sync now". It only adds
-// and updates, never deletes. It uses Google's drive.file permission: the panel can only
-// see the folders and files it made itself.
+// Drive sync (section below): each time the site is published, a GitHub Action calls
+// /api/drive/hook (proven with GitHub's signed OIDC token, no shared secret) and the projects
+// on the Work page are copied into the owner's Google Drive: new files added, changed files
+// replaced, removed images taken out, every change written to "Change history.txt". No schedule.
+// It uses Google's drive.file permission: the panel can only see the folders and files it made.
 //
 // Built into worker.js by build-worker.ps1, which adds PANEL_HTML (the dashboard page).
 
@@ -34,10 +35,6 @@ export default {
       return new Response('Something went wrong in the panel. Try again in a minute.', { status: 500, headers: headers('text/plain') });
     }
   },
-  // Cron trigger (wrangler.toml): copy any new or changed work to Google Drive.
-  async scheduled(event, env, ctx) {
-    ctx.waitUntil(driveSync(env, 'schedule', {}).catch(() => {}));
-  },
 };
 
 // ---------- routing ----------
@@ -50,6 +47,8 @@ async function handle(request, env, ctx) {
   const missing = ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'ALLOWED_EMAIL'].filter((k) => !env[k]);
   if (missing.length) return page(setupPage(missing), 503);
 
+  // Called by the GitHub Action after each publish (checks GitHub's signed token itself).
+  if (url.pathname === '/api/drive/hook') return driveHook(request, url, env);
   if (url.pathname === '/login') return startLogin(url, env);
   if (url.pathname === '/auth/callback') return finishLogin(request, url, env);
   if (url.pathname === '/logout') return redirect('/', [cookie('panel_session', '', 0)]);
@@ -65,7 +64,7 @@ async function handle(request, env, ctx) {
   if (url.pathname === '/drive/connect') return startDriveConnect(url, env);
   if (url.pathname === '/api/drive/status') return json(await driveStatus(env));
   if (url.pathname === '/api/drive/files') return json(await driveFiles(env));
-  if (url.pathname === '/api/drive/sync' && request.method === 'POST') return json(await driveSync(env, 'manual', { force: url.searchParams.get('force') === '1' }));
+  if (url.pathname === '/api/drive/sync' && request.method === 'POST') return json(await driveSync(env, 'manual', {}));
   if (url.pathname === '/api/drive/disconnect' && request.method === 'POST') return json(await driveDisconnect(env));
   if (url.pathname === '/' || url.pathname === '/index.html') return page(PANEL_HTML, 200);
   return new Response('Not found', { status: 404, headers: headers('text/plain') });
@@ -432,24 +431,23 @@ async function projectList(out) {
 //   brandsbykasun.com/
 //     Work/
 //       <Project title>/
-//         Website copy/      ← the project's images and films exactly as on the site + About this project.txt
+//         Website copy/      ← the project's images and films as published + About this project.txt + Change history.txt
 //         PNGs/              ← for the owner's finished images (the panel doesn't touch these)
 //         Editable files/    ← for the owner's working files (the panel doesn't touch these)
 //     Site backups/          ← a dated copy of the site's content files each time they change
-// The source of truth is the live site: data/projects.json (the Work page) from the repo's
-// main branch, and each image or film from brandsbykasun.com.
+// The source of truth is what was published: data/projects.json (the Work page) and each
+// image or film, read from GitHub at the exact commit that was published.
 const SITE = 'https://brandsbykasun.com';
 const DRIVE_API = 'https://www.googleapis.com/drive/v3';
 const DRIVE_UPLOAD = 'https://www.googleapis.com/upload/drive/v3';
 const DRIVE_SCOPE = 'openid email https://www.googleapis.com/auth/drive.file';
 const FOLDER_MIME = 'application/vnd.google-apps.folder';
 // Workers Free allows 50 outside requests per run; keep a margin. A run that runs out
-// stops cleanly and the next run (or the next "Sync now" round) carries on.
+// stops cleanly and the next round (the GitHub Action or "Sync now" calls again) carries on.
 const DRIVE_BUDGET = 42;
-const DAILY_CHECK_MS = 24 * 3600 * 1000;
 const SUBFOLDERS = [['copy', 'Website copy'], ['pngs', 'PNGs'], ['edit', 'Editable files']];
 const ROOT_NAME = 'brandsbykasun.com';
-const DRIVE_VERSION = '2026-12-15.3';
+const DRIVE_VERSION = '2026-12-15.4';
 
 async function sha256hex(text) {
   const d = await crypto.subtle.digest('SHA-256', enc(text));
@@ -607,7 +605,7 @@ function projectMedia(p) {
   const out = [];
   const add = (src, label) => {
     if (!src || typeof src !== 'string' || !src.startsWith('/') || out.some((m) => m.src === src)) return;
-    out.push({ src, name: decodeURIComponent(src.split('/').pop()), label });
+    out.push({ src, path: decodeURIComponent(src.slice(1)), name: decodeURIComponent(src.split('/').pop()), label });
   };
   add(p.cover, `Cover${p.coverAlt ? `: ${p.coverAlt}` : ''}`);
   (Array.isArray(p.gallery) ? p.gallery : []).forEach((g) => {
@@ -623,51 +621,124 @@ function projectDetails(p, media) {
   return `${p.title}\n${p.discipline || ''}\n\n${line('Client', p.client)}${line('Year', p.year)}${line('Scope', p.scope)}${line('Category', p.category)}`
     + `Live page: ${SITE}/projects/${p.slug}/\n${para('Idea', p.idea)}${para('Summary', p.summary)}${para('Overview', p.overview)}`
     + `\nImages and films in this folder (in the order the site shows them)\n${media.map((m, i) => `${String(i + 1).padStart(2, '0')}. ${m.name}${m.label ? ` — ${m.label}` : ''}`).join('\n')}\n`
-    + `\nCopied from brandsbykasun.com by the Studio panel. This folder is kept in step with the site; files here are updated, never deleted.\n`;
+    + `\nCopied from brandsbykasun.com by the Studio panel each time the site is published. What changed, and when, is in "Change history.txt".\n`;
 }
 
 const clip = (s, n = 100) => String(s == null ? '' : s).slice(0, n);
-function nowLabel() {
-  // Colombo time for file names: 2026-12-15 21.05
-  return new Date(Date.now() + 5.5 * 3600000).toISOString().slice(0, 16).replace('T', ' ').replace(':', '.');
+// Sri Lanka time (UTC+5:30), for file names and the change history.
+const lkTime = (d = new Date()) => new Date(new Date(d).getTime() + 5.5 * 3600000);
+function nowLabel() { return lkTime().toISOString().slice(0, 16).replace('T', ' ').replace(':', '.'); }
+function historyStamp(d) {
+  const t = lkTime(d);
+  const mon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][t.getUTCMonth()];
+  return `${t.getUTCDate()} ${mon} ${t.getUTCFullYear()}, ${String(t.getUTCHours()).padStart(2, '0')}:${String(t.getUTCMinutes()).padStart(2, '0')}`;
+}
+function historyText(title, entries) {
+  // entries: [{ at, lines: [...] }], newest first
+  return `${title} — change history\nKept by the Studio panel. Newest first. Times are Sri Lanka time.\n`
+    + entries.map((e) => `\n${historyStamp(e.at)}\n${e.lines.map((l) => `  • ${l}`).join('\n')}\n`).join('');
 }
 
+// ----- who may trigger a copy: GitHub Actions, proven with GitHub's signed OIDC token -----
+// No shared secret: GitHub signs a short-lived token that names the repository, branch and
+// commit. The panel checks the signature against GitHub's public keys.
+const GH_OIDC_ISSUER = 'https://token.actions.githubusercontent.com';
+const GH_OIDC_JWKS = 'https://token.actions.githubusercontent.com/.well-known/jwks';
+async function verifyGithubToken(request, url) {
+  const m = /^Bearer\s+(.+)$/i.exec(request.headers.get('authorization') || '');
+  if (!m) throw new Error('no token');
+  const [h, p, s] = m[1].trim().split('.');
+  if (!h || !p || !s) throw new Error('bad token');
+  const header = JSON.parse(new TextDecoder().decode(fromB64url(h)));
+  const claims = JSON.parse(new TextDecoder().decode(fromB64url(p)));
+  if (header.alg !== 'RS256') throw new Error('bad algorithm');
+  const jwks = await (await fetch(GH_OIDC_JWKS, { cf: { cacheTtl: 3600 } })).json();
+  const jwk = (jwks.keys || []).find((k) => k.kid === header.kid);
+  if (!jwk) throw new Error('unknown key');
+  const key = await crypto.subtle.importKey('jwk', { kty: jwk.kty, n: jwk.n, e: jwk.e, alg: 'RS256', ext: true }, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+  const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, fromB64url(s), enc(`${h}.${p}`));
+  if (!ok) throw new Error('bad signature');
+  const now = Date.now() / 1000;
+  if (claims.iss !== GH_OIDC_ISSUER) throw new Error('wrong issuer');
+  if (claims.aud !== url.origin) throw new Error('wrong audience');
+  if (!(claims.exp > now) || (claims.nbf && claims.nbf > now + 60)) throw new Error('expired');
+  if (claims.repository !== REPO || claims.ref !== 'refs/heads/main') throw new Error('wrong repository or branch');
+  if (!['push', 'workflow_dispatch'].includes(claims.event_name)) throw new Error('wrong event');
+  if (!/^[0-9a-f]{40}$/.test(String(claims.sha))) throw new Error('no commit');
+  return claims;
+}
+
+async function driveHook(request, url, env) {
+  if (request.method !== 'POST') return json({ error: 'POST only' }, 405);
+  let claims;
+  try { claims = await verifyGithubToken(request, url); } catch (err) { return json({ ok: false, error: `not allowed: ${err.message}` }, 403); }
+  let body = {};
+  try { body = await request.json(); } catch (e) { return json({ ok: false, error: 'bad body' }, 400); }
+  if (body.sha !== claims.sha || !body.files || typeof body.files !== 'object') return json({ ok: false, error: 'body does not match the signed commit' }, 400);
+  return json(await driveSync(env, 'publish', { sha: claims.sha, files: body.files }));
+}
+
+// "Sync now" in the panel: read what main holds right now from GitHub.
+async function mainSnapshot(run) {
+  const gh = { 'user-agent': 'studio-panel', accept: 'application/vnd.github+json' };
+  run.used += 1;
+  const c = await fetch(`https://api.github.com/repos/${REPO}/commits/main`, { headers: gh });
+  if (!c.ok) throw new Error(`GitHub answered ${c.status}. Try again in a few minutes.`);
+  const commit = await c.json();
+  run.used += 1;
+  const t = await fetch(`https://api.github.com/repos/${REPO}/git/trees/${commit.commit.tree.sha}?recursive=1`, { headers: gh });
+  if (!t.ok) throw new Error(`GitHub answered ${t.status}. Try again in a few minutes.`);
+  const tree = await t.json();
+  const files = {};
+  tree.tree.filter((x) => x.type === 'blob' && (x.path.startsWith('assets/') || x.path === 'data/projects.json')).forEach((x) => { files[x.path] = { sha: x.sha, size: x.size }; });
+  return { sha: commit.sha, files };
+}
+
+const rawUrl = (sha, path) => `https://raw.githubusercontent.com/${REPO}/${sha}/${path.split('/').map(encodeURIComponent).join('/')}`;
+
 // ----- one sync run -----
-async function driveSync(env, trigger, { force }) {
+// Copies the published Work page (at commit `sha`) to Drive. Change detection uses GitHub's
+// file ids (blob sha): an unchanged file costs nothing. Changed files replace the Drive file
+// in place; images taken out of a project are taken out of its Website copy (to Drive's
+// trash). Every change is written to the project's "Change history.txt".
+async function driveSync(env, trigger, opts) {
   if (!env.DRIVE_KV) return { ok: false, connected: false, error: 'Drive storage (DRIVE_KV) is not set up.' };
   const auth = await kvGet(env, 'drive:auth');
   if (!auth) return { ok: false, connected: false };
   // One sync at a time. KV has no atomic lock, so write a token, wait, and read it back:
-  // of two runs starting together, only the last writer goes ahead. (Self-repair below
-  // cleans up if two runs ever overlap anyway.)
+  // of two runs starting together, only the last writer goes ahead.
   if (await env.DRIVE_KV.get('drive:lock')) return { ok: true, busy: true, remaining: true };
   const lockId = randomHex(8);
   try { await env.DRIVE_KV.put('drive:lock', lockId, { expirationTtl: 90 }); } catch (e) { return { ok: true, busy: true, remaining: true }; }
   await new Promise((res) => setTimeout(res, env.LOCK_WAIT_MS == null ? 700 : Number(env.LOCK_WAIT_MS)));
   if ((await env.DRIVE_KV.get('drive:lock')) !== lockId) return { ok: true, busy: true, remaining: true };
 
-  const state = (await kvGet(env, 'drive:state')) || { runs: [] };
+  const state = (await kvGet(env, 'drive:state')) || {};
+  state.history = state.history || {};
+  state.dirty = state.dirty || {};
   const run = { used: 0, budget: DRIVE_BUDGET };
-  const report = { at: new Date().toISOString(), trigger, folders: 0, uploaded: 0, updated: 0, unchanged: 0, errors: [] };
+  const report = { at: new Date().toISOString(), trigger, folders: 0, uploaded: 0, updated: 0, removed: 0, cleaned: 0, changes: [], errors: [] };
   const seen = { files: null, projects: null, root: null };
+  const note = (slug, line) => {
+    const h = (state.history[slug] = state.history[slug] || []);
+    if (!h[0] || h[0].run !== report.at) h.unshift({ at: report.at, run: report.at, lines: [] });
+    h[0].lines.push(line);
+    if (h.length > 300) h.length = 300;
+    state.dirty[slug] = true;
+    if (report.changes.length < 40) report.changes.push(line);
+  };
   try {
+    const snap = opts.sha && opts.files ? { sha: opts.sha, files: opts.files } : await mainSnapshot(run);
+    const blobs = snap.files;
+    const pjBlob = blobs['data/projects.json'];
+    if (!pjBlob) throw new Error('data/projects.json is missing from the commit.');
     run.used += 1;
-    const pjRes = await fetch(`https://raw.githubusercontent.com/${REPO}/main/data/projects.json`, { headers: { 'user-agent': 'studio-panel' }, cf: { cacheTtl: 30 } });
+    const pjRes = await fetch(rawUrl(snap.sha, 'data/projects.json'), { headers: { 'user-agent': 'studio-panel' } });
     if (!pjRes.ok) throw new Error(`Couldn't read the Work page list (GitHub answered ${pjRes.status}).`);
     const pjText = await pjRes.text();
-    const projects = JSON.parse(pjText);
+    const projects = JSON.parse(pjText).filter((p) => p && p.slug).slice().reverse(); // newest first, as on the Work page
     seen.projects = projects;
-    const pjHash = await sha256hex(pjText);
-
-    const due = force || state.cycle || pjHash !== state.pjHash || !state.lastFullCheck || Date.now() - Date.parse(state.lastFullCheck) > DAILY_CHECK_MS;
-    state.lastChecked = report.at;
-    if (!due) {
-      await kvPut(env, 'drive:state', state);
-      return { ok: true, connected: true, remaining: false, nothingToDo: true, state: publicState(state) };
-    }
-    if (!state.cycle || (force && !state.cycle.force)) state.cycle = { startedAt: report.at, done: [], force: !!force };
-    const done = new Set(state.cycle.done);
-    const markDone = (k) => { if (!done.has(k)) { done.add(k); state.cycle.done.push(k); } };
+    report.commit = snap.sha.slice(0, 7);
 
     const token = await accessToken(env, auth, run);
     const files = await listOwnFiles(run, token);
@@ -676,13 +747,12 @@ async function driveSync(env, trigger, { force }) {
     const find = (pred) => files.filter((f) => f.appProperties && pred(f.appProperties, f)).sort(byCreated)[0] || null;
     const left = (cost) => run.budget - run.used >= cost;
     const out = () => { throw Object.assign(new Error('budget'), { budget: true }); };
+    const patch = (id, query, body) => drive(run, token, `${DRIVE_API}/files/${id}?${query}fields=${FILE_FIELDS}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const trash = async (f) => { await patch(f.id, '', { trashed: true }); files.splice(files.indexOf(f), 1); };
 
-    // Self-repair: if two runs ever overlapped and made the same thing twice, keep the oldest
-    // and move the newer copies to Drive's trash (recoverable there for 30 days). A doubled
-    // folder's contents are moved into the kept folder first, so nothing inside is lost.
-    // Only the panel's own items are involved: it can't see anything else.
-    const IDENT = { root: [], work: [], backups: [], project: ['kr_slug'], sub: ['kr_slug', 'kr_sub'], details: ['kr_slug'], media: ['kr_slug', 'kr_src'], backup: ['kr_hash'] };
-    const patch = (id, query, body) => drive(run, token, `${DRIVE_API}/files/${id}?${query}fields=id,parents`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    // Self-repair: anything the panel made twice (two runs overlapping) → keep the oldest,
+    // move a doubled folder's contents into it, and send the extra to Drive's trash.
+    const IDENT = { root: [], work: [], backups: [], project: ['kr_slug'], sub: ['kr_slug', 'kr_sub'], details: ['kr_slug'], history: ['kr_slug'], media: ['kr_slug', 'kr_src'], backup: ['kr_hash'] };
     for (const kind of Object.keys(IDENT)) {
       const groups = {};
       files.filter((f) => f.appProperties && f.appProperties.kr_kind === kind).forEach((f) => {
@@ -692,22 +762,21 @@ async function driveSync(env, trigger, { force }) {
       for (const list of Object.values(groups)) {
         if (list.length < 2) continue;
         list.sort(byCreated);
-        const keep = list[0];
         for (const extra of list.slice(1)) {
           if (extra.mimeType === FOLDER_MIME) {
             for (const child of files.filter((c) => (c.parents || []).includes(extra.id))) {
               if (!left(2)) out();
-              await patch(child.id, `addParents=${keep.id}&removeParents=${extra.id}&`, {});
-              child.parents = [keep.id];
+              await patch(child.id, `addParents=${list[0].id}&removeParents=${extra.id}&`, {});
+              child.parents = [list[0].id];
             }
           }
           if (!left(2)) out();
-          await patch(extra.id, '', { trashed: true });
-          files.splice(files.indexOf(extra), 1);
-          report.cleaned = (report.cleaned || 0) + 1;
+          await trash(extra);
+          report.cleaned += 1;
         }
       }
     }
+
     const ensureFolder = async (props, name, parentId) => {
       let f = find((a) => Object.keys(props).every((k) => a[k] === props[k]));
       if (f && f.mimeType !== FOLDER_MIME) f = null;
@@ -718,7 +787,8 @@ async function driveSync(env, trigger, { force }) {
         report.folders += 1;
       } else if (f.name !== name && props.kr_kind === 'project') {
         if (!left(1)) out();
-        await renameFile(run, token, f.id, name);
+        note(props.kr_slug, `Project renamed: "${f.name}" → "${name}"`);
+        await patch(f.id, '', { name });
         f.name = name;
       }
       return f;
@@ -730,72 +800,105 @@ async function driveSync(env, trigger, { force }) {
     state.rootId = root.id;
     seen.root = root;
 
-    // Site backups: a dated copy of the Work page data whenever it changes.
-    if (pjHash !== state.backupHash) {
+    // Site backups: a dated copy of the Work page data each time it changes.
+    if (!find((a) => a.kr_kind === 'backup' && a.kr_hash === clip(pjBlob.sha, 40))) {
       if (!left(1)) out();
-      await uploadFile(run, token, { name: `Work page data ${nowLabel()}.json`, parent: backups.id, mime: 'application/json', props: { kr_kind: 'backup', kr_hash: pjHash.slice(0, 40) }, data: pjText });
-      state.backupHash = pjHash;
-      report.uploaded += 1;
+      const f = await uploadFile(run, token, { name: `Work page data ${nowLabel()}.json`, parent: backups.id, mime: 'application/json', props: { kr_kind: 'backup', kr_hash: clip(pjBlob.sha, 40) }, data: pjText });
+      files.push(f);
     }
 
-    // Newest first, as on the Work page.
-    for (const p of projects.slice().reverse()) {
-      if (!p || !p.slug) continue;
+    for (const p of projects) {
       const slug = clip(p.slug, 60);
+      const isNew = !find((a) => a.kr_kind === 'project' && a.kr_slug === slug);
       const folder = await ensureFolder({ kr_kind: 'project', kr_slug: slug }, clip(p.title || p.slug, 120), work.id);
       const subs = {};
       for (const [sub, name] of SUBFOLDERS) subs[sub] = await ensureFolder({ kr_kind: 'sub', kr_slug: slug, kr_sub: sub }, name, folder.id);
+      // A project copied before change history existed starts its history with its first copy.
+      if (!isNew && !(state.history[slug] || []).length) {
+        state.history[slug] = [{ at: folder.createdTime || report.at, run: 'first', lines: ['First copy made from the Work page'] }];
+        state.dirty[slug] = true;
+      }
+      if (isNew) note(slug, `Added to the Work page: "${p.title}"`);
 
       const media = projectMedia(p);
+      for (const m of media) {
+        const b = blobs[m.path];
+        if (!b) { report.errors.push(`${p.title}: ${m.name} is listed on the Work page but missing from the site files`); continue; }
+        const existing = find((a) => a.kr_kind === 'media' && a.kr_slug === slug && a.kr_src === clip(m.src));
+        const a = existing && existing.appProperties;
+        if (a && a.kr_blob === b.sha) continue; // unchanged: nothing to do
+        if (a && !a.kr_blob && String(existing.size) === String(b.size)) {
+          // copied before GitHub ids were used: same size, so just remember the id
+          if (!left(1)) out();
+          const f = await patch(existing.id, '', { appProperties: { kr_blob: b.sha } });
+          existing.appProperties = f.appProperties;
+          continue;
+        }
+        if (!left(2)) out();
+        run.used += 1;
+        const res = await fetch(rawUrl(snap.sha, m.path), { headers: { 'user-agent': 'studio-panel' } });
+        if (!res.ok) { report.errors.push(`${p.title}: ${m.name} couldn't be read (GitHub answered ${res.status})`); continue; }
+        const data = await res.arrayBuffer();
+        const mime = /\.mp4$/i.test(m.name) ? 'video/mp4' : /\.webp$/i.test(m.name) ? 'image/webp' : /\.png$/i.test(m.name) ? 'image/png' : /\.jpe?g$/i.test(m.name) ? 'image/jpeg' : (res.headers.get('content-type') || 'application/octet-stream').split(';')[0];
+        const props = { kr_kind: 'media', kr_slug: slug, kr_src: clip(m.src), kr_blob: b.sha, kr_size: String(data.byteLength) };
+        const f = await uploadFile(run, token, { id: existing && existing.id, name: m.name, parent: subs.copy.id, mime, props, data });
+        if (existing) {
+          existing.appProperties = f.appProperties; existing.size = f.size;
+          report.updated += 1;
+          note(slug, `Replaced ${m.name} with the new version`);
+        } else {
+          files.push(f);
+          report.uploaded += 1;
+          note(slug, isNew ? `Copied ${m.name}` : `Added ${m.name}`);
+        }
+      }
+      // Taken out of the project on the site → taken out of its Website copy.
+      const wanted = new Set(media.map((m) => clip(m.src)));
+      for (const f of files.filter((x) => x.appProperties && x.appProperties.kr_kind === 'media' && x.appProperties.kr_slug === slug && !wanted.has(x.appProperties.kr_src))) {
+        if (!left(1)) out();
+        await trash(f);
+        report.removed += 1;
+        note(slug, `Removed ${f.name} (no longer in the project)`);
+      }
+
       const text = projectDetails(p, media);
       const tHash = (await sha256hex(text)).slice(0, 40);
       const about = find((a) => a.kr_kind === 'details' && a.kr_slug === slug);
       if (!about || about.appProperties.kr_hash !== tHash) {
         if (!left(1)) out();
         const f = await uploadFile(run, token, { id: about && about.id, name: 'About this project.txt', parent: subs.copy.id, mime: 'text/plain; charset=UTF-8', props: { kr_kind: 'details', kr_slug: slug, kr_hash: tHash }, data: text });
-        if (!about) files.push(f); else about.appProperties = f.appProperties;
-        report[about ? 'updated' : 'uploaded'] += 1;
+        if (!about) files.push(f); else { about.appProperties = f.appProperties; if (!isNew) note(slug, 'Project details updated (text, captions or order)'); }
       }
 
-      for (const m of media) {
-        const key = `${slug}|${m.src}`;
-        if (done.has(key)) continue;
-        if (!left(3)) out();
-        const existing = find((a) => a.kr_kind === 'media' && a.kr_slug === slug && a.kr_src === clip(m.src));
-        run.used += 1;
-        const res = await fetch(SITE + m.src.split('/').map((s) => encodeURIComponent(decodeURIComponent(s))).join('/'), { headers: { 'user-agent': 'studio-panel-drive-sync' } });
-        if (!res.ok) {
-          if (res.body && res.body.cancel) await res.body.cancel();
-          report.errors.push(`${m.name}: the site answered ${res.status}`);
-          markDone(key);
-          continue;
-        }
-        const etag = clip(res.headers.get('etag') || '', 80);
-        const size = res.headers.get('content-length') || '';
-        const a = existing && existing.appProperties;
-        if (a && etag && a.kr_etag === etag && (!size || a.kr_size === size)) {
-          if (res.body && res.body.cancel) await res.body.cancel();
-          report.unchanged += 1;
-          markDone(key);
-          continue;
-        }
-        const data = await res.arrayBuffer();
-        const mime = (res.headers.get('content-type') || 'application/octet-stream').split(';')[0];
-        const props = { kr_kind: 'media', kr_slug: slug, kr_src: clip(m.src), kr_etag: etag, kr_size: String(data.byteLength) };
-        const f = await uploadFile(run, token, { id: existing && existing.id, name: m.name, parent: subs.copy.id, mime, props, data });
-        if (existing) { existing.appProperties = f.appProperties; existing.size = f.size; report.updated += 1; } else { files.push(f); report.uploaded += 1; }
-        markDone(key);
+      if (state.dirty[slug]) {
+        if (!left(1)) out();
+        const hist = find((a) => a.kr_kind === 'history' && a.kr_slug === slug);
+        const f = await uploadFile(run, token, { id: hist && hist.id, name: 'Change history.txt', parent: subs.copy.id, mime: 'text/plain; charset=UTF-8', props: { kr_kind: 'history', kr_slug: slug }, data: historyText(p.title, state.history[slug] || []) });
+        if (!hist) files.push(f);
+        delete state.dirty[slug];
       }
     }
 
-    // Finished a whole pass.
-    state.cycle = null;
-    state.pjHash = pjHash;
-    state.lastFullCheck = report.at;
+    // Projects taken off the Work page: their Drive copy is kept, and the history says so once.
+    const live = new Set(projects.map((p) => clip(p.slug, 60)));
+    for (const f of files.filter((x) => x.appProperties && x.appProperties.kr_kind === 'project' && !live.has(x.appProperties.kr_slug))) {
+      const slug = f.appProperties.kr_slug;
+      const h = state.history[slug] || [];
+      if (h[0] && /no longer on the Work page/i.test(h[0].lines.join(' '))) continue;
+      note(slug, 'No longer on the Work page (this copy is kept)');
+      const copy = find((a) => a.kr_kind === 'sub' && a.kr_slug === slug && a.kr_sub === 'copy');
+      if (copy) {
+        if (!left(1)) out();
+        const hist = find((a) => a.kr_kind === 'history' && a.kr_slug === slug);
+        await uploadFile(run, token, { id: hist && hist.id, name: 'Change history.txt', parent: copy.id, mime: 'text/plain; charset=UTF-8', props: { kr_kind: 'history', kr_slug: slug }, data: historyText(f.name, state.history[slug]) });
+        delete state.dirty[slug];
+      }
+    }
+    state.commit = snap.sha;
     report.remaining = false;
   } catch (err) {
     if (err.budget) {
-      report.remaining = true; // carries on next round
+      report.remaining = true; // the next round carries on
     } else {
       report.errors.push(String(err.message || err).slice(0, 220));
       report.remaining = false;
@@ -806,23 +909,23 @@ async function driveSync(env, trigger, { force }) {
   }
   if (seen.files && seen.projects && seen.root) state.summary = summarize(seen.files, seen.projects, seen.root);
   report.requests = run.used;
-  const worthKeeping = report.folders || report.uploaded || report.updated || report.errors.length || trigger !== 'schedule';
-  if (worthKeeping) state.runs = [report, ...(state.runs || [])].slice(0, 12);
+  state.lastSync = report.at;
+  state.inProgress = !!report.remaining;
+  state.runs = [report, ...(state.runs || [])].slice(0, 15);
   if (!report.remaining && !report.errors.length) state.lastSuccess = report.at;
   await kvPut(env, 'drive:state', state);
   return { ok: !report.errors.length, connected: true, remaining: report.remaining, report, state: publicState(state) };
 }
 
 function summarize(files, projects, root) {
-  const media = files.filter((f) => f.appProperties && (f.appProperties.kr_kind === 'media' || f.appProperties.kr_kind === 'details'));
-  const bytes = media.reduce((s, f) => s + Number(f.size || 0), 0);
+  const media = files.filter((f) => f.appProperties && f.appProperties.kr_kind === 'media');
   const folderOf = (slug) => files.find((f) => f.appProperties && f.appProperties.kr_kind === 'project' && f.appProperties.kr_slug === slug);
   return {
     rootId: root.id,
     files: media.length,
-    bytes,
-    projects: projects.slice().reverse().filter((p) => p && p.slug).map((p) => {
-      const mine = media.filter((f) => f.appProperties.kr_slug === p.slug && f.appProperties.kr_kind === 'media');
+    bytes: media.reduce((s, f) => s + Number(f.size || 0), 0),
+    projects: projects.map((p) => {
+      const mine = media.filter((f) => f.appProperties.kr_slug === p.slug);
       const folder = folderOf(p.slug);
       return { slug: p.slug, title: p.title, onSite: projectMedia(p).length, inDrive: mine.length, bytes: mine.reduce((s, f) => s + Number(f.size || 0), 0), folderId: folder ? folder.id : null };
     }),
@@ -832,12 +935,12 @@ function summarize(files, projects, root) {
 function publicState(state) {
   return {
     rootId: state.rootId || null,
-    lastChecked: state.lastChecked || null,
-    lastFullCheck: state.lastFullCheck || null,
+    lastSync: state.lastSync || null,
     lastSuccess: state.lastSuccess || null,
-    inProgress: !!state.cycle,
+    commit: state.commit ? state.commit.slice(0, 7) : null,
+    inProgress: !!state.inProgress,
     summary: state.summary || null,
-    runs: (state.runs || []).slice(0, 12),
+    runs: (state.runs || []).slice(0, 15),
   };
 }
 
