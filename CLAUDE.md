@@ -228,7 +228,12 @@ The private dashboard for the owner is at https://admin.brandsbykasun.com.
   - **Rest of the page:** a next-step card and an owner row with sign-out; rounded cards, hatched chart fills.
   - **Font:** `-apple-system` / SF Pro on Apple devices, Inter elsewhere. No Bebas or mono here.
   - **The sign-in page** is always dark.
-  - **Colour (owner, 2026-12-15):** keep it monochrome, black and dark grey. Green (`--live`) is a TINY accent only: live/real dots and tags, upward trends, the active menu icon, switches that are on. Amber and red appear only when something needs attention (slow pages, warnings). The figure cards have small grey icons. No colour palette, and no coloured buttons or charts.
+  - **Colour (owner, 2026-12-15):** keep it monochrome, black and dark grey. Green (`--live`) is a TINY accent only: live/real dots and tags, upward trends, the active menu icon, switches that are on. Amber and red appear only when something needs attention (slow pages, warnings). The figure cards have small grey icons. No colour palette, and no coloured buttons.
+  - **Charts (owner, 2026-12-15):** drawn at their real pixel size, so line and label sizes match in every chart (11px labels).
+    - The main series is a thin green line (1.75px) with a faint green glow under it.
+    - Any comparison series is a thin grey dashed line.
+    - Guides are dotted; the latest value gets a pulsing dot; hovering shows a guide line, dots and a tooltip.
+    - No hatching. Charts redraw when the window is resized.
   - It is NOT the public site, so the site's "keep the look" rules don't bind it, but keep it calm and consistent.
 - **Files:**
   - `worker.src.js`: the Worker. It handles Google sign-in, a signed session cookie (7 days) and `/api/summary`.
