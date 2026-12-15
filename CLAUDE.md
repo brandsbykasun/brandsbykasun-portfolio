@@ -61,6 +61,7 @@ This file is the permanent project memory for Claude on this repository. It hold
 - 2026-12-15: Panel shows only real figures: no sample or placeholder data anywhere. Visitor figures count from a clean start (2026-12-15 15:35 UTC) and exclude the owner's visits and bots.
 - 2026-12-15: Drive sync: every project on the Work page is copied into the owner's Google Drive (brandsbykasun.com → Work → project → Website copy), every 15 minutes and on "Sync now". It only adds and updates, never deletes. It uses Google's narrowest permission (drive.file), so the panel only sees its own folders.
 - 2026-12-15 (owner): Drive sync runs only when the site is published, not on a schedule. Changed files replace the Drive file, images taken out of a project are taken out of its copy, and each project folder has a dated "Change history.txt". The 15-minute schedule was removed.
+- 2026-12-15 (owner): never suggest, name or list projects the owner hasn't put on the site, in the panel or anywhere else, and no made-up example project names. Examples use neutral words such as "Project name" or "new-project". An earlier example name was removed from the panel, this file and the CMS hints.
 
 ## Working agreement (from the owner)
 
@@ -425,7 +426,7 @@ Newest last. Every dashboard or API change that affects the site, with old value
   - No Home button: the logo is the home link and fades to .55 opacity on hover.
   - `site.js` sets `aria-current` by path: Work on `/work/` and `/projects/*`, Studio on `/about/`, nothing on Home. The CSS underlines it (1px, offset 5px). The old home scroll-section observer was removed.
   - The logo steps down to 64px at 370px and below, and to 50px at 340px and below, because "Studio" is wider. 375px and up are unchanged.
-  - Not doing yet: Archive or Gallery pages (wait for about 8 or more projects). Recommended next: add motion or illustration projects (for example Dose of Island) to Work, since the Studio page lists those capabilities.
+  - Not doing yet: Archive or Gallery pages (wait for about 8 or more projects).
 - **84a0d6c (2026-12-14), new wordmark and phone menu, approved by the owner (after dominony.com on mobile)**
   - The logo is "KASUN RANAWAKE" in Bebas: 32px on desktop, 26px at 760px and below. It is still fixed and centred in the header and links home. It replaces the Smith Signature script, which the owner disliked.
   - Phones (760px and below): the header is MENU · logo · SWITCH. The Work, Studio and Contact header items are hidden.

@@ -15,7 +15,7 @@ content:
         type: string
         required: true
         pattern: '^[a-z0-9-]+$'
-        description: Lowercase letters, numbers and hyphens only, for example dose-of-island. Becomes the page address /projects/dose-of-island/. Must be unique.
+        description: Lowercase letters, numbers and hyphens only, for example new-project. Becomes the page address /projects/new-project/. Must be unique.
       - name: title
         label: Project title
         type: string
@@ -80,7 +80,7 @@ content:
         description: Optional search description. Keep it specific to this project.
       - name: gallery
         label: Project gallery
-        description: Name files with a number at the end (dose-of-island-01, -02 ...). The project page shows the cover and gallery in number order, so the lowest number is the hero at the top (a 00 video goes before 01). The hero is also the project's Work page thumbnail; for a 00 video, add a poster image, which becomes the thumbnail.
+        description: Name files with a number at the end (new-project-01, -02 ...). The project page shows the cover and gallery in number order, so the lowest number is the hero at the top (a 00 video goes before 01). The hero is also the project's Work page thumbnail; for a 00 video, add a poster image, which becomes the thumbnail.
         type: object
         list: true
         fields:
