@@ -590,9 +590,15 @@ td.num,th.num{text-align:right;font-family:var(--mono);font-size:12px}
   function viewsFor(path) {
     return sum(PAGES.filter((p) => p.path.replace(/([^/])$/, '$1/') === path), (p) => p.views);
   }
-  // Cloudflare reports some timings in microseconds; bring everything to ms (and CLS to a plain number).
-  const toMs = (v) => (v == null ? null : v > 20000 ? v / 1000 : v);
-  const toCls = (v) => (v == null ? null : v > 5 ? v / 1000 : v);
+  // Cloudflare Web Analytics reports LCP and INP in microseconds (checked on live data,
+  // 15 Dec 2026: LCP 704000 = 0.7 s); CLS is a plain number.
+  const toMs = (v) => (v == null ? null : v / 1000);
+  const toCls = (v) => (v == null ? null : v);
+  const countryName = (() => {
+    let names = null;
+    try { names = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) {}
+    return (code) => { if (!code || code.length !== 2 || !names) return code || 'Unknown'; try { return names.of(code.toUpperCase()) || code; } catch (e) { return code; } };
+  })();
 
   function applyLive(d) {
     if (d.projects && d.projects.length) { PROJECTS = d.projects; LIVE.projects = true; }
@@ -602,10 +608,10 @@ td.num,th.num{text-align:right;font-family:var(--mono);font-size:12px}
     if (d.sources) {
       const merged = {};
       d.sources.forEach((s) => { const n = !s.name || s.name === 'brandsbykasun.com' ? 'Direct or internal' : s.name.replace(/^www\./, ''); merged[n] = (merged[n] || 0) + s.visits; });
-      SOURCES = Object.entries(merged).map(([name, visits]) => ({ name, visits })).sort((a, b) => b.visits - a.visits);
+      SOURCES = Object.entries(merged).map(([name, visits]) => ({ name, visits })).filter((s) => s.visits > 0).sort((a, b) => b.visits - a.visits);
       LIVE.sources = true;
     }
-    if (d.countries) { COUNTRIES = d.countries; LIVE.countries = true; }
+    if (d.countries) { COUNTRIES = d.countries.filter((c) => c.visits > 0).map((c) => ({ name: countryName(c.name), visits: c.visits })); LIVE.countries = true; }
     if (d.devices) { DEVICES = d.devices; LIVE.devices = true; }
     if (d.hours) { HOURS24 = d.hours; LIVE.hours = true; }
     if (d.vitals) { VITALS = { lcp: toMs(d.vitals.lcp), inp: toMs(d.vitals.inp), cls: toCls(d.vitals.cls), samples: d.vitals.samples }; LIVE.vitals = true; }
@@ -618,7 +624,7 @@ td.num,th.num{text-align:right;font-family:var(--mono);font-size:12px}
 
     const time = new Date(d.generated || Date.now()).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
     const notLive = Object.keys(d.errors || {});
-    $('sideFoot').innerHTML = `<b>Live</b> from Cloudflare and GitHub · updated ${time}.` +
+    $('sideFoot').innerHTML = `<b>Live</b> from Cloudflare and GitHub · updated ${time}. Cloudflare's figures are rounded estimates and include your own visits.` +
       (notLive.length ? ` Still sample: ${esc(notLive.join(', '))}.` : '');
     Object.keys(drawn).forEach((k) => delete drawn[k]);
     route();

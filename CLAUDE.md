@@ -235,6 +235,10 @@ The private dashboard for the owner is at https://admin.brandsbykasun.com.
   - Secrets, entered by the owner only: `GOOGLE_CLIENT_SECRET`, `CF_API_TOKEN` (Account Analytics: Read).
 - **Google sign-in:** Google Cloud project `studio-panel-517807` (no billing). Its OAuth client "Studio panel" is External, in Testing mode, with the owner as the only test user. Its redirect URI is `https://admin.brandsbykasun.com/auth/callback`.
 - **Tests:** 34 Worker checks (sign-in, refusals, tampered/expired cookies, sections, sign-in error reasons) passed against mocks on 2026-12-15.
+- **Units (checked on live data, 2026-12-15):** Web Analytics returns LCP and INP in microseconds (LCP 704000 = 0.7 s) and CLS as a plain number. Countries come as ISO codes; the page shows full names. The figures are Cloudflare's sampled estimates (round tens) and include the owner's own visits and Claude's tests.
+- **Token check:** `/api/check-token` (signed-in only) reports the stored analytics token's shape (length, `cfut_` prefix, stray spaces, last 4 characters as shown in Cloudflare's token list) and Cloudflare's own verify result. It never shows the token.
+- **Pasting secrets:** the Cloudflare and Google dashboards can overwrite the clipboard when clicked. Copy a secret by selecting its text, then paste it straight away without clicking anything else. Never click on those pages between the owner's copy and paste.
+- **Analytics token:** `Studio panel analytics (read-only)` (Account Analytics: Read, no expiry). To replace it, use Roll in My Profile → API tokens, then rotate `CF_API_TOKEN`.
 - **Sign-in errors:** if Google refuses, the sign-in page shows Google's short reason code, such as `invalid_client` (a wrong client secret). Codes only, never keys.
 
 ## Cloudflare setup (current)
@@ -514,7 +518,7 @@ Newest last. Every dashboard or API change that affects the site, with old value
 
 ## Status
 
-Studio panel (2026-12-15): live at admin.brandsbykasun.com (Worker `studio-panel`). Waiting for the owner to add the two secrets (`GOOGLE_CLIENT_SECRET`, `CF_API_TOKEN`); until then the page lists what's missing.
+Studio panel (2026-12-15): live at admin.brandsbykasun.com (Worker `studio-panel`). The owner signs in with Google, and every section shows live Cloudflare and GitHub figures. Stage 3 (connect Google Drive) is next, when the owner asks.
 
 The owner's requests are shipped and verified live. The site email is hello@brandsbykasun.com: it forwards to Gmail, and Gmail can send as hello@ (set up 2026-12-15). SEO on-site work is done (2026-12-14) and Google Search Console is set up (2026-12-15). Check Search Console in a few weeks for impressions and any new errors.
 
