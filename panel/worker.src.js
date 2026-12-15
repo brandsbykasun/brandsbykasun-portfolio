@@ -64,6 +64,7 @@ async function handle(request, env, ctx) {
   if (url.pathname === '/api/owner-device') return ownerDevice(request, url);
   if (url.pathname === '/drive/connect') return startDriveConnect(url, env);
   if (url.pathname === '/api/drive/status') return json(await driveStatus(env));
+  if (url.pathname === '/api/drive/files') return json(await driveFiles(env));
   if (url.pathname === '/api/drive/sync' && request.method === 'POST') return json(await driveSync(env, 'manual', { force: url.searchParams.get('force') === '1' }));
   if (url.pathname === '/api/drive/disconnect' && request.method === 'POST') return json(await driveDisconnect(env));
   if (url.pathname === '/' || url.pathname === '/index.html') return page(PANEL_HTML, 200);
@@ -448,6 +449,7 @@ const DRIVE_BUDGET = 42;
 const DAILY_CHECK_MS = 24 * 3600 * 1000;
 const SUBFOLDERS = [['copy', 'Website copy'], ['pngs', 'PNGs'], ['edit', 'Editable files']];
 const ROOT_NAME = 'brandsbykasun.com';
+const DRIVE_VERSION = '2026-12-15.3';
 
 async function sha256hex(text) {
   const d = await crypto.subtle.digest('SHA-256', enc(text));
@@ -839,10 +841,21 @@ function publicState(state) {
   };
 }
 
+// Signed-in only: everything the panel itself has in Drive (it can't see anything else).
+async function driveFiles(env) {
+  if (!env.DRIVE_KV) return { error: 'no storage' };
+  const auth = await kvGet(env, 'drive:auth');
+  if (!auth) return { connected: false };
+  const run = { used: 0, budget: 30 };
+  const token = await accessToken(env, auth, run);
+  const files = await listOwnFiles(run, token);
+  return { version: DRIVE_VERSION, count: files.length, files: files.map((f) => ({ id: f.id, name: f.name, folder: f.mimeType === FOLDER_MIME, parent: (f.parents || [])[0], created: f.createdTime, size: f.size, p: f.appProperties || null })) };
+}
+
 async function driveStatus(env) {
   if (!env.DRIVE_KV) return { available: false, connected: false };
   const [auth, state] = await Promise.all([kvGet(env, 'drive:auth'), kvGet(env, 'drive:state')]);
-  const out = { available: true, connected: !!auth, ...publicState(state || {}) };
+  const out = { available: true, connected: !!auth, version: DRIVE_VERSION, ...publicState(state || {}) };
   if (!auth) return out;
   out.email = auth.email;
   out.connectedAt = auth.connectedAt;
