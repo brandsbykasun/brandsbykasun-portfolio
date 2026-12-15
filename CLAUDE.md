@@ -62,6 +62,7 @@ This file is the permanent project memory for Claude on this repository. It hold
 - 2026-12-15: Drive sync: every project on the Work page is copied into the owner's Google Drive (brandsbykasun.com → Work → project → Website copy), every 15 minutes and on "Sync now". It only adds and updates, never deletes. It uses Google's narrowest permission (drive.file), so the panel only sees its own folders.
 - 2026-12-15 (owner): Drive sync runs only when the site is published, not on a schedule. Changed files replace the Drive file, images taken out of a project are taken out of its copy, and each project folder has a dated "Change history.txt". The 15-minute schedule was removed.
 - 2026-12-15 (owner): never suggest, name or list projects the owner hasn't put on the site, in the panel or anywhere else, and no made-up example project names. Examples use neutral words such as "Project name" or "new-project". An earlier example name was removed from the panel, this file and the CMS hints.
+- 2026-12-15: Panel Health page: real checks across the site, security headers, DNS and email, the domain at Namecheap, GitHub builds, Cloudflare and Drive sync, each with where it comes from and how to fix it. It has a log grid of past checks and runs on open (cached 10 min), on "Check now" and once a day. It only reads.
 
 ## Working agreement (from the owner)
 
@@ -226,7 +227,7 @@ Because there is no local Node.js, `build.js` can't be run locally; the Cloudfla
 ### Studio panel (`panel/`)
 
 The private dashboard for the owner is at https://admin.brandsbykasun.com.
-- **Pages:** Dashboard, Analytics, Projects, File server, Drive sync, Prepare images, Performance, Progress.
+- **Pages:** Dashboard, Analytics, Projects, Health, Performance, File server, Prepare images, Drive sync, Progress.
 - **Look (v2, 2026-12-15):** dark by default (light via the theme button; choice saved in `localStorage` `panel-theme`), modern SaaS layout after a reference the owner supplied.
   - **Sidebar:** workspace card, search box (`/` to focus), icon nav grouped Portfolio site / Files / Studio, and a `Products` group ready for future digital products.
   - **Rest of the page:** a next-step card and an owner row with sign-out; rounded cards, hatched chart fills.
@@ -301,6 +302,20 @@ The private dashboard for the owner is at https://admin.brandsbykasun.com.
     - Reading the owner's own PNGs later (stage 4) needs a different approach: drive.file can't see them.
   - **Privacy page:** `https://admin.brandsbykasun.com/privacy` is public. Keep it true if the use of Google data changes.
   - **Tests:** 48 Drive checks against a fake Drive, KV, GitHub and GitHub OIDC passed on 2026-12-15, 89 Worker checks in all. They include forged, wrong-repo, wrong-branch, expired and other-site tokens being refused.
+- **Health page (2026-12-15):** `/api/health` (signed-in only) runs real checks and returns each one's group, name, source (where it comes from), status (`ok`, `warn` = needs a look, `error` = problem, `info` = couldn't check), detail and fix. Groups and sources:
+  - **Website:** the live site. Homepage (plus speed), Work/Studio/each project page (HEAD), cover images, 404 for a missing page, sitemap lists every project, robots.txt, and www → apex.
+  - **Security:** the homepage's headers from `_headers`, written by `build.js`: HSTS, nosniff, frame protection, Referrer-Policy, Permissions-Policy and CSP. Also http → https.
+  - **DNS & email:** public DNS over HTTPS (cloudflare-dns.com). Site resolves, DNSSEC validated (AD flag), Cloudflare name servers, MX (Email Routing), one SPF with both includes, DMARC, and the DKIM `cf2024-1`.
+  - **Domain (Namecheap):** the registry's RDAP (rdap.verisign.com). Expiry (problem under 14 days, needs a look under 45), transfer lock, DS (DNSSEC) and registry name servers.
+  - **GitHub:** public API, unauthenticated. Latest commit on main, the check runs for the Pages build and Workers Builds, and the last `drive-copy.yml` run. The hourly limit shows as "couldn't check", not as a problem.
+  - **Cloudflare:** the analytics token's verify result, the panel's own errors in the last 24 h (GraphQL `workersInvocationsAdaptive`, script `studio-panel`), and KV bound.
+  - **Drive sync:** connected, last copy, every published file present.
+  - **Accounts:** two-factor on Google, Cloudflare, GitHub and Namecheap. This can't be checked automatically, so it shows "confirmed 15 Dec 2026" from this file. Update it if that changes.
+  - At most 10 projects are checked per run, to stay under 50 requests (about 28 now).
+  - **Found on the first run:** no Content-Security-Policy header (needs a look). Adding one means changing `build.js` (`_headers`) and testing on a preview branch first.
+  - **Runs:** when the panel opens (cached 10 minutes in KV `health:last`), `?fresh=1` (Check now) and a daily cron `30 0 * * *` (06:00 Sri Lanka time). History is in `health:history`: the last 90 runs, with the worst status per group plus the issues.
+  - **Panel:** cards (passing, problems, needs a look, last check), the log grid (rows = groups, columns = the last 30 checks; grey = fine, amber = needs a look, red = problem, outline = couldn't check / no check; hover lists the issues), a "Needs attention" table with fixes, and all checks by group. The sidebar Health tag shows the count of items needing attention.
+  - **Tests:** 25 health checks against a mocked site, DNS, RDAP, GitHub and Cloudflare (healthy, broken and rate-limited), 114 Worker checks in all.
 - **Sign-in errors:** if Google refuses, the sign-in page shows Google's short reason code, such as `invalid_client` (a wrong client secret). Codes only, never keys.
 
 ## Cloudflare setup (current)
@@ -331,7 +346,7 @@ Keep this snapshot true. Update it whenever anything below changes, and add a li
   - Text variables: `GOOGLE_CLIENT_ID`, `ALLOWED_EMAIL`, `ACCOUNT_ID`, `SITE_TAG`.
   - Secrets: `GOOGLE_CLIENT_SECRET` and `CF_API_TOKEN`, entered by the owner.
   - KV namespace `studio-panel-drive` (id `66753b5157bf412c81a42dea67ad2971`), bound as `DRIVE_KV` in `panel/wrangler.toml`.
-  - No cron trigger. The 15-minute Drive sync schedule (added and removed 2026-12-15) was replaced by the GitHub workflow `drive-copy.yml`, which calls `/api/drive/hook` on publish.
+  - Cron trigger `30 0 * * *` (daily health check; it only reads). Drive sync has no schedule: the GitHub workflow `drive-copy.yml` calls `/api/drive/hook` on publish.
 - **Configuration Rules:** one, "Don't count the owner's own visits (Web Analytics)": `(http.cookie contains "kr_owner=1")` → Disable Real User Monitoring (RUM). Active.
 - **Set by the repo, not the dashboard:** `_headers` (security headers including HSTS `max-age=31536000; includeSubDomains` since 2026-12-15, plus `X-Robots-Tag: noindex` on `*.pages.dev`) and `_redirects` (`/services/` and `/approach/` → `/about/`, `/contact/` → `/`), both written by `build.js`.
 
@@ -369,6 +384,8 @@ Newest last. Every dashboard or API change that affects the site, with old value
   - Tighten DMARC after moving sending to a DKIM-aligned service is suggested by Cloudflare's recommendations panel; not added yet.
 
 - **2026-12-15:** Worker `studio-panel`: cron trigger `*/15 * * * *` removed (`crons = []` in `panel/wrangler.toml`); Drive sync now runs on publish through the GitHub workflow `.github/workflows/drive-copy.yml` (repo file, not Cloudflare). Old value: `*/15 * * * *`.
+
+- **2026-12-15:** Worker `studio-panel`: cron trigger `30 0 * * *` added for the daily health check (read-only). Old value: none (`crons = []`).
 
 ## Site map
 

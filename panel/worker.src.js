@@ -12,7 +12,7 @@
 //   CF_API_TOKEN          secret  Cloudflare API token with Account → Account Analytics → Read
 //   ACCOUNT_ID            text    Cloudflare account ID
 //   SITE_TAG              text    Web Analytics site tag for brandsbykasun.com
-//   DRIVE_KV              KV      (binding in wrangler.toml) Drive connection + sync progress
+//   DRIVE_KV              KV      (binding in wrangler.toml) Drive connection + sync progress, health history
 //
 // Drive sync (section below): each time the site is published, a GitHub Action calls
 // /api/drive/hook (proven with GitHub's signed OIDC token, no shared secret) and the projects
@@ -34,6 +34,11 @@ export default {
     } catch (err) {
       return new Response('Something went wrong in the panel. Try again in a minute.', { status: 500, headers: headers('text/plain') });
     }
+  },
+  // Once a day (wrangler.toml): a health check, so the Health page's log grid has a history.
+  // It only reads; it changes nothing anywhere.
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(health(env, null, ctx, 'daily').catch(() => {}));
   },
 };
 
@@ -64,6 +69,7 @@ async function handle(request, env, ctx) {
   if (url.pathname === '/drive/connect') return startDriveConnect(url, env);
   if (url.pathname === '/api/drive/status') return json(await driveStatus(env));
   if (url.pathname === '/api/drive/files') return json(await driveFiles(env));
+  if (url.pathname === '/api/health') return json(await health(env, url, ctx, 'open'));
   if (url.pathname === '/api/drive/sync' && request.method === 'POST') return json(await driveSync(env, 'manual', {}));
   if (url.pathname === '/api/drive/disconnect' && request.method === 'POST') return json(await driveDisconnect(env));
   if (url.pathname === '/' || url.pathname === '/index.html') return page(PANEL_HTML, 200);
@@ -975,6 +981,256 @@ async function driveStatus(env) {
     if (err.reconnect) { auth.broken = err.message; await kvPut(env, 'drive:auth', auth); out.reconnect = err.message; }
   }
   return out;
+}
+
+// ---------- Health: one place for everything that can go wrong ----------
+// Real checks only, each with where it comes from and how to fix it. Sources:
+//   the live site (brandsbykasun.com), Cloudflare DNS + email records (public DNS over HTTPS),
+//   the domain at the registry (Namecheap's records, via the public .com RDAP service),
+//   GitHub (builds and the Drive automation, public API), Cloudflare (the panel's own
+//   errors, the analytics token) and Drive sync (the panel's own state).
+// Runs when the panel opens (at most every 10 minutes), on "Check now", and once a day
+// (cron) so the log grid has a history. Results are kept in KV (health:last, health:history).
+const SITE_HOST = 'brandsbykasun.com';
+const HEALTH_FRESH_MS = 10 * 60 * 1000;
+const HEALTH_KEEP = 90; // runs kept for the log grid
+
+async function healthRun(env, trigger) {
+  const at = new Date().toISOString();
+  const checks = [];
+  const add = (group, id, name, source, status, detail, fix) => checks.push({ group, id, name, source, status, detail: clip(detail, 240), fix: fix ? clip(fix, 300) : '' });
+  const timed = async (url, init = {}) => {
+    const t = Date.now();
+    try {
+      const r = await fetch(url, { redirect: 'manual', headers: { 'user-agent': 'studio-panel-health' }, ...init });
+      return { r, ms: Date.now() - t };
+    } catch (err) { return { err: String(err.message || err), ms: Date.now() - t }; }
+  };
+  const drain = async (r) => { try { if (r && r.body && r.body.cancel) await r.body.cancel(); } catch (e) {} };
+
+  // ---- Website ----
+  let projects = [];
+  try {
+    const pr = await fetch(`https://raw.githubusercontent.com/${REPO}/main/data/projects.json`, { headers: { 'user-agent': 'studio-panel' } });
+    // Up to 10 projects are checked per run, to stay inside the free plan's 50 requests.
+    projects = pr.ok ? (await pr.json()).filter((p) => p && p.slug).slice(-10) : [];
+  } catch (e) { projects = []; }
+  const W = 'Website';
+  const home = await timed(`https://${SITE_HOST}/`);
+  if (home.err || home.r.status !== 200) {
+    add(W, 'home', 'Homepage loads', `brandsbykasun.com/ (Cloudflare Pages)`, 'error', home.err || `Answered ${home.r.status}`, 'Check the latest site build in Cloudflare → Workers & Pages → brandsbykasun-portfolio → Deployments.');
+  } else {
+    const text = await home.r.text();
+    const ok = /<title>/i.test(text);
+    add(W, 'home', 'Homepage loads', 'brandsbykasun.com/ (Cloudflare Pages)', ok ? (home.ms > 2500 ? 'warn' : 'ok') : 'error',
+      ok ? `200 in ${home.ms} ms${home.ms > 2500 ? ' (slow from Cloudflare\'s side)' : ''}` : 'The page came back without its content', ok ? (home.ms > 2500 ? 'Usually temporary. If it stays slow, check the latest deploy.' : '') : 'Check the latest site build.');
+    // security headers, read from the homepage response
+    const S = 'Security';
+    const hh = home.r.headers;
+    const hsts = hh.get('strict-transport-security') || '';
+    const maxAge = Number((/max-age=(\d+)/.exec(hsts) || [])[1] || 0);
+    add(S, 'hsts', 'Browsers forced to HTTPS (HSTS)', 'GitHub → build.js writes _headers → Cloudflare Pages', maxAge >= 31536000 ? 'ok' : hsts ? 'warn' : 'error', hsts || 'Header missing', maxAge >= 31536000 ? '' : 'build.js should write Strict-Transport-Security: max-age=31536000; includeSubDomains into _headers.');
+    add(S, 'nosniff', 'File types can\'t be guessed (nosniff)', 'GitHub → build.js → _headers', /nosniff/i.test(hh.get('x-content-type-options') || '') ? 'ok' : 'warn', hh.get('x-content-type-options') || 'Header missing', 'Add X-Content-Type-Options: nosniff in build.js (_headers).');
+    const frame = hh.get('x-frame-options') || '';
+    const csp = hh.get('content-security-policy') || '';
+    add(S, 'frames', 'Site can\'t be framed by other sites', 'GitHub → build.js → _headers', frame || /frame-ancestors/i.test(csp) ? 'ok' : 'warn', frame ? `X-Frame-Options: ${frame}` : csp ? 'via CSP' : 'Header missing', 'Add X-Frame-Options: SAMEORIGIN in build.js (_headers).');
+    add(S, 'referrer', 'Referrer policy', 'GitHub → build.js → _headers', hh.get('referrer-policy') ? 'ok' : 'warn', hh.get('referrer-policy') || 'Header missing', 'Add Referrer-Policy: strict-origin-when-cross-origin in build.js (_headers).');
+    add(S, 'permissions', 'Camera, microphone and location blocked', 'GitHub → build.js → _headers', hh.get('permissions-policy') ? 'ok' : 'warn', hh.get('permissions-policy') || 'Header missing', 'Add Permissions-Policy in build.js (_headers).');
+    add(S, 'csp', 'Content Security Policy (limits which scripts can run)', 'GitHub → build.js → _headers', csp ? 'ok' : 'warn', csp ? clip(csp, 160) : 'Not set. The site works, but this is the strongest protection against injected scripts.',
+      csp ? '' : 'Ask Claude to add a Content-Security-Policy to build.js (_headers). It needs testing on a preview branch first, so nothing on the site breaks.');
+  }
+  const pages = [['/work/', 'Work page'], ['/about/', 'Studio page']].concat(projects.map((p) => [`/projects/${p.slug}/`, `Project: ${p.title}`]));
+  const pageResults = await Promise.all(pages.map(([path]) => timed(`https://${SITE_HOST}${path}`, { method: 'HEAD' })));
+  pages.forEach(([path, name], i) => {
+    const { r, err, ms } = pageResults[i];
+    const st = err ? 'error' : r.status === 200 ? 'ok' : 'error';
+    add(W, `page:${path}`, `${name} loads`, `brandsbykasun.com${path}`, st, err || `${r.status} in ${ms} ms`, st === 'ok' ? '' : 'Check this page in the latest site build (Cloudflare Pages deployments), or that the project exists in data/projects.json.');
+  });
+  const covers = projects.map((p) => p.cover).filter(Boolean);
+  const coverResults = await Promise.all(covers.map((c) => timed(`https://${SITE_HOST}${c}`, { method: 'HEAD' })));
+  const brokenCovers = covers.filter((c, i) => coverResults[i].err || coverResults[i].r.status !== 200);
+  add(W, 'covers', 'Work page images load', 'brandsbykasun.com/assets (from GitHub assets/)', covers.length ? (brokenCovers.length ? 'error' : 'ok') : 'info',
+    covers.length ? (brokenCovers.length ? `Missing: ${brokenCovers.join(', ')}` : `${covers.length} of ${covers.length} cover images load`) : 'No projects found to check',
+    brokenCovers.length ? 'The image is listed in Pages CMS but the file is missing in assets/. Upload it again in Pages CMS.' : '');
+  const missing = await timed(`https://${SITE_HOST}/health-check-missing-page/`, { method: 'HEAD' });
+  add(W, 'notfound', 'Missing pages show "not found" (404)', 'brandsbykasun.com/404.html', !missing.err && missing.r.status === 404 ? 'ok' : 'warn', missing.err || `A missing page answered ${missing.r.status}`, 'build.js should output 404.html so Cloudflare Pages answers 404.');
+  const sm = await timed(`https://${SITE_HOST}/sitemap.xml`);
+  if (sm.err || sm.r.status !== 200) add(W, 'sitemap', 'Sitemap for Google', 'brandsbykasun.com/sitemap.xml (written by build.js)', 'error', sm.err || `Answered ${sm.r.status}`, 'build.js should write sitemap.xml; check the latest build.');
+  else {
+    const xml = await sm.r.text();
+    const absent = projects.filter((p) => !xml.includes(`/projects/${p.slug}/`)).map((p) => p.title);
+    add(W, 'sitemap', 'Sitemap lists every project', 'brandsbykasun.com/sitemap.xml (written by build.js)', absent.length ? 'warn' : 'ok', absent.length ? `Not listed: ${absent.join(', ')}` : `${projects.length} projects listed`, absent.length ? 'Publish again so build.js rewrites the sitemap.' : '');
+  }
+  const rb = await timed(`https://${SITE_HOST}/robots.txt`);
+  if (rb.err || rb.r.status !== 200) add(W, 'robots', 'robots.txt lets Google in', 'brandsbykasun.com/robots.txt', 'warn', rb.err || `Answered ${rb.r.status}`, 'build.js should write robots.txt.');
+  else {
+    const t = await rb.r.text();
+    const blocked = /Disallow:\s*\/\s*$/im.test(t);
+    add(W, 'robots', 'robots.txt lets Google in', 'brandsbykasun.com/robots.txt', blocked ? 'error' : 'ok', blocked ? 'robots.txt blocks the whole site' : /sitemap:/i.test(t) ? 'Allowed, sitemap linked' : 'Allowed', blocked ? 'Remove "Disallow: /" from robots.txt in build.js.' : '');
+  }
+  const http = await timed(`http://${SITE_HOST}/`);
+  const toHttps = !http.err && [301, 302, 307, 308].includes(http.r.status) && /^https:/.test(http.r.headers.get('location') || '');
+  await drain(http.r);
+  add('Security', 'https', 'http:// goes to https://', 'Cloudflare → SSL/TLS (Always Use HTTPS)', toHttps ? 'ok' : 'error', http.err || `${http.r.status} → ${http.r.headers.get('location') || 'no redirect'}`, toHttps ? '' : 'Turn on Always Use HTTPS in Cloudflare → SSL/TLS → Edge Certificates.');
+  const www = await timed(`https://www.${SITE_HOST}/work/`);
+  const wwwOk = !www.err && www.r.status === 301 && (www.r.headers.get('location') || '').startsWith(`https://${SITE_HOST}/work/`);
+  await drain(www.r);
+  add(W, 'www', 'www. goes to the main address', 'Cloudflare → Rules → "Redirect from WWW to root"', wwwOk ? 'ok' : 'warn', www.err || `${www.r.status} → ${www.r.headers.get('location') || 'no redirect'}`, wwwOk ? '' : 'Check the Single Redirect rule in Cloudflare → Rules.');
+
+  // ---- DNS and email (Cloudflare DNS, read from public DNS) ----
+  const D = 'DNS & email';
+  const doh = async (name, type) => {
+    const r = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(name)}&type=${type}&do=1`, { headers: { accept: 'application/dns-json' } });
+    const j = await r.json();
+    const num = { A: 1, NS: 2, MX: 15, TXT: 16 }[type];
+    return { ad: !!j.AD, status: j.Status, data: (j.Answer || []).filter((a) => a.type === num).map((a) => String(a.data).replace(/^"|"$/g, '').replace(/" "/g, '')) };
+  };
+  try {
+    const [a, ns, mx, txt, dmarc, dkim] = await Promise.all([doh(SITE_HOST, 'A'), doh(SITE_HOST, 'NS'), doh(SITE_HOST, 'MX'), doh(SITE_HOST, 'TXT'), doh(`_dmarc.${SITE_HOST}`, 'TXT'), doh(`cf2024-1._domainkey.${SITE_HOST}`, 'TXT')]);
+    add(D, 'dns-site', 'Site address resolves', 'Cloudflare → DNS → brandsbykasun.com', a.data.length ? 'ok' : 'error', a.data.length ? `${a.data.length} Cloudflare addresses` : 'No address found', a.data.length ? '' : 'Check the brandsbykasun.com CNAME in Cloudflare → DNS.');
+    add(D, 'dnssec', 'DNSSEC signed and validated', 'Cloudflare DNSSEC + DS record at Namecheap', a.ad ? 'ok' : 'error', a.ad ? 'Answers are signed and check out' : 'Answers are not validated', a.ad ? '' : 'Check DNSSEC in Cloudflare → DNS → Settings, and the DS record at Namecheap → Advanced DNS (key tag 2371).');
+    const nsOk = ns.data.length && ns.data.every((n) => /\.ns\.cloudflare\.com\.?$/i.test(n));
+    add(D, 'ns', 'Name servers point to Cloudflare', 'Namecheap → Domain → Nameservers', nsOk ? 'ok' : 'error', ns.data.join(', ') || 'none', nsOk ? '' : 'At Namecheap, set Custom DNS to desiree.ns.cloudflare.com and kareem.ns.cloudflare.com.');
+    const mxOk = mx.data.some((m) => /route\d\.mx\.cloudflare\.net/i.test(m));
+    add(D, 'mx', 'Email for hello@ arrives (MX)', 'Cloudflare → Email Routing', mxOk ? 'ok' : 'error', mx.data.join(', ') || 'No MX records', mxOk ? '' : 'Cloudflare → Email → Email Routing → Settings → "Add missing records".');
+    const spf = txt.data.filter((t) => /^v=spf1/i.test(t));
+    const spfOk = spf.length === 1 && /_spf\.mx\.cloudflare\.net/.test(spf[0]) && /_spf\.google\.com/.test(spf[0]);
+    add(D, 'spf', 'SPF: who may send as @brandsbykasun.com', 'Cloudflare → DNS → TXT brandsbykasun.com', spfOk ? 'ok' : spf.length > 1 ? 'error' : 'warn', spf.join(' | ') || 'No SPF record',
+      spfOk ? '' : spf.length > 1 ? 'There must be only one SPF record: merge them into one.' : 'SPF should include _spf.mx.cloudflare.net and _spf.google.com (Gmail "Send mail as").');
+    const dm = dmarc.data.find((t) => /^v=DMARC1/i.test(t));
+    add(D, 'dmarc', 'DMARC (email spoofing policy)', 'Cloudflare → DNS → TXT _dmarc', dm ? 'ok' : 'warn', dm ? `${dm}${/p=none/i.test(dm) ? ' (monitoring on purpose, so Gmail "Send mail as" keeps working)' : ''}` : 'No DMARC record', dm ? '' : 'Add TXT _dmarc: v=DMARC1; p=none; adkim=r; aspf=r');
+    const dk = dkim.data.some((t) => /v=DKIM1/i.test(t) && /p=\S{40,}/.test(t));
+    add(D, 'dkim', 'DKIM signature key for forwarded mail', 'Cloudflare → DNS → TXT cf2024-1._domainkey', dk ? 'ok' : 'warn', dk ? 'Key published' : 'Key missing', dk ? '' : 'Cloudflare → Email Routing → Settings → "Add missing records".');
+  } catch (err) {
+    add(D, 'dns', 'DNS checks', 'cloudflare-dns.com', 'info', `Couldn't check just now: ${String(err.message || err)}`, '');
+  }
+
+  // ---- Domain at the registry (Namecheap) ----
+  const N = 'Domain (Namecheap)';
+  try {
+    const rd = await (await fetch(`https://rdap.verisign.com/com/v1/domain/${SITE_HOST}`, { headers: { accept: 'application/rdap+json' } })).json();
+    const exp = (rd.events || []).find((e) => e.eventAction === 'expiration');
+    const days = exp ? Math.floor((Date.parse(exp.eventDate) - Date.now()) / 86400000) : null;
+    add(N, 'expiry', 'Domain not expiring soon', 'Namecheap → Domain List → brandsbykasun.com (auto-renew)', days == null ? 'info' : days < 14 ? 'error' : days < 45 ? 'warn' : 'ok',
+      days == null ? 'Expiry date not found' : `Expires ${exp.eventDate.slice(0, 10)} (${days} days). Auto-renew is on at Namecheap.`, days != null && days < 45 ? 'Check auto-renew and the card on file at Namecheap.' : '');
+    const locked = (rd.status || []).some((s) => /transfer prohibited/i.test(s));
+    add(N, 'lock', 'Transfer lock on', 'Namecheap → Domain → Registrar Lock', locked ? 'ok' : 'error', (rd.status || []).join(', ') || 'no status', locked ? '' : 'Turn Registrar Lock back on at Namecheap.');
+    const ds = rd.secureDNS && rd.secureDNS.delegationSigned;
+    add(N, 'ds', 'DNSSEC key registered (DS)', 'Namecheap → Advanced DNS → DNSSEC', ds ? 'ok' : 'error', ds ? `Key tag ${((rd.secureDNS.dsData || [])[0] || {}).keyTag}` : 'No DS record at the registry', ds ? '' : 'Re-add the DS record at Namecheap (key tag 2371, algorithm 13, digest type 2).');
+    const regNs = (rd.nameservers || []).map((n) => String(n.ldhName).toLowerCase());
+    const regOk = regNs.length && regNs.every((n) => n.endsWith('.ns.cloudflare.com'));
+    add(N, 'regns', 'Registry name servers are Cloudflare\'s', 'Namecheap → Domain → Nameservers', regOk ? 'ok' : 'error', regNs.join(', '), regOk ? '' : 'At Namecheap, set Custom DNS to the two Cloudflare name servers.');
+  } catch (err) {
+    add(N, 'rdap', 'Domain record', 'rdap.verisign.com', 'info', `Couldn't check just now: ${String(err.message || err)}`, '');
+  }
+
+  // ---- GitHub: builds and automations for the latest change on main ----
+  const G = 'GitHub';
+  const gh = { 'user-agent': 'studio-panel', accept: 'application/vnd.github+json' };
+  try {
+    const cr = await fetch(`https://api.github.com/repos/${REPO}/commits/main`, { headers: gh });
+    if (cr.status === 403 || cr.status === 429) throw Object.assign(new Error('GitHub\'s hourly limit for checks was reached; it resets within the hour.'), { soft: true });
+    if (!cr.ok) throw new Error(`GitHub answered ${cr.status}`);
+    const c = await cr.json();
+    const msg = String(((c.commit || {}).message || '').split('\n')[0]);
+    const when = (c.commit && c.commit.committer && c.commit.committer.date) || '';
+    add(G, 'main', 'Latest change on main', `GitHub → ${REPO} → main`, 'ok', `${c.sha.slice(0, 7)} · ${clip(msg, 90)} · ${when.slice(0, 16).replace('T', ' ')} UTC`, '');
+    const runs = await (await fetch(`https://api.github.com/repos/${REPO}/commits/${c.sha}/check-runs?per_page=20`, { headers: gh })).json();
+    const list = runs.check_runs || [];
+    const named = (re) => list.filter((x) => re.test(x.name)).sort((a, b) => String(b.started_at).localeCompare(String(a.started_at)))[0];
+    [[/^Cloudflare Pages/i, 'pages', 'Site build (Cloudflare Pages)', 'Cloudflare → Workers & Pages → brandsbykasun-portfolio → Deployments'],
+      [/^Workers Builds/i, 'workerbuild', 'Panel build (Workers Builds)', 'Cloudflare → Workers & Pages → studio-panel → Deployments']].forEach(([re, id, name, where]) => {
+      const x = named(re);
+      if (!x) { add(G, id, name, where, 'info', 'No build reported for the latest change', ''); return; }
+      const st = x.status !== 'completed' ? 'info' : x.conclusion === 'success' ? 'ok' : x.conclusion === 'skipped' || x.conclusion === 'neutral' ? 'info' : 'error';
+      add(G, id, name, where, st, x.status !== 'completed' ? 'Building now…' : `${x.conclusion} · ${String(x.completed_at || '').slice(0, 16).replace('T', ' ')} UTC`, st === 'error' ? `Open ${where} and read the build log; the last good version stays live meanwhile.` : '');
+    });
+    const ar = await (await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/drive-copy.yml/runs?per_page=1`, { headers: gh })).json();
+    const last = (ar.workflow_runs || [])[0];
+    if (!last) add(G, 'drivecopy', 'Drive copy automation', 'GitHub → Actions → "Copy published work to Google Drive"', 'info', 'Not run yet', '');
+    else {
+      const st = last.status !== 'completed' ? 'info' : last.conclusion === 'success' ? 'ok' : 'error';
+      add(G, 'drivecopy', 'Drive copy automation', 'GitHub → Actions → "Copy published work to Google Drive"', st, `${last.status === 'completed' ? last.conclusion : 'running'} · ${String(last.created_at).slice(0, 16).replace('T', ' ')} UTC`, st === 'error' ? 'Open the run in GitHub Actions to see why, then press Sync now in the panel\'s Drive sync page.' : '');
+    }
+  } catch (err) {
+    add(G, 'github', 'GitHub checks', 'api.github.com', 'info', String(err.message || err), err.soft ? '' : 'Usually temporary.');
+  }
+
+  // ---- Cloudflare: the panel itself and its analytics token ----
+  const C = 'Cloudflare';
+  if (env.CF_API_TOKEN && env.ACCOUNT_ID) {
+    try {
+      const v = await (await fetch('https://api.cloudflare.com/client/v4/user/tokens/verify', { headers: { authorization: `Bearer ${String(env.CF_API_TOKEN).trim()}` } })).json();
+      const active = v.success && v.result && v.result.status === 'active';
+      add(C, 'token', 'Analytics token works', 'Cloudflare → My Profile → API Tokens → "Studio panel analytics (read-only)"', active ? 'ok' : 'error', active ? 'Active' : `Not active (${(v.result && v.result.status) || (v.errors || []).map((e) => e.message).join('; ') || 'unknown'})`, active ? '' : 'Roll the token in Cloudflare and paste the new one into the Worker setting CF_API_TOKEN.');
+    } catch (err) { add(C, 'token', 'Analytics token works', 'Cloudflare API', 'info', `Couldn't check: ${String(err.message || err)}`, ''); }
+    try {
+      const since = new Date(Date.now() - 86400000).toISOString();
+      const acc = await gql(env, `query($a: string!, $from: Time!, $to: Time!) { viewer { accounts(filter: { accountTag: $a }) {
+        rows: workersInvocationsAdaptive(limit: 20, filter: { scriptName: "studio-panel", datetime_geq: $from, datetime_leq: $to }) { sum { requests errors } dimensions { status } } } } }`,
+      { a: String(env.ACCOUNT_ID).trim(), from: since, to: at });
+      const rows = acc.rows || [];
+      const req = rows.reduce((s, r) => s + r.sum.requests, 0), errs = rows.reduce((s, r) => s + r.sum.errors, 0);
+      const bad = rows.filter((r) => r.dimensions.status !== 'success').map((r) => `${r.dimensions.status} ×${r.sum.requests}`);
+      add(C, 'workererrors', 'Panel runs without errors (24 h)', 'Cloudflare → Workers & Pages → studio-panel → Logs', errs === 0 && !bad.length ? 'ok' : errs > 5 ? 'error' : 'warn',
+        `${req} runs, ${errs} errors${bad.length ? ` (${bad.join(', ')})` : ''}`, errs || bad.length ? 'Open the Worker\'s Logs in Cloudflare to see which request failed. "exceededResources" means a run hit the free plan\'s limit.' : '');
+    } catch (err) {
+      add(C, 'workererrors', 'Panel runs without errors (24 h)', 'Cloudflare GraphQL (workersInvocationsAdaptive)', 'info', `Couldn't read: ${clip(String(err.message || err), 120)}`, '');
+    }
+  } else {
+    add(C, 'token', 'Analytics token works', 'Worker setting CF_API_TOKEN', 'error', 'Not set', 'Add CF_API_TOKEN to the Worker settings in Cloudflare.');
+  }
+  add(C, 'kv', 'Panel storage (KV) reachable', 'Cloudflare → Storage & databases → KV → studio-panel-drive', env.DRIVE_KV ? 'ok' : 'error', env.DRIVE_KV ? 'Bound as DRIVE_KV' : 'Binding missing', env.DRIVE_KV ? '' : 'wrangler.toml must bind DRIVE_KV.');
+
+  // ---- Drive sync ----
+  const R = 'Drive sync';
+  if (env.DRIVE_KV) {
+    const [auth, state] = await Promise.all([kvGet(env, 'drive:auth'), kvGet(env, 'drive:state')]);
+    if (!auth) add(R, 'driveconn', 'Google Drive connected', 'Panel → Drive sync', 'warn', 'Not connected', 'Open Drive sync in the panel and press Connect Google Drive.');
+    else add(R, 'driveconn', 'Google Drive connected', 'Panel → Drive sync (Google account permission)', auth.broken ? 'error' : 'ok', auth.broken || `Connected as ${auth.email}`, auth.broken ? 'Open Drive sync and connect Drive again.' : '');
+    const last = state && (state.runs || [])[0];
+    if (auth && last) {
+      const bad = (last.errors || []).length;
+      add(R, 'drivelast', 'Last copy to Drive', 'Panel → Drive sync → Recent copies', bad ? 'error' : last.remaining ? 'warn' : 'ok', bad ? last.errors[0] : `${last.remaining ? 'Unfinished' : 'Complete'} · ${last.at.slice(0, 16).replace('T', ' ')} UTC`, bad ? 'Press Sync now on the Drive sync page; if it repeats, the message says where.' : last.remaining ? 'Press Sync now to finish.' : '');
+      const s = state.summary;
+      if (s) {
+        const short = s.projects.filter((p) => p.inDrive < p.onSite).map((p) => `${p.title} ${p.inDrive}/${p.onSite}`);
+        add(R, 'drivecomplete', 'Every published file is in Drive', 'Google Drive → brandsbykasun.com → Work', short.length ? 'warn' : 'ok', short.length ? `Missing files: ${short.join(', ')}` : `${s.files} files in Drive`, short.length ? 'Press Sync now on the Drive sync page.' : '');
+      }
+    }
+  }
+
+  // ---- Accounts: things only the owner can confirm (dated, from CLAUDE.md) ----
+  const A = 'Accounts';
+  [['2fa-google', 'Google: 2-Step Verification', 'myaccount.google.com → Security'],
+    ['2fa-cloudflare', 'Cloudflare: two-factor sign-in', 'Cloudflare → My Profile → Authentication'],
+    ['2fa-github', 'GitHub: two-factor sign-in', 'GitHub → Settings → Password and authentication'],
+    ['2fa-namecheap', 'Namecheap: two-factor sign-in', 'Namecheap → Profile → Security']].forEach(([id, name, where]) => {
+    add(A, id, name, where, 'ok', 'On: confirmed 15 Dec 2026 (can\'t be checked automatically)', '');
+  });
+
+  const count = (s) => checks.filter((c) => c.status === s).length;
+  return { at, trigger, checks, totals: { ok: count('ok'), warn: count('warn'), error: count('error'), info: count('info') } };
+}
+
+const HEALTH_ORDER = { error: 3, warn: 2, info: 1, ok: 0 };
+async function health(env, url, ctx, trigger = 'open') {
+  if (!env.DRIVE_KV) return { error: 'Panel storage (DRIVE_KV) is not set up.' };
+  const last = await kvGet(env, 'health:last');
+  const fresh = url && url.searchParams.get('fresh') === '1';
+  if (last && !fresh && trigger === 'open' && Date.now() - Date.parse(last.at) < HEALTH_FRESH_MS) {
+    return { ...last, history: (await kvGet(env, 'health:history')) || [], cached: true };
+  }
+  const run = await healthRun(env, fresh ? 'manual' : trigger);
+  // history: per run, the worst status per group, plus the non-ok checks
+  const groups = {};
+  run.checks.forEach((c) => { if (!groups[c.group] || HEALTH_ORDER[c.status] > HEALTH_ORDER[groups[c.group]]) groups[c.group] = c.status; });
+  const issues = run.checks.filter((c) => c.status === 'error' || c.status === 'warn').map((c) => ({ group: c.group, id: c.id, name: c.name, source: c.source, status: c.status, detail: c.detail }));
+  const history = (await kvGet(env, 'health:history')) || [];
+  history.unshift({ at: run.at, trigger: run.trigger, groups, issues });
+  if (history.length > HEALTH_KEEP) history.length = HEALTH_KEEP;
+  await Promise.all([kvPut(env, 'health:last', run), kvPut(env, 'health:history', history)]);
+  return { ...run, history };
 }
 
 // ---------- small pages ----------

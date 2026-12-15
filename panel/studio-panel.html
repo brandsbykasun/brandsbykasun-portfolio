@@ -228,6 +228,20 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .tree .d1{padding-left:18px}.tree .d2{padding-left:36px}.tree .d3{padding-left:54px}
 .tree .end{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
 .drive-actions{display:flex;gap:8px;flex-wrap:wrap}
+.hgrid{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;align-items:center;font-size:12.5px}
+.hgrid .row-l{color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hgrid .cells{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(10px,1fr);gap:3px}
+.hgrid .c{height:18px;border-radius:4px;background:var(--line-2)}
+.hgrid .c.info{background:var(--surface-2);box-shadow:0 0 0 1px var(--line-2) inset}
+.hgrid .c.warn{background:var(--ni)}
+.hgrid .c.error{background:var(--poor)}
+.hgrid .c.none{background:transparent;box-shadow:0 0 0 1px var(--line) inset}
+.hgrid .axis{grid-column:2;display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:2px}
+.hkey{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:14px}
+.hkey i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.hrow-group td{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:16px}
+.status.info{color:var(--muted)}
+.fixnote{font-size:12px;color:var(--muted);margin-top:3px}
 
 /* ===== Prepare images ===== */
 .field{display:flex;flex-direction:column;gap:7px;margin-bottom:16px}
@@ -355,6 +369,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       <a href="#dashboard" data-page="dashboard"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Dashboard</a>
       <a href="#analytics" data-page="analytics"><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>Analytics</a>
       <a href="#projects" data-page="projects"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>Projects</a>
+      <a href="#health" data-page="health"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Health<span class="tag" id="healthTag" hidden></span></a>
       <a href="#performance" data-page="performance"><svg class="i" viewBox="0 0 24 24"><path d="M12 14l3.5-3.5"/><path d="M3.3 17a10 10 0 1 1 17.4 0"/></svg>Performance</a>
       <div class="group">Files</div>
       <a href="#files" data-page="files"><svg class="i" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>File server</a>
@@ -516,6 +531,24 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
           <dt>Site builds</dt><dd>500 a month, free</dd>
           <dt>Google Drive</dt><dd>15 GB, shared with Gmail and Photos</dd>
         </dl>
+      </div>
+    </section>
+
+    <!-- ============ HEALTH ============ -->
+    <section class="page" data-page="health">
+      <div class="grid g4" id="healthScores"></div>
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-head"><div class="label">Health log</div><div class="drive-actions"><span class="chip" id="healthRange">—</span><button class="btn primary" id="healthCheckBtn" type="button">Check now</button></div></div>
+        <div class="hgrid" id="healthGrid"></div>
+        <div class="hkey"><span><i style="background:var(--line-2)"></i>Fine</span><span><i style="background:var(--surface-2);box-shadow:0 0 0 1px var(--line-2) inset"></i>Couldn't check</span><span><i style="background:var(--ni)"></i>Needs a look</span><span><i style="background:var(--poor)"></i>Problem</span><span><i style="box-shadow:0 0 0 1px var(--line) inset"></i>No check that time</span></div>
+      </div>
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-head"><div class="label">Needs attention</div><span class="chip" id="healthIssuesCount">—</span></div>
+        <div style="overflow-x:auto"><table><thead><tr><th>Status</th><th>Check</th><th>Where it comes from</th><th>What was found</th></tr></thead><tbody id="tHealthIssues"></tbody></table></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="label">All checks</div><span class="chip real">Real</span></div>
+        <div style="overflow-x:auto"><table><thead><tr><th>Status</th><th>Check</th><th>Where it comes from</th><th>Result</th></tr></thead><tbody id="tHealthAll"></tbody></table></div>
       </div>
     </section>
 
@@ -889,7 +922,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   const ICON_FOR = {
     'Visitors': 'users', 'Page views': 'eye', 'Loading (LCP)': 'gauge', 'Portfolio': 'grid', 'Top source': 'link', 'On phones': 'phone',
     'Site files': 'file', 'Images & films': 'image', 'GitHub repo': 'branch', 'Google Drive': 'cloud', 'Page loads measured': 'activity',
-    'Response (INP)': 'pointer', 'Stability (CLS)': 'layers', 'Drive': 'cloud', 'Copied to Drive': 'image', 'Drive storage': 'layers', 'Last sync': 'activity', 'Panel build': 'hammer', 'Projects live': 'grid', 'To do': 'check', 'Monthly cost': 'wallet',
+    'Response (INP)': 'pointer', 'Stability (CLS)': 'layers', 'Drive': 'cloud', 'Checks passing': 'check', 'Problems': 'activity', 'Needs a look': 'eye', 'Last check': 'activity', 'Copied to Drive': 'image', 'Drive storage': 'layers', 'Last sync': 'activity', 'Panel build': 'hammer', 'Projects live': 'grid', 'To do': 'check', 'Monthly cost': 'wallet',
   };
   const icon = (label) => `<span class="ico"><svg class="i" viewBox="0 0 24 24">${ICON_PATHS[ICON_FOR[label]] || ICON_PATHS.grid}</svg></span>`;
 
@@ -1079,6 +1112,78 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     $('decisions').innerHTML = DECISIONS.map(([t, d]) => `<li><span class="t">${esc(t)}</span><span class="end">${d}</span></li>`).join('');
   }
 
+  // ================= HEALTH =================
+  // From /api/health: real checks across the site, DNS/email, the domain, GitHub, Cloudflare
+  // and Drive sync. Nothing here is made up; checks that can't run say so.
+  let HEALTH = null, healthBusy = false;
+  const HGROUPS = ['Website', 'Security', 'DNS & email', 'Domain (Namecheap)', 'GitHub', 'Cloudflare', 'Drive sync', 'Accounts'];
+  const HLABEL = { ok: 'Fine', warn: 'Needs a look', error: 'Problem', info: "Couldn't check" };
+  const hStatus = (s) => `<span class="status ${s === 'ok' ? 'live good' : s === 'warn' ? 'ni' : s === 'error' ? 'poor' : 'info'}">${HLABEL[s] || s}</span>`;
+  const whenText = (iso) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  function updateHealthTag() {
+    const tag = $('healthTag');
+    if (!HEALTH || !HEALTH.totals) { tag.hidden = true; return; }
+    const n = HEALTH.totals.error + HEALTH.totals.warn;
+    tag.hidden = false;
+    tag.textContent = n ? String(n) : 'OK';
+    tag.classList.toggle('live', !n);
+  }
+  function drawHealth() {
+    const online = document.querySelector('meta[name="panel-online"]').content === '1';
+    const h = HEALTH;
+    const tt = h && h.totals;
+    const total = tt ? tt.ok + tt.warn + tt.error + tt.info : 0;
+    scoreCards($('healthScores'), [
+      ['Checks passing', tt ? String(tt.ok) : NONE, tt ? `/ ${total}` : '', tt ? pct(tt.ok, Math.max(1, total)) : 0, tt ? (tt.info ? `${tt.info} couldn't run this time` : 'Every check ran') : online ? 'Checking…' : 'Runs when the panel is online', tt ? 'Real' : ''],
+      ['Problems', tt ? String(tt.error) : NONE, '', tt && tt.error ? 100 : 0, tt ? (tt.error ? 'Fix these first: see below' : 'None right now') : '—', tt ? 'Real' : '', tt && tt.error ? 't-poor' : ''],
+      ['Needs a look', tt ? String(tt.warn) : NONE, '', tt && tt.warn ? 100 : 0, tt ? (tt.warn ? 'Not urgent: see below' : 'Nothing') : '—', tt ? 'Real' : '', tt && tt.warn ? 't-ni' : ''],
+      ['Last check', h ? ago(h.at) : NONE, '', h ? 100 : 0, h ? `${h.trigger === 'daily' ? 'Daily check' : h.trigger === 'manual' ? 'Checked by you' : 'When the panel opened'} · daily at 06:00` : 'Daily at 06:00 Sri Lanka time', h ? 'Real' : ''],
+    ]);
+    $('healthCheckBtn').disabled = !online || healthBusy;
+    $('healthCheckBtn').textContent = healthBusy ? 'Checking…' : 'Check now';
+    const hist = h && h.history ? h.history.slice(0, 30).reverse() : [];
+    $('healthRange').textContent = hist.length ? `${hist.length} check${hist.length === 1 ? '' : 's'} · since ${whenText(hist[0].at)}` : 'No checks yet';
+    if (!hist.length) { emptyNote($('healthGrid'), online ? 'The first check is running…' : 'Health checks run when the panel is online.'); }
+    else {
+      const cols = Math.max(hist.length, 12);
+      const pad = cols - hist.length;
+      $('healthGrid').innerHTML = HGROUPS.map((g) => `<div class="row-l">${esc(g)}</div><div class="cells" style="grid-template-columns:repeat(${cols},1fr)">` +
+        Array.from({ length: pad }, () => '<i class="c none"></i>').join('') +
+        hist.map((run) => {
+          const s = run.groups[g] || 'none';
+          const issues = (run.issues || []).filter((x) => x.group === g);
+          const tipText = `${g} · ${whenText(run.at)} — ${s === 'none' ? 'not checked' : issues.length ? issues.map((x) => `${HLABEL[x.status]}: ${x.name} (${x.detail})`).join(' · ') : HLABEL[s]}`;
+          return `<i class="c ${s === 'ok' ? '' : s}" data-tip="${esc(tipText)}"></i>`;
+        }).join('') + '</div>').join('') +
+        `<div class="axis"><span>${hist.length ? esc(whenText(hist[0].at)) : ''}</span><span>Latest: ${esc(whenText(hist[hist.length - 1].at))}</span></div>`;
+    }
+    const checks = (h && h.checks) || [];
+    const rank = { error: 0, warn: 1, info: 2, ok: 3 };
+    const issues = checks.filter((c) => c.status === 'error' || c.status === 'warn').sort((a, b) => rank[a.status] - rank[b.status]);
+    $('healthIssuesCount').textContent = h ? (issues.length ? `${issues.length} item${issues.length === 1 ? '' : 's'}` : 'All clear') : '—';
+    $('tHealthIssues').innerHTML = issues.map((c) => `<tr><td>${hStatus(c.status)}</td><td><b style="font-weight:500">${esc(c.name)}</b><div class="mono" style="font-size:11px;color:var(--muted)">${esc(c.group)}</div></td>
+      <td>${esc(c.source)}</td><td>${esc(c.detail)}${c.fix ? `<div class="fixnote"><b>Fix:</b> ${esc(c.fix)}</div>` : ''}</td></tr>`).join('')
+      || `<tr><td colspan="4" class="empty">${h ? 'Nothing needs attention right now.' : online ? 'Checking…' : 'Runs when the panel is online.'}</td></tr>`;
+    $('tHealthAll').innerHTML = HGROUPS.filter((g) => checks.some((c) => c.group === g)).map((g) => `<tr class="hrow-group"><td colspan="4">${esc(g)}</td></tr>` +
+      checks.filter((c) => c.group === g).map((c) => `<tr><td>${hStatus(c.status)}</td><td>${esc(c.name)}</td><td style="color:var(--muted)">${esc(c.source)}</td><td>${esc(c.detail)}</td></tr>`).join('')).join('')
+      || `<tr><td colspan="4" class="empty">${online ? 'Checking…' : 'Runs when the panel is online.'}</td></tr>`;
+    updateHealthTag();
+  }
+  function setHealth(d) {
+    HEALTH = d;
+    updateHealthTag();
+    if (document.querySelector('.page.on')?.dataset.page === 'health') { drawHealth(); markLive(); }
+  }
+  function loadHealth(fresh) {
+    healthBusy = !!fresh;
+    if (document.querySelector('.page.on')?.dataset.page === 'health') drawHealth();
+    return fetch(`/api/health${fresh ? '?fresh=1' : ''}`, { credentials: 'same-origin' })
+      .then((r) => (r.status === 401 ? location.reload() : r.ok ? r.json() : null))
+      .then((d) => { healthBusy = false; if (d && d.checks) { setHealth(d); if (fresh) toast(d.totals.error + d.totals.warn ? `Checked: ${d.totals.error} problem${d.totals.error === 1 ? '' : 's'}, ${d.totals.warn} to look at.` : 'Checked: everything is fine.'); } else if (fresh) { drawHealth(); toast("Couldn't run the checks just now."); } })
+      .catch(() => { healthBusy = false; drawHealth(); });
+  }
+  document.addEventListener('click', (e) => { if (e.target.closest('#healthCheckBtn')) loadHealth(true); });
+
   // ================= DRIVE SYNC =================
   // Filled from /api/drive/status when the panel is online. Nothing here is made up.
   let DRIVE = null;            // null = not known yet (offline, or still loading)
@@ -1255,10 +1360,10 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   });
 
   // ================= ROUTER & HEADER =================
-  const TITLES = { dashboard: 'Dashboard', analytics: 'Analytics', projects: 'Projects', files: 'File server', drive: 'Drive sync', prepare: 'Prepare images', performance: 'Performance', progress: 'Progress' };
+  const TITLES = { dashboard: 'Dashboard', analytics: 'Analytics', projects: 'Projects', health: 'Health', files: 'File server', drive: 'Drive sync', prepare: 'Prepare images', performance: 'Performance', progress: 'Progress' };
   const greeting = () => 'Welcome back, Kasun';
   const drawn = {};
-  const DRAW = { dashboard: drawDashboard, analytics: drawAnalytics, projects: drawProjects, files: drawFiles, drive: drawDrive, performance: drawPerformance, progress: drawProgress };
+  const DRAW = { dashboard: drawDashboard, analytics: drawAnalytics, projects: drawProjects, files: drawFiles, drive: drawDrive, health: drawHealth, performance: drawPerformance, progress: drawProgress };
   function route() {
     const page = (location.hash || '#dashboard').slice(1);
     const name = document.querySelector(`.page[data-page="${page}"]`) ? page : 'dashboard';
@@ -1271,7 +1376,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     $('title').textContent = name === 'dashboard' ? greeting() : TITLES[name];
     $('crumb').textContent = TITLES[name];
     document.title = `${TITLES[name]} · Studio`;
-    if (DRAW[name] && (!drawn[name] || name === 'progress' || name === 'dashboard' || name === 'drive')) { DRAW[name](); drawn[name] = true; }
+    if (DRAW[name] && (!drawn[name] || name === 'progress' || name === 'dashboard' || name === 'drive' || name === 'health')) { DRAW[name](); drawn[name] = true; }
     markLive();
     window.scrollTo(0, 0);
   }
@@ -1620,7 +1725,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   }
 
   // Exposed for testing only.
-  window.__prep = { addFiles, makeZip, outputs, applyLive, setDrive, get items() { return items; }, get todos() { return todoState; } };
+  window.__prep = { addFiles, makeZip, outputs, applyLive, setDrive, setHealth, get items() { return items; }, get todos() { return todoState; } };
   renderPrep();
   route();
 
@@ -1632,6 +1737,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       .then((d) => { if (d) applyLive(d); })
       .catch(() => { $('sideFoot').textContent = "Live figures couldn't load just now. Showing the last snapshot."; });
 
+    loadHealth(false);
     loadDrive().then(() => {
       const back = new URLSearchParams(location.search).get('drive');
       if (!back) return;

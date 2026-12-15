@@ -14,7 +14,7 @@ routes = [
 binding = "DRIVE_KV"
 id = "66753b5157bf412c81a42dea67ad2971"
 
-# No schedule: Drive sync runs when the site is published (GitHub Action → /api/drive/hook).
-# The empty list removes the 15-minute schedule that was here until 2026-12-15.
+# Drive sync has no schedule: it runs when the site is published (GitHub Action → /api/drive/hook).
+# One daily health check (06:00 Sri Lanka time) fills the Health page's log grid. It only reads.
 [triggers]
-crons = []
+crons = ["30 0 * * *"]
