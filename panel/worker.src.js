@@ -48,6 +48,7 @@ async function handle(request, env, ctx) {
     return page(signInPage(url.searchParams.get('e'), url.searchParams.get('why')), 200);
   }
   if (url.pathname === '/api/summary') return summary(url, env, ctx);
+  if (url.pathname === '/api/check-token') return checkToken(env);
   if (url.pathname === '/' || url.pathname === '/index.html') return page(PANEL_HTML, 200);
   return new Response('Not found', { status: 404, headers: headers('text/plain') });
 }
@@ -201,6 +202,33 @@ async function summary(url, env, ctx) {
     ctx.waitUntil(cache.put(key, stored));
   }
   return json(out);
+}
+
+// Signed-in only. Describes the stored analytics token's shape (never the token itself)
+// and asks Cloudflare whether it is valid. The last 4 characters are what Cloudflare's own
+// token list shows, so they can be matched against it.
+async function checkToken(env) {
+  const raw = env.CF_API_TOKEN == null ? '' : String(env.CF_API_TOKEN);
+  const t = raw.trim();
+  const shape = {
+    present: raw.length > 0,
+    length: t.length,
+    startsWithCfut: t.startsWith('cfut_'),
+    onlyTokenCharacters: /^[A-Za-z0-9_-]+$/.test(t),
+    hadSpacesOrLineBreaksAroundIt: raw !== t,
+    last4: t.slice(-4),
+  };
+  let verify = null;
+  if (t) {
+    try {
+      const res = await fetch('https://api.cloudflare.com/client/v4/user/tokens/verify', { headers: { authorization: `Bearer ${t}` } });
+      const body = await res.json();
+      verify = { httpStatus: res.status, success: !!body.success, status: body.result && body.result.status, errors: (body.errors || []).map((e) => e.message).slice(0, 3) };
+    } catch (err) {
+      verify = { error: String(err.message || err).slice(0, 200) };
+    }
+  }
+  return json({ shape, verify });
 }
 
 async function gql(env, query, variables) {
