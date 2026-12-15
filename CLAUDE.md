@@ -257,6 +257,12 @@ Keep this snapshot true. Update it whenever anything below changes, and add a li
 - **Pages projects:**
   - `brandsbykasun-portfolio`: production (builds `main`) plus branch previews at `<branch>.brandsbykasun-portfolio.pages.dev`. It's connected to the GitHub repo.
   - `brandsbykasun-preview`: old and unused. Automatic deployments are disabled, so it no longer builds. It can't be deleted from the dashboard ("too many deployments"); full removal needs an API script that deletes its deployments first. Its pages.dev root still serves an old copy.
+- **Workers:** `studio-panel` (the private Studio panel; see How changes are shipped → Studio panel).
+  - Deployed by Workers Builds from GitHub `main`, path `/panel`. Its build token is named `studio-panel builds`; there are no preview builds.
+  - Custom domain `admin.brandsbykasun.com`. Cloudflare manages its DNS record automatically.
+  - No workers.dev URL.
+  - Text variables: `GOOGLE_CLIENT_ID`, `ALLOWED_EMAIL`, `ACCOUNT_ID`, `SITE_TAG`.
+  - Secrets: `GOOGLE_CLIENT_SECRET` and `CF_API_TOKEN`, entered by the owner.
 - **Set by the repo, not the dashboard:** `_headers` (security headers including HSTS `max-age=31536000; includeSubDomains` since 2026-12-15, plus `X-Robots-Tag: noindex` on `*.pages.dev`) and `_redirects` (`/services/` and `/approach/` → `/about/`, `/contact/` → `/`), both written by `build.js`.
 
 ## Cloudflare log
@@ -279,6 +285,11 @@ Newest last. Every dashboard or API change that affects the site, with old value
 - **2026-12-15:** SPF TXT on `brandsbykasun.com` changed so Gmail can send as hello@. Old value: `v=spf1 include:_spf.mx.cloudflare.net ~all`. New value: `v=spf1 include:_spf.mx.cloudflare.net include:_spf.google.com ~all`. Confirmed live via 1.1.1.1. (Gmail "Send mail as" hello@brandsbykasun.com was added the same day: smtp.gmail.com:587, TLS, username brandsbykasun@gmail.com with an app password the owner created; 2-Step Verification was turned on by the owner to allow app passwords. If the owner's Google password changes, the app password stops working: create a new one and update it in Gmail → Settings → Accounts → Send mail as → edit info.)
 - **2026-12-15:** DMARC added (new record, nothing replaced): TXT `_dmarc` = `v=DMARC1; p=none; adkim=r; aspf=r`. Monitoring mode on purpose: Gmail "Send mail as" hello@ signs mail as gmail.com, so a strict policy (`quarantine`/`reject`) would send the owner's own emails to spam. Enforcement needs sending through a service that signs with brandsbykasun.com DKIM (e.g. Google Workspace) first.
 - **2026-12-15:** DNSSEC enabled in Cloudflare (DNS → Settings). DS record for the registrar: key tag `2371`, algorithm `13`, digest type `2`, digest `3771E6991815CC919C25DE420E051201DB0E0DAA1FABB258E61DCF1916D291AA`. Added at Namecheap the same day (Advanced DNS → DNSSEC → key tag 2371, 13 ECDSA/SHA-256, 2 SHA-256, digest as above); confirmed at the .com registry (a.gtld-servers.net). One resolver gave a brief SERVFAIL in the first minute of the switch-over; then 60 of 60 lookups passed on 1.1.1.1, 1.0.0.1, 8.8.8.8, 8.8.4.4 and 9.9.9.9, and MX still resolves. To undo, remove the DS at Namecheap FIRST, wait a day, then disable DNSSEC in Cloudflare (the other order can take the site offline).
+- **2026-12-15:** Worker `studio-panel` created (Workers Builds from `brandsbykasun/brandsbykasun-portfolio`, path `/panel`, preview builds off).
+  - Cloudflare created its build API token `studio-panel builds`.
+  - Custom domain `admin.brandsbykasun.com` added by the deploy, which added its DNS record. Nothing existed there before, so nothing was replaced.
+  - Four text variables set: `GOOGLE_CLIENT_ID`, `ALLOWED_EMAIL`, `ACCOUNT_ID`, `SITE_TAG`.
+  - Undo: delete the Worker (Settings → Danger zone), which removes the domain too. The public site does not depend on it.
 - **Possible later changes:**
   - Tighten DMARC after moving sending to a DKIM-aligned service is suggested by Cloudflare's recommendations panel; not added yet.
 
@@ -502,7 +513,7 @@ Newest last. Every dashboard or API change that affects the site, with old value
 
 ## Status
 
-Studio panel (2026-12-15): built and in `panel/`. Being connected: the Google OAuth client is done; the Cloudflare Worker, domain and secrets are next. When finished, add a Cloudflare log entry.
+Studio panel (2026-12-15): live at admin.brandsbykasun.com (Worker `studio-panel`). Waiting for the owner to add the two secrets (`GOOGLE_CLIENT_SECRET`, `CF_API_TOKEN`); until then the page lists what's missing.
 
 The owner's requests are shipped and verified live. The site email is hello@brandsbykasun.com: it forwards to Gmail, and Gmail can send as hello@ (set up 2026-12-15). SEO on-site work is done (2026-12-14) and Google Search Console is set up (2026-12-15). Check Search Console in a few weeks for impressions and any new errors.
 
