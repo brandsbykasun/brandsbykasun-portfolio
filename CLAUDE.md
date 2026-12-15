@@ -63,6 +63,7 @@ This file is the permanent project memory for Claude on this repository. It hold
 - 2026-12-15 (owner): Drive sync runs only when the site is published, not on a schedule. Changed files replace the Drive file, images taken out of a project are taken out of its copy, and each project folder has a dated "Change history.txt". The 15-minute schedule was removed.
 - 2026-12-15 (owner): never suggest, name or list projects the owner hasn't put on the site, in the panel or anywhere else, and no made-up example project names. Examples use neutral words such as "Project name" or "new-project". An earlier example name was removed from the panel, this file and the CMS hints.
 - 2026-12-15: Panel Health page: real checks across the site, security headers, DNS and email, the domain at Namecheap, GitHub builds, Cloudflare and Drive sync, each with where it comes from and how to fix it. It has a log grid of past checks and runs on open (cached 10 min), on "Check now" and once a day. It only reads.
+- 2026-12-15 (owner: "Yes, publish it"): Content-Security-Policy added to `_headers` by build.js, after a preview on `csp-preview` passed the site audit with no blocked items.
 
 ## Working agreement (from the owner)
 
@@ -180,6 +181,18 @@ This section is the authority on how the site looks and is built. Change logs be
 - Project pages: title and overview on top; a sticky details column left, the gallery right; media in file-number order (lowest = hero).
 - Studio: a huge centred statement, then a hairline and three columns ([Disciplines] | [Approach] + [Principles] | [Experience]). It becomes 2 columns at 761–1024px and 1 on phones.
 
+### Security headers (current truth, 2026-12-15)
+- All of them are written by `build.js` into `_headers`: HSTS, nosniff, Referrer-Policy, X-Frame-Options SAMEORIGIN, Permissions-Policy and **Content-Security-Policy**.
+- **CSP:** `default-src 'self'`.
+  - `script-src 'self'` + one `'sha256-…'` per inline script + `https://static.cloudflareinsights.com` (Cloudflare Web Analytics beacon, which Cloudflare injects).
+  - `style-src 'self' https://fonts.googleapis.com`; `font-src 'self' https://fonts.gstatic.com`.
+  - `img-src 'self' data:` (the CSS cursor SVGs are data: URLs); `media-src 'self'`.
+  - `connect-src 'self' https://cloudflareinsights.com` (the beacon reports to `/cdn-cgi/rum`).
+  - `frame-ancestors 'self'`; `base-uri 'self'`; `form-action 'self'`; `object-src 'none'`; `upgrade-insecure-requests`.
+- **Inline scripts:** `write()` fingerprints every inline `<script>` in the HTML it writes (JSON-LD blocks excluded), and `_headers` is written after all pages. So a new inline script is allowed automatically, but only in the exact form that was built.
+- **Never add:** `'unsafe-inline'` or `'unsafe-eval'` for scripts, inline `style=""` attributes or `<style>` blocks in templates (style-src has no `'unsafe-inline'`; setting styles from JS via `element.style` is fine), `on…=` handlers, or a new outside host, without adding it to the CSP in `build.js`.
+- A new embed, font host or analytics tool needs its host added to the CSP, and must pass a branch preview with no console CSP errors plus `siteAudit()`.
+- **Cloudflare features that inject scripts:** Email Obfuscation (`/cdn-cgi/scripts/…/email-decode.min.js`, same origin) and Web Analytics (`static.cloudflareinsights.com`) are allowed. Turning on Rocket Loader would need `ajax.cloudflare.com` and testing.
 ### CSS conventions
 - **Rules for Claude Code apply (see the top of this file):** one stylesheet, design variables, NO `!important` (the build enforces it), change rules at their source. Structure: tokens, then one section per component (see Rules for Claude Code, rule 1). Use the tokens (`--color-*`, `--font-*`, `--text-*`, `--space-*`, `--gutter`); theme colours use `--paper`, `--ink`, `--muted` and `--line`. A new component gets its own `/* ===== Name ===== */` section, with its rules in `@layer legacy` (or `@layer win` only if it must beat existing win rules).
 - Scope page-specific rules by body class (`home-page`, `page-about`, `project-page`) or `:not(.home-page)`.
@@ -312,7 +325,7 @@ The private dashboard for the owner is at https://admin.brandsbykasun.com.
   - **Drive sync:** connected, last copy, every published file present.
   - **Accounts:** two-factor on Google, Cloudflare, GitHub and Namecheap. This can't be checked automatically, so it shows "confirmed 15 Dec 2026" from this file. Update it if that changes.
   - At most 10 projects are checked per run, to stay under 50 requests (about 28 now).
-  - **Found on the first run:** no Content-Security-Policy header (needs a look). Adding one means changing `build.js` (`_headers`) and testing on a preview branch first.
+  - **Found on the first run:** no Content-Security-Policy header. It was added the same day (see Security headers), so the Health page shows it as fine.
   - **Runs:** when the panel opens (cached 10 minutes in KV `health:last`), `?fresh=1` (Check now) and a daily cron `30 0 * * *` (06:00 Sri Lanka time). History is in `health:history`: the last 90 runs, with the worst status per group plus the issues.
   - **Panel:** cards (passing, problems, needs a look, last check), the log grid (rows = groups, columns = the last 30 checks; grey = fine, amber = needs a look, red = problem, outline = couldn't check / no check; hover lists the issues), a "Needs attention" table with fixes, and all checks by group. The sidebar Health tag shows the count of items needing attention.
   - **Tests:** 25 health checks against a mocked site, DNS, RDAP, GitHub and Cloudflare (healthy, broken and rate-limited), 114 Worker checks in all.
@@ -348,7 +361,7 @@ Keep this snapshot true. Update it whenever anything below changes, and add a li
   - KV namespace `studio-panel-drive` (id `66753b5157bf412c81a42dea67ad2971`), bound as `DRIVE_KV` in `panel/wrangler.toml`.
   - Cron trigger `30 0 * * *` (daily health check; it only reads). Drive sync has no schedule: the GitHub workflow `drive-copy.yml` calls `/api/drive/hook` on publish.
 - **Configuration Rules:** one, "Don't count the owner's own visits (Web Analytics)": `(http.cookie contains "kr_owner=1")` → Disable Real User Monitoring (RUM). Active.
-- **Set by the repo, not the dashboard:** `_headers` (security headers including HSTS `max-age=31536000; includeSubDomains` since 2026-12-15, plus `X-Robots-Tag: noindex` on `*.pages.dev`) and `_redirects` (`/services/` and `/approach/` → `/about/`, `/contact/` → `/`), both written by `build.js`.
+- **Set by the repo, not the dashboard:** `_headers` (security headers including HSTS `max-age=31536000; includeSubDomains` since 2026-12-15, a Content-Security-Policy since 2026-12-15, plus `X-Robots-Tag: noindex` on `*.pages.dev`) and `_redirects` (`/services/` and `/approach/` → `/about/`, `/contact/` → `/`), both written by `build.js`.
 
 ## Cloudflare log
 
