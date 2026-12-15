@@ -128,7 +128,7 @@ function randomHex(bytes) {
 function startLogin(url, env) {
   const state = randomHex(16);
   const q = new URLSearchParams({
-    client_id: env.GOOGLE_CLIENT_ID,
+    client_id: String(env.GOOGLE_CLIENT_ID).trim(),
     redirect_uri: `${url.origin}/auth/callback`,
     response_type: 'code',
     scope: 'openid email',
@@ -150,8 +150,8 @@ async function finishLogin(request, url, env) {
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({
       code,
-      client_id: env.GOOGLE_CLIENT_ID,
-      client_secret: env.GOOGLE_CLIENT_SECRET,
+      client_id: String(env.GOOGLE_CLIENT_ID).trim(),
+      client_secret: String(env.GOOGLE_CLIENT_SECRET).trim(),
       redirect_uri: `${url.origin}/auth/callback`,
       grant_type: 'authorization_code',
     }),
@@ -174,7 +174,7 @@ async function finishLogin(request, url, env) {
   const now = Date.now() / 1000;
   const issuerOk = claims.iss === 'https://accounts.google.com' || claims.iss === 'accounts.google.com';
   if (!issuerOk) return fail('wrong_issuer');
-  if (claims.aud !== env.GOOGLE_CLIENT_ID) return fail('wrong_client_id');
+  if (claims.aud !== String(env.GOOGLE_CLIENT_ID).trim()) return fail('wrong_client_id');
   if (!(claims.exp > now)) return fail('expired_token');
   const allowed = String(env.ALLOWED_EMAIL).trim().toLowerCase();
   if (!claims.email_verified || String(claims.email).toLowerCase() !== allowed) return redirect('/?e=denied', [clearState]);
@@ -206,7 +206,8 @@ async function summary(url, env, ctx) {
 async function gql(env, query, variables) {
   const res = await fetch(GRAPHQL, {
     method: 'POST',
-    headers: { authorization: `Bearer ${env.CF_API_TOKEN}`, 'content-type': 'application/json' },
+    // Trim: a pasted token often carries a stray space or line break, which makes the header invalid.
+    headers: { authorization: `Bearer ${String(env.CF_API_TOKEN).trim()}`, 'content-type': 'application/json' },
     body: JSON.stringify({ query, variables }),
   });
   const data = await res.json();
@@ -231,7 +232,7 @@ async function analytics(env, out) {
   const now = new Date();
   const day0 = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - 29));
   const week0 = new Date(now.getTime() - 7 * 86400000);
-  const vars = (from) => ({ a: env.ACCOUNT_ID, s: env.SITE_TAG, from: from.toISOString(), to: now.toISOString() });
+  const vars = (from) => ({ a: String(env.ACCOUNT_ID).trim(), s: String(env.SITE_TAG).trim(), from: from.toISOString(), to: now.toISOString() });
   const PL = 'rumPageloadEventsAdaptiveGroups';
   const WV = 'rumWebVitalsEventsAdaptiveGroups';
   const LOADS = 'count sum { visits }';
