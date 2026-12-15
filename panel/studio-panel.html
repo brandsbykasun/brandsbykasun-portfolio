@@ -31,6 +31,9 @@
   --area:rgba(255,255,255,.05); --hatch:rgba(255,255,255,.13); --grid:#222226;
   --live:#4ade80; --warn:#fbbf24; --warn-bg:rgba(251,191,36,.12); --bad:#f87171; --bad-bg:rgba(248,113,113,.12);
   --shadow:0 1px 0 rgba(255,255,255,.03) inset, 0 8px 24px rgba(0,0,0,.25);
+  /* colour: monochrome, with a tiny green accent (= --live) for "live / on / up" only.
+     Amber and red appear only when something needs attention. */
+  --ni:#fbbf24; --poor:#f87171;
 }
 html[data-theme="light"]{
   --bg:#f5f5f6; --side:#fafafa; --surface:#ffffff; --surface-2:#f6f6f7; --raised:#eeeef0;
@@ -39,6 +42,7 @@ html[data-theme="light"]{
   --area:rgba(0,0,0,.035); --hatch:rgba(0,0,0,.12); --grid:#ececef;
   --live:#16a34a; --warn:#b45309; --warn-bg:#fef3c7; --bad:#b91c1c; --bad-bg:#fee2e2;
   --shadow:0 1px 2px rgba(0,0,0,.04), 0 6px 20px rgba(0,0,0,.04);
+  --ni:#d97706; --poor:#dc2626;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -273,6 +277,20 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #tip{position:fixed;pointer-events:none;background:var(--primary);color:var(--primary-ink);font-size:12px;padding:6px 10px;border-radius:8px;opacity:0;transition:opacity .1s;z-index:20;white-space:nowrap}
 
+/* ===== Accent (kept tiny: green only for live / on / up) ===== */
+.t-ni{--tone:var(--ni)} .t-poor{--tone:var(--poor)} .t-mute{--tone:var(--faint)}
+.score .label{display:flex;align-items:center;gap:10px}
+.ico{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none;background:var(--surface-2);color:var(--ink-2);box-shadow:0 0 0 1px var(--line-2) inset}
+.ico svg{width:16px;height:16px}
+.score .bar i,.hb .bar i{background:var(--tone,var(--ink))}
+.hb.soft .bar i{background:var(--faint)}
+.score .foot .up{color:var(--live);font-weight:600}
+.score .foot .down{color:var(--poor);font-weight:600}
+.nav a.active svg{color:var(--live)}
+.status.ni{color:var(--ni)} .status.ni::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ni)}
+.status.poor{color:var(--poor)} .status.poor::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--poor)}
+.chart .g-top{stop-color:var(--ink);stop-opacity:.08}
+.chart .g-bot{stop-color:var(--ink);stop-opacity:0}
 /* ===== Smaller screens ===== */
 @media (max-width:1240px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:1100px){.g21,.g12{grid-template-columns:minmax(0,1fr)}}
@@ -736,6 +754,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   // series: [{values, name, style: 1|2, fill}]; unit is shown in tooltips.
   function lineChart(el, { labels, series, width = 720, height = 260, steps = 5, unit = '', every = 1, dots = true, max }) {
     if (!labels.length) { el.innerHTML = '<div class="empty">No data yet.</div>'; return; }
+    const gid = el.id || 'c';
     const pad = { l: 38, r: 10, t: 12, b: 26 };
     const iw = width - pad.l - pad.r, ih = height - pad.t - pad.b;
     const top = max || niceMax(Math.max(...series.flatMap((s) => s.values)) * 1.05);
@@ -755,7 +774,10 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     series.forEach((s) => {
       const pts = s.values.map((v, i) => [x(i), y(v)]);
       const d = smooth(pts);
-      if (s.fill) svg += `<path class="area" d="${d} L${x(pts.length - 1).toFixed(1)},${pad.t + ih} L${pad.l},${pad.t + ih} Z"/>`;
+      if (s.fill) {
+        const area = `${d} L${x(pts.length - 1).toFixed(1)},${pad.t + ih} L${pad.l},${pad.t + ih} Z`;
+        svg += `<path d="${area}" fill="url(#grad-${gid})"/><path class="area" d="${area}"/>`;
+      }
       svg += `<path class="s${s.style}" d="${d}"/>`;
       if (dots) pts.forEach((p) => { svg += `<circle class="d${s.style}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${s.style === 1 ? 4 : 3}"/>`; });
     });
@@ -765,18 +787,50 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       const tip = series.map((s) => `${s.name}: ${s.tipValues ? s.tipValues[i] : s.values[i]}${unit}`).join(' · ');
       svg += `<rect class="hit" x="${(x(i) - colW / 2).toFixed(1)}" y="${pad.t}" width="${colW.toFixed(1)}" height="${ih}" data-tip="${esc(l + ' — ' + tip)}"/>`;
     });
-    const defs = '<defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatch-l" x1="0" y1="0" x2="0" y2="7"/></pattern></defs>';
+    const defs = `<defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatch-l" x1="0" y1="0" x2="0" y2="7"/></pattern>` +
+      `<linearGradient id="grad-${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="g-top"/><stop offset="1" class="g-bot"/></linearGradient></defs>`;
     el.innerHTML = `<svg class="chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="Line chart">${defs}${svg}</svg>`;
   }
-  function hbars(el, rows) { // rows: [label, value, max, valueText, soft]
+  // rows: [label, value, max, valueText, soft, tone]; tone is 't-ni' or 't-poor' (only when a figure needs attention).
+  function hbars(el, rows) {
     if (!rows.length) { el.innerHTML = '<div class="empty">No data yet.</div>'; return; }
-    el.innerHTML = rows.map(([label, v, max, text, soft]) => `
-      <div class="hb${soft ? ' soft' : ''}"><div class="hb-top"><span>${esc(label)}</span><span class="val">${text}</span></div>
+    el.innerHTML = rows.map(([label, v, max, text, soft, tone]) => `
+      <div class="hb${soft ? ' soft' : ''}${tone ? ' ' + tone : ''}"><div class="hb-top"><span>${esc(label)}</span><span class="val">${text}</span></div>
       <div class="bar"><i style="width:${Math.max(1.5, Math.min(100, max ? (v / max) * 100 : 0)).toFixed(1)}%"></i></div></div>`).join('');
   }
-  // cards: [label, value, small, percent, foot, chip]; chip is 'Real', 'Sample' or 'Sample|section'.
+  // Speed figures stay neutral when good; amber or red only when they need attention (Google's thresholds).
+  const rateTone = (v, goodMax, poorMin) => (v == null ? 't-mute' : v <= goodMax ? '' : v < poorMin ? 't-ni' : 't-poor');
+
+  // Small line icons for the figure cards, picked by the card's label.
+  const ICON_PATHS = {
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18.5 20a6.5 6.5 0 0 0-3-5.5"/>',
+    eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    gauge: '<path d="M12 14l3.5-3.5"/><path d="M3.3 17a10 10 0 1 1 17.4 0"/>',
+    grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+    phone: '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>',
+    file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
+    image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
+    branch: '<circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 7.5v9"/><path d="M18 10.5c0 4-6 3-11 6.5"/>',
+    cloud: '<path d="M17.5 19H7a5 5 0 1 1 1-9.9A6 6 0 0 1 19.5 11 4 4 0 0 1 17.5 19z"/>',
+    activity: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+    pointer: '<path d="m4 4 7 17 2.5-7.5L21 11z"/>',
+    layers: '<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>',
+    hammer: '<path d="m15 12-8.5 8.5a2.1 2.1 0 0 1-3-3L12 9"/><path d="m17.6 15.4 4.4-4.4-6-6-4.4 4.4"/>',
+    check: '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+    wallet: '<path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><circle cx="16" cy="14" r="1.2"/>',
+  };
+  const ICON_FOR = {
+    'Visitors': 'users', 'Page views': 'eye', 'Loading (LCP)': 'gauge', 'Portfolio': 'grid', 'Top source': 'link', 'On phones': 'phone',
+    'Site files': 'file', 'Images & films': 'image', 'GitHub repo': 'branch', 'Google Drive': 'cloud', 'Page loads measured': 'activity',
+    'Response (INP)': 'pointer', 'Stability (CLS)': 'layers', 'Panel build': 'hammer', 'Projects live': 'grid', 'To do': 'check', 'Monthly cost': 'wallet',
+  };
+  const icon = (label) => `<span class="ico"><svg class="i" viewBox="0 0 24 24">${ICON_PATHS[ICON_FOR[label]] || ICON_PATHS.grid}</svg></span>`;
+
+  // cards: [label, value, small, percent, foot, chip, tone]; chip is 'Real', 'Sample' or 'Sample|section'.
+  // Cards are neutral; a tone (amber/red) is only given when a figure needs attention.
   function scoreCards(el, cards) {
-    el.innerHTML = cards.map(([label, v, small, p, foot, chip]) => {
+    el.innerHTML = cards.map(([label, v, small, p, foot, chip, tone], i) => {
       let chipHtml = '';
       if (chip) {
         const [kind, src] = chip.split('|');
@@ -784,9 +838,10 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
         chipHtml = `<span class="chip ${live || kind === 'Real' ? 'real' : 'sample'} corner">${live ? 'Live' : kind}</span>`;
       }
       const w = Math.max(0, Math.min(100, p || 0)).toFixed(1);
-      return `<div class="card score">${chipHtml}
-        <div class="label">${label}</div><div class="v">${v}<small>${small}</small></div>
-        <div class="bar"><i style="width:${w}%"></i></div><div class="foot">${foot}</div>
+      const footHtml = String(foot).replace(/^([+-]\d+%)/, (m) => `<span class="${m[0] === '-' ? 'down' : 'up'}">${m}</span>`);
+      return `<div class="card score ${tone || ''}">${chipHtml}
+        <div class="label">${icon(label)}${label}</div><div class="v">${v}<small>${small}</small></div>
+        <div class="bar"><i style="width:${w}%"></i></div><div class="foot">${footHtml}</div>
         <div class="edge" style="width:${w}%"></div></div>`;
     }).join('');
   }
@@ -819,7 +874,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       ['Page views', fmt(w.p7), '/ 7 days', pct(w.p7, Math.max(w.p7, w.v7 * 4)),
         w.v7 ? `${(w.p7 / w.v7).toFixed(1)} pages per visit` : 'No visits yet', 'Sample|traffic'],
       ['Loading (LCP)', VITALS.lcp == null ? '—' : (VITALS.lcp / 1000).toFixed(1), 's', lcpBar(VITALS.lcp),
-        VITALS.lcp == null ? 'Not enough visits yet' : VITALS.lcp <= 2500 ? 'Good: under 2.5 s' : 'Slow: over 2.5 s', 'Sample|vitals'],
+        VITALS.lcp == null ? 'Not enough visits yet' : VITALS.lcp <= 2500 ? 'Good: under 2.5 s' : 'Slow: over 2.5 s', 'Sample|vitals', rateTone(VITALS.lcp, 2500, 4000)],
       ['Portfolio', String(PROJECTS.length), '/ 8 projects', pct(PROJECTS.length, 8), 'Archive page opens at 8', 'Real'],
     ]);
     lineChart($('chWeek'), { labels: w.last.map((d) => dayLabel(d.date)), series: [
@@ -843,9 +898,9 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       ['Google Drive', 3.2, 15, '3.2 GB<small>of 15 GB · sample until Drive is connected</small>', true],
     ]);
     hbars($('hbVitals'), [
-      ['Loading (LCP)', VITALS.lcp || 0, 4000, `${secText(VITALS.lcp)}<small>good under 2.5 s</small>`],
-      ['Response (INP)', VITALS.inp || 0, 500, `${VITALS.inp == null ? '—' : Math.round(VITALS.inp) + ' ms'}<small>good under 200 ms</small>`],
-      ['Stability (CLS)', VITALS.cls || 0, 0.25, `${VITALS.cls == null ? '—' : VITALS.cls.toFixed(2)}<small>good under 0.1</small>`],
+      ['Loading (LCP)', VITALS.lcp || 0, 4000, `${secText(VITALS.lcp)}<small>good under 2.5 s</small>`, false, rateTone(VITALS.lcp, 2500, 4000)],
+      ['Response (INP)', VITALS.inp || 0, 500, `${VITALS.inp == null ? '—' : Math.round(VITALS.inp) + ' ms'}<small>good under 200 ms</small>`, false, rateTone(VITALS.inp, 200, 500)],
+      ['Stability (CLS)', VITALS.cls || 0, 0.25, `${VITALS.cls == null ? '—' : VITALS.cls.toFixed(2)}<small>good under 0.1</small>`, false, rateTone(VITALS.cls, 0.1, 0.25)],
     ]);
     renderChecklist($('focusList'), $('focusCount'), 3);
   }
@@ -907,17 +962,17 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     scoreCards($('perfScores'), [
       ['Page loads measured', VITALS.samples ? fmt(VITALS.samples) : '—', '/ 30 days', VITALS.samples ? 100 : 0,
         'From real visitors\' browsers', 'Sample|vitals'],
-      ['Loading (LCP)', VITALS.lcp == null ? '—' : (VITALS.lcp / 1000).toFixed(1), 's', lcpBar(VITALS.lcp), 'Good is under 2.5 s', 'Sample|vitals'],
-      ['Response (INP)', VITALS.inp == null ? '—' : String(Math.round(VITALS.inp)), 'ms', good(VITALS.inp, 200), 'Good is under 200 ms', 'Sample|vitals'],
-      ['Stability (CLS)', VITALS.cls == null ? '—' : VITALS.cls.toFixed(2), '', good(VITALS.cls, 0.1), 'Good is under 0.1', 'Sample|vitals'],
+      ['Loading (LCP)', VITALS.lcp == null ? '—' : (VITALS.lcp / 1000).toFixed(1), 's', lcpBar(VITALS.lcp), 'Good is under 2.5 s', 'Sample|vitals', rateTone(VITALS.lcp, 2500, 4000)],
+      ['Response (INP)', VITALS.inp == null ? '—' : String(Math.round(VITALS.inp)), 'ms', good(VITALS.inp, 200), 'Good is under 200 ms', 'Sample|vitals', rateTone(VITALS.inp, 200, 500)],
+      ['Stability (CLS)', VITALS.cls == null ? '—' : VITALS.cls.toFixed(2), '', good(VITALS.cls, 0.1), 'Good is under 0.1', 'Sample|vitals', rateTone(VITALS.cls, 0.1, 0.25)],
     ]);
     $('lcpRange').textContent = LIVE.vitalsDaily ? 'Last 30 days' : 'Last 14 days';
     $('lcpLegend').innerHTML = VDAILY.series.map((s) => `<span><i${s.style === 2 ? ' class="dash"' : ''}></i>${esc(s.name)}</span>`).join('');
     lineChart($('chLcp'), { labels: VDAILY.labels, every: Math.max(1, Math.round(VDAILY.labels.length / 7)), unit: ' s', max: 3, steps: 6, series: VDAILY.series });
     const rate = (l, i, c) => (l == null ? '—' : l <= 2500 && (i == null || i <= 200) && (c == null || c <= 0.1) ? 'Good' : 'Needs work');
-    $('tSpeed').innerHTML = VPAGES.slice(0, 10).map((p) => `<tr><td>${esc(pageTitle(p.path))}</td><td class="num">${secText(p.lcp)}</td>
+    $('tSpeed').innerHTML = VPAGES.slice(0, 10).map((p) => { const r = rate(p.lcp, p.inp, p.cls); return `<tr><td>${esc(pageTitle(p.path))}</td><td class="num">${secText(p.lcp)}</td>
       <td class="num">${p.inp == null ? '—' : Math.round(p.inp) + ' ms'}</td><td class="num">${p.cls == null ? '—' : p.cls.toFixed(2)}</td>
-      <td><span class="status good">${rate(p.lcp, p.inp, p.cls)}</span></td></tr>`).join('') || '<tr><td colspan="5" class="empty">Not enough visits yet.</td></tr>';
+      <td><span class="status ${r === 'Needs work' ? 'ni' : 'good'}">${r}</span></td></tr>`; }).join('') || '<tr><td colspan="5" class="empty">Not enough visits yet.</td></tr>';
   }
 
   function drawProgress() {

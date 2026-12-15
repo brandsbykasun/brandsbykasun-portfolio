@@ -228,6 +228,7 @@ The private dashboard for the owner is at https://admin.brandsbykasun.com.
   - **Rest of the page:** a next-step card and an owner row with sign-out; rounded cards, hatched chart fills.
   - **Font:** `-apple-system` / SF Pro on Apple devices, Inter elsewhere. No Bebas or mono here.
   - **The sign-in page** is always dark.
+  - **Colour (owner, 2026-12-15):** keep it monochrome, black and dark grey. Green (`--live`) is a TINY accent only: live/real dots and tags, upward trends, the active menu icon, switches that are on. Amber and red appear only when something needs attention (slow pages, warnings). The figure cards have small grey icons. No colour palette, and no coloured buttons or charts.
   - It is NOT the public site, so the site's "keep the look" rules don't bind it, but keep it calm and consistent.
 - **Files:**
   - `worker.src.js`: the Worker. It handles Google sign-in, a signed session cookie (7 days) and `/api/summary`.
