@@ -44,6 +44,8 @@ export default {
 async function handle(request, env, ctx) {
   const url = new URL(request.url);
   if (url.pathname === '/robots.txt') return new Response('User-agent: *\nDisallow: /\n', { headers: headers('text/plain') });
+  // Public: Google asks every published sign-in app for a privacy page on its own domain.
+  if (url.pathname === '/privacy') return page(privacyPage(), 200);
 
   const missing = ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'ALLOWED_EMAIL'].filter((k) => !env[k]);
   if (missing.length) return page(setupPage(missing), 503);
@@ -860,6 +862,21 @@ function signInPage(error, why) {
 <body><main class="box"><div class="logo">K</div><h1>Sign in to Studio</h1><div class="s">Kasun Ranawake · private workspace</div>${err}
 <a class="btn" href="/login"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 38.4 44 33 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Sign in with Google</a>
 <div class="note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Only the studio's own Google account can open this panel. Protected by Google's 2-Step Verification.</div></main></body></html>`;
+}
+
+function privacyPage() {
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="dark"><title>Privacy · Studio panel</title><style>${SHELL_CSS}
+.box{width:min(620px,92vw)} p,li{color:var(--muted);font-size:14px;line-height:1.6} ul{padding-left:18px} b{color:var(--ink);font-weight:600}</style></head>
+<body><main class="box"><div class="logo">K</div><h1>Privacy · Studio panel</h1><div class="s">admin.brandsbykasun.com · updated 15 December 2026</div>
+<p>The Studio panel is a private tool used only by its owner, Kasun Ranawake (brandsbykasun.com). Nobody else can sign in.</p>
+<ul>
+<li><b>Google sign-in</b> is used only to check that the person signing in is the owner (name and email address are not stored beyond a signed session cookie that lasts 7 days).</li>
+<li><b>Google Drive</b>: with the owner's permission, the panel copies the projects published on brandsbykasun.com into the owner's own Drive. It uses Google's narrowest Drive permission, so it can only see and change the folders and files it created itself. It never deletes anything.</li>
+<li>The Drive connection is stored encrypted, only to keep that copy up to date. It can be removed at any time from the panel or from the Google account's security settings.</li>
+<li>No data is sold, shared with anyone, or used for advertising. Google user data is used only for the features described here, in line with the Google API Services User Data Policy, including its Limited Use requirements.</li>
+</ul>
+<p>Questions: <b>hello@brandsbykasun.com</b></p></main></body></html>`;
 }
 
 function setupPage(missing) {
