@@ -45,7 +45,7 @@ async function handle(request, env, ctx) {
   const user = await readSession(request, env);
   if (!user) {
     if (url.pathname.startsWith('/api/')) return json({ error: 'signed-out' }, 401);
-    return page(signInPage(url.searchParams.get('e')), 200);
+    return page(signInPage(url.searchParams.get('e'), url.searchParams.get('why')), 200);
   }
   if (url.pathname === '/api/summary') return summary(url, env, ctx);
   if (url.pathname === '/' || url.pathname === '/index.html') return page(PANEL_HTML, 200);
@@ -156,18 +156,26 @@ async function finishLogin(request, url, env) {
       grant_type: 'authorization_code',
     }),
   });
-  if (!res.ok) return redirect('/?e=google', [clearState]);
+  // On failure, pass Google's short error code (never a key) back so the sign-in page can say why.
+  const fail = (why) => redirect(`/?e=google&why=${encodeURIComponent(String(why).replace(/[^a-z_]/gi, '').slice(0, 40))}`, [clearState]);
+  if (!res.ok) {
+    let code = `status_${res.status}`;
+    try { const body = await res.json(); if (body && body.error) code = body.error; } catch (e) {}
+    return fail(code);
+  }
   const tokens = await res.json();
   let claims;
   try {
     // The ID token comes straight from Google's token endpoint over HTTPS, so its contents can be trusted.
     claims = JSON.parse(new TextDecoder().decode(fromB64url(String(tokens.id_token).split('.')[1])));
   } catch (e) {
-    return redirect('/?e=google', [clearState]);
+    return fail('no_id_token');
   }
   const now = Date.now() / 1000;
   const issuerOk = claims.iss === 'https://accounts.google.com' || claims.iss === 'accounts.google.com';
-  if (!issuerOk || claims.aud !== env.GOOGLE_CLIENT_ID || !(claims.exp > now)) return redirect('/?e=google', [clearState]);
+  if (!issuerOk) return fail('wrong_issuer');
+  if (claims.aud !== env.GOOGLE_CLIENT_ID) return fail('wrong_client_id');
+  if (!(claims.exp > now)) return fail('expired_token');
   const allowed = String(env.ALLOWED_EMAIL).trim().toLowerCase();
   if (!claims.email_verified || String(claims.email).toLowerCase() !== allowed) return redirect('/?e=denied', [clearState]);
 
@@ -327,13 +335,23 @@ a.btn{display:flex;align-items:center;justify-content:center;gap:10px;height:46p
 .note{font-size:12px;color:#8a8a87;margin-top:16px}
 code{font:12px ui-monospace,Consolas,monospace;background:#f6f6f5;padding:1px 5px;border-radius:4px}`;
 
-function signInPage(error) {
+function signInPage(error, why) {
+  const reasons = {
+    invalid_client: 'Google did not accept the Client secret. Re-enter GOOGLE_CLIENT_SECRET in Cloudflare.',
+    unauthorized_client: 'Google did not accept the Client ID. Check GOOGLE_CLIENT_ID in Cloudflare.',
+    redirect_uri_mismatch: 'Google does not know this panel address yet. Check the redirect URI in Google Cloud.',
+    invalid_grant: 'The sign-in code expired or was already used. Try again.',
+    wrong_client_id: 'The sign-in was for a different Google client. Check GOOGLE_CLIENT_ID in Cloudflare.',
+  };
   const messages = {
     denied: "That Google account can't open this panel.",
     state: 'The sign-in took too long or was interrupted. Try again.',
     google: "Google didn't confirm the sign-in. Try again.",
   };
-  const err = messages[error] ? `<div class="err">${messages[error]}</div>` : '';
+  const code = String(why || '').replace(/[^a-z_]/gi, '').slice(0, 40);
+  let text = messages[error] || '';
+  if (error === 'google' && code) text = `${reasons[code] || messages.google} <span style="opacity:.7">(${code})</span>`;
+  const err = text ? `<div class="err">${text}</div>` : '';
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>Sign in · Studio panel</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap"><style>${SHELL_CSS}</style></head>

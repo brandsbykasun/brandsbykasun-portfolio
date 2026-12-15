@@ -234,7 +234,8 @@ The private dashboard for the owner is at https://admin.brandsbykasun.com.
   - Text: `GOOGLE_CLIENT_ID`, `ALLOWED_EMAIL`, `ACCOUNT_ID`, `SITE_TAG`.
   - Secrets, entered by the owner only: `GOOGLE_CLIENT_SECRET`, `CF_API_TOKEN` (Account Analytics: Read).
 - **Google sign-in:** Google Cloud project `studio-panel-517807` (no billing). Its OAuth client "Studio panel" is External, in Testing mode, with the owner as the only test user. Its redirect URI is `https://admin.brandsbykasun.com/auth/callback`.
-- **Tests:** 31 Worker checks (sign-in, refusals, tampered/expired cookies, sections) passed against mocks on 2026-12-15.
+- **Tests:** 34 Worker checks (sign-in, refusals, tampered/expired cookies, sections, sign-in error reasons) passed against mocks on 2026-12-15.
+- **Sign-in errors:** if Google refuses, the sign-in page shows Google's short reason code, such as `invalid_client` (a wrong client secret). Codes only, never keys.
 
 ## Cloudflare setup (current)
 
