@@ -221,7 +221,7 @@ Because there is no local Node.js, `build.js` can't be run locally; the Cloudfla
 Keep this snapshot true. Update it whenever anything below changes, and add a line to the Cloudflare log.
 
 - **Account:** the owner's Cloudflare account (signed in with the owner's Gmail). Claude works in the dashboard only after the owner signs in; Claude never enters passwords.
-- **Domain:** registered at Namecheap (account `brandsbykasun`; two-factor ON via authenticator app since 2026-12-15; registrar lock ON (`clientTransferProhibited`); auto-renew ON; expires 2027-12-10; Whois privacy ON). Never publish the Whois contact details. Nameservers are `desiree.ns.cloudflare.com` and `kareem.ns.cloudflare.com`, so Cloudflare runs all DNS. Free plan.
+- **Domain:** registered at Namecheap (account `brandsbykasun`; two-factor ON via authenticator app since 2026-12-15; registrar lock ON (`clientTransferProhibited`); auto-renew ON; expires 2027-12-10; Whois privacy ON; Security Alerts ON for account access, contacts and domain/DNS changes, sent to the owner's Gmail). Never publish the Whois contact details. Nameservers are `desiree.ns.cloudflare.com` and `kareem.ns.cloudflare.com`, so Cloudflare runs all DNS. Free plan.
 - **DNS records (brandsbykasun.com):**
   - `brandsbykasun.com` CNAME → `brandsbykasun-portfolio.pages.dev` (proxied)
   - `www` CNAME → `brandsbykasun-portfolio.pages.dev` (proxied)
