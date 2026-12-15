@@ -1,14 +1,24 @@
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const ROOT = __dirname;
 const OUT = path.join(ROOT, 'dist');
 const BASE_URL = 'https://brandsbykasun.com';
 
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
+// Inline scripts in the pages, allowed one by one in the Content-Security-Policy by their
+// SHA-256 fingerprint (so no other inline script can run). JSON-LD data blocks don't run and aren't counted.
+const inlineScriptHashes = new Set();
 const write = (file, content) => {
   const target = path.join(OUT, file);
   fs.mkdirSync(path.dirname(target), { recursive: true });
+  if (file.endsWith('.html')) {
+    for (const m of String(content).matchAll(/<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/gi)) {
+      if (/type=["']?application\/ld\+json/i.test(m[1]) || !m[2].trim()) continue;
+      inlineScriptHashes.add(`'sha256-${crypto.createHash('sha256').update(m[2], 'utf8').digest('base64')}'`);
+    }
+  }
   fs.writeFileSync(target, content);
 };
 const escapeHTML = (value = '') => String(value).replace(/[&<>"']/g, (char) => ({
@@ -576,7 +586,25 @@ function main() {
   // The Cloudflare *.pages.dev addresses (production and branch previews) serve full copies of the site;
   // tell search engines not to index them, so only brandsbykasun.com is indexed. The real domain is unaffected.
   // HSTS (2026-12-15): browsers always use https for this domain and its subdomains for a year.
-  write('_headers', '/*\n  Strict-Transport-Security: max-age=31536000; includeSubDomains\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n\nhttps://:project.pages.dev/*\n  X-Robots-Tag: noindex\n\nhttps://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex\n');
+  // Content-Security-Policy (2026-12-15): only the site's own files, Google Fonts, and Cloudflare's
+  // Web Analytics beacon may load; inline scripts only by fingerprint; no plugins, no framing by
+  // other sites. Cloudflare adds two scripts itself (email-decode on this domain, the analytics
+  // beacon on static.cloudflareinsights.com, which reports to /cdn-cgi/rum on this domain).
+  const csp = [
+    "default-src 'self'",
+    `script-src 'self' ${[...inlineScriptHashes].sort().join(' ')} https://static.cloudflareinsights.com`.replace(/\s+/g, ' '),
+    "style-src 'self' https://fonts.googleapis.com",
+    "font-src 'self' https://fonts.gstatic.com",
+    "img-src 'self' data:",
+    "media-src 'self'",
+    "connect-src 'self' https://cloudflareinsights.com",
+    "frame-ancestors 'self'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "object-src 'none'",
+    'upgrade-insecure-requests',
+  ].join('; ');
+  write('_headers', '/*\n  Strict-Transport-Security: max-age=31536000; includeSubDomains\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  Content-Security-Policy: ' + csp + '\n\nhttps://:project.pages.dev/*\n  X-Robots-Tag: noindex\n\nhttps://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex\n');
   const urls = [`${BASE_URL}/`, `${BASE_URL}/about/`, `${BASE_URL}/work/`, ...projects.map((project) => `${BASE_URL}/projects/${project.slug}/`)];
   // Image sitemap: each project page lists its still images (hero first), so the work can be found in Google Images.
   const pageImages = {};
