@@ -57,6 +57,7 @@ This file is the permanent project memory for Claude on this repository. It hold
 - 2026-12-15: Google Search Console set up (Domain property, sitemap submitted); old `/approach/` redirects to Studio.
 - 2026-12-14: SEO: one Person/WebSite in structured data on every page; Studio ProfilePage; breadcrumbs; project share image = hero; image sitemap. Never "Sri Lanka", address or phone in structured data.
 - 2026-12-15: Studio panel: a private dashboard at admin.brandsbykasun.com. It's a Cloudflare Worker built from `panel/`, with Google sign-in for the owner only, live Web Analytics and Prepare images. It costs $0 and needs no card. Never put secrets in `panel/`.
+- 2026-12-15: Studio panel v2: dark SaaS design (Apple system font / Inter), built to host other digital products later. The owner's own visits are excluded from Web Analytics (owner cookie + Configuration Rule).
 
 ## Working agreement (from the owner)
 
@@ -222,7 +223,12 @@ Because there is no local Node.js, `build.js` can't be run locally; the Cloudfla
 
 The private dashboard for the owner is at https://admin.brandsbykasun.com.
 - **Pages:** Dashboard, Analytics, Projects, File server, Prepare images, Performance, Progress.
-- **Look:** monochrome, mono labels, numbered nav. It follows a reference the owner supplied and uses the site's fonts. It is NOT the public site, so the site's "keep the look" rules don't bind it, but keep it calm and consistent.
+- **Look (v2, 2026-12-15):** dark by default (light via the theme button; choice saved in `localStorage` `panel-theme`), modern SaaS layout after a reference the owner supplied.
+  - **Sidebar:** workspace card, search box (`/` to focus), icon nav grouped Portfolio site / Files / Studio, and a `Products` group ready for future digital products.
+  - **Rest of the page:** a next-step card and an owner row with sign-out; rounded cards, hatched chart fills.
+  - **Font:** `-apple-system` / SF Pro on Apple devices, Inter elsewhere. No Bebas or mono here.
+  - **The sign-in page** is always dark.
+  - It is NOT the public site, so the site's "keep the look" rules don't bind it, but keep it calm and consistent.
 - **Files:**
   - `worker.src.js`: the Worker. It handles Google sign-in, a signed session cookie (7 days) and `/api/summary`.
   - `studio-panel.html`: the dashboard page. Opened as a local file, it shows a snapshot plus "Sample" figures.
@@ -236,6 +242,10 @@ The private dashboard for the owner is at https://admin.brandsbykasun.com.
 - **Google sign-in:** Google Cloud project `studio-panel-517807` (no billing). Its OAuth client "Studio panel" is External, in Testing mode, with the owner as the only test user. Its redirect URI is `https://admin.brandsbykasun.com/auth/callback`.
 - **Tests:** 34 Worker checks (sign-in, refusals, tampered/expired cookies, sections, sign-in error reasons) passed against mocks on 2026-12-15.
 - **Units (checked on live data, 2026-12-15):** Web Analytics returns LCP and INP in microseconds (LCP 704000 = 0.7 s) and CLS as a plain number. Countries come as ISO codes; the page shows full names. The figures are Cloudflare's sampled estimates (round tens) and include the owner's own visits and Claude's tests.
+- **Own visits excluded (2026-12-15):** signing in sets `kr_owner=1` (`Domain=brandsbykasun.com`, 400 days, no personal data) on that browser, and the Configuration Rule "Don't count the owner's own visits" turns Web Analytics off for requests carrying it.
+  - The sidebar switch "Don't count my visits here" calls `/api/owner-device` to turn it off or on, and `kr_owner_off=1` remembers a "count me" choice.
+  - Sign in once on each device and browser (phone too).
+  - Visits before 2026-12-15 still include the owner's own.
 - **Token check:** `/api/check-token` (signed-in only) reports the stored analytics token's shape (length, `cfut_` prefix, stray spaces, last 4 characters as shown in Cloudflare's token list) and Cloudflare's own verify result. It never shows the token.
 - **Pasting secrets:** the Cloudflare and Google dashboards can overwrite the clipboard when clicked. Copy a secret by selecting its text, then paste it straight away without clicking anything else. Never click on those pages between the owner's copy and paste.
 - **Analytics token:** `Studio panel analytics (read-only)` (Account Analytics: Read, no expiry). To replace it, use Roll in My Profile → API tokens, then rotate `CF_API_TOKEN`.
@@ -268,6 +278,7 @@ Keep this snapshot true. Update it whenever anything below changes, and add a li
   - No workers.dev URL.
   - Text variables: `GOOGLE_CLIENT_ID`, `ALLOWED_EMAIL`, `ACCOUNT_ID`, `SITE_TAG`.
   - Secrets: `GOOGLE_CLIENT_SECRET` and `CF_API_TOKEN`, entered by the owner.
+- **Configuration Rules:** one, "Don't count the owner's own visits (Web Analytics)": `(http.cookie contains "kr_owner=1")` → Disable Real User Monitoring (RUM). Active.
 - **Set by the repo, not the dashboard:** `_headers` (security headers including HSTS `max-age=31536000; includeSubDomains` since 2026-12-15, plus `X-Robots-Tag: noindex` on `*.pages.dev`) and `_redirects` (`/services/` and `/approach/` → `/about/`, `/contact/` → `/`), both written by `build.js`.
 
 ## Cloudflare log
@@ -295,6 +306,8 @@ Newest last. Every dashboard or API change that affects the site, with old value
   - Custom domain `admin.brandsbykasun.com` added by the deploy, which added its DNS record. Nothing existed there before, so nothing was replaced.
   - Four text variables set: `GOOGLE_CLIENT_ID`, `ALLOWED_EMAIL`, `ACCOUNT_ID`, `SITE_TAG`.
   - Undo: delete the Worker (Settings → Danger zone), which removes the domain too. The public site does not depend on it.
+- **2026-12-15:** Configuration Rule added on `brandsbykasun.com`: "Don't count the owner's own visits (Web Analytics)", `(http.cookie contains "kr_owner=1")` → Disable RUM. There were no configuration rules before. Undo: Rules → Configuration Rules → delete it.
+- **2026-12-15:** Google Cloud (not Cloudflare): the old OAuth client secret ****4Gmp of the "Studio panel" client was disabled. ****g8Di is in use.
 - **Possible later changes:**
   - Tighten DMARC after moving sending to a DKIM-aligned service is suggested by Cloudflare's recommendations panel; not added yet.
 

@@ -49,6 +49,7 @@ async function handle(request, env, ctx) {
   }
   if (url.pathname === '/api/summary') return summary(url, env, ctx);
   if (url.pathname === '/api/check-token') return checkToken(env);
+  if (url.pathname === '/api/owner-device') return ownerDevice(request, url);
   if (url.pathname === '/' || url.pathname === '/index.html') return page(PANEL_HTML, 200);
   return new Response('Not found', { status: 404, headers: headers('text/plain') });
 }
@@ -77,6 +78,27 @@ function redirect(location, cookies = []) {
 function cookie(name, value, maxAge) {
   return `${name}=${encodeURIComponent(value)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
 }
+// The "owner device" cookie lives on the whole site (brandsbykasun.com and subdomains).
+// A Cloudflare Configuration Rule switches Web Analytics off for requests that carry it,
+// so the owner's own visits are not counted. It holds no personal data: just "1".
+const OWNER_COOKIE = 'kr_owner';
+const OWNER_DAYS = 400;
+function siteDomain(hostname) { return hostname.split('.').slice(-2).join('.'); }
+function ownerCookie(url, on) {
+  return `${OWNER_COOKIE}=${on ? '1' : ''}; Domain=${siteDomain(url.hostname)}; Path=/; Secure; SameSite=Lax; Max-Age=${on ? OWNER_DAYS * 86400 : 0}`;
+}
+function ownerDevice(request, url) {
+  const excluded = readCookie(request, OWNER_COOKIE) === '1';
+  if (request.method !== 'POST') return json({ excluded });
+  const want = url.searchParams.get('exclude') === '1';
+  const res = json({ excluded: want });
+  const h = new Headers(res.headers);
+  h.append('set-cookie', ownerCookie(url, want));
+  // Remember an explicit "count me" choice, so signing in again doesn't undo it.
+  h.append('set-cookie', cookie(`${OWNER_COOKIE}_off`, want ? '' : '1', want ? 0 : OWNER_DAYS * 86400));
+  return new Response(res.body, { status: 200, headers: h });
+}
+
 function readCookie(request, name) {
   const all = request.headers.get('cookie') || '';
   for (const part of all.split(/;\s*/)) {
@@ -181,7 +203,11 @@ async function finishLogin(request, url, env) {
   if (!claims.email_verified || String(claims.email).toLowerCase() !== allowed) return redirect('/?e=denied', [clearState]);
 
   const session = await signSession(env, { email: allowed, exp: Math.floor(now) + SESSION_DAYS * 86400 });
-  return redirect('/', [cookie('panel_session', session, SESSION_DAYS * 86400), clearState]);
+  // Signing in also marks this browser as the owner's, so its visits stop being counted
+  // (unless the owner has switched that off; the choice is kept in the same cookie).
+  const cookies = [cookie('panel_session', session, SESSION_DAYS * 86400), clearState];
+  if (readCookie(request, `${OWNER_COOKIE}_off`) !== '1') cookies.push(ownerCookie(url, true));
+  return redirect('/', cookies);
 }
 
 // ---------- live figures ----------
@@ -355,14 +381,19 @@ async function projectList(out) {
 }
 
 // ---------- small pages ----------
-const SHELL_CSS = `*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fff;color:#111;font:15px/1.5 "Segoe UI",system-ui,sans-serif}
-.box{width:min(400px,90vw);border:1px solid #e6e6e3;border-radius:12px;padding:34px 30px}
-b.w{display:block;font:400 30px/1 "Bebas Neue","Segoe UI",sans-serif;letter-spacing:.05em}
-.s{font:400 10px/1 ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:#8a8a87;margin:8px 0 26px}
-a.btn{display:flex;align-items:center;justify-content:center;gap:10px;height:46px;border-radius:8px;background:#111;color:#fff;text-decoration:none;font-weight:600}
-.err{background:#fbeceb;color:#b3261e;border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:16px}
-.note{font-size:12px;color:#8a8a87;margin-top:16px}
-code{font:12px ui-monospace,Consolas,monospace;background:#f6f6f5;padding:1px 5px;border-radius:4px}`;
+const SHELL_CSS = `*{box-sizing:border-box}
+:root{--bg:#0b0b0c;--card:#141416;--line:#26262a;--ink:#f4f4f5;--muted:#8e8e98;--btn:#f4f4f5;--btn-ink:#0b0b0c}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(60% 50% at 50% 0%,rgba(255,255,255,.06),transparent 70%)}
+.box{width:min(400px,92vw);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:34px 30px 28px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:20px;margin-bottom:22px}
+h1{margin:0;font-size:24px;font-weight:600;letter-spacing:-.02em}
+.s{color:var(--muted);font-size:14px;margin:6px 0 26px}
+a.btn{display:flex;align-items:center;justify-content:center;gap:10px;height:46px;border-radius:12px;background:var(--btn);color:var(--btn-ink);text-decoration:none;font-weight:600;font-size:15px}
+a.btn:hover{opacity:.9}
+.err{background:rgba(248,113,113,.12);color:#f87171;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:16px}
+.note{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--muted);margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.note svg{flex:none}
+code{font:12px ui-monospace,"SF Mono",Consolas,monospace;background:rgba(127,127,127,.15);padding:2px 6px;border-radius:6px}`;
 
 function signInPage(error, why) {
   const reasons = {
@@ -382,17 +413,16 @@ function signInPage(error, why) {
   if (error === 'google' && code) text = `${reasons[code] || messages.google} <span style="opacity:.7">(${code})</span>`;
   const err = text ? `<div class="err">${text}</div>` : '';
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>Sign in · Studio panel</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap"><style>${SHELL_CSS}</style></head>
-<body><main class="box"><b class="w">Kasun Ranawake</b><div class="s">Studio panel // private</div>${err}
+<meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="dark"><title>Sign in · Studio</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"><style>${SHELL_CSS}</style></head>
+<body><main class="box"><div class="logo">K</div><h1>Sign in to Studio</h1><div class="s">Kasun Ranawake · private workspace</div>${err}
 <a class="btn" href="/login"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 38.4 44 33 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Sign in with Google</a>
-<div class="note">Only the studio's own Google account can open this panel.</div></main></body></html>`;
+<div class="note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Only the studio's own Google account can open this panel. Protected by Google's 2-Step Verification.</div></main></body></html>`;
 }
 
 function setupPage(missing) {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>Setup · Studio panel</title><style>${SHELL_CSS}</style></head>
-<body><main class="box"><b class="w">Studio panel</b><div class="s">Almost ready</div>
-<p>These settings still need adding in Cloudflare (Worker → Settings → Variables and Secrets):</p>
+<meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="dark"><title>Setup · Studio</title><style>${SHELL_CSS}</style></head>
+<body><main class="box"><div class="logo">K</div><h1>Almost ready</h1><div class="s">These settings still need adding in Cloudflare (Worker → Settings → Variables and Secrets):</div>
 <p>${missing.map((m) => `<code>${m}</code>`).join(' ')}</p></main></body></html>`;
 }
