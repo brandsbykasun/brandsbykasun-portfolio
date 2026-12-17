@@ -1171,9 +1171,11 @@ async function healthRun(env, trigger) {
       { a: String(env.ACCOUNT_ID).trim(), from: since, to: at });
       const rows = acc.rows || [];
       const req = rows.reduce((s, r) => s + r.sum.requests, 0), errs = rows.reduce((s, r) => s + r.sum.errors, 0);
-      const bad = rows.filter((r) => r.dimensions.status !== 'success').map((r) => `${r.dimensions.status} ×${r.sum.requests}`);
+      // A browser closing or moving on before the reply finishes ("clientDisconnected") is harmless, so it never counts against the check.
+      const left = rows.filter((r) => r.dimensions.status === 'clientDisconnected').reduce((s, r) => s + r.sum.requests, 0);
+      const bad = rows.filter((r) => r.dimensions.status !== 'success' && r.dimensions.status !== 'clientDisconnected').map((r) => `${r.dimensions.status} ×${r.sum.requests}`);
       add(C, 'workererrors', 'Panel runs without errors (24 h)', 'Cloudflare → Workers & Pages → studio-panel → Logs', errs === 0 && !bad.length ? 'ok' : errs > 5 ? 'error' : 'warn',
-        `${req} runs, ${errs} errors${bad.length ? ` (${bad.join(', ')})` : ''}`, errs || bad.length ? 'Open the Worker\'s Logs in Cloudflare to see which request failed. "exceededResources" means a run hit the free plan\'s limit.' : '');
+        `${req} runs, ${errs} errors${bad.length ? ` (${bad.join(', ')})` : ''}${left ? ` · ${left} left early by the browser (harmless)` : ''}`, errs || bad.length ? 'Open the Worker\'s Logs in Cloudflare to see which request failed. "exceededResources" means a run hit the free plan\'s limit.' : '');
     } catch (err) {
       add(C, 'workererrors', 'Panel runs without errors (24 h)', 'Cloudflare GraphQL (workersInvocationsAdaptive)', 'info', `Couldn't read: ${clip(String(err.message || err), 120)}`, '');
     }

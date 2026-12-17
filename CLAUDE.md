@@ -64,6 +64,7 @@ This file is the permanent project memory for Claude on this repository. It hold
 - 2026-12-15 (owner): never suggest, name or list projects the owner hasn't put on the site, in the panel or anywhere else, and no made-up example project names. Examples use neutral words such as "Project name" or "new-project". An earlier example name was removed from the panel, this file and the CMS hints.
 - 2026-12-15: Panel Health page: real checks across the site, security headers, DNS and email, the domain at Namecheap, GitHub builds, Cloudflare and Drive sync, each with where it comes from and how to fix it. It has a log grid of past checks and runs on open (cached 10 min), on "Check now" and once a day. It only reads.
 - 2026-12-18: Health "All checks" list is now a fixed-height scroll box with status filter buttons, so it no longer makes the page very long.
+- 2026-12-18: The "Panel runs without errors" check counts "clientDisconnected" runs (a browser leaving before the reply finished) as fine; it only notes how many.
 - 2026-12-15 (owner: "Yes, publish it"): Content-Security-Policy added to `_headers` by build.js, after a preview on `csp-preview` passed the site audit with no blocked items.
 
 ## Working agreement (from the owner)
