@@ -1,19 +1,19 @@
 Studio panel: Drive sync runs, December 2026
 Oldest first. Times are Sri Lanka time. The panel shows the last 7 days; this file keeps everything.
 
-2026-12-15 21:26 · Check now · 4 folders made · 12 files added · more next round
+2026-12-15 21:26 · Sync now · 4 folders made · 12 files added · more next round
 
-2026-12-15 21:27 · Check now · 4 files added
+2026-12-15 21:27 · Sync now · 4 files added
 
-2026-12-15 21:31 · Check now · nothing changed
+2026-12-15 21:31 · Sync now · nothing changed
 
-2026-12-15 21:32 · Check now · nothing changed
+2026-12-15 21:32 · Sync now · nothing changed
 
-2026-12-15 21:33 · Check now · nothing changed
+2026-12-15 21:33 · Sync now · nothing changed
 
-2026-12-15 21:36 · Check now · 20 doubles moved to Drive's trash · more next round
+2026-12-15 21:36 · Sync now · 20 doubles moved to Drive's trash · more next round
 
-2026-12-15 21:37 · Check now · nothing changed
+2026-12-15 21:37 · Sync now · nothing changed
 
 2026-12-15 21:51 · After publish · commit ed7fd4e · nothing changed
   • Project details updated (text, captions or order)
