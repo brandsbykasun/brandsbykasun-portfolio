@@ -1,0 +1,38 @@
+Studio panel: health checks, December 2026
+Oldest first. Times are Sri Lanka time. The panel shows the last 7 days; this file keeps everything.
+
+2026-12-15 22:06 · Panel opened · 1 needs a look
+  Needs a look · Security · Content Security Policy (limits which scripts can run): Not set. The site works, but this is the strongest protection against injected scripts. (GitHub → build.js → _headers)
+
+2026-12-15 22:06 · Check now · 1 needs a look
+  Needs a look · Security · Content Security Policy (limits which scripts can run): Not set. The site works, but this is the strongest protection against injected scripts. (GitHub → build.js → _headers)
+
+2026-12-15 22:19 · Check now · all fine
+
+2026-12-15 22:35 · Panel opened · all fine
+
+2026-12-15 22:45 · Check now · all fine
+
+2026-12-16 02:51 · Panel opened · all fine
+
+2026-12-16 06:00 · Daily check · all fine
+
+2026-12-16 10:11 · Panel opened · all fine
+
+2026-12-16 14:21 · Panel opened · all fine
+
+2026-12-16 20:46 · Panel opened · all fine
+
+2026-12-17 06:00 · Daily check · all fine
+
+2026-12-17 10:54 · Panel opened · all fine
+
+2026-12-17 14:07 · Panel opened · all fine
+
+2026-12-18 03:40 · Panel opened · 1 needs a look
+  Needs a look · Cloudflare · Panel runs without errors (24 h): 523 runs, 0 errors (clientDisconnected ×3) (Cloudflare → Workers & Pages → studio-panel → Logs)
+
+2026-12-18 03:42 · Check now · all fine
+
+2026-12-18 03:55 · Check now · all fine
+
