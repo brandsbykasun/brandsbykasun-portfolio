@@ -68,14 +68,13 @@ async function handle(request, env, ctx) {
   }
   if (url.pathname === '/api/summary') return summary(url, env, ctx);
   if (url.pathname === '/api/check-token') return checkToken(env);
-  if (url.pathname === '/api/owner-device') return ownerDevice(request, url);
   if (url.pathname === '/drive/connect') return startDriveConnect(url, env);
   if (url.pathname === '/api/drive/status') return json(await driveStatus(env));
   if (url.pathname === '/api/drive/files') return json(await driveFiles(env));
   if (url.pathname === '/api/health') return json(await health(env, url, ctx, 'open'));
   if (url.pathname === '/api/drive/sync' && request.method === 'POST') return json(await driveSync(env, 'manual', {}));
   if (url.pathname === '/api/drive/disconnect' && request.method === 'POST') return json(await driveDisconnect(env));
-  if (url.pathname === '/' || url.pathname === '/index.html') return page(PANEL_HTML, 200);
+  if (url.pathname === '/' || url.pathname === '/index.html') return withCookies(page(PANEL_HTML, 200), ownerCookies(url));
   return new Response('Not found', { status: 404, headers: headers('text/plain') });
 }
 
@@ -112,16 +111,16 @@ function siteDomain(hostname) { return hostname.split('.').slice(-2).join('.'); 
 function ownerCookie(url, on) {
   return `${OWNER_COOKIE}=${on ? '1' : ''}; Domain=${siteDomain(url.hostname)}; Path=/; Secure; SameSite=Lax; Max-Age=${on ? OWNER_DAYS * 86400 : 0}`;
 }
-function ownerDevice(request, url) {
-  const excluded = readCookie(request, OWNER_COOKIE) === '1';
-  if (request.method !== 'POST') return json({ excluded });
-  const want = url.searchParams.get('exclude') === '1';
-  const res = json({ excluded: want });
+// The owner's visits are never counted (owner, 2026-12-18): no switch. Every sign-in and every
+// panel visit (re)sets the cookie for 400 days, so it never runs out on a device that's used.
+// An old "count me" choice (kr_owner_off) from the earlier switch is cleared.
+function ownerCookies(url) {
+  return [ownerCookie(url, true), cookie(`${OWNER_COOKIE}_off`, '', 0)];
+}
+function withCookies(res, cookies) {
   const h = new Headers(res.headers);
-  h.append('set-cookie', ownerCookie(url, want));
-  // Remember an explicit "count me" choice, so signing in again doesn't undo it.
-  h.append('set-cookie', cookie(`${OWNER_COOKIE}_off`, want ? '' : '1', want ? 0 : OWNER_DAYS * 86400));
-  return new Response(res.body, { status: 200, headers: h });
+  cookies.forEach((c) => h.append('set-cookie', c));
+  return new Response(res.body, { status: res.status, headers: h });
 }
 
 function readCookie(request, name) {
@@ -231,11 +230,8 @@ async function finishLogin(request, url, env) {
   if (!claims.email_verified || String(claims.email).toLowerCase() !== allowed) return redirect('/?e=denied', [clearState]);
 
   const session = await signSession(env, { email: allowed, exp: Math.floor(now) + SESSION_DAYS * 86400 });
-  // Signing in also marks this browser as the owner's, so its visits stop being counted
-  // (unless the owner has switched that off; the choice is kept in the same cookie).
-  const cookies = [cookie('panel_session', session, SESSION_DAYS * 86400), clearState];
-  if (readCookie(request, `${OWNER_COOKIE}_off`) !== '1') cookies.push(ownerCookie(url, true));
-  return redirect('/', cookies);
+  // Signing in also marks this browser as the owner's, so its visits are never counted.
+  return redirect('/', [cookie('panel_session', session, SESSION_DAYS * 86400), clearState, ...ownerCookies(url)]);
 }
 
 // ---------- live figures ----------

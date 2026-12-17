@@ -67,7 +67,7 @@ This file is the permanent project memory for Claude on this repository. It hold
 - 2026-12-18: Health "All checks" list is now a fixed-height scroll box with status filter buttons, so it no longer makes the page very long.
 - 2026-12-18: The "Panel runs without errors" check counts "clientDisconnected" runs (a browser leaving before the reply finished) as fine; it only notes how many.
 - 2026-12-18: Panel logs are shown for 7 days only; a daily GitHub workflow saves everything as text to logs/ on the repo's panel-logs branch (main needs pull requests), then the panel deletes saved entries older than 7 days. Applies to every panel log (owner). First save 2026-12-18: 25 entries.
-
+- 2026-12-18: The owner's visits are never counted, with no switch: each sign-in and panel visit renews the kr_owner cookie for 400 days (owner).
 ## Working agreement (from the owner)
 
 - **Start here.** Treat this file as the main reference. Continue the existing work; don't start over after a context reset.
@@ -274,7 +274,7 @@ The private dashboard for the owner is at https://admin.brandsbykasun.com.
   - To move the start, add a Worker text setting `STATS_FROM` (ISO time).
   - Queries also filter `bot: 0`. If a dataset rejects that filter, the Worker retries without it, and the panel says "Bots included".
 - **Own visits excluded (2026-12-15):** signing in sets `kr_owner=1` (`Domain=brandsbykasun.com`, 400 days, no personal data) on that browser, and the Configuration Rule "Don't count the owner's own visits" turns Web Analytics off for requests carrying it.
-  - The sidebar switch "Don't count my visits here" calls `/api/owner-device` to turn it off or on, and `kr_owner_off=1` remembers a "count me" choice.
+  - **Always on (owner, 2026-12-18):** there is no switch. Every sign-in and every panel visit sets `kr_owner=1` again for 400 days, so it never runs out on a device that's in use. It also clears any old `kr_owner_off` cookie. The old sidebar switch and `/api/owner-device` were removed. **Limit:** it works per browser, so a browser that has never opened the panel, or whose cookies were cleared, is counted until it opens the panel.
   - Sign in once on each device and browser (phone too).
   - Visits before 2026-12-15 still include the owner's own.
 - **Token check:** `/api/check-token` (signed-in only) reports the stored analytics token's shape (length, `cfut_` prefix, stray spaces, last 4 characters as shown in Cloudflare's token list) and Cloudflare's own verify result. It never shows the token.

@@ -97,15 +97,6 @@ kbd{font:500 11px/1 var(--sans);color:var(--muted);border:1px solid var(--line-2
 .icon-btn[hidden]{display:none}
 .side-status{font-size:11.5px;color:var(--muted);line-height:1.45;padding:0 6px}
 .side-status b{color:var(--live);font-weight:600}
-.owner-toggle{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-2);padding:2px 6px 0;cursor:pointer}
-.owner-toggle[hidden]{display:none}
-.switch{position:relative;width:30px;height:18px;flex:none}
-.switch input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
-.switch i{position:absolute;inset:0;border-radius:999px;background:var(--raised);box-shadow:0 0 0 1px var(--line-2) inset;transition:background .15s}
-.switch i::after{content:"";position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:var(--muted);transition:transform .15s,background .15s}
-.switch input:checked + i{background:var(--live)}
-.switch input:checked + i::after{transform:translateX(12px);background:#fff}
-.switch input:focus-visible + i{outline:2px solid var(--ink);outline-offset:2px}
 
 .main{min-width:0;padding:0 36px 70px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:16px;height:68px;border-bottom:1px solid var(--line);margin:0 -36px 28px;padding:0 36px;position:sticky;top:0;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px);z-index:5}
@@ -347,7 +338,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 @media (max-width:860px){
   .app{grid-template-columns:1fr}
   .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:10px 12px}
-  .search,.promo,.nav .group,.nav .sep,.nav .product,.side-status,.owner-toggle,.me{display:none}
+  .search,.promo,.nav .group,.nav .sep,.nav .product,.side-status,.me{display:none}
   .nav{flex-direction:row;overflow-x:auto;flex:none}
   .nav a{flex:none}
   .main{padding:0 16px 60px}
@@ -400,9 +391,6 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       <a class="btn block" href="#drive" id="promoBtn">Set up Drive sync</a>
     </div>
     <div class="side-status" id="sideFoot">No live figures yet.</div>
-    <label class="owner-toggle" id="ownerToggle" hidden title="Your visits on this device are left out of the analytics">
-      <span class="switch"><input id="ownerSwitch" type="checkbox"><i></i></span>Don't count my visits here
-    </label>
     <div class="me">
       <span class="avatar">K</span>
       <span class="me-text"><b>Kasun Ranawake</b><small>Owner · private</small></span>
@@ -1776,18 +1764,6 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       };
       if (back === 'connected') { toast('Google Drive connected. Making the first copy now…'); location.hash = '#drive'; driveSyncNow(); }
       else if (msgs[back]) toast(msgs[back]);
-    });
-    // "Don't count my visits here": a cookie for brandsbykasun.com that a Cloudflare
-    // Configuration Rule uses to switch Web Analytics off for this browser.
-    const sw = $('ownerSwitch');
-    fetch('/api/owner-device', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((d) => {
-      if (!d) return;
-      sw.checked = !!d.excluded; $('ownerToggle').hidden = false;
-    }).catch(() => {});
-    sw.addEventListener('change', () => {
-      fetch(`/api/owner-device?exclude=${sw.checked ? 1 : 0}`, { method: 'POST', credentials: 'same-origin' })
-        .then((r) => r.json()).then((d) => { sw.checked = !!d.excluded; toast(d.excluded ? "Your visits on this device won't be counted." : 'Your visits on this device will be counted again.'); })
-        .catch(() => { sw.checked = !sw.checked; toast("Couldn't change that just now."); });
     });
   }
 })();
