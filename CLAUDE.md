@@ -63,9 +63,10 @@ This file is the permanent project memory for Claude on this repository. It hold
 - 2026-12-15 (owner): Drive sync runs only when the site is published, not on a schedule. Changed files replace the Drive file, images taken out of a project are taken out of its copy, and each project folder has a dated "Change history.txt". The 15-minute schedule was removed.
 - 2026-12-15 (owner): never suggest, name or list projects the owner hasn't put on the site, in the panel or anywhere else, and no made-up example project names. Examples use neutral words such as "Project name" or "new-project". An earlier example name was removed from the panel, this file and the CMS hints.
 - 2026-12-15: Panel Health page: real checks across the site, security headers, DNS and email, the domain at Namecheap, GitHub builds, Cloudflare and Drive sync, each with where it comes from and how to fix it. It has a log grid of past checks and runs on open (cached 10 min), on "Check now" and once a day. It only reads.
+- 2026-12-15 (owner: "Yes, publish it"): Content-Security-Policy added to `_headers` by build.js, after a preview on `csp-preview` passed the site audit with no blocked items.
 - 2026-12-18: Health "All checks" list is now a fixed-height scroll box with status filter buttons, so it no longer makes the page very long.
 - 2026-12-18: The "Panel runs without errors" check counts "clientDisconnected" runs (a browser leaving before the reply finished) as fine; it only notes how many.
-- 2026-12-15 (owner: "Yes, publish it"): Content-Security-Policy added to `_headers` by build.js, after a preview on `csp-preview` passed the site audit with no blocked items.
+- 2026-12-18: Panel logs are shown for 7 days only; a daily GitHub workflow saves everything to logs/ in the repo as text, then the panel deletes saved entries older than 7 days. Applies to every panel log (owner).
 
 ## Working agreement (from the owner)
 
@@ -322,16 +323,22 @@ The private dashboard for the owner is at https://admin.brandsbykasun.com.
   - **Security:** the homepage's headers from `_headers`, written by `build.js`: HSTS, nosniff, frame protection, Referrer-Policy, Permissions-Policy and CSP. Also http → https.
   - **DNS & email:** public DNS over HTTPS (cloudflare-dns.com). Site resolves, DNSSEC validated (AD flag), Cloudflare name servers, MX (Email Routing), one SPF with both includes, DMARC, and the DKIM `cf2024-1`.
   - **Domain (Namecheap):** the registry's RDAP (rdap.verisign.com). Expiry (problem under 14 days, needs a look under 45), transfer lock, DS (DNSSEC) and registry name servers.
-  - **GitHub:** public API, unauthenticated. Latest commit on main, the check runs for the Pages build and Workers Builds, and the last `drive-copy.yml` run. The hourly limit shows as "couldn't check", not as a problem.
+  - **GitHub:** public API, unauthenticated. Latest commit on main, the check runs for the Pages build and Workers Builds, and the last `drive-copy.yml` run. Also "Panel logs saved to the repo" (from KV `logs:archive`): fine if saved in the last 50 h, needs a look after that. The hourly limit shows as "couldn't check", not as a problem.
   - **Cloudflare:** the analytics token's verify result, the panel's own errors in the last 24 h (GraphQL `workersInvocationsAdaptive`, script `studio-panel`), and KV bound.
   - **Drive sync:** connected, last copy, every published file present.
   - **Accounts:** two-factor on Google, Cloudflare, GitHub and Namecheap. This can't be checked automatically, so it shows "confirmed 15 Dec 2026" from this file. Update it if that changes.
   - At most 10 projects are checked per run, to stay under 50 requests (about 28 now).
   - **Found on the first run:** no Content-Security-Policy header. It was added the same day (see Security headers), so the Health page shows it as fine.
-  - **Runs:** when the panel opens (cached 10 minutes in KV `health:last`), `?fresh=1` (Check now) and a daily cron `30 0 * * *` (06:00 Sri Lanka time). History is in `health:history`: the last 90 runs, with the worst status per group plus the issues.
+  - **Runs:** when the panel opens (cached 10 minutes in KV `health:last`), `?fresh=1` (Check now) and a daily cron `30 0 * * *` (06:00 Sri Lanka time). History is in `health:history`: per run, the worst status per group plus the issues. The panel shows 7 days of it (see Panel logs).
   - **Panel:** cards (passing, problems, needs a look, last check), the log grid (rows = groups, columns = the last 30 checks; grey = fine, amber = needs a look, red = problem, outline = couldn't check / no check; hover lists the issues), a "Needs attention" table with fixes, and all checks by group (2026-12-18: in a 440 px scroll box with a sticky header, plus status filter buttons with counts: All, Problem, Needs a look, Couldn't check, Fine; empty ones hide). The sidebar Health tag shows the count of items needing attention.
-  - **Tests:** 25 health checks against a mocked site, DNS, RDAP, GitHub and Cloudflare (healthy, broken and rate-limited), 114 Worker checks in all.
-- **Sign-in errors:** if Google refuses, the sign-in page shows Google's short reason code, such as `invalid_client` (a wrong client secret). Codes only, never keys.
+  - **Tests:** 25 health checks against a mocked site, DNS, RDAP, GitHub and Cloudflare (healthy, broken and rate-limited), plus 15 log checks; 129 Worker checks in all.
+- **Panel logs (owner rule, 2026-12-18): the panel shows 7 days of any log; everything older lives in the repo as text.** It applies to every log the panel keeps, now and later:
+  - **Logs today:** Health history (log grid) and Drive sync "Recent copies". Each project's `Change history.txt` in Drive is the owner's record of their work, not a panel log, and stays complete.
+  - **Saving:** `.github/workflows/log-archive.yml` ("Save panel logs to the repo") runs daily at 01:00 UTC (06:30 Sri Lanka) and on demand. It calls `POST /api/logs/export` with GitHub's OIDC token (events `schedule`/`workflow_dispatch`, and only this workflow file is accepted). It appends the entries to `logs/health/YYYY-MM.txt` and `logs/drive-sync/YYYY-MM.txt` (oldest first, Sri Lanka time, one line per run plus its issues or changes), skips text already in the file, and commits with a `[CF-Pages-Skip]` message so Pages doesn't rebuild. After the push it calls `POST /api/logs/saved`, which moves the saved marks in KV `logs:archive` forward only.
+  - **Expiry:** the panel API returns only the last 7 days. KV deletes an entry once it is saved and older than 7 days. Unsaved entries wait, hidden, for at most 30 days. The latest Drive run is also kept on its own (`drive:state.lastRun`) as status.
+  - **Public repo:** log text never contains an email address (it is replaced with "(email hidden)"). Never write the phone number, address or secrets into a log.
+  - `build.js` publishes only the built pages and `assets/`, so `logs/` is never on the site.
+  - **Any new log** added to the panel must use `inWeek`/`keepLog` and be added to `logsExport`.- **Sign-in errors:** if Google refuses, the sign-in page shows Google's short reason code, such as `invalid_client` (a wrong client secret). Codes only, never keys.
 
 ## Cloudflare setup (current)
 

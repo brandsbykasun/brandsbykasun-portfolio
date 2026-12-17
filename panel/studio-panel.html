@@ -238,6 +238,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .hgrid .c.none{background:transparent;box-shadow:0 0 0 1px var(--line) inset}
 .hgrid .axis{grid-column:2;display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:2px}
 .hkey{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:14px}
+.hkey .hkey-note{margin-left:auto}
 .hkey i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .hrow-group td{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:16px}
 .status.info{color:var(--muted)}
@@ -550,7 +551,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       <div class="card" style="margin-bottom:20px">
         <div class="card-head"><div class="label">Health log</div><div class="drive-actions"><span class="chip" id="healthRange">—</span><button class="btn primary" id="healthCheckBtn" type="button">Check now</button></div></div>
         <div class="hgrid" id="healthGrid"></div>
-        <div class="hkey"><span><i style="background:var(--line-2)"></i>Fine</span><span><i style="background:var(--surface-2);box-shadow:0 0 0 1px var(--line-2) inset"></i>Couldn't check</span><span><i style="background:var(--ni)"></i>Needs a look</span><span><i style="background:var(--poor)"></i>Problem</span><span><i style="box-shadow:0 0 0 1px var(--line) inset"></i>No check that time</span></div>
+        <div class="hkey"><span><i style="background:var(--line-2)"></i>Fine</span><span><i style="background:var(--surface-2);box-shadow:0 0 0 1px var(--line-2) inset"></i>Couldn't check</span><span><i style="background:var(--ni)"></i>Needs a look</span><span><i style="background:var(--poor)"></i>Problem</span><span><i style="box-shadow:0 0 0 1px var(--line) inset"></i>No check that time</span><span class="hkey-note">Last 7 days here. Older checks are saved in the repo, in logs/health.</span></div>
       </div>
       <div class="card" style="margin-bottom:20px">
         <div class="card-head"><div class="label">Needs attention</div><span class="chip" id="healthIssuesCount">—</span></div>
@@ -578,7 +579,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       </div>
       <div class="grid g2">
         <div class="card">
-          <div class="card-head"><div class="label">Recent copies</div><span class="chip">After each publish</span></div>
+          <div class="card-head"><div class="label">Recent copies</div><span class="chip">Last 7 days</span></div>
           <ul class="list" id="driveRuns"></ul>
         </div>
         <div class="card">
@@ -1152,7 +1153,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     $('healthCheckBtn').disabled = !online || healthBusy;
     $('healthCheckBtn').textContent = healthBusy ? 'Checking…' : 'Check now';
     const hist = h && h.history ? h.history.slice(0, 30).reverse() : [];
-    $('healthRange').textContent = hist.length ? `${hist.length} check${hist.length === 1 ? '' : 's'} · since ${whenText(hist[0].at)}` : 'No checks yet';
+    $('healthRange').textContent = hist.length ? `${hist.length} check${hist.length === 1 ? '' : 's'} · last 7 days · since ${whenText(hist[0].at)}` : 'No checks yet';
     if (!hist.length) { emptyNote($('healthGrid'), online ? 'The first check is running…' : 'Health checks run when the panel is online.'); }
     else {
       const cols = Math.max(hist.length, 12);
@@ -1255,7 +1256,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   function drawDrive() {
     const online = document.querySelector('meta[name="panel-online"]').content === '1';
     const on = driveOn(), tt = driveTotals(), q = DRIVE && DRIVE.quota;
-    const last = DRIVE && (DRIVE.runs || [])[0];
+    const last = DRIVE && (DRIVE.lastRun || (DRIVE.runs || [])[0]);
     const complete = tt && tt.inDrive >= tt.onSite && !(DRIVE && DRIVE.inProgress);
     scoreCards($('driveScores'), [
       ['Drive', on ? 'On' : DRIVE && DRIVE.reconnect ? 'Fix' : 'Off', '', on ? 100 : 0,
@@ -1308,7 +1309,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     $('driveRuns').innerHTML = on && runs.length ? runs.slice(0, 6).map((r) => {
       const bad = r.errors && r.errors.length;
       return `<li><span class="status ${bad ? 'ni' : 'live good'}">${bad ? 'Problem' : 'OK'}</span><span class="t">${esc(bad ? r.errors[0] : runText(r))}${!bad && r.changes && r.changes.length ? `<div style="font-size:12px;color:var(--muted);margin-top:2px">${esc(r.changes.slice(0, 3).join(' · '))}${r.changes.length > 3 ? ` · +${r.changes.length - 3} more` : ''}</div>` : ''}</span><span class="end">${r.trigger === 'publish' ? 'Publish' : 'You'} · ${ago(r.at)}</span></li>`;
-    }).join('') : `<li><span class="t" style="color:var(--muted)">${on ? 'No syncs yet.' : 'Syncs will be listed here.'}</span></li>`;
+    }).join('') : `<li><span class="t" style="color:var(--muted)">${on ? (DRIVE.lastSync ? 'No copies in the last 7 days. Older ones are saved in the repo, in logs/drive-sync.' : 'No syncs yet.') : 'Syncs will be listed here.'}</span></li>`;
     $('driveConn').innerHTML = on
       ? `Connected to <b>${esc(DRIVE.email || '')}</b> since ${esc(new Date(DRIVE.connectedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }))}. Google's narrowest Drive permission: the panel can't see anything else in your Drive. <a href="#drive" id="driveDisconnect">Disconnect</a>`
       : DRIVE && DRIVE.reconnect

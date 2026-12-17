@@ -1,0 +1,76 @@
+# Save panel logs to the repo.
+# The Studio panel (admin.brandsbykasun.com) shows only the last 7 days of its logs (health
+# checks, Drive sync runs). Once a day this workflow takes everything not saved yet and adds it
+# to plain text files in logs/ (one file per kind and month, oldest first). After the commit,
+# it tells the panel, which then deletes saved entries older than 7 days.
+# No secrets: the panel checks GitHub's own signed token (OIDC), which names this repository,
+# the main branch and this workflow file.
+# The commit message starts with [CF-Pages-Skip], so the website is not rebuilt for it.
+name: Save panel logs to the repo
+
+on:
+  schedule:
+    - cron: '0 1 * * *' # 06:30 Sri Lanka time, after the panel's daily health check
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: log-archive
+  cancel-in-progress: false
+
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Save new log entries
+        env:
+          PANEL: https://admin.brandsbykasun.com
+        run: |
+          set -euo pipefail
+          TOKEN=$(curl -sSf -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=${PANEL}" | jq -r .value)
+          echo "::add-mask::${TOKEN}"
+          curl -sSf -X POST -H "Authorization: Bearer ${TOKEN}" "${PANEL}/api/logs/export" -o "${RUNNER_TEMP}/logs.json"
+          jq -e '.ok == true' "${RUNNER_TEMP}/logs.json" > /dev/null
+          python3 - "${RUNNER_TEMP}/logs.json" <<'PY'
+          import json, os, sys
+          d = json.load(open(sys.argv[1], encoding='utf-8'))
+          added = 0
+          for e in d['entries']:
+              p = e['path']
+              if not (p.startswith('logs/') and p.endswith('.txt') and '..' not in p):
+                  continue
+              os.makedirs(os.path.dirname(p), exist_ok=True)
+              old = open(p, encoding='utf-8').read() if os.path.exists(p) else ''
+              if e['text'] in old:
+                  continue  # already saved (a confirm that didn't arrive last time)
+              with open(p, 'a', encoding='utf-8') as f:
+                  if not old:
+                      f.write(e['head'])
+                  f.write(e['text'] + '\n')
+              added += 1
+          print(f"{added} new log entr{'y' if added == 1 else 'ies'}")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add logs 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -q -m "[CF-Pages-Skip] Panel logs saved to the repo"
+            for i in 1 2 3; do
+              git pull -q --rebase origin main && git push -q origin HEAD:main && break
+              sleep 5
+            done
+          fi
+          # Tell the panel what is saved; it then deletes saved entries older than 7 days.
+          jq -c --arg c "$(git rev-parse HEAD)" '{mark: .mark, commit: $c}' "${RUNNER_TEMP}/logs.json" > "${RUNNER_TEMP}/saved.json"
+          git fetch -q origin main
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ] && ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "The log commit didn't reach main; the panel keeps the entries for next time."; exit 1
+          fi
+          TOKEN=$(curl -sSf -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=${PANEL}" | jq -r .value)
+          echo "::add-mask::${TOKEN}"
+          curl -sSf -X POST -H "Authorization: Bearer ${TOKEN}" -H "content-type: application/json" --data @"${RUNNER_TEMP}/saved.json" "${PANEL}/api/logs/saved" | jq -c '{ok, saved}'

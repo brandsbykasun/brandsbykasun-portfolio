@@ -54,6 +54,9 @@ async function handle(request, env, ctx) {
 
   // Called by the GitHub Action after each publish (checks GitHub's signed token itself).
   if (url.pathname === '/api/drive/hook') return driveHook(request, url, env);
+  // Called once a day by the GitHub workflow that saves panel logs to the repo (same signed token).
+  if (url.pathname === '/api/logs/export') return logsHook(request, url, env, 'export');
+  if (url.pathname === '/api/logs/saved') return logsHook(request, url, env, 'saved');
   if (url.pathname === '/login') return startLogin(url, env);
   if (url.pathname === '/auth/callback') return finishLogin(request, url, env);
   if (url.pathname === '/logout') return redirect('/', [cookie('panel_session', '', 0)]);
@@ -650,7 +653,7 @@ function historyText(title, entries) {
 // commit. The panel checks the signature against GitHub's public keys.
 const GH_OIDC_ISSUER = 'https://token.actions.githubusercontent.com';
 const GH_OIDC_JWKS = 'https://token.actions.githubusercontent.com/.well-known/jwks';
-async function verifyGithubToken(request, url) {
+async function verifyGithubToken(request, url, only = {}) {
   const m = /^Bearer\s+(.+)$/i.exec(request.headers.get('authorization') || '');
   if (!m) throw new Error('no token');
   const [h, p, s] = m[1].trim().split('.');
@@ -669,7 +672,8 @@ async function verifyGithubToken(request, url) {
   if (claims.aud !== url.origin) throw new Error('wrong audience');
   if (!(claims.exp > now) || (claims.nbf && claims.nbf > now + 60)) throw new Error('expired');
   if (claims.repository !== REPO || claims.ref !== 'refs/heads/main') throw new Error('wrong repository or branch');
-  if (!['push', 'workflow_dispatch'].includes(claims.event_name)) throw new Error('wrong event');
+  if (!(only.events || ['push', 'workflow_dispatch']).includes(claims.event_name)) throw new Error('wrong event');
+  if (only.workflow && !String(claims.workflow_ref || '').startsWith(`${REPO}/.github/workflows/${only.workflow}@`)) throw new Error('wrong workflow');
   if (!/^[0-9a-f]{40}$/.test(String(claims.sha))) throw new Error('no commit');
   return claims;
 }
@@ -917,7 +921,8 @@ async function driveSync(env, trigger, opts) {
   report.requests = run.used;
   state.lastSync = report.at;
   state.inProgress = !!report.remaining;
-  state.runs = [report, ...(state.runs || [])].slice(0, 15);
+  state.lastRun = report; // the latest run, kept as status (not a log)
+  state.runs = keepLog([report, ...(state.runs || [])], (await logMarks(env)).drive).slice(0, 200);
   if (!report.remaining && !report.errors.length) state.lastSuccess = report.at;
   await kvPut(env, 'drive:state', state);
   return { ok: !report.errors.length, connected: true, remaining: report.remaining, report, state: publicState(state) };
@@ -946,7 +951,8 @@ function publicState(state) {
     commit: state.commit ? state.commit.slice(0, 7) : null,
     inProgress: !!state.inProgress,
     summary: state.summary || null,
-    runs: (state.runs || []).slice(0, 15),
+    lastRun: state.lastRun || (state.runs || [])[0] || null,
+    runs: inWeek(state.runs),
   };
 }
 
@@ -993,7 +999,7 @@ async function driveStatus(env) {
 // (cron) so the log grid has a history. Results are kept in KV (health:last, health:history).
 const SITE_HOST = 'brandsbykasun.com';
 const HEALTH_FRESH_MS = 10 * 60 * 1000;
-const HEALTH_KEEP = 90; // runs kept for the log grid
+const HEALTH_KEEP = 400; // size guard only: the panel keeps 7 days (see Logs below)
 
 async function healthRun(env, trigger) {
   const at = new Date().toISOString();
@@ -1155,6 +1161,16 @@ async function healthRun(env, trigger) {
   } catch (err) {
     add(G, 'github', 'GitHub checks', 'api.github.com', 'info', String(err.message || err), err.soft ? '' : 'Usually temporary.');
   }
+  // Logs older than 7 days leave the panel; the daily workflow saves them to the repo first.
+  if (env.DRIVE_KV) {
+    const lm = await logMarks(env);
+    const where = 'GitHub → Actions → "Save panel logs to the repo" (files in logs/)';
+    if (!lm.at) add(G, 'logsaved', 'Panel logs saved to the repo', where, 'info', 'Not saved yet. It runs every day at 06:30 Sri Lanka time.', '');
+    else {
+      const late = Date.now() - Date.parse(lm.at) > 50 * 3600000;
+      add(G, 'logsaved', 'Panel logs saved to the repo', where, late ? 'warn' : 'ok', `Last saved ${historyStamp(lm.at)} (Sri Lanka time)`, late ? 'Open the workflow in GitHub Actions and read the last run. Logs wait in the panel for up to 30 days until it works again.' : '');
+    }
+  }
 
   // ---- Cloudflare: the panel itself and its analytics token ----
   const C = 'Cloudflare';
@@ -1190,7 +1206,7 @@ async function healthRun(env, trigger) {
     const [auth, state] = await Promise.all([kvGet(env, 'drive:auth'), kvGet(env, 'drive:state')]);
     if (!auth) add(R, 'driveconn', 'Google Drive connected', 'Panel → Drive sync', 'warn', 'Not connected', 'Open Drive sync in the panel and press Connect Google Drive.');
     else add(R, 'driveconn', 'Google Drive connected', 'Panel → Drive sync (Google account permission)', auth.broken ? 'error' : 'ok', auth.broken || `Connected as ${auth.email}`, auth.broken ? 'Open Drive sync and connect Drive again.' : '');
-    const last = state && (state.runs || [])[0];
+    const last = state && (state.lastRun || (state.runs || [])[0]);
     if (auth && last) {
       const bad = (last.errors || []).length;
       add(R, 'drivelast', 'Last copy to Drive', 'Panel → Drive sync → Recent copies', bad ? 'error' : last.remaining ? 'warn' : 'ok', bad ? last.errors[0] : `${last.remaining ? 'Unfinished' : 'Complete'} · ${last.at.slice(0, 16).replace('T', ' ')} UTC`, bad ? 'Press Sync now on the Drive sync page; if it repeats, the message says where.' : last.remaining ? 'Press Sync now to finish.' : '');
@@ -1221,18 +1237,101 @@ async function health(env, url, ctx, trigger = 'open') {
   const last = await kvGet(env, 'health:last');
   const fresh = url && url.searchParams.get('fresh') === '1';
   if (last && !fresh && trigger === 'open' && Date.now() - Date.parse(last.at) < HEALTH_FRESH_MS) {
-    return { ...last, history: (await kvGet(env, 'health:history')) || [], cached: true };
+    return { ...last, history: inWeek(await kvGet(env, 'health:history')), cached: true };
   }
   const run = await healthRun(env, fresh ? 'manual' : trigger);
   // history: per run, the worst status per group, plus the non-ok checks
   const groups = {};
   run.checks.forEach((c) => { if (!groups[c.group] || HEALTH_ORDER[c.status] > HEALTH_ORDER[groups[c.group]]) groups[c.group] = c.status; });
   const issues = run.checks.filter((c) => c.status === 'error' || c.status === 'warn').map((c) => ({ group: c.group, id: c.id, name: c.name, source: c.source, status: c.status, detail: c.detail }));
-  const history = (await kvGet(env, 'health:history')) || [];
-  history.unshift({ at: run.at, trigger: run.trigger, groups, issues });
+  const [old, marks] = await Promise.all([kvGet(env, 'health:history'), logMarks(env)]);
+  const history = keepLog([{ at: run.at, trigger: run.trigger, groups, issues }, ...(old || [])], marks.health);
   if (history.length > HEALTH_KEEP) history.length = HEALTH_KEEP;
   await Promise.all([kvPut(env, 'health:last', run), kvPut(env, 'health:history', history)]);
-  return { ...run, history };
+  return { ...run, history: inWeek(history) };
+}
+
+// ---------- Logs: the panel keeps 7 days; older entries live in the repo as text ----------
+// Every log the panel keeps (health checks, Drive "Recent copies") is shown for 7 days only.
+// Once a day the GitHub workflow "Save panel logs to the repo" (log-archive.yml) asks for
+// everything not saved yet (/api/logs/export), appends it to logs/<kind>/<YYYY-MM>.txt,
+// commits, then confirms (/api/logs/saved). Only saved entries older than 7 days are deleted;
+// if saving breaks, entries wait (hidden) for at most 30 days, and Health shows it.
+// (Each project's "Change history.txt" in Drive is the owner's record of their work, not a
+// panel log; it stays complete in Drive.)
+const LOG_DAYS = 7;
+const LOG_HARD_DAYS = 30;
+const weekCut = () => new Date(Date.now() - LOG_DAYS * 864e5).toISOString();
+const inWeek = (list) => (list || []).filter((e) => e && e.at >= weekCut());
+const logMarks = async (env) => (await kvGet(env, 'logs:archive')) || {};
+function keepLog(list, savedUpTo) {
+  const hard = new Date(Date.now() - LOG_HARD_DAYS * 864e5).toISOString();
+  return (list || []).filter((e) => e && e.at && (e.at >= weekCut() || ((!savedUpTo || e.at > savedUpTo) && e.at >= hard)));
+}
+const LOG_TRIGGER = { daily: 'Daily check', manual: 'Check now', open: 'Panel opened', publish: 'After publish', sync: 'Sync now' };
+const logStamp = (at) => lkTime(at).toISOString().slice(0, 16).replace('T', ' ');
+const monthKey = (at) => lkTime(at).toISOString().slice(0, 7);
+// The repo is public: never let an email address into a log file.
+const noEmail = (s) => String(s == null ? '' : s).replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '(email hidden)').replace(/\s+/g, ' ');
+function healthLogText(e) {
+  const n = e.issues || [];
+  const err = n.filter((i) => i.status === 'error').length, warn = n.length - err;
+  const sum = n.length ? [err && `${err} problem${err > 1 ? 's' : ''}`, warn && `${warn} need${warn > 1 ? '' : 's'} a look`].filter(Boolean).join(', ') : 'all fine';
+  return `${logStamp(e.at)} · ${LOG_TRIGGER[e.trigger] || e.trigger} · ${sum}\n`
+    + n.map((i) => `  ${i.status === 'error' ? 'Problem' : 'Needs a look'} · ${i.group} · ${noEmail(i.name)}: ${noEmail(i.detail)} (${noEmail(i.source)})\n`).join('');
+}
+function driveLogText(r) {
+  const bits = [];
+  if (r.folders) bits.push(`${r.folders} folder${r.folders === 1 ? '' : 's'} made`);
+  if (r.uploaded) bits.push(`${r.uploaded} file${r.uploaded === 1 ? '' : 's'} added`);
+  if (r.updated) bits.push(`${r.updated} replaced`);
+  if (r.removed) bits.push(`${r.removed} taken out`);
+  if (r.cleaned) bits.push(`${r.cleaned} double${r.cleaned === 1 ? '' : 's'} moved to Drive's trash`);
+  if (r.remaining) bits.push('more next round');
+  const head = [logStamp(r.at), LOG_TRIGGER[r.trigger] || r.trigger, r.commit && `commit ${r.commit}`, (r.errors || []).length ? 'problem' : bits.join(' · ') || 'nothing changed'].filter(Boolean).join(' · ');
+  return `${head}\n${(r.changes || []).map((l) => `  • ${noEmail(l)}\n`).join('')}${(r.errors || []).map((l) => `  ! ${noEmail(l)}\n`).join('')}`;
+}
+function logHead(kind, at) {
+  const t = lkTime(at);
+  const month = `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][t.getUTCMonth()]} ${t.getUTCFullYear()}`;
+  return `Studio panel: ${kind === 'health' ? 'health checks' : 'Drive sync runs'}, ${month}\n`
+    + 'Oldest first. Times are Sri Lanka time. The panel shows the last 7 days; this file keeps everything.\n\n';
+}
+async function logsExport(env) {
+  const marks = await logMarks(env);
+  const [hist, state] = await Promise.all([kvGet(env, 'health:history'), kvGet(env, 'drive:state')]);
+  const pick = (list, from) => (list || []).filter((e) => e && e.at && (!from || e.at > from)).sort((a, b) => a.at.localeCompare(b.at));
+  const h = pick(hist, marks.health), d = pick(state && state.runs, marks.drive);
+  const entries = [
+    ...h.map((e) => ({ kind: 'health', at: e.at, text: healthLogText(e) })),
+    ...d.map((e) => ({ kind: 'drive', at: e.at, text: driveLogText(e) })),
+  ].map((x) => ({ path: `logs/${x.kind === 'health' ? 'health' : 'drive-sync'}/${monthKey(x.at)}.txt`, head: logHead(x.kind, x.at), at: x.at, text: x.text }));
+  return { ok: true, entries, mark: { health: h.length ? h[h.length - 1].at : marks.health || null, drive: d.length ? d[d.length - 1].at : marks.drive || null } };
+}
+async function logsSaved(env, body) {
+  const marks = await logMarks(env);
+  const iso = (v) => (typeof v === 'string' && /^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(v) && v <= new Date().toISOString() ? v : null);
+  const fwd = (a, b) => (b && (!a || b > a) ? b : a || null);
+  const m = (body && body.mark) || {};
+  const next = { health: fwd(marks.health, iso(m.health)), drive: fwd(marks.drive, iso(m.drive)), at: new Date().toISOString(), commit: /^[0-9a-f]{40}$/.test(String(body && body.commit)) ? body.commit : null };
+  await kvPut(env, 'logs:archive', next);
+  // Tidy now: saved entries older than 7 days go.
+  const hist = await kvGet(env, 'health:history');
+  if (hist) await kvPut(env, 'health:history', keepLog(hist, next.health));
+  if (!(await env.DRIVE_KV.get('drive:lock'))) { // a running sync writes its own tidy copy
+    const state = await kvGet(env, 'drive:state');
+    if (state && state.runs) { state.runs = keepLog(state.runs, next.drive); await kvPut(env, 'drive:state', state); }
+  }
+  return { ok: true, saved: next };
+}
+async function logsHook(request, url, env, which) {
+  if (request.method !== 'POST') return json({ error: 'POST only' }, 405);
+  if (!env.DRIVE_KV) return json({ ok: false, error: 'no storage' }, 500);
+  try { await verifyGithubToken(request, url, { events: ['schedule', 'workflow_dispatch'], workflow: 'log-archive.yml' }); } catch (err) { return json({ ok: false, error: `not allowed: ${err.message}` }, 403); }
+  if (which === 'export') return json(await logsExport(env));
+  let body = {};
+  try { body = await request.json(); } catch (e) { return json({ ok: false, error: 'bad body' }, 400); }
+  return json(await logsSaved(env, body));
 }
 
 // ---------- small pages ----------
