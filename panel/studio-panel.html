@@ -242,6 +242,16 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .hrow-group td{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:16px}
 .status.info{color:var(--muted)}
 .fixnote{font-size:12px;color:var(--muted);margin-top:3px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--ink-2);font:inherit;font-size:12.5px;font-weight:500;cursor:pointer}
+.seg button:hover{background:var(--surface-2)}
+.seg button[aria-pressed="true"]{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+.seg button .n{font-variant-numeric:tabular-nums;opacity:.7}
+.seg button .d{width:6px;height:6px;border-radius:50%;background:var(--muted)}
+.seg button .d.ok{background:var(--live)}.seg button .d.warn{background:var(--ni)}.seg button .d.error{background:var(--poor)}.seg button .d.info{background:transparent;box-shadow:0 0 0 1px var(--muted) inset}
+.scrollbox{max-height:440px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:0 14px;overscroll-behavior:contain}
+.scrollbox th{position:sticky;top:0;background:var(--surface);z-index:1;padding-top:12px}
+.scrollbox .hrow-group td{position:sticky;top:36px;background:var(--surface)}
 
 /* ===== Prepare images ===== */
 .field{display:flex;flex-direction:column;gap:7px;margin-bottom:16px}
@@ -547,8 +557,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
         <div style="overflow-x:auto"><table><thead><tr><th>Status</th><th>Check</th><th>Where it comes from</th><th>What was found</th></tr></thead><tbody id="tHealthIssues"></tbody></table></div>
       </div>
       <div class="card">
-        <div class="card-head"><div class="label">All checks</div><span class="chip real">Real</span></div>
-        <div style="overflow-x:auto"><table><thead><tr><th>Status</th><th>Check</th><th>Where it comes from</th><th>Result</th></tr></thead><tbody id="tHealthAll"></tbody></table></div>
+        <div class="card-head"><div class="label">All checks</div><div class="seg" id="healthFilter" role="group" aria-label="Show checks by status"></div></div>
+        <div class="scrollbox"><table><thead><tr><th>Status</th><th>Check</th><th>Where it comes from</th><th>Result</th></tr></thead><tbody id="tHealthAll"></tbody></table></div>
       </div>
     </section>
 
@@ -1115,7 +1125,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   // ================= HEALTH =================
   // From /api/health: real checks across the site, DNS/email, the domain, GitHub, Cloudflare
   // and Drive sync. Nothing here is made up; checks that can't run say so.
-  let HEALTH = null, healthBusy = false;
+  let HEALTH = null, healthBusy = false, healthFilter = 'all';
   const HGROUPS = ['Website', 'Security', 'DNS & email', 'Domain (Namecheap)', 'GitHub', 'Cloudflare', 'Drive sync', 'Accounts'];
   const HLABEL = { ok: 'Fine', warn: 'Needs a look', error: 'Problem', info: "Couldn't check" };
   const hStatus = (s) => `<span class="status ${s === 'ok' ? 'live good' : s === 'warn' ? 'ni' : s === 'error' ? 'poor' : 'info'}">${HLABEL[s] || s}</span>`;
@@ -1164,8 +1174,16 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     $('tHealthIssues').innerHTML = issues.map((c) => `<tr><td>${hStatus(c.status)}</td><td><b style="font-weight:500">${esc(c.name)}</b><div class="mono" style="font-size:11px;color:var(--muted)">${esc(c.group)}</div></td>
       <td>${esc(c.source)}</td><td>${esc(c.detail)}${c.fix ? `<div class="fixnote"><b>Fix:</b> ${esc(c.fix)}</div>` : ''}</td></tr>`).join('')
       || `<tr><td colspan="4" class="empty">${h ? 'Nothing needs attention right now.' : online ? 'Checking…' : 'Runs when the panel is online.'}</td></tr>`;
-    $('tHealthAll').innerHTML = HGROUPS.filter((g) => checks.some((c) => c.group === g)).map((g) => `<tr class="hrow-group"><td colspan="4">${esc(g)}</td></tr>` +
-      checks.filter((c) => c.group === g).map((c) => `<tr><td>${hStatus(c.status)}</td><td>${esc(c.name)}</td><td style="color:var(--muted)">${esc(c.source)}</td><td>${esc(c.detail)}</td></tr>`).join('')).join('')
+    // Status filter: All / Problem / Needs a look / Couldn't check / Fine, each with its count.
+    const counts = { all: checks.length, error: 0, warn: 0, info: 0, ok: 0 };
+    checks.forEach((c) => { counts[c.status] = (counts[c.status] || 0) + 1; });
+    if (healthFilter !== 'all' && !counts[healthFilter]) healthFilter = 'all';
+    $('healthFilter').innerHTML = [['all', 'All'], ['error', 'Problem'], ['warn', 'Needs a look'], ['info', "Couldn't check"], ['ok', 'Fine']]
+      .filter(([k]) => k === 'all' || counts[k])
+      .map(([k, label]) => `<button type="button" data-hfilter="${k}" aria-pressed="${healthFilter === k}">${k === 'all' ? '' : `<i class="d ${k}"></i>`}${label}<span class="n">${counts[k]}</span></button>`).join('');
+    const shown = checks.filter((c) => healthFilter === 'all' || c.status === healthFilter);
+    $('tHealthAll').innerHTML = HGROUPS.filter((g) => shown.some((c) => c.group === g)).map((g) => `<tr class="hrow-group"><td colspan="4">${esc(g)}</td></tr>` +
+      shown.filter((c) => c.group === g).map((c) => `<tr><td>${hStatus(c.status)}</td><td>${esc(c.name)}</td><td style="color:var(--muted)">${esc(c.source)}</td><td>${esc(c.detail)}</td></tr>`).join('')).join('')
       || `<tr><td colspan="4" class="empty">${online ? 'Checking…' : 'Runs when the panel is online.'}</td></tr>`;
     updateHealthTag();
   }
@@ -1182,7 +1200,11 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       .then((d) => { healthBusy = false; if (d && d.checks) { setHealth(d); if (fresh) toast(d.totals.error + d.totals.warn ? `Checked: ${d.totals.error} problem${d.totals.error === 1 ? '' : 's'}, ${d.totals.warn} to look at.` : 'Checked: everything is fine.'); } else if (fresh) { drawHealth(); toast("Couldn't run the checks just now."); } })
       .catch(() => { healthBusy = false; drawHealth(); });
   }
-  document.addEventListener('click', (e) => { if (e.target.closest('#healthCheckBtn')) loadHealth(true); });
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('#healthCheckBtn')) loadHealth(true);
+    const f = e.target.closest('[data-hfilter]');
+    if (f) { healthFilter = f.dataset.hfilter; drawHealth(); markLive(); const box = document.querySelector('[data-page=health] .scrollbox'); if (box) box.scrollTop = 0; }
+  });
 
   // ================= DRIVE SYNC =================
   // Filled from /api/drive/status when the panel is online. Nothing here is made up.
