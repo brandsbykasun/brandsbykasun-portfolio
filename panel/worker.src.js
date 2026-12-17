@@ -1288,7 +1288,7 @@ function driveLogText(r) {
   if (r.removed) bits.push(`${r.removed} taken out`);
   if (r.cleaned) bits.push(`${r.cleaned} double${r.cleaned === 1 ? '' : 's'} moved to Drive's trash`);
   if (r.remaining) bits.push('more next round');
-  const head = [logStamp(r.at), LOG_TRIGGER[r.trigger] || r.trigger, r.commit && `commit ${r.commit}`, (r.errors || []).length ? 'problem' : bits.join(' · ') || 'nothing changed'].filter(Boolean).join(' · ');
+  const head = [logStamp(r.at), r.trigger === 'manual' ? 'Sync now' : LOG_TRIGGER[r.trigger] || r.trigger, r.commit && `commit ${r.commit}`, (r.errors || []).length ? 'problem' : bits.join(' · ') || 'nothing changed'].filter(Boolean).join(' · ');
   return `${head}\n${(r.changes || []).map((l) => `  • ${noEmail(l)}\n`).join('')}${(r.errors || []).map((l) => `  ! ${noEmail(l)}\n`).join('')}`;
 }
 function logHead(kind, at) {
