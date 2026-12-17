@@ -551,7 +551,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       <div class="card" style="margin-bottom:20px">
         <div class="card-head"><div class="label">Health log</div><div class="drive-actions"><span class="chip" id="healthRange">—</span><button class="btn primary" id="healthCheckBtn" type="button">Check now</button></div></div>
         <div class="hgrid" id="healthGrid"></div>
-        <div class="hkey"><span><i style="background:var(--line-2)"></i>Fine</span><span><i style="background:var(--surface-2);box-shadow:0 0 0 1px var(--line-2) inset"></i>Couldn't check</span><span><i style="background:var(--ni)"></i>Needs a look</span><span><i style="background:var(--poor)"></i>Problem</span><span><i style="box-shadow:0 0 0 1px var(--line) inset"></i>No check that time</span><span class="hkey-note">Last 7 days here. Older checks are saved in the repo, in logs/health.</span></div>
+        <div class="hkey"><span><i style="background:var(--line-2)"></i>Fine</span><span><i style="background:var(--surface-2);box-shadow:0 0 0 1px var(--line-2) inset"></i>Couldn't check</span><span><i style="background:var(--ni)"></i>Needs a look</span><span><i style="background:var(--poor)"></i>Problem</span><span><i style="box-shadow:0 0 0 1px var(--line) inset"></i>No check that time</span><span class="hkey-note">Last 7 days here. Older checks are saved in the repo (panel-logs branch).</span></div>
       </div>
       <div class="card" style="margin-bottom:20px">
         <div class="card-head"><div class="label">Needs attention</div><span class="chip" id="healthIssuesCount">—</span></div>
@@ -1309,7 +1309,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     $('driveRuns').innerHTML = on && runs.length ? runs.slice(0, 6).map((r) => {
       const bad = r.errors && r.errors.length;
       return `<li><span class="status ${bad ? 'ni' : 'live good'}">${bad ? 'Problem' : 'OK'}</span><span class="t">${esc(bad ? r.errors[0] : runText(r))}${!bad && r.changes && r.changes.length ? `<div style="font-size:12px;color:var(--muted);margin-top:2px">${esc(r.changes.slice(0, 3).join(' · '))}${r.changes.length > 3 ? ` · +${r.changes.length - 3} more` : ''}</div>` : ''}</span><span class="end">${r.trigger === 'publish' ? 'Publish' : 'You'} · ${ago(r.at)}</span></li>`;
-    }).join('') : `<li><span class="t" style="color:var(--muted)">${on ? (DRIVE.lastSync ? 'No copies in the last 7 days. Older ones are saved in the repo, in logs/drive-sync.' : 'No syncs yet.') : 'Syncs will be listed here.'}</span></li>`;
+    }).join('') : `<li><span class="t" style="color:var(--muted)">${on ? (DRIVE.lastSync ? 'No copies in the last 7 days. Older ones are saved in the repo (panel-logs branch).' : 'No syncs yet.') : 'Syncs will be listed here.'}</span></li>`;
     $('driveConn').innerHTML = on
       ? `Connected to <b>${esc(DRIVE.email || '')}</b> since ${esc(new Date(DRIVE.connectedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }))}. Google's narrowest Drive permission: the panel can't see anything else in your Drive. <a href="#drive" id="driveDisconnect">Disconnect</a>`
       : DRIVE && DRIVE.reconnect

@@ -1164,7 +1164,7 @@ async function healthRun(env, trigger) {
   // Logs older than 7 days leave the panel; the daily workflow saves them to the repo first.
   if (env.DRIVE_KV) {
     const lm = await logMarks(env);
-    const where = 'GitHub → Actions → "Save panel logs to the repo" (files in logs/)';
+    const where = 'GitHub → Actions → "Save panel logs to the repo" (files on the panel-logs branch)';
     if (!lm.at) add(G, 'logsaved', 'Panel logs saved to the repo', where, 'info', 'Not saved yet. It runs every day at 06:30 Sri Lanka time.', '');
     else {
       const late = Date.now() - Date.parse(lm.at) > 50 * 3600000;
@@ -1254,8 +1254,8 @@ async function health(env, url, ctx, trigger = 'open') {
 // ---------- Logs: the panel keeps 7 days; older entries live in the repo as text ----------
 // Every log the panel keeps (health checks, Drive "Recent copies") is shown for 7 days only.
 // Once a day the GitHub workflow "Save panel logs to the repo" (log-archive.yml) asks for
-// everything not saved yet (/api/logs/export), appends it to logs/<kind>/<YYYY-MM>.txt,
-// commits, then confirms (/api/logs/saved). Only saved entries older than 7 days are deleted;
+// everything not saved yet (/api/logs/export), appends it to logs/<kind>/<YYYY-MM>.txt on the
+// panel-logs branch (main needs pull requests), commits, then confirms (/api/logs/saved). Only saved entries older than 7 days are deleted;
 // if saving breaks, entries wait (hidden) for at most 30 days, and Health shows it.
 // (Each project's "Change history.txt" in Drive is the owner's record of their work, not a
 // panel log; it stays complete in Drive.)
