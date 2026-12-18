@@ -79,6 +79,13 @@ function imageSize(value) {
   return { w: 2048, h: 1536 };
 }
 
+// The client's website, only when it is a plain http(s) address and the work had a client.
+const clientURL = (project) => {
+  const url = String(project.clientUrl || '').trim();
+  if (!/^https?:\/\/[^\s"'<>]+$/i.test(url) || /^self[- ]initiated$/i.test(String(project.client || '').trim())) return '';
+  return url;
+};
+
 function renderMetadata(project) {
   const category = project.discipline || project.category || '';
   const services = String(project.scope || '').split(/\s*[·•]\s*/).map((item) => item.trim()).filter(Boolean);
@@ -90,7 +97,12 @@ function renderMetadata(project) {
     rows.push('<div class="detail-row"><span class="detail-label">Scope</span><span class="detail-value detail-services" role="list">' + serviceItems + '</span></div>');
   }
   if (project.year) rows.push('<div class="detail-row"><span class="detail-label">Year</span><span class="detail-value">' + escapeHTML(project.year) + '</span></div>');
-  if (project.client && String(project.client).trim()) rows.push('<div class="detail-row"><span class="detail-label">Client</span><span class="detail-value">' + escapeHTML(project.client) + '</span></div>');
+  if (project.client && String(project.client).trim()) {
+    // A client website (optional, set in the Studio panel) makes the name a link to their site.
+    const url = clientURL(project);
+    const name = escapeHTML(project.client);
+    rows.push('<div class="detail-row"><span class="detail-label">Client</span><span class="detail-value">' + (url ? `<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${name}</a>` : name) + '</span></div>');
+  }
   return rows.join('\n');
 }
 function gallerySource(item) {
@@ -176,6 +188,12 @@ function renderProjectNavigation(projects, index) {
   return link(prev, 'pn-prev', '[<span aria-hidden="true">← </span>Previous]', 'prev') + all + link(next, 'pn-next', '[Next<span aria-hidden="true"> →</span>]', 'next');
 }
 
+// Keywords for structured data: the scope, plus the project's own keywords (set in the Studio panel).
+const keywordsFor = (project, scope) => {
+  const seen = new Set();
+  return [...scope, ...(Array.isArray(project.keywords) ? project.keywords : [])].map((k) => String(k).trim()).filter((k) => k && !seen.has(k.toLowerCase()) && seen.add(k.toLowerCase()));
+};
+
 function buildProjectPage(project, index, projects, site, template) {
   const title = project.seoTitle || `${project.title} | Brand Identity by Kasun Ranawake`;
   const description = project.seoDescription || project.summary || `${project.title} project by Kasun Ranawake, independent brand identity and visual designer.`;
@@ -190,9 +208,9 @@ function buildProjectPage(project, index, projects, site, template) {
       '@type': 'CreativeWork', '@id': `${pageURL}#work`, name: project.title, description, url: pageURL, image: heroImage,
       creator: { '@id': PERSON_ID }, isPartOf: { '@id': WEBSITE_ID },
       ...(project.discipline ? { genre: String(project.discipline) } : {}),
-      ...(scope.length ? { keywords: scope.join(', ') } : {}),
+      ...(keywordsFor(project, scope).length ? { keywords: keywordsFor(project, scope).join(', ') } : {}),
       ...(project.year ? { dateCreated: String(project.year) } : {}),
-      ...(project.client && !selfInitiated ? { sourceOrganization: { '@type': 'Organization', name: String(project.client) } } : {})
+      ...(project.client && !selfInitiated ? { sourceOrganization: { '@type': 'Organization', name: String(project.client), ...(clientURL(project) ? { url: clientURL(project) } : {}) } } : {})
     },
     breadcrumbs([['Home', `${BASE_URL}/`], ['Work', `${BASE_URL}/work/`], [project.title, pageURL]])
   ] };
@@ -461,6 +479,8 @@ function main() {
     if (!project || !project.slug || !/^[a-z0-9-]+$/.test(project.slug)) { console.warn(`Skipped project "${name}": missing or invalid URL slug.`); return; }
     if (slugs.has(project.slug)) { console.warn(`Skipped project "${name}": duplicate slug "${project.slug}".`); return; }
     const gallery = (project.gallery || []).filter((item) => {
+      // Hidden in the Studio panel: kept in the project's files, left off the site everywhere.
+      if (item && item.hidden === true) return false;
       const source = item && gallerySource(item);
       if (!assetExists(source)) { console.warn(`Project "${name}": skipped a gallery item with no uploaded file.`); return false; }
       if (item.poster && !assetExists(item.poster)) { console.warn(`Project "${name}": removed a missing video poster.`); delete item.poster; }

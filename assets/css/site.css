@@ -878,6 +878,7 @@
   .project-lead{padding:var(--space-16) 0 0}
   .project-lead h1{font-size:clamp(32px,3.8vw,52px);line-height:1.02}
   .detail-value{font-size:var(--text-5)}
+  .detail-value a{display:inline-block;padding:2px 0;color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
   @media (max-width:900px){
     .project-lead h1{font-size:clamp(32px,5vw,46px)}
   }
