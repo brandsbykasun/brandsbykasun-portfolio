@@ -253,6 +253,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .field textarea{height:auto;padding:10px 14px;line-height:1.5;resize:vertical}
 .field input:focus,.field select:focus,.field textarea:focus,.addrow input:focus{border-color:var(--ink)}
 .field input[hidden]{display:none}
+.field input:disabled{opacity:.45;cursor:not-allowed}
+#edSave[hidden]{display:none}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .chipset{display:flex;flex-wrap:wrap;gap:6px}
 .chipset button{height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--ink-2);font:inherit;font-size:12.5px;cursor:pointer}
@@ -670,7 +672,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     <section class="page" data-page="editor">
       <div class="ed-top">
         <a class="btn" href="#projects">← All projects</a>
-        <div class="ed-top-r"><span class="chip" id="edState">New project</span><button class="btn primary" id="edPublish" type="button" disabled>Publish</button></div>
+        <div class="ed-top-r"><span class="chip" id="edState">New project</span><button class="btn" id="edSave" type="button" disabled title="Keeps your work without putting it on the site. Save as often as you like.">Save draft</button><button class="btn primary" id="edPublish" type="button" disabled>Publish</button></div>
       </div>
       <div class="note warnbox bad" id="edBlocked" hidden></div>
       <div class="card" id="upCard" hidden style="margin-bottom:20px">
@@ -707,7 +709,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
               <div class="field"><label for="fCategory">Work page filter</label><select id="fCategory"></select></div>
             </div>
             <div class="field"><label for="fClient">Client</label><select id="fClient"></select><input id="fClientNew" type="text" maxlength="120" placeholder="New client name" hidden></div>
-            <div class="field"><label for="fClientUrl">Client website <span class="opt">optional</span></label><input id="fClientUrl" type="url" maxlength="300" placeholder="https://" autocomplete="off"><div class="hint">Makes the client name on the project page a link to their site.</div></div>
+            <div class="field"><label for="fClientUrl">Client website <span class="opt">optional</span></label><input id="fClientUrl" type="url" maxlength="300" placeholder="https://" autocomplete="off"><div class="hint" id="fClientUrlHint">Makes the client name on the project page a link to their site. Leave it empty if they don't have one.</div></div>
           </div>
           <div class="card" style="margin-bottom:20px">
             <div class="card-head"><div class="label">Keywords</div><span class="chip" id="kwCount">0 / 10</span></div>
@@ -1150,7 +1152,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     const known = LIVE.pages;
     const canEdit = ONLINE && WORK && WORK.connected;
     $('tProjects').innerHTML = PROJECTS.map((p, i) => `<tr${p.off ? ' class="is-hidden"' : ''}><td class="mono" style="font-size:12px;color:var(--muted)">${String(i + 1).padStart(2, '0')}</td>
-        <td><b style="font-weight:500">${esc(p.title)}</b>${p.off ? ' <span class="chip">Hidden from the site</span>' : ''}<div class="mono" style="font-size:11px;color:var(--muted)">/projects/${esc(p.slug)}/</div></td>
+        <td><b style="font-weight:500">${esc(p.title)}</b>${p.off ? ' <span class="chip">Not on the site</span>' : ''}<div class="mono" style="font-size:11px;color:var(--muted)">/projects/${esc(p.slug)}/</div></td>
         <td>${esc(p.discipline || '')}</td><td class="num">${esc(p.year || '')}</td><td class="num">${p.media}</td>
         <td class="num">${known ? fmt(views[i]) : NONE}</td>
         <td>${known && total ? `<div class="bar" style="margin:0;width:90px"><i style="width:${pct(views[i], total)}%"></i></div>` : `<span style="color:var(--faint)">${NONE}</span>`}</td>
@@ -1789,6 +1791,15 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     sel.addEventListener('change', () => { input.hidden = sel.value !== '__new'; if (!input.hidden) input.focus(); readForm(); });
     input.addEventListener('input', readForm);
   }
+  // Self-initiated work has no client site: the box is greyed out and emptied, and the project page shows "Self-initiated".
+  function syncClientUrl() {
+    const self = /^self[- ]initiated$/i.test(draft.client || '');
+    const el = $('fClientUrl');
+    el.disabled = self;
+    if (self) el.value = '';
+    el.placeholder = self ? 'Not needed for self-initiated work' : 'https://';
+    $('fClientUrlHint').textContent = self ? 'Self-initiated: the project page shows "Self-initiated" as the client, with no link.' : 'Makes the client name on the project page a link to their site. Leave it empty if they don\'t have one.';
+  }
   function fillForm() {
     const all = WORK ? WORK.projects : [];
     $('fTitle').value = draft.title; $('fIdea').value = draft.idea; $('fOverview').value = draft.overview; $('fClientUrl').value = draft.clientUrl;
@@ -1802,6 +1813,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     const cats = { ...CATEGORIES }; all.forEach((p) => { if (p.category && !cats[p.category]) cats[p.category] = titleCase(p.category); });
     $('fCategory').innerHTML = Object.entries(cats).map(([k, v]) => `<option value="${esc(k)}"${k === draft.category ? ' selected' : ''}>${esc(v)}</option>`).join('');
     $('fDisciplineShow').textContent = draft.discipline || 'Industry · Discipline';
+    syncClientUrl();
     renderScope(); renderTags();
   }
   function scopeOptions() { return uniq([...SCOPES, ...(WORK ? WORK.projects : []).flatMap((p) => String(p.scope || '').split(/\s*[·•]\s*/)), ...draft.scope]); }
@@ -1851,7 +1863,9 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     $('fDisciplineShow').textContent = draft.discipline || 'Industry · Discipline';
     // The Work page filter follows the industry until you pick one yourself.
     if (!draft.categoryTouched && ind) { const c = CATEGORY_FOR[ind] || (/identity|brand/i.test(disc) ? 'identity' : 'other'); $('fCategory').value = c; }
-    draft.year = $('fYear').value; draft.category = $('fCategory').value; draft.clientUrl = $('fClientUrl').value.trim();
+    draft.year = $('fYear').value; draft.category = $('fCategory').value;
+    syncClientUrl();
+    draft.clientUrl = $('fClientUrl').value.trim();
     renderSugg(); renderSerp(); renderState();
   }
   function renderSerp() {
@@ -1870,7 +1884,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     if (it.error) return '<span class="pill bad">Can\'t use</span>';
     if (it.warn) return '<span class="pill warn">Check</span>';
     if (it.hidden) return '<span class="pill busy">Hidden</span>';
-    return it.file ? '<span class="pill ok">New</span>' : '<span class="pill busy">On site</span>';
+    return it.file ? '<span class="pill ok">New</span>' : it.saved ? '<span class="pill busy">Saved</span>' : '<span class="pill busy">On site</span>';
   }
   function renderEditor() {
     if (!draft) return;
@@ -1878,7 +1892,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     drop.classList.toggle('compact', items.length > 0);
     const firstVisible = items.find((it) => !it.hidden && !it.error);
     pgrid.innerHTML = !items.length ? '<div class="empty">No images yet. Drop the project\'s images above.</div>' : items.map((it, i) => {
-      const src = it.outUrl || it.url || it.src || '';
+      const src = it.outUrl || it.url || (it.src && it.src.startsWith('/') ? `https://brandsbykasun.com${it.src}` : it.src) || '';
       const media = it.type === 'video' ? `<video src="${esc(src)}" muted loop playsinline${ONLINE ? ' autoplay' : ''}></video>` : (src ? `<img src="${esc(src)}" alt="" loading="lazy">` : '');
       const dim = it.busy ? 'Preparing…' : it.error ? esc(it.error) : it.out ? `${it.out.base.w}×${it.out.base.h} · ${Object.keys(it.out.sizes).length + 1} sizes` : it.type === 'video' ? 'Film' : esc(stemOf(it.path || ''));
       return `<div class="pcard${it.hidden ? ' is-hidden' : ''}" draggable="true" data-id="${it.id}" tabindex="0" aria-label="Image ${i + 1}">
@@ -1892,7 +1906,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
           </div></div>
         <div class="pmeta"><div class="prow" style="margin-top:0"><span title="${it.file ? esc(it.file.name) : ''}">${dim}</span>${pillFor(it)}</div>
           ${it.warn ? `<div class="prow" style="color:var(--warn)">${esc(it.warn)}</div>` : ''}
-          <div class="prow"><input class="pcap" data-cap="${it.id}" maxlength="200" placeholder="Caption (optional)" value="${esc(it.caption || '')}"></div>
+          <div class="prow"><input class="pcap" data-cap="${it.id}" maxlength="200" ${it === firstVisible ? 'disabled placeholder="The hero image has no caption" value=""' : `placeholder="Caption (optional)" value="${esc(it.caption || '')}"`}></div>
           <div class="prow"><span>Width on page</span><select class="psel" data-layout="${it.id}">${['wide', 'full', 'tall'].map((l) => `<option value="${l}"${it.layout === l ? ' selected' : ''}>${{ wide: 'Wide', full: 'Full width', tall: 'Tall' }[l]}</option>`).join('')}</select></div>
         </div></div>`;
     }).join('');
@@ -1923,10 +1937,15 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     if (!draft) return;
     const ready = ONLINE && WORK && WORK.connected && !busy;
     const issues = problems();
-    $('edPublish').disabled = !ready || issues.length > 0 || !!draft.published;
+    // Not on the site yet (new, or a saved draft, or hidden): Save draft + Publish. Live: one Save changes.
+    const live = !draft.isNew && !draft.projectHidden;
+    $('edPublish').disabled = !ready || issues.length > 0;
     $('edPublish').title = issues.join(' ');
-    $('edPublish').textContent = draft.published ? 'Published ✓' : busy ? 'Publishing…' : draft.isNew ? 'Publish' : 'Publish changes';
-    $('edState').textContent = draft.isNew ? 'New project' : `Editing: ${draft.original.title}`;
+    $('edSave').hidden = live;
+    $('edSave').disabled = !ready || issues.length > 0;
+    $('edSave').title = issues.length ? issues.join(' ') : 'Keeps your work without putting it on the site. Save as often as you like.';
+    if (!busy) { $('edPublish').textContent = live ? 'Save changes' : 'Publish'; $('edSave').textContent = draft.isNew ? 'Save draft' : 'Save'; }
+    $('edState').textContent = draft.isNew ? 'New project' : draft.projectHidden ? `Draft, not on the site: ${draft.title || draft.original.title}` : `Editing: ${draft.original.title}`;
     const blocked = $('edBlocked');
     const why = !ONLINE ? 'Uploading works when the panel is online (admin.brandsbykasun.com).'
       : workError ? workError
@@ -1993,11 +2012,11 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
       const done = up.groups.filter((g) => g.state === 'done').length;
       const bytes = up.groups.reduce((s, g) => s + (g.state === 'done' ? g.total || 1 : g.loaded), 0), all = up.groups.reduce((s, g) => s + (g.total || g.guess), 0) || 1;
       $('upSum').textContent = up.groups.length ? `Images ${done} of ${up.groups.length} · ${up.save.state === 'done' ? 100 : Math.min(99, Math.floor((bytes / all) * 100))}%` : 'No new images';
-      $('upTitle').textContent = up.save.state === 'done' ? 'Published' : up.failed ? 'Upload stopped' : 'Uploading';
+      $('upTitle').textContent = up.save.state === 'done' ? (up.draftSave ? 'Saved' : 'Published') : up.failed ? 'Upload stopped' : 'Uploading';
     });
   }
-  function upShow(groups, moved, isNew) {
-    up = { groups, failed: false, save: { label: isNew ? 'Publish the project on the site' : 'Save the changes on the site', sub: moved ? `Also ${moved} image${moved === 1 ? '' : 's'} already on the site, renamed into place (no upload)` : 'Work page, project page and Google sitemap', thumb: '', state: 'wait', loaded: 0, total: 1, guess: 1 } };
+  function upShow(groups, moved, isNew, draftSave) {
+    up = { draftSave, groups, failed: false, save: { label: draftSave ? 'Save the draft (not on the site)' : isNew ? 'Publish the project on the site' : 'Save the changes on the site', sub: moved ? `Also ${moved} image${moved === 1 ? '' : 's'} already on the site, renamed into place (no upload)` : 'Work page, project page and Google sitemap', thumb: '', state: 'wait', loaded: 0, total: 1, guess: 1 } };
     $('upCard').hidden = false; $('upFoot').innerHTML = '';
     $('upCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
     upPaint();
@@ -2008,12 +2027,16 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     if (!r.ok || !d.ok) throw new Error(d.error || `Saving failed (${r.status}).`);
     return d;
   }
-  async function publish() {
+  // mode 'publish': on the site. mode 'save': keep it as it is (a new project is saved as a draft, off the site).
+  async function publish(mode = 'publish') {
     readForm();
     if (problems().length || busy) return;
     busy = true; renderState();
+    const btn = mode === 'save' ? $('edSave') : $('edPublish');
     try {
       const d = draft;
+      const wasNew = d.isNew, wasHidden = !!d.projectHidden;
+      if (mode === 'publish') d.projectHidden = false; else if (d.isNew) d.projectHidden = true;
       const taken = new Set(WORK.projects.map((p) => p.slug));
       if (d.isNew) { let s = slugify(d.title) || 'project', n = 2; const base = s; while (taken.has(s)) s = `${base}-${n++}`; d.slug = s; }
       const stem = fileStem(d.slug, d.keywords, d.discipline);
@@ -2035,10 +2058,10 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
           moved += 1;
         }
       }
-      upShow(groups, moved, d.isNew);
+      upShow(groups, moved, d.isNew, mode === 'save' && d.projectHidden);
       let gi = 0;
       for (const g of groups) {
-        $('edPublish').textContent = `Uploading ${++gi} of ${groups.length}…`;
+        btn.textContent = `Uploading ${++gi} of ${groups.length}…`;
         g.state = 'up'; upPaint();
         try {
           const blobs = [];
@@ -2052,20 +2075,23 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
           g.state = 'done'; upPaint();
         } catch (err) { g.state = 'fail'; g.error = err.message; up.failed = true; upPaint(); throw err; }
       }
-      $('edPublish').textContent = 'Saving…';
+      btn.textContent = 'Saving…';
       up.save.state = 'up'; up.save.loaded = 0.5; upPaint();
       const projects = WORK.projects.filter((x) => x.slug !== d.slug);
       const at = WORK.projects.findIndex((x) => x.slug === d.slug);
       if (at < 0) projects.push(p); else projects.splice(at, 0, p);
       let res;
-      try { res = await commit({ projects, add, remove: [...remove].filter((x) => !(x in add)), message: `${d.isNew ? 'Added' : 'Updated'} project: ${d.title} (from the panel)` }); }
+      try { res = await commit({ projects, add, remove: [...remove].filter((x) => !(x in add)), message: `${mode === 'save' && d.projectHidden ? 'Saved draft' : wasNew || wasHidden ? 'Published project' : 'Updated project'}: ${d.title} (from the panel)` }); }
       catch (err) { up.save.state = 'fail'; up.save.error = err.message; up.failed = true; upPaint(); throw err; }
-      up.save.state = 'done'; up.save.sub = p.hidden ? 'Saved. The project is hidden, so it stays off the site.' : 'Saved. It goes live on the site in about a minute.'; upPaint();
-      $('upFoot').innerHTML = `${p.hidden ? '' : `<a class="btn" href="https://brandsbykasun.com/projects/${encodeURIComponent(d.slug)}/" target="_blank" rel="noopener">View on the site ↗</a>`}<a class="btn primary" href="#projects">Back to projects</a><span>Drive gets a copy and Google is told, on their own.</span>`;
-      toast(`${d.isNew ? 'Published' : 'Saved'}: ${d.title}. It's live on the site in about a minute.`);
-      busy = false; d.published = true;
+      up.save.state = 'done'; up.save.sub = p.hidden ? 'Saved as a draft: not on the site. Keep editing and save again, or Publish.' : 'Saved. It goes live on the site in about a minute.'; upPaint();
+      $('upFoot').innerHTML = p.hidden ? '<span>Your draft is safe. Change anything and press Save again; only new or replaced images are uploaded.</span>' : `<a class="btn" href="https://brandsbykasun.com/projects/${encodeURIComponent(d.slug)}/" target="_blank" rel="noopener">View on the site ↗</a><a class="btn primary" href="#projects">Back to projects</a><span>Drive gets a copy and Google is told, on their own.</span>`;
+      toast(p.hidden ? `Draft saved: ${d.title}. It's not on the site yet.` : `${wasNew || wasHidden ? 'Published' : 'Saved'}: ${d.title}. It's live on the site in about a minute.`);
+      // The draft now matches what was saved: images are in place, so the next save only sends what changes.
+      named.forEach(({ it, path }) => { it.path = path; it.src = `/${path}`; if (it.out) { it.out = null; it.file = null; it.saved = true; } it.alt = it.alt || ''; });
+      Object.assign(d, { isNew: false, removed: [], notes: [], confirm: false, confirmed: false, original: p });
+      busy = false;
       await loadWork(true);
-      renderState();
+      renderEditor(); renderSerp(); renderState();
       void res;
     } catch (e) {
       busy = false;
@@ -2253,7 +2279,8 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   $('kwSugg').addEventListener('click', (e) => { const b = e.target.closest('button[data-sugg]'); if (b) addKeyword(b.dataset.sugg); });
   $('fCategory').addEventListener('change', () => { if (draft) draft.categoryTouched = true; });
   $('kwBox').addEventListener('click', (e) => { const b = e.target.closest('button[data-kw]'); if (b) { draft.keywords.splice(Number(b.dataset.kw), 1); renderTags(); renderSerp(); } else $('kwInput').focus(); });
-  $('edPublish').addEventListener('click', publish);
+  $('edPublish').addEventListener('click', () => publish('publish'));
+  $('edSave').addEventListener('click', () => publish('save'));
   $('tProjects').addEventListener('click', (e) => { const b = e.target.closest('button[data-trash]'); if (b) trashProject(b.dataset.trash); const h = e.target.closest('button[data-toggle]'); if (h) toggleProject(h.dataset.toggle); });
   window.addEventListener('beforeunload', (e) => { if (busy) { e.preventDefault(); e.returnValue = ''; } });
 
