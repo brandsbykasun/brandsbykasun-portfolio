@@ -230,6 +230,7 @@
     "seoTitle": "Test Culture And Arts Logo | Kasun Ranawake",
     "seoDescription": "Test. By Kasun Ranawake.",
     "seoAuto": true,
+    "hidden": true,
     "gallery": [
       {
         "type": "image",
