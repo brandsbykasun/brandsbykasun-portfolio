@@ -658,7 +658,10 @@ Newest last. Every dashboard or API change that affects the site, with old value
 
 ## Status
 
-Studio panel (2026-12-15): live at admin.brandsbykasun.com (Worker `studio-panel`). The owner signs in with Google, and every section shows live Cloudflare and GitHub figures. Stage 3 (connect Google Drive) is next, when the owner asks.
+Studio panel (updated 2026-12-18): live at admin.brandsbykasun.com (Worker `studio-panel`). Drive sync, Health, Google indexing, project upload/edit/hide/trash and Site text are all live; Pages CMS is retired.
+
+**Checklist (owner asked to keep it, 2026-12-18):**
+- **Make the panel's GitHub key permanent before 18 Dec 2027** (the current fine-grained key `GITHUB_TOKEN` ends then; Health warns 14 days before). Two options were explained to the owner: (1) replace it with a fine-grained key set to "No expiration" (5 minutes, no code; simplest, recommended), or (2) the panel's own private GitHub App: the Worker mints a 1-hour installation token from the app's private key (a Cloudflare secret), nothing ever expires; about 20 minutes plus code, and the app must be added to the "Require PR for main" ruleset bypass list. The owner hasn't chosen yet. It is also on the panel's Progress page checklist.
 
 The owner's requests are shipped and verified live. The site email is hello@brandsbykasun.com: it forwards to Gmail, and Gmail can send as hello@ (set up 2026-12-15). SEO on-site work is done (2026-12-14) and Google Search Console is set up (2026-12-15). Check Search Console in a few weeks for impressions and any new errors.
 

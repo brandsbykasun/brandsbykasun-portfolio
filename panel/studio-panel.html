@@ -868,6 +868,9 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     ],
   };
   const DECISIONS = [
+    ['Projects and site text are edited in the panel; Pages CMS retired', '18 Dec'],
+    ['Panel logs: 7 days here, everything older saved to the repo', '18 Dec'],
+    ['Your own visits are never counted, on any device you use the panel on', '18 Dec'],
     ['Drive sync: every Work page project is copied to Drive; never deletes', '15 Dec'],
     ['Panel shows real figures only; counting restarted clean', '15 Dec'],
     ['Two-factor on for Cloudflare and GitHub (authenticator app)', '15 Dec'],
@@ -879,15 +882,14 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     ['Google Search Console and Bing set up', '15 Dec'],
   ];
   const ROADMAP = [
-    ['done', 'Prepare images', 'Automatic naming, resizing and WebP. Built; test with a real project.'],
     ['done', 'Private panel', 'Online at admin.brandsbykasun.com, behind Google sign-in, with live analytics.'],
-    ['done', 'Drive sync', 'Every project on the Work page is copied to Google Drive, every 15 minutes.'],
-    ['now', 'New work from Drive', 'PNGs dropped in a project\'s Drive folder become a ready-to-review preview.'],
-    ['', 'Publish from the panel', 'Reorder, fix SEO text, then "Yes, publish it".'],
-    ['', 'Retire Pages CMS', 'Only after a few weeks of using the new system.'],
+    ['done', 'Drive sync', 'Every project on the Work page is copied to Google Drive each time you publish.'],
+    ['done', 'Upload from the panel', 'Drop a folder, pick the details, Save draft or Publish. Images, SEO names and Google are handled.'],
+    ['done', 'Site text in the panel', 'Homepage description, contact and the Studio page. Pages CMS retired.'],
+    ['', 'Permanent GitHub key', 'A key that never ends, or the panel\'s own GitHub App. The current key ends 18 Dec 2027.'],
   ];
   const TODO_DEFAULT = [
-    { id: 't1', t: 'Test Prepare images with a real project', end: 'Stage 1' },
+    { id: 't6', t: 'Make the GitHub key permanent: a never-ending key, or the panel\'s own GitHub App (current key ends 18 Dec 2027)', end: 'Before Dec 2027' },
     { id: 't3', t: 'Check Search Console impressions', end: 'Early Jan' },
     { id: 't5', t: 'Keep the 2FA recovery codes somewhere safe', end: 'Security' },
   ];
