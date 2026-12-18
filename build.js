@@ -411,9 +411,14 @@ function renderFeature(project) {
   const href = `/projects/${esc(project.slug)}/`;
   const heroItem = orderedProjectMedia(project)[0];
   const still = projectHeroStill(project);
-  const media = heroItem && heroItem.type === 'video'
-    ? `<video src="${esc(publicPath(gallerySource(heroItem)))}" poster="${esc(publicPath(still.src))}" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>`
-    : imgTag(still.src, still.alt, '(max-width: 1440px) 100vw, 1440px', { lazy: false, high: true });
+  // Owner 2026-12-19: the latest project's images as a fast slideshow (site.js steps it; reduced motion keeps the
+  // first image). With a single image it falls back to the hero (a 00 film plays as before).
+  const stills = projectStills(project).slice(0, 6);
+  const media = stills.length > 1
+    ? `<span class="feature-slides" data-slides>${stills.map((s, i) => imgTag(s.src, s.alt, '(max-width: 1160px) 100vw, 1160px', { lazy: false, high: i === 0 }).replace('<img ', `<img class="${i === 0 ? 'is-on' : ''}" `)).join('')}</span>`
+    : heroItem && heroItem.type === 'video'
+      ? `<video src="${esc(publicPath(gallerySource(heroItem)))}" poster="${esc(publicPath(still.src))}" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>`
+      : imgTag(still.src, still.alt, '(max-width: 1440px) 100vw, 1440px', { lazy: false, high: true });
   return `<a class="feature-media" href="${href}" tabindex="-1" aria-hidden="true">${media}</a>
         <div class="feature-caption">
           <p class="kicker">Latest work</p>
@@ -563,8 +568,8 @@ function buildServicesPage(site, personLD) {
   // level). The package marked "featured" in site.json is the dark recommended card. An "Everything in …" line is
   // its own row above the list. The button takes the package name to the Contact page (it fills the email subject).
   const CLOCK = '<svg class="plan-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
-  const CHECK = '<svg class="plan-mark" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10"/><path d="M6.2 10.3l2.5 2.5 5.1-5.3"/></svg>';
-  const PLUS = '<svg class="plan-mark plan-mark--square" viewBox="0 0 22 22" aria-hidden="true"><rect width="22" height="22" rx="6"/><path d="M11 7v8M7 11h8"/></svg>';
+  const CHECK = '<svg class="plan-mark" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="M6.2 10.3l2.5 2.5 5.1-5.3"/></svg>';
+  const PLUS = '<svg class="plan-mark plan-mark--square" viewBox="0 0 22 22" aria-hidden="true"><rect x="1" y="1" width="20" height="20" rx="5.5"/><path d="M11 7v8M7 11h8"/></svg>';
   const packagesHTML = data.packages.map((p) => {
     const base = p.includes.find((x) => /^everything in\b/i.test(x));
     const items = p.includes.filter((x) => x !== base);

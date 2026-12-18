@@ -20,7 +20,7 @@
  */
 async function siteAudit(opts = {}) {
   const pages = opts.pages || ['/', '/services/', '/about/', '/contact/', '/projects/gudfellas/', '/projects/formwork/', '/projects/aterra/', '/this-page-does-not-exist/'];
-  const sizes = opts.sizes || [[320, 568], [360, 640], [375, 667], [390, 844], [412, 915], [768, 1024]];
+  const sizes = opts.sizes || [[320, 568], [360, 640], [375, 667], [390, 844], [412, 915], [768, 1024], [1024, 768], [1280, 900], [1440, 900]];
   const themes = opts.themes || ['light', 'dark'];
   const issues = [];
   for (const theme of themes) for (const [w, h] of sizes) for (const u of pages) {
@@ -41,7 +41,7 @@ async function siteAudit(opts = {}) {
     for (const e of d.querySelectorAll('body, body *')) {
       if (skip(e) || !vis(e)) continue;
       const tagName = e.tagName.toUpperCase();
-      if (!['IMG', 'VIDEO', 'SOURCE', 'SVG', 'PATH', 'PICTURE', 'CIRCLE'].includes(tagName) && !allowedBg(e)) {
+      if (!['IMG', 'VIDEO', 'SOURCE', 'SVG', 'PATH', 'PICTURE', 'CIRCLE', 'RECT'].includes(tagName) && !allowedBg(e)) {
         const bg = win.getComputedStyle(e).backgroundColor;
         if (bg !== 'rgba(0, 0, 0, 0)' && bg !== paper) issues.push(`${tag}: off-colour background ${bg} on ${tagName.toLowerCase()}.${String(e.className).split(' ')[0]}`);
       }
@@ -51,6 +51,8 @@ async function siteAudit(opts = {}) {
       const r = e.getBoundingClientRect();
       if (r.right > w + 1 || r.left < -1) issues.push(`${tag}: off-screen "${e.textContent.trim().slice(0, 24)}"`);
     }
+    // Pricing cards: the price must stay inside its card (it spilled out at laptop-window widths once).
+    for (const p of d.querySelectorAll('.plan')) { const pr = p.getBoundingClientRect(); for (const x of p.querySelectorAll('.plan-price span, .plan-price strong')) { if (x.getBoundingClientRect().right > pr.right + 1) issues.push(`${tag}: price spills out of its card`); } }
     const logo = d.querySelector('.site-header .site-logo');
     if (logo) {
       const lr = logo.getBoundingClientRect();

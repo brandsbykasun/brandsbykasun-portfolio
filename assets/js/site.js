@@ -22,6 +22,20 @@
   applyTheme(saved);
   themeToggle?.addEventListener('click', () => applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'));
 
+  /* Homepage "Latest work": a fast slideshow of the project's images (owner 2026-12-19). It pauses while the tab
+     is hidden; with reduced motion it stays on the first image. */
+  document.querySelectorAll('[data-slides]').forEach((box) => {
+    const slides = [...box.querySelectorAll('img')];
+    if (slides.length < 2 || reduceMotion) return;
+    let at = 0;
+    setInterval(() => {
+      if (document.hidden) return;
+      slides[at].classList.remove('is-on');
+      at = (at + 1) % slides.length;
+      slides[at].classList.add('is-on');
+    }, 1400);
+  });
+
   /* Keep keyboard focus inside an open sheet or viewer. */
   const trapTab = (box, event) => {
     const focusable = [...box.querySelectorAll('a[href],button:not([disabled])')].filter((el) => el.offsetParent !== null);
