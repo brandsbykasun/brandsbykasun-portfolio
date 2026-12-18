@@ -19,6 +19,11 @@ id = "66753b5157bf412c81a42dea67ad2971"
 [[send_email]]
 name = "ALERT_EMAIL"
 
+# Image descriptions in the editor: Workers AI reads each image (free daily allowance only;
+# on the Free plan Cloudflare refuses past it, it never charges).
+[ai]
+binding = "AI"
+
 # Drive sync has no schedule: it runs when the site is published (GitHub Action → /api/drive/hook).
 # One daily health check (06:00 Sri Lanka time) fills the Health page's log grid. It only reads.
 [triggers]

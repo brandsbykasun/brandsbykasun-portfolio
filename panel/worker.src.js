@@ -1298,7 +1298,69 @@ async function workBuild(url, env) {
   return json({ state, live });
 }
 
+// ---------- Image descriptions: Cloudflare Workers AI reads each image ----------
+// The editor sends a small JPEG (about 560px); the model writes one plain sentence about what is
+// visible. The project name is added in front by the editor when it saves (alt = "Title: description").
+// Mistral Small 3.1 (Apache 2.0, no licence step). Free daily allowance: 10,000 Neurons, about
+// 150+ images a day; past that Cloudflare refuses until 00:00 UTC (the Free plan is never charged).
+const DESCRIBE_MODEL = '@cf/mistralai/mistral-small-3.1-24b-instruct';
+const DESCRIBE_MAX = 700 * 1024;
+const DESCRIBE_PROMPT = 'You write alt text for images in a brand designer\'s portfolio. Describe only what is visible: '
+  + 'the item (for example business card, packaging, shopping bag, signage, logo, poster, website on a laptop), its materials, colours and setting. '
+  + 'Reply with one plain sentence of 6 to 16 words and nothing else, no full stop at the end. '
+  + 'Do not start with "An image of", "A photo of", "This image" or similar. '
+  + 'Do not guess names, brands or words you cannot read clearly. Use words a person would type into a search.';
+function cleanDescription(text) {
+  let s = String(text || '').replace(/\s+/g, ' ').trim();
+  s = s.split(/(?<=[.!?])\s/)[0];                                  // first sentence only
+  s = s.replace(/^["'“”‘’\s]+|["'“”‘’\s]+$/g, '')
+    .replace(/^(alt text|description)\s*:\s*/i, '')
+    .replace(/^(this|the)\s+(image|photo|picture)\s+(shows|features|depicts|displays)\s+/i, '')
+    .replace(/^(an?\s+)?(image|photo|picture|photograph)\s+(of|showing)\s+/i, '')
+    .replace(/[.。]+$/, '').trim();
+  if (!s) return '';
+  s = s.charAt(0).toUpperCase() + s.slice(1);
+  return s.length > 150 ? s.slice(0, 150).replace(/\s+\S*$/, '') : s;
+}
+async function workDescribe(request, env) {
+  if (!env.AI) return json({ ok: false, error: 'Image descriptions are not set up.' }, 503);
+  const type = (request.headers.get('content-type') || '').split(';')[0].trim();
+  if (!/^image\/(jpeg|png|webp)$/.test(type)) return json({ ok: false, error: 'Send a JPEG, PNG or WebP image.' }, 400);
+  const buf = await request.arrayBuffer();
+  if (!buf.byteLength || buf.byteLength > DESCRIBE_MAX) return json({ ok: false, error: 'The image is too large to describe (send a small copy).' }, 413);
+  let context = '';
+  try { context = clip(decodeURIComponent(request.headers.get('x-context') || ''), 160); } catch (e) { context = ''; }
+  const content = [];
+  if (context) content.push({ type: 'text', text: `For context only (do not repeat it): this image is from the project "${context}".` });
+  content.push({ type: 'image_url', image_url: { url: `data:${type};base64,${bytesToB64(buf)}` } });
+  let out;
+  try {
+    out = await env.AI.run(DESCRIBE_MODEL, { messages: [{ role: 'system', content: DESCRIBE_PROMPT }, { role: 'user', content }], max_tokens: 60, temperature: 0.2 });
+  } catch (err) {
+    const msg = String(err.message || err);
+    if (/neuron|allocation|daily|quota|4006/i.test(msg)) return json({ ok: false, limit: true, error: 'Today\'s free allowance for image descriptions is used up. It resets at 05:30 Sri Lanka time; you can type descriptions yourself meanwhile.' }, 429);
+    return json({ ok: false, error: `Cloudflare couldn't read the image: ${clip(msg, 160)}` }, 502);
+  }
+  const description = cleanDescription(out && (out.response || (out.choices && out.choices[0] && out.choices[0].message && out.choices[0].message.content)));
+  if (!description) return json({ ok: false, error: 'Cloudflare returned no description. Try again, or type one.' }, 502);
+  return json({ ok: true, description });
+}
+// An image already on the site, served from the panel's own address so the editor can read its pixels.
+async function workImage(url) {
+  const src = url.searchParams.get('src') || '';
+  if (!/^\/assets\/[\w.\-]+\.(webp|jpe?g|png|avif)$/i.test(src)) return json({ ok: false, error: 'Not a site image.' }, 400);
+  const res = await fetch(SITE + src, { cf: { cacheTtl: 300 } });
+  if (!res.ok) return json({ ok: false, error: `The site answered ${res.status}.` }, 502);
+  return new Response(res.body, { headers: { 'content-type': res.headers.get('content-type') || 'image/webp', 'cache-control': 'private, max-age=300' } });
+}
+
 async function workRoute(request, url, env) {
+  // Reading images doesn't need GitHub.
+  if (url.pathname === '/api/work/describe' && request.method === 'POST') {
+    if (request.headers.get('x-panel') !== '1') return json({ ok: false, error: 'not allowed' }, 403);
+    return workDescribe(request, env);
+  }
+  if (url.pathname === '/api/work/image' && request.method === 'GET') return workImage(url);
   if (!env.GITHUB_TOKEN) return json({ connected: false, error: 'The panel has no GitHub key yet.' }, url.pathname === '/api/work' ? 200 : 503);
   // Changes need the panel's own header: another site can't send it (no CORS here).
   if (request.method === 'POST' && request.headers.get('x-panel') !== '1') return json({ ok: false, error: 'not allowed' }, 403);

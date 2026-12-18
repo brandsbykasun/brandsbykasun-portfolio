@@ -176,7 +176,7 @@ kbd{font:500 11px/1 var(--sans);color:var(--muted);border:1px solid var(--line-2
 .check:checked{background:var(--ink);border-color:var(--ink)}
 .check:checked::after{content:"";width:9px;height:5px;border-left:2px solid var(--bg);border-bottom:2px solid var(--bg);transform:translateY(-1px) rotate(-45deg)}
 .check:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.btn:focus-visible,.nav a:focus-visible,.chip:focus-visible,.icon-btn:focus-visible,.ptools button:focus-visible,.stacts button:focus-visible,.seg button:focus-visible,.chipset button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.btn:focus-visible,.nav a:focus-visible,.chip:focus-visible,.icon-btn:focus-visible,.ptools button:focus-visible,.pai:focus-visible,.stacts button:focus-visible,.seg button:focus-visible,.chipset button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .list li.done span.t{color:var(--muted);text-decoration:line-through}
 
 table{width:100%;border-collapse:collapse;font-size:13.5px}
@@ -349,6 +349,16 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
 .pbadge{position:absolute;left:7px;bottom:7px;font-size:10.5px;font-weight:600;background:var(--surface);color:var(--ink-2);border-radius:6px;padding:3px 7px}
 .pcap{width:100%;margin-top:7px;height:30px;border:1px solid var(--line);border-radius:8px;padding:0 9px;font:inherit;font-size:12px;background:var(--surface);color:var(--ink);outline:none}
 .pcap:focus{border-color:var(--ink)}
+.pdesc{display:flex;gap:6px;align-items:center;margin-top:7px}
+.pdesc .pcap{margin-top:0;flex:1;min-width:0}
+.pdesc .pcap:disabled{opacity:.7}
+.pai{flex:none;width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink-2);cursor:pointer;padding:0}
+.pai svg{width:15px;height:15px}
+.pai .spin{margin:0}
+.pai:hover:not(:disabled){color:var(--ink);border-color:var(--ink)}
+.pai:disabled{cursor:default;opacity:.6}
+.edtools{display:flex;gap:8px;align-items:center}
+.edtools .btn[hidden]{display:none}
 .psel{height:24px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink-2);font:inherit;font-size:11px;padding:0 4px}
 .field .hint{font-size:12.5px;color:var(--muted)}
 .field .hint code{color:var(--ink)}
@@ -777,7 +787,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
       </div>
       <div class="grid g21">
         <div class="card">
-          <div class="card-head"><div class="label">Images</div><span class="chip" id="edCount">0 images</span></div>
+          <div class="card-head"><div class="label">Images</div><div class="edtools"><button type="button" class="btn small" id="descAll" hidden title="Cloudflare reads each image and writes a short description; you can edit every one">Describe images</button><span class="chip" id="edCount">0 images</span></div></div>
           <div id="pgrid"></div>
         </div>
         <div>
@@ -1679,6 +1689,14 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     if (desc && desc.length < 120) desc = `${desc.replace(/\.?$/, '.')} By ${OWNER}.`;
     return { seoTitle: title, seoDescription: desc || `${d.title}, a ${String(d.discipline || 'design').toLowerCase()} project by ${OWNER}.`, summary: firstSentence(d.overview || d.idea, 200) };
   }
+  // A saved description: the site's alt text is "Project title: what's in the image".
+  function descFrom(title, alt, caption) {
+    const pre = `${title}: `;
+    if (!title || !alt || !alt.startsWith(pre)) return '';
+    const rest = alt.slice(pre.length).trim();
+    return rest && rest !== caption ? rest : '';
+  }
+  const altText = (d, it, i) => (it.desc ? `${d.title}: ${it.desc}` : it.alt && !it.file && !d.seoAuto ? it.alt : altFor(d, it, i));
   function altFor(d, it, i) {
     if (it.caption) return `${d.title}: ${it.caption}`;
     const kws = d.keywords.length ? d.keywords : String(d.scope || d.discipline || 'project').split(/\s*·\s*/);
@@ -1816,14 +1834,14 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     const d = newDraft();
     Object.assign(d, { slug: p.slug, isNew: false, title: p.title || '', idea: p.idea || '', overview: p.overview || '', discipline: p.discipline || '', scope: String(p.scope || '').split(/\s*[·•]\s*/).filter(Boolean),
       year: p.year || '', category: p.category || 'other', client: p.client || '', clientUrl: p.clientUrl || '', keywords: (p.keywords || []).slice(0, 10), seoAuto: p.seoAuto === true, original: p, projectHidden: p.hidden === true, categoryTouched: true });
-    d.items = orderedMedia(p).map((it) => ({ id: nextId++, type: it.type === 'video' ? 'video' : 'image', src: it.src, path: pathOf(it.src), poster: it.poster || '', alt: it.alt || '', caption: it.caption || '', layout: it.layout || 'wide', hidden: !!it.hidden, isCover: !!it.isCover }));
+    d.items = orderedMedia(p).map((it) => ({ id: nextId++, type: it.type === 'video' ? 'video' : 'image', src: it.src, path: pathOf(it.src), poster: it.poster || '', alt: it.alt || '', desc: descFrom(p.title, it.alt, it.caption), caption: it.caption || '', layout: it.layout || 'wide', hidden: !!it.hidden, isCover: !!it.isCover }));
     return d;
   }
   const visibleItems = () => draft.items.filter((it) => !it.hidden);
   // What would be saved, to tell whether anything changed since opening (or the last save).
   function snapshot(d) {
     return JSON.stringify({ t: d.title, i: d.idea, o: d.overview, di: d.discipline, s: d.scope, y: d.year, c: d.category, cl: d.client, u: d.clientUrl, k: d.keywords,
-      items: d.items.map((it) => [it.id, it.path || '', !!it.file, !!it.hidden, it.caption || '', it.layout || '']), r: d.removed.length });
+      items: d.items.map((it) => [it.id, it.path || '', !!it.file, !!it.hidden, it.caption || '', it.layout || '', it.desc || '']), r: d.removed.length });
   }
   const changed = () => !draft || draft.isNew || !draft.snap || snapshot(draft) !== draft.snap;
 
@@ -1840,13 +1858,13 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
       if (target && target.type === 'image' && !used.has(target)) {
         used.add(target);
         if (target.url) URL.revokeObjectURL(target.url); if (target.outUrl) URL.revokeObjectURL(target.outUrl);
-        Object.assign(target, { file, url: URL.createObjectURL(file), out: null, outUrl: '', busy: true, error: '', warn: '', alt: '', mark: 'replaced', saved: false });
+        Object.assign(target, { file, url: URL.createObjectURL(file), out: null, outUrl: '', busy: true, error: '', warn: '', alt: '', desc: '', mark: 'replaced', saved: false });
         replaced.push(target);
       } else rest.push(file);
     });
     const check = orderCheck(rest);
     draft.notes = rest.length ? check.notes : []; draft.confirm = rest.length ? check.confirm : false; draft.confirmed = false;
-    const fresh = check.order.map((file) => ({ id: nextId++, type: 'image', file, url: URL.createObjectURL(file), out: null, busy: true, error: '', warn: '', caption: '', layout: 'wide', hidden: false, mark: 'new' }));
+    const fresh = check.order.map((file) => ({ id: nextId++, type: 'image', file, url: URL.createObjectURL(file), out: null, busy: true, error: '', warn: '', desc: '', caption: '', layout: 'wide', hidden: false, mark: 'new' }));
     draft.items = draft.items.concat(fresh);
     if (replaced.length) toast(`Replaced ${replaced.length} image${replaced.length === 1 ? '' : 's'} (matched by number)${fresh.length ? ` and added ${fresh.length}` : ''}.`);
     renderEditor();
@@ -1864,8 +1882,74 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
       } catch (e) { it.error = e.message; }
       it.busy = false;
       renderEditor();
+      if (!it.error && !it.desc) describeLater(it);
     });
     return queue;
+  }
+
+  // ---- image descriptions: Cloudflare reads each image and writes one sentence (you can edit it) ----
+  // Saved as the image's alt text, "Project title: description", which Google and screen readers use.
+  let descWaiting = [], descRunning = 0, descStopped = false;
+  function describeLater(it) {
+    if (!ONLINE || descStopped || it.type !== 'image' || descWaiting.includes(it) || it.descBusy) return;
+    descWaiting.push(it); it.descBusy = 'wait'; paintDesc(it); descPump();
+  }
+  function descPump() {
+    while (descRunning < 2 && descWaiting.length) {
+      const it = descWaiting.shift();
+      descRunning += 1;
+      describeNow(it).finally(() => { descRunning -= 1; descPump(); });
+    }
+  }
+  // A small JPEG copy (560px on the long side) is all the model needs.
+  async function smallJpeg(it) {
+    const src = it.outUrl || it.url || (it.src ? `/api/work/image?src=${encodeURIComponent(it.src)}` : '');
+    if (!src) throw new Error('No image to read.');
+    const img = new Image(); img.decoding = 'async'; img.src = src;
+    await img.decode();
+    const k = Math.min(1, 560 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+    return await new Promise((ok, bad) => c.toBlob((b) => (b ? ok(b) : bad(new Error('Could not read the image.'))), 'image/jpeg', 0.82));
+  }
+  async function describeNow(it) {
+    if (!draft || !draft.items.includes(it)) { it.descBusy = false; return; }
+    it.descBusy = 'run'; paintDesc(it);
+    const before = it.desc;
+    try {
+      const blob = await smallJpeg(it);
+      const r = await fetch('/api/work/describe', { method: 'POST', body: blob, headers: { 'x-panel': '1', 'content-type': 'image/jpeg', 'x-context': encodeURIComponent([draft.title, draft.discipline].filter(Boolean).join(', ')) } });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.ok) {
+        if (d.limit) { descStopped = true; descWaiting.forEach((x) => { x.descBusy = false; paintDesc(x); }); descWaiting = []; }
+        throw new Error(d.error || `The panel answered ${r.status}.`);
+      }
+      if (it.desc === before) it.desc = d.description;   // never overwrite what you typed meanwhile
+    } catch (e) {
+      if (!it.descErrShown) toast(e.message);
+      it.descErrShown = true;
+    }
+    it.descBusy = false; paintDesc(it); renderState();
+  }
+  const SPARK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg>';
+  function descRow(it) {
+    if (it.type !== 'image') return '';
+    const busy = !!it.descBusy;
+    const ph = busy ? (it.descBusy === 'wait' ? 'Waiting to read the image…' : 'Reading the image…') : 'What\'s in the image (for Google)';
+    return `<div class="pdesc" data-descrow="${it.id}"><input class="pcap" data-desc="${it.id}" maxlength="150" placeholder="${ph}" value="${esc(it.desc || '')}"${busy ? ' disabled' : ''} title="Saved as the image's alt text: “${esc(draft.title || 'Project')}: …”">`
+      + `<button type="button" class="pai" data-describe="${it.id}" title="${it.desc ? 'Write it again from the image' : 'Write it from the image'}" aria-label="Describe from the image"${busy || !ONLINE ? ' disabled' : ''}>${busy ? '<span class="spin"></span>' : SPARK}</button></div>`;
+  }
+  function paintDesc(it) {
+    const row = pgrid.querySelector(`[data-descrow="${it.id}"]`);
+    if (row) row.outerHTML = descRow(it);
+    paintDescAll();
+  }
+  const undescribed = () => (draft ? draft.items.filter((it) => it.type === 'image' && !it.error && !it.busy && !it.desc && !it.descBusy) : []);
+  function paintDescAll() {
+    const b = $('descAll'); if (!b) return;
+    const n = undescribed().length;
+    b.hidden = !ONLINE || !n || descStopped;
+    b.textContent = `Describe ${n} image${n === 1 ? '' : 's'}`;
   }
 
   // ---- form ----
@@ -1994,12 +2078,14 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
           </div>
         <div class="pmeta"><div class="prow" style="margin-top:0"><span title="${it.file ? esc(it.file.name) : ''}">${dim}</span>${pillFor(it)}</div>
           ${it.warn ? `<div class="prow" style="color:var(--warn)">${esc(it.warn)}</div>` : ''}
+          ${descRow(it)}
           <div class="prow"><input class="pcap" data-cap="${it.id}" maxlength="200" ${it === firstVisible ? 'disabled placeholder="The hero image has no caption" value=""' : `placeholder="Caption (optional)" value="${esc(it.caption || '')}"`}></div>
           <div class="prow"><span>Width on page</span><select class="psel" data-layout="${it.id}">${['wide', 'full', 'tall'].map((l) => `<option value="${l}"${it.layout === l ? ' selected' : ''}>${{ wide: 'Wide', full: 'Full width', tall: 'Tall' }[l]}</option>`).join('')}</select></div>
         </div></div>`;
     }).join('');
     const on = items.filter((it) => !it.hidden).length;
     $('edCount').textContent = `${items.length} image${items.length === 1 ? '' : 's'}${items.length !== on ? ` · ${items.length - on} hidden` : ''}`;
+    paintDescAll();
     const note = $('orderNote');
     note.hidden = !draft.notes.length;
     note.innerHTML = draft.notes.length ? `<b>Check the order</b><ul>${draft.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>${draft.confirm ? `<label><input type="checkbox" id="orderOk"${draft.confirmed ? ' checked' : ''}> The order above is right</label>` : ''}` : '';
@@ -2056,13 +2142,13 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     const p = {
       slug: d.slug, title: d.title, category: d.category, discipline: d.discipline, client: d.client, ...(d.clientUrl ? { clientUrl: d.clientUrl } : {}),
       year: d.year, scope: d.scope.join(' · '), keywords: d.keywords, ...(d.projectHidden ? { hidden: true } : {}),
-      cover: `/${coverEntry.path}`, coverAlt: coverEntry.it.alt && !d.seoAuto && !coverEntry.it.file ? coverEntry.it.alt : altFor(d, coverEntry.it, 0),
+      cover: `/${coverEntry.path}`, coverAlt: altText(d, coverEntry.it, 0),
       summary: keep && d.original.summary ? d.original.summary : seo.summary, idea: d.idea, overview: d.overview,
       seoTitle: keep && d.original.seoTitle ? d.original.seoTitle : seo.seoTitle, seoDescription: keep && d.original.seoDescription ? d.original.seoDescription : seo.seoDescription,
       ...(d.seoAuto ? { seoAuto: true } : {}),
       gallery: named.filter((x) => x !== coverEntry).map((x, i) => {
         const it = x.it;
-        const g = { type: it.type, src: `/${x.path}`, alt: it.alt && !it.file && !d.seoAuto ? it.alt : altFor(d, it, i + 1), layout: it.layout || 'wide' };
+        const g = { type: it.type, src: `/${x.path}`, alt: altText(d, it, i + 1), layout: it.layout || 'wide' };
         if (it.caption) g.caption = it.caption;
         if (it.type === 'video' && it.poster) g.poster = it.poster;
         if (it.hidden) g.hidden = true;
@@ -2397,7 +2483,17 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
       draft.items = draft.items.filter((x) => x.id !== id); renderEditor();
     }
   });
-  pgrid.addEventListener('input', (e) => { const id = Number(e.target.dataset.cap); if (!id) return; const it = draft.items.find((x) => x.id === id); if (it) it.caption = e.target.value.trim(); });
+  pgrid.addEventListener('input', (e) => {
+    const cap = Number(e.target.dataset.cap), dsc = Number(e.target.dataset.desc);
+    const it = draft.items.find((x) => x.id === (cap || dsc)); if (!it) return;
+    if (cap) it.caption = e.target.value.trim(); else it.desc = e.target.value.replace(/\s+/g, ' ').trim();
+  });
+  pgrid.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-describe]'); if (!b) return;
+    const it = draft.items.find((x) => x.id === Number(b.dataset.describe));
+    if (it) { it.descErrShown = false; descStopped = false; describeLater(it); }
+  });
+  $('descAll').addEventListener('click', () => { descStopped = false; undescribed().forEach((it) => { it.descErrShown = false; describeLater(it); }); });
   pgrid.addEventListener('change', (e) => { const id = Number(e.target.dataset.layout); if (!id) return; const it = draft.items.find((x) => x.id === id); if (it) it.layout = e.target.value; });
   $('orderNote').addEventListener('change', (e) => { if (e.target.id === 'orderOk') { draft.confirmed = e.target.checked; renderState(); } });
   drop.addEventListener('click', () => { replaceId = null; picker.multiple = true; picker.click(); });
