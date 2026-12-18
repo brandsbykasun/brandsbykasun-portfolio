@@ -208,5 +208,60 @@
         "layout": "wide"
       }
     ]
+  },
+  {
+    "slug": "test",
+    "title": "Test",
+    "category": "other",
+    "discipline": "Creative studio · Illustration",
+    "client": "Self-initiated",
+    "year": "2026",
+    "scope": "Photography direction · Editorial design · Brand identity · Motion and digital applications",
+    "cover": "/assets/test-illustration-01.webp",
+    "coverAlt": "Test photography direction,editorial design,brand identity,motion and digital applications",
+    "summary": "Test",
+    "idea": "Test",
+    "overview": "Test",
+    "seoTitle": "Test Illustration | Kasun Ranawake",
+    "seoDescription": "Test. By Kasun Ranawake.",
+    "seoAuto": true,
+    "gallery": [
+      {
+        "type": "image",
+        "src": "/assets/test-illustration-02.webp",
+        "alt": "Test photography direction,editorial design,brand identity,motion and digital applications",
+        "layout": "wide"
+      },
+      {
+        "type": "image",
+        "src": "/assets/test-illustration-03.webp",
+        "alt": "Test photography direction,editorial design,brand identity,motion and digital applications",
+        "layout": "wide"
+      },
+      {
+        "type": "image",
+        "src": "/assets/test-illustration-04.webp",
+        "alt": "Test photography direction,editorial design,brand identity,motion and digital applications",
+        "layout": "wide"
+      },
+      {
+        "type": "image",
+        "src": "/assets/test-illustration-05.webp",
+        "alt": "Test photography direction,editorial design,brand identity,motion and digital applications",
+        "layout": "wide"
+      },
+      {
+        "type": "image",
+        "src": "/assets/test-illustration-06.webp",
+        "alt": "Test photography direction,editorial design,brand identity,motion and digital applications",
+        "layout": "wide"
+      },
+      {
+        "type": "image",
+        "src": "/assets/test-illustration-07.webp",
+        "alt": "Test photography direction,editorial design,brand identity,motion and digital applications",
+        "layout": "wide"
+      }
+    ]
   }
 ]
