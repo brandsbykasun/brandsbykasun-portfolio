@@ -70,6 +70,7 @@ This file is the permanent project memory for Claude on this repository. It hold
 - 2026-12-18: The owner's visits are never counted, with no switch: each sign-in and panel visit renews the kr_owner cookie for 400 days (owner).
 - 2026-12-18 (owner): projects are uploaded, edited and trashed in the Studio panel; Prepare images is gone (preparing is part of uploading). PNG only (JPG added the same day); the panel names files for SEO and keeps the order from the file numbers. Keywords (up to 10) are for SEO only, not shown on the page. Trash takes only the panel's Website copy out of Drive. Google indexing runs silently and reports on Health. Pages CMS goes once this works live.
 - 2026-12-18 (owner): Pages CMS removed (`.pages.yml` deleted) after the panel gained a Site text page for `data/site.json`. The Pages CMS GitHub App (id 866529) is uninstalled by the owner in GitHub settings.
+- 2026-12-18 (owner): the panel's GitHub key was made permanent (no expiration); the old key was deleted.
 - 2026-12-18 (owner: "Yes, publish it"): site changes for the panel are live: client website link, hidden images left off the site and sitemap, project keywords in the JSON-LD.
 - 2026-12-18 (owner): whole projects can be hidden from the site (Hide / Show in the panel); a project folder can be dropped on the Projects page; project details are picked from lists (industry, discipline, scope, year, client, filter) with keyword suggestions. Site part previewed on `hide-project-preview` (site audit 84 loads, no issues), published on "Yes, publish it" (af52f51); the branch was deleted.
 ## Working agreement (from the owner)
@@ -393,7 +394,7 @@ Keep this snapshot true. Update it whenever anything below changes, and add a li
   - Secrets: `GOOGLE_CLIENT_SECRET` and `CF_API_TOKEN`, entered by the owner.
   - KV namespace `studio-panel-drive` (id `66753b5157bf412c81a42dea67ad2971`), bound as `DRIVE_KV` in `panel/wrangler.toml`.
   - Cron triggers `30 0 * * *` (daily health check; it only reads) and `15 * * * *` (hourly indexing tick; does nothing unless the site was just published or it is the 01:15 UTC daily page check). Drive sync has no schedule: the GitHub workflow `drive-copy.yml` calls `/api/drive/hook` on publish.
-  - Secret `GITHUB_TOKEN` (entered by the owner, 2026-12-18): fine-grained GitHub token "Studio panel (brandsbykasun.com)", this repository only, Contents: read and write (plus the required Metadata: read), ends 2027-12-18. Lets the panel upload, edit and trash projects. Health warns 14 days before it ends; to renew, make a new token the same way and replace the secret.
+  - Secret `GITHUB_TOKEN` (entered by the owner): fine-grained GitHub token "Studio panel (permanent)", this repository only, Contents: read and write (plus the required Metadata: read), **no expiration** (since 2026-12-18; it replaced a key that ended 2027-12-18). Lets the panel upload, edit, hide and trash projects and save site text. Health checks it daily (it would warn 14 days before an end date, if a future key has one).
 - **Configuration Rules:** one, "Don't count the owner's own visits (Web Analytics)": `(http.cookie contains "kr_owner=1")` → Disable Real User Monitoring (RUM). Active.
 - **Set by the repo, not the dashboard:** `_headers` (security headers including HSTS `max-age=31536000; includeSubDomains` since 2026-12-15, a Content-Security-Policy since 2026-12-15, plus `X-Robots-Tag: noindex` on `*.pages.dev`) and `_redirects` (`/services/` and `/approach/` → `/about/`, `/contact/` → `/`), both written by `build.js`.
 
@@ -437,6 +438,7 @@ Newest last. Every dashboard or API change that affects the site, with old value
 - **2026-12-18:** Worker `studio-panel`: cron trigger `15 * * * *` added (hourly indexing tick), through `panel/wrangler.toml`. Old value: `30 0 * * *` only. Undo: remove it from `wrangler.toml` and deploy.
 - **2026-12-18:** Worker `studio-panel`: secret `GITHUB_TOKEN` added by the owner (new; nothing replaced). Undo: delete it under Settings → Variables and secrets (uploads then stop; nothing else depends on it).
 - **2026-12-18:** Google Cloud (not Cloudflare), project `studio-panel-517807`: Google Search Console API enabled (was off). The owner reconnected Google in the panel and allowed Search Console (scope `webmasters`) next to `drive.file`. Undo: disable the API, or reconnect without the Search Console box.
+- **2026-12-18:** Worker `studio-panel`: secret `GITHUB_TOKEN` rotated by the owner (Rotate → Deploy; version "Updated secret: GITHUB_TOKEN" 10:38 UTC) to a never-ending fine-grained key. Old value: the key "Studio panel (brandsbykasun.com)" ending 2027-12-18, now deleted in GitHub.
 
 ## Site map
 
@@ -661,7 +663,7 @@ Newest last. Every dashboard or API change that affects the site, with old value
 Studio panel (updated 2026-12-18): live at admin.brandsbykasun.com (Worker `studio-panel`). Drive sync, Health, Google indexing, project upload/edit/hide/trash and Site text are all live; Pages CMS is retired.
 
 **Checklist (owner asked to keep it, 2026-12-18):**
-- **Make the panel's GitHub key permanent before 18 Dec 2027** (the current fine-grained key `GITHUB_TOKEN` ends then; Health warns 14 days before). Two options were explained to the owner: (1) replace it with a fine-grained key set to "No expiration" (5 minutes, no code; simplest, recommended), or (2) the panel's own private GitHub App: the Worker mints a 1-hour installation token from the app's private key (a Cloudflare secret), nothing ever expires; about 20 minutes plus code, and the app must be added to the "Require PR for main" ruleset bypass list. The owner hasn't chosen yet. It is also on the panel's Progress page checklist.
+- DONE 2026-12-18: the panel's GitHub key is permanent. Option 1 was used: fine-grained key "Studio panel (permanent)", this repository only, Contents read and write, **no expiration**; the old key "Studio panel (brandsbykasun.com)" (ending 2027-12-18) was deleted after the new one was checked (Health "Working (no end date)", read and write OK). If it is ever deleted or leaked: make a new one the same way, rotate `GITHUB_TOKEN` in Cloudflare, delete the old one.
 
 The owner's requests are shipped and verified live. The site email is hello@brandsbykasun.com: it forwards to Gmail, and Gmail can send as hello@ (set up 2026-12-15). SEO on-site work is done (2026-12-14) and Google Search Console is set up (2026-12-15). Check Search Console in a few weeks for impressions and any new errors.
 
