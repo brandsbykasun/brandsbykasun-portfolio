@@ -68,6 +68,7 @@ This file is the permanent project memory for Claude on this repository. It hold
 - 2026-12-18: The "Panel runs without errors" check counts "clientDisconnected" runs (a browser leaving before the reply finished) as fine; it only notes how many.
 - 2026-12-18: Panel logs are shown for 7 days only; a daily GitHub workflow saves everything as text to logs/ on the repo's panel-logs branch (main needs pull requests), then the panel deletes saved entries older than 7 days. Applies to every panel log (owner). First save 2026-12-18: 25 entries.
 - 2026-12-18: The owner's visits are never counted, with no switch: each sign-in and panel visit renews the kr_owner cookie for 400 days (owner).
+- 2026-12-18 (owner): projects are uploaded, edited and trashed in the Studio panel; Prepare images is gone (preparing is part of uploading). PNG only; the panel names files for SEO and keeps the order from the file numbers. Keywords (up to 10) are for SEO only, not shown on the page. Trash takes only the panel's Website copy out of Drive. Google indexing runs silently and reports on Health. Pages CMS goes once this works live.
 ## Working agreement (from the owner)
 
 - **Start here.** Treat this file as the main reference. Continue the existing work; don't start over after a context reset.
@@ -208,6 +209,7 @@ This section is the authority on how the site looks and is built. Change logs be
 - Order is newest-first everywhere: the build reverses the CMS order.
 - **File names: `projectname-01.jpg`, `-02`… (a hyphen or underscore before the number is required; `mediaNumber` in `build.js` ignores bare `1.jpg`, and then the CMS order is used instead).** All uploads share `assets/uploads/`, so the project name in the file name also prevents clashes. Verified with a dummy project on 2026-12-15.
 - To practise or test in the CMS without touching the live site: create a branch (e.g. `cms-test`) from `main`, open `https://app.pagescms.org/github/brandsbykasun/brandsbykasun-portfolio/cms-test/file/projects` (the branch name is in the address), check `https://cms-test.brandsbykasun-portfolio.pages.dev`, then delete the branch. Saving on `main` publishes live.
+- **From 2026-12-18 projects are uploaded in the Studio panel** (see Studio panel → Projects), which writes the same files. The Pages CMS notes below stay until Pages CMS is removed.
 - In Pages CMS a project = one **Cover image** (file 01) plus one **Project gallery** item per extra image or film (02, 03…); the site merges them in file-number order.
 - Gallery files must end in numbers (Name-01…); the lowest is the hero AND the Work thumbnail; a `00` video can lead (give it a poster, which becomes the thumbnail). The `.pages.yml` cover and gallery descriptions say this.
 - Uploads: images about 2000px WebP/JPG under 1 MB; MP4 under 20 MB (Cloudflare rejects files over 25 MB).
@@ -243,7 +245,7 @@ Because there is no local Node.js, `build.js` can't be run locally; the Cloudfla
 ### Studio panel (`panel/`)
 
 The private dashboard for the owner is at https://admin.brandsbykasun.com.
-- **Pages:** Dashboard, Analytics, Projects, Health, Performance, File server, Prepare images, Drive sync, Progress.
+- **Pages:** Dashboard, Analytics, Projects (with Upload project / Edit project, page `#editor` and `#editor/<slug>`), Health, Performance, File server, Drive sync, Progress. "Prepare images" was removed on 2026-12-18 (owner): preparing images is part of uploading.
 - **Look (v2, 2026-12-15):** dark by default (light via the theme button; choice saved in `localStorage` `panel-theme`), modern SaaS layout after a reference the owner supplied.
   - **Sidebar:** workspace card, search box (`/` to focus), icon nav grouped Portfolio site / Files / Studio, and a `Products` group ready for future digital products.
   - **Rest of the page:** a next-step card and an owner row with sign-out; rounded cards, hatched chart fills.
@@ -338,7 +340,19 @@ The private dashboard for the owner is at https://admin.brandsbykasun.com.
   - **Expiry:** the panel API returns only the last 7 days. KV deletes an entry once it is saved and older than 7 days. Unsaved entries wait, hidden, for at most 30 days. The latest Drive run is also kept on its own (`drive:state.lastRun`) as status.
   - **Public repo:** log text never contains an email address (it is replaced with "(email hidden)"). Never write the phone number, address or secrets into a log.
   - `build.js` publishes only the built pages and `assets/`, so `logs/` is never on the site.
-  - **Any new log** added to the panel must use `inWeek`/`keepLog` and be added to `logsExport`.- **Sign-in errors:** if Google refuses, the sign-in page shows Google's short reason code, such as `invalid_client` (a wrong client secret). Codes only, never keys.
+  - **Any new log** added to the panel must use `inWeek`/`keepLog` and be added to `logsExport`.- **Projects: upload, edit and trash from the panel (owner, 2026-12-18).** The panel is where projects are published; Pages CMS is to be removed once this works live (owner chose that).
+  - **Flow:** Projects → Upload project → drop the PNGs (PNG only, by file name), fill in the project name, The idea, Project overview, Discipline / Client (dropdowns of earlier values plus "Add new…"), Scope (chips), Year, Work page filter (category), optional client website, and up to 10 keywords → Publish. The project is live in about a minute; Drive sync and Google indexing follow on their own.
+  - **Images (in the browser, silent):** each PNG becomes WebP at most 2000px and under 1 MB, plus 1920/1440 (`assets/`) and 960/480 (`assets/responsive/`) when the image is wider. Each file carries XMP: title, description, creator and credit "Kasun Ranawake", © year, WebStatement https://brandsbykasun.com/, keywords. Width on page (wide / full / tall) is guessed from the shape and can be changed.
+  - **Names:** files are `{slug}-{first keyword, max 4 words}-{NN}.webp` (lowercase, hyphens), numbered by position: the site orders media by the number at the end of the name (lowest = hero and Work thumbnail), so the panel renames on reorder. Renames reuse GitHub's file ids (no new upload). Editing an older project renames its files to this style once.
+  - **Order check (uploads):** the order comes from the last number in each file name (01, 1, "Name 3"…); copy marks like "(1)" or "copy 2" are ignored, and camera numbers over 999 (IMG_4821) count as no number. Files with no number, duplicate numbers or camera/screenshot/copy names are flagged, and Publish waits for "The order above is right". Missing numbers are mentioned but don't block.
+  - **Google text:** a new project gets `seoTitle` ("{Title} {Keyword} | Kasun Ranawake", up to about 60 characters), `seoDescription` (from the overview, about 155 characters), `summary` (first sentence) and image alt text (caption if typed, else title + a keyword), and is marked `seoAuto: true`, so later edits rewrite them. Projects without `seoAuto` (the hand-written ones) keep their text and alts.
+  - **New fields in `data/projects.json`:** `clientUrl` (optional; makes the client name a link, never for Self-initiated), `keywords` (up to 10; used in the names, title, alts and the JSON-LD `keywords`; never shown on the page, owner's choice), `seoAuto`, and per gallery item `hidden: true` (kept in the files and in Drive, left off the site everywhere). `build.js` support is on the branch `panel-upload-preview` until the owner says "Yes, publish it".
+  - **Edit:** reorder (drag or arrows), hide/show, replace (PNG), delete, caption, width. **Trash:** confirm dialog, then one commit removes the project and every one of its files; KV `work:trashed` tells the next Drive sync to send its "Website copy" folder to Drive's trash and forget its history. The owner's PNGs and Editable files folders are never touched (owner's choice).
+  - **Worker:** `GET /api/work` (projects, the file's blob id, every asset's blob id), `POST /api/work/blob` (one WebP, path must match `assets/(responsive/)?[a-z0-9-]+.webp`, real WebP, under 4 MB), `POST /api/work/commit` (one commit on main: checks the file wasn't changed elsewhere (409), cleans the project list to known fields, refuses images that don't exist, deletes only unused files under `assets/`, then a non-force ref update). POSTs need the `x-panel: 1` header. Each publish sets `index:pending`.
+  - **Google indexing (silent):** the Google connection asks for `drive.file` plus `webmasters` (Search Console). The hourly tick tells Search Console the sitemap changed 5+ minutes after a publish; at 01:15 UTC it inspects the home, Work and up to 10 project pages (URL Inspection API) and stores the result in KV `index:state`. Health group "Google" shows it: indexed = fine; new and not yet indexed = "couldn't check" for 14 days; still not indexed after that = needs a look; Google can't index it = problem, with the fix. Google's Indexing API is only for job posts and live streams, so it isn't used.
+  - **Health also checks** the panel's GitHub key (missing, refused, or ending within 14 days).
+  - **Tests:** 175 Worker checks in all, including the publish engine against a fake GitHub, trash in Drive, and indexing against fake Search Console answers.
+- **Sign-in errors:** if Google refuses, the sign-in page shows Google's short reason code, such as `invalid_client` (a wrong client secret). Codes only, never keys.
 
 ## Cloudflare setup (current)
 
@@ -368,7 +382,8 @@ Keep this snapshot true. Update it whenever anything below changes, and add a li
   - Text variables: `GOOGLE_CLIENT_ID`, `ALLOWED_EMAIL`, `ACCOUNT_ID`, `SITE_TAG`.
   - Secrets: `GOOGLE_CLIENT_SECRET` and `CF_API_TOKEN`, entered by the owner.
   - KV namespace `studio-panel-drive` (id `66753b5157bf412c81a42dea67ad2971`), bound as `DRIVE_KV` in `panel/wrangler.toml`.
-  - Cron trigger `30 0 * * *` (daily health check; it only reads). Drive sync has no schedule: the GitHub workflow `drive-copy.yml` calls `/api/drive/hook` on publish.
+  - Cron triggers `30 0 * * *` (daily health check; it only reads) and `15 * * * *` (hourly indexing tick; does nothing unless the site was just published or it is the 01:15 UTC daily page check). Drive sync has no schedule: the GitHub workflow `drive-copy.yml` calls `/api/drive/hook` on publish.
+  - Secret `GITHUB_TOKEN` (planned, entered by the owner): a fine-grained GitHub token for this repository only, Contents: read and write. Lets the panel upload, edit and trash projects.
 - **Configuration Rules:** one, "Don't count the owner's own visits (Web Analytics)": `(http.cookie contains "kr_owner=1")` → Disable Real User Monitoring (RUM). Active.
 - **Set by the repo, not the dashboard:** `_headers` (security headers including HSTS `max-age=31536000; includeSubDomains` since 2026-12-15, a Content-Security-Policy since 2026-12-15, plus `X-Robots-Tag: noindex` on `*.pages.dev`) and `_redirects` (`/services/` and `/approach/` → `/about/`, `/contact/` → `/`), both written by `build.js`.
 
@@ -408,6 +423,8 @@ Newest last. Every dashboard or API change that affects the site, with old value
 - **2026-12-15:** Worker `studio-panel`: cron trigger `*/15 * * * *` removed (`crons = []` in `panel/wrangler.toml`); Drive sync now runs on publish through the GitHub workflow `.github/workflows/drive-copy.yml` (repo file, not Cloudflare). Old value: `*/15 * * * *`.
 
 - **2026-12-15:** Worker `studio-panel`: cron trigger `30 0 * * *` added for the daily health check (read-only). Old value: none (`crons = []`).
+
+- **2026-12-18:** Worker `studio-panel`: cron trigger `15 * * * *` added (hourly indexing tick), through `panel/wrangler.toml`. Old value: `30 0 * * *` only. Undo: remove it from `wrangler.toml` and deploy.
 
 ## Site map
 

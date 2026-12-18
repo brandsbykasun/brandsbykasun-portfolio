@@ -13,6 +13,8 @@
 //   ACCOUNT_ID            text    Cloudflare account ID
 //   SITE_TAG              text    Web Analytics site tag for brandsbykasun.com
 //   DRIVE_KV              KV      (binding in wrangler.toml) Drive connection + sync progress, health history
+//   GITHUB_TOKEN          secret  fine-grained GitHub token, this repository only, Contents: read and write
+//                                 (lets the panel upload, edit and trash Work page projects)
 //
 // Drive sync (section below): each time the site is published, a GitHub Action calls
 // /api/drive/hook (proven with GitHub's signed OIDC token, no shared secret) and the projects
@@ -35,9 +37,11 @@ export default {
       return new Response('Something went wrong in the panel. Try again in a minute.', { status: 500, headers: headers('text/plain') });
     }
   },
-  // Once a day (wrangler.toml): a health check, so the Health page's log grid has a history.
-  // It only reads; it changes nothing anywhere.
+  // Schedules (wrangler.toml): "30 0 * * *" a daily health check, so the Health page's log grid has
+  // a history (it only reads). "15 * * * *" the hourly indexing tick, which does nothing unless the
+  // site was just published (tell Google) or it is the daily page check.
   async scheduled(event, env, ctx) {
+    if (event && event.cron === '15 * * * *') { ctx.waitUntil(indexTick(env, new Date(event.scheduledTime || Date.now())).catch(() => {})); return; }
     ctx.waitUntil(health(env, null, ctx, 'daily').catch(() => {}));
   },
 };
@@ -74,6 +78,7 @@ async function handle(request, env, ctx) {
   if (url.pathname === '/api/health') return json(await health(env, url, ctx, 'open'));
   if (url.pathname === '/api/drive/sync' && request.method === 'POST') return json(await driveSync(env, 'manual', {}));
   if (url.pathname === '/api/drive/disconnect' && request.method === 'POST') return json(await driveDisconnect(env));
+  if (url.pathname === '/api/work' || url.pathname.startsWith('/api/work/')) return workRoute(request, url, env);
   if (url.pathname === '/' || url.pathname === '/index.html') return withCookies(page(PANEL_HTML, 200), ownerCookies(url));
   return new Response('Not found', { status: 404, headers: headers('text/plain') });
 }
@@ -445,7 +450,9 @@ async function projectList(out) {
 const SITE = 'https://brandsbykasun.com';
 const DRIVE_API = 'https://www.googleapis.com/drive/v3';
 const DRIVE_UPLOAD = 'https://www.googleapis.com/upload/drive/v3';
-const DRIVE_SCOPE = 'openid email https://www.googleapis.com/auth/drive.file';
+// drive.file: only the files the panel makes. webmasters: Search Console, to tell Google about new
+// pages and check they are indexed (see Google indexing below).
+const DRIVE_SCOPE = 'openid email https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/webmasters';
 const FOLDER_MIME = 'application/vnd.google-apps.folder';
 // Workers Free allows 50 outside requests per run; keep a margin. A run that runs out
 // stops cleanly and the next round (the GitHub Action or "Sync now" calls again) carries on.
@@ -521,7 +528,8 @@ async function finishDriveConnect(request, url, env) {
   // Google lets people untick the Drive box on the consent screen.
   if (!String(tokens.scope || '').split(' ').includes('https://www.googleapis.com/auth/drive.file')) return back('noscope');
   if (!tokens.refresh_token) return back('norefresh');
-  await kvPut(env, 'drive:auth', { v: 1, token: await sealToken(env, tokens.refresh_token), email: allowed, connectedAt: new Date().toISOString() });
+  await kvPut(env, 'drive:auth', { v: 1, token: await sealToken(env, tokens.refresh_token), email: allowed, connectedAt: new Date().toISOString(), scopes: clip(tokens.scope, 600) });
+  if (String(tokens.scope || '').split(' ').includes(GSC_SCOPE)) await kvPut(env, 'index:pending', { at: new Date(0).toISOString() }); // first check on the next tick
   return back('connected');
 }
 
@@ -886,9 +894,29 @@ async function driveSync(env, trigger, opts) {
     }
 
     // Projects taken off the Work page: their Drive copy is kept, and the history says so once.
+    // A project deleted with the panel's Trash button: its Website copy (the panel's copy of the
+    // site images, with its details and change history) goes to Drive's trash, and the panel
+    // forgets its records. The owner's own PNGs and Editable files folders are never touched.
     const live = new Set(projects.map((p) => clip(p.slug, 60)));
+    const trashed = (await kvGet(env, 'work:trashed')) || {};
+    let trashedLeft = Object.keys(trashed).length;
+    for (const slug of Object.keys(trashed)) {
+      if (live.has(slug)) { delete trashed[slug]; continue; } // published again since: nothing to delete
+      const copy = find((a) => a.kr_kind === 'sub' && a.kr_slug === slug && a.kr_sub === 'copy');
+      if (copy) {
+        if (!left(1)) out();
+        await trash(copy);
+        report.removed += 1;
+        report.changes.push(`${slug}: deleted from the site, so its Website copy went to Drive's trash`);
+      }
+      delete state.history[slug];
+      delete state.dirty[slug];
+      delete trashed[slug];
+    }
+    if (trashedLeft !== Object.keys(trashed).length) await kvPut(env, 'work:trashed', trashed);
     for (const f of files.filter((x) => x.appProperties && x.appProperties.kr_kind === 'project' && !live.has(x.appProperties.kr_slug))) {
       const slug = f.appProperties.kr_slug;
+      if (!state.history[slug] && !find((a) => a.kr_kind === 'sub' && a.kr_slug === slug && a.kr_sub === 'copy')) continue; // trashed: nothing left to note
       const h = state.history[slug] || [];
       if (h[0] && /no longer on the Work page/i.test(h[0].lines.join(' '))) continue;
       note(slug, 'No longer on the Work page (this copy is kept)');
@@ -983,6 +1011,296 @@ async function driveStatus(env) {
     if (err.reconnect) { auth.broken = err.message; await kvPut(env, 'drive:auth', auth); out.reconnect = err.message; }
   }
   return out;
+}
+
+// ---------- Work: upload, edit and trash projects from the panel ----------
+// The site's source of truth stays the repository: data/projects.json plus the images in
+// assets/. The panel writes them with a GitHub key (GITHUB_TOKEN, a fine-grained token for this
+// one repository with Contents: read and write). Images are prepared in the browser (PNG → WebP
+// in five sizes, SEO names, embedded credit) and sent one file at a time (/api/work/blob); a
+// change is then saved as one commit on main (/api/work/commit). Publishing on main starts the
+// usual pipeline: Cloudflare Pages rebuilds the site, and the Drive copy runs.
+const GH_API = `https://api.github.com/repos/${REPO}`;
+const WORK_FILE = 'data/projects.json';
+const NEW_ASSET = /^assets\/(responsive\/)?[a-z0-9]+(-[a-z0-9]+)*\.webp$/; // what the panel may add
+const ANY_ASSET = /^assets\/[A-Za-z0-9._\-/ ]+\.(webp|png|jpe?g|avif|mp4)$/; // what may already be there
+const MAX_BLOB = 4 * 1024 * 1024;
+
+function ghError(status, data) {
+  const msg = data && data.message ? ` (${clip(data.message, 120)})` : '';
+  if (status === 401) return 'GitHub refused the panel\'s key: it may have expired. The Health page says how to make a new one.';
+  if (status === 403 || status === 404) return `The panel's GitHub key can't change the repository${msg}.`;
+  if (status === 409 || status === 422) return `GitHub refused the change${msg}. Reload the Projects page and try again.`;
+  return `GitHub answered ${status}${msg}. Try again in a minute.`;
+}
+async function gh(env, path, init = {}) {
+  const res = await fetch(`${GH_API}${path}`, {
+    method: init.method || 'GET',
+    headers: { 'user-agent': 'studio-panel', accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28', authorization: `Bearer ${String(env.GITHUB_TOKEN).trim()}`, ...(init.body ? { 'content-type': 'application/json' } : {}) },
+    body: init.body ? JSON.stringify(init.body) : undefined,
+  });
+  const text = await res.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+  if (!res.ok) throw Object.assign(new Error(ghError(res.status, data)), { status: res.status });
+  return { data, res };
+}
+function bytesToB64(buf) {
+  const bytes = new Uint8Array(buf); let s = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+const b64ToText = (b64) => new TextDecoder().decode(Uint8Array.from(atob(String(b64).replace(/\s/g, '')), (c) => c.charCodeAt(0)));
+
+// The current Work page: the projects, the file's id (to spot changes made elsewhere) and the
+// GitHub id of every file in assets/ (so renaming or reordering needs no new upload).
+async function workRead(env) {
+  if (!env.GITHUB_TOKEN) return { connected: false };
+  const ref = (await gh(env, '/git/ref/heads/main')).data;
+  const commit = (await gh(env, `/git/commits/${ref.object.sha}`)).data;
+  const tree = (await gh(env, `/git/trees/${commit.tree.sha}?recursive=1`)).data;
+  const pj = (tree.tree || []).find((x) => x.path === WORK_FILE);
+  if (!pj) throw new Error('data/projects.json is missing from the repository.');
+  const blob = (await gh(env, `/git/blobs/${pj.sha}`)).data;
+  const files = {};
+  (tree.tree || []).forEach((x) => { if (x.type === 'blob' && x.path.startsWith('assets/')) files[x.path] = x.sha; });
+  return { connected: true, commit: ref.object.sha, sha: pj.sha, projects: JSON.parse(b64ToText(blob.content)), files };
+}
+
+async function workBlob(request, env) {
+  const path = String(request.headers.get('x-path') || '');
+  if (!NEW_ASSET.test(path)) return json({ ok: false, error: 'Only WebP images made by the panel can be added.' }, 400);
+  const buf = await request.arrayBuffer();
+  const b = new Uint8Array(buf);
+  const isWebp = b.length > 12 && String.fromCharCode(...b.subarray(0, 4)) === 'RIFF' && String.fromCharCode(...b.subarray(8, 12)) === 'WEBP';
+  if (!isWebp) return json({ ok: false, error: 'That file is not a WebP image.' }, 400);
+  if (buf.byteLength > MAX_BLOB) return json({ ok: false, error: 'That image is too large (over 4 MB).' }, 400);
+  const out = (await gh(env, '/git/blobs', { method: 'POST', body: { content: bytesToB64(buf), encoding: 'base64' } })).data;
+  return json({ ok: true, path, sha: out.sha });
+}
+
+// Checks a project list from the panel and keeps only known fields.
+const str = (v, n) => clip(String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim(), n);
+function cleanProjects(list, exists) {
+  if (!Array.isArray(list) || list.length > 200) throw new Error('The project list is not valid.');
+  const seen = new Set();
+  const asset = (v, what) => {
+    const s = String(v || '');
+    if (!s.startsWith('/')) throw new Error(`${what}: missing image.`);
+    const path = decodeURIComponent(s.slice(1));
+    if (!ANY_ASSET.test(path) || path.includes('..')) throw new Error(`${what}: "${clip(s, 80)}" is not a site image.`);
+    if (!exists(path)) throw new Error(`${what}: ${clip(path, 80)} isn't in the site files.`);
+    return s;
+  };
+  return list.map((p, i) => {
+    const slug = str(p.slug, 60);
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) throw new Error(`Project ${i + 1}: the web address name is not valid.`);
+    if (seen.has(slug)) throw new Error(`Two projects share the address "${slug}".`);
+    seen.add(slug);
+    const title = str(p.title, 120);
+    if (!title) throw new Error(`Project ${i + 1}: a name is needed.`);
+    const url = str(p.clientUrl, 300);
+    if (url && !/^https?:\/\/[^\s/$.?#][^\s]*$/i.test(url)) throw new Error(`${title}: the client website must start with https://`);
+    const year = str(p.year, 4);
+    if (year && !/^\d{4}$/.test(year)) throw new Error(`${title}: the year must be four digits.`);
+    const out = { slug, title };
+    [['category', 60], ['discipline', 160], ['client', 120]].forEach(([k, n]) => { out[k] = str(p[k], n); });
+    if (url) out.clientUrl = url;
+    out.year = year;
+    out.scope = str(p.scope, 300);
+    const kws = (Array.isArray(p.keywords) ? p.keywords : []).map((k) => str(k, 40).replace(/^#/, '')).filter(Boolean);
+    if (kws.length > 10) throw new Error(`${title}: at most 10 keywords.`);
+    if (kws.length) out.keywords = [...new Set(kws)];
+    out.cover = asset(p.cover, `${title} cover`);
+    out.coverAlt = str(p.coverAlt, 300);
+    [['summary', 400], ['idea', 600], ['overview', 4000], ['seoTitle', 120], ['seoDescription', 320]].forEach(([k, n]) => { out[k] = str(p[k], n); });
+    if (p.seoAuto === true) out.seoAuto = true; // the panel writes this project's Google text (not hand-written)
+    const gallery = Array.isArray(p.gallery) ? p.gallery : [];
+    if (gallery.length > 80) throw new Error(`${title}: at most 80 images.`);
+    out.gallery = gallery.map((g) => {
+      const type = g.type === 'video' ? 'video' : 'image';
+      const item = { type, src: asset(g.src, title) };
+      if (type === 'video' && g.poster) item.poster = asset(g.poster, `${title} poster`);
+      if (g.alt) item.alt = str(g.alt, 300);
+      if (g.caption) item.caption = str(g.caption, 200);
+      item.layout = ['wide', 'full', 'tall'].includes(g.layout) ? g.layout : 'wide';
+      if (g.hidden === true) item.hidden = true;
+      return item;
+    });
+    return out;
+  });
+}
+
+// Every file a project list uses, with the sizes the site makes from each image.
+function usedAssets(projects) {
+  const used = new Set();
+  const add = (src) => {
+    if (!src) return;
+    const path = decodeURIComponent(String(src).slice(1));
+    used.add(path);
+    const m = /^assets\/(.+)\.(webp|png|jpe?g|avif)$/i.exec(path);
+    if (m && !m[1].includes('/')) {
+      used.add(`assets/${m[1]}-1440.webp`); used.add(`assets/${m[1]}-1920.webp`);
+      used.add(`assets/responsive/${m[1]}-480.webp`); used.add(`assets/responsive/${m[1]}-960.webp`);
+    }
+  };
+  projects.forEach((p) => { add(p.cover); (p.gallery || []).forEach((g) => { add(g.src); add(g.poster); }); });
+  return used;
+}
+
+async function workCommit(request, env) {
+  let body;
+  try { body = await request.json(); } catch (e) { return json({ ok: false, error: 'bad body' }, 400); }
+  const message = str(body.message, 120) || 'Projects updated from the panel';
+  const add = body.add && typeof body.add === 'object' ? body.add : {};
+  const remove = Array.isArray(body.remove) ? body.remove.map(String) : [];
+  if (Object.keys(add).length > 600 || remove.length > 600) return json({ ok: false, error: 'Too many files in one change.' }, 400);
+  for (const [path, sha] of Object.entries(add)) {
+    if (!(NEW_ASSET.test(path) || ANY_ASSET.test(path)) || path.includes('..') || !/^[0-9a-f]{40}$/.test(String(sha))) return json({ ok: false, error: `Not a site image: ${clip(path, 80)}` }, 400);
+  }
+  const ref = (await gh(env, '/git/ref/heads/main')).data;
+  const head = ref.object.sha;
+  const commit = (await gh(env, `/git/commits/${head}`)).data;
+  const tree = (await gh(env, `/git/trees/${commit.tree.sha}?recursive=1`)).data;
+  const have = new Map((tree.tree || []).filter((x) => x.type === 'blob').map((x) => [x.path, x.sha]));
+  if (have.get(WORK_FILE) !== body.base) return json({ ok: false, conflict: true, error: 'The Work page changed somewhere else since you opened it. Reload the Projects page and make your change again.' }, 409);
+  let projects;
+  try { projects = cleanProjects(body.projects, (path) => have.has(path) || Object.prototype.hasOwnProperty.call(add, path)); } catch (err) { return json({ ok: false, error: err.message }, 400); }
+  // A file is only deleted when it is in assets/, really there, and used by no project.
+  const used = usedAssets(projects);
+  const gone = [...new Set(remove)].filter((p) => p.startsWith('assets/') && !p.includes('..') && have.has(p) && !used.has(p) && !Object.prototype.hasOwnProperty.call(add, p));
+  const text = `${JSON.stringify(projects, null, 2)}\n`;
+  const pjBlob = (await gh(env, '/git/blobs', { method: 'POST', body: { content: text, encoding: 'utf-8' } })).data;
+  const entries = [
+    { path: WORK_FILE, mode: '100644', type: 'blob', sha: pjBlob.sha },
+    ...Object.entries(add).map(([path, sha]) => ({ path, mode: '100644', type: 'blob', sha })),
+    ...gone.map((path) => ({ path, mode: '100644', type: 'blob', sha: null })),
+  ];
+  const newTree = (await gh(env, '/git/trees', { method: 'POST', body: { base_tree: commit.tree.sha, tree: entries } })).data;
+  const made = (await gh(env, '/git/commits', { method: 'POST', body: { message, tree: newTree.sha, parents: [head] } })).data;
+  try {
+    await gh(env, '/git/refs/heads/main', { method: 'PATCH', body: { sha: made.sha, force: false } });
+  } catch (err) {
+    if (err.status === 422 || err.status === 409) return json({ ok: false, conflict: true, error: 'The site changed while saving. Reload the Projects page and try again.' }, 409);
+    throw err;
+  }
+  const trashed = str(body.trash, 60);
+  if (trashed && env.DRIVE_KV && !projects.some((p) => p.slug === trashed)) {
+    const t = (await kvGet(env, 'work:trashed')) || {};
+    t[trashed] = new Date().toISOString();
+    await kvPut(env, 'work:trashed', t);
+  }
+  if (env.DRIVE_KV) {
+    await kvPut(env, 'work:last', { at: new Date().toISOString(), message, commit: made.sha });
+    await kvPut(env, 'index:pending', { at: new Date().toISOString(), commit: made.sha }); // Google is told in the background
+  }
+  return json({ ok: true, commit: made.sha, sha: pjBlob.sha, removed: gone.length });
+}
+
+async function workRoute(request, url, env) {
+  if (!env.GITHUB_TOKEN) return json({ connected: false, error: 'The panel has no GitHub key yet.' }, url.pathname === '/api/work' ? 200 : 503);
+  // Changes need the panel's own header: another site can't send it (no CORS here).
+  if (request.method === 'POST' && request.headers.get('x-panel') !== '1') return json({ ok: false, error: 'not allowed' }, 403);
+  try {
+    if (url.pathname === '/api/work' && request.method === 'GET') return json(await workRead(env));
+    if (url.pathname === '/api/work/blob' && request.method === 'POST') return await workBlob(request, env);
+    if (url.pathname === '/api/work/commit' && request.method === 'POST') return await workCommit(request, env);
+  } catch (err) {
+    return json({ ok: false, error: clip(String(err.message || err), 240) }, 502);
+  }
+  return json({ error: 'not found' }, 404);
+}
+
+// ---------- Google indexing: quiet, in the background ----------
+// After a publish, Google Search Console is told the sitemap changed (it lists every project page
+// and its images). Once a day the panel asks Search Console whether each page is indexed. Nothing
+// is shown unless something is wrong: the Health page reads the result (group "Google").
+// Uses the same Google connection as Drive sync, with Search Console allowed (GSC_SCOPE).
+// Google has no "index this page now" button for ordinary pages (its Indexing API is only for job
+// posts and live streams), so the sitemap plus a daily check is the real, allowed route.
+const GSC_SCOPE = 'https://www.googleapis.com/auth/webmasters';
+const SITEMAP_URL = 'https://brandsbykasun.com/sitemap.xml';
+const INDEX_WAIT_MS = 5 * 60 * 1000;      // let the site finish rebuilding before telling Google
+const INDEX_NEW_DAYS = 14;                // a new page usually takes up to two weeks
+const hasGsc = (auth) => !!auth && String(auth.scopes || '').split(' ').includes(GSC_SCOPE);
+
+function gscError(status, body) {
+  const m = body && body.error && body.error.message ? clip(body.error.message, 140) : '';
+  if (status === 403 && /has not been used|disabled/i.test(m)) return 'The Search Console API is turned off in Google Cloud.';
+  if (status === 403) return `Search Console refused the panel${m ? ` (${m})` : ''}.`;
+  if (status === 401) return 'Google ended the connection. Connect Google again on the Drive sync page.';
+  return `Search Console answered ${status}${m ? `: ${m}` : ''}.`;
+}
+
+// One background round. submit: tell Google about the sitemap. inspect: check each page.
+async function indexRun(env, { submit = false, inspect = false } = {}) {
+  const state = (await kvGet(env, 'index:state')) || { pages: {} };
+  state.pages = state.pages || {};
+  const auth = await kvGet(env, 'drive:auth');
+  const now = new Date().toISOString();
+  if (!hasGsc(auth) || auth.broken) { state.connected = false; state.at = now; await kvPut(env, 'index:state', state); return state; }
+  state.connected = true;
+  const run = { used: 0, budget: 40 };
+  try {
+    const token = await accessToken(env, auth, run);
+    const g = async (u, init = {}) => {
+      run.used += 1;
+      const r = await fetch(u, { method: init.method || 'GET', headers: { authorization: `Bearer ${token}`, ...(init.body ? { 'content-type': 'application/json' } : {}) }, body: init.body ? JSON.stringify(init.body) : undefined });
+      const b = r.status === 204 ? {} : await r.json().catch(() => ({}));
+      if (!r.ok) throw Object.assign(new Error(gscError(r.status, b)), { status: r.status });
+      return b;
+    };
+    if (!state.site) {
+      const sites = await g('https://www.googleapis.com/webmasters/v3/sites');
+      const list = (sites.siteEntry || []).filter((s) => s.permissionLevel !== 'siteUnverifiedUser').map((s) => s.siteUrl);
+      state.site = list.find((s) => s === `sc-domain:${SITE_HOST}`) || list.find((s) => s === `${SITE}/`) || null;
+      if (!state.site) throw new Error(`${SITE_HOST} isn't in this Google account's Search Console.`);
+    }
+    const site = encodeURIComponent(state.site), feed = encodeURIComponent(SITEMAP_URL);
+    if (submit) { await g(`https://www.googleapis.com/webmasters/v3/sites/${site}/sitemaps/${feed}`, { method: 'PUT' }); state.submittedAt = now; }
+    if (submit || inspect) {
+      const sm = await g(`https://www.googleapis.com/webmasters/v3/sites/${site}/sitemaps/${feed}`);
+      state.sitemap = { errors: Number(sm.errors || 0), warnings: Number(sm.warnings || 0), lastDownloaded: sm.lastDownloaded || null, pending: !!sm.isPending };
+    }
+    if (inspect) {
+      run.used += 1;
+      const pj = await fetch(`https://raw.githubusercontent.com/${REPO}/main/data/projects.json`, { headers: { 'user-agent': 'studio-panel' } });
+      const projects = pj.ok ? (await pj.json()).filter((p) => p && p.slug) : [];
+      const urls = [`${SITE}/`, `${SITE}/work/`, ...projects.reverse().slice(0, 10).map((p) => `${SITE}/projects/${p.slug}/`)];
+      const pages = {};
+      for (const u of urls) {
+        const before = state.pages[u] || {};
+        const page = { firstSeen: before.firstSeen || now };
+        try {
+          const res = await g('https://searchconsole.googleapis.com/v1/urlInspection/index:inspect', { method: 'POST', body: { inspectionUrl: u, siteUrl: state.site } });
+          const s = (res.inspectionResult && res.inspectionResult.indexStatusResult) || {};
+          Object.assign(page, { verdict: s.verdict || 'VERDICT_UNSPECIFIED', coverage: clip(s.coverageState || '', 120), lastCrawl: s.lastCrawlTime || null, fetch: s.pageFetchState || '', robots: s.robotsTxtState || '', checkedAt: now });
+        } catch (err) { Object.assign(page, before, { error: clip(err.message, 160), checkedAt: now }); }
+        pages[u] = page;
+      }
+      state.pages = pages; // pages no longer on the site drop out
+      state.inspectedAt = now;
+    }
+    delete state.error;
+  } catch (err) {
+    state.error = clip(String(err.message || err), 200);
+    if (err.status === 401 || err.reconnect) state.reconnect = true;
+  }
+  state.at = now;
+  await kvPut(env, 'index:state', state);
+  return state;
+}
+
+// The hourly tick: after a publish (5 minutes on), tell Google; once a day, check every page.
+async function indexTick(env, when = new Date()) {
+  if (!env.DRIVE_KV) return null;
+  const pending = await kvGet(env, 'index:pending');
+  const submit = !!pending && when.getTime() - Date.parse(pending.at) >= INDEX_WAIT_MS;
+  const inspect = when.getUTCHours() === 1;
+  if (!submit && !inspect) return null;
+  const state = await indexRun(env, { submit, inspect });
+  if (submit && !state.error) await env.DRIVE_KV.delete('index:pending');
+  return state;
 }
 
 // ---------- Health: one place for everything that can go wrong ----------
@@ -1157,6 +1475,18 @@ async function healthRun(env, trigger) {
   } catch (err) {
     add(G, 'github', 'GitHub checks', 'api.github.com', 'info', String(err.message || err), err.soft ? '' : 'Usually temporary.');
   }
+  // The panel's own GitHub key (uploads, edits and trash on the Projects page).
+  const keyWhere = 'Cloudflare → studio-panel → Settings → Variables and secrets → GITHUB_TOKEN';
+  if (!env.GITHUB_TOKEN) add(G, 'ghkey', 'Panel can publish projects (GitHub key)', keyWhere, 'info', 'No key yet, so projects can\'t be uploaded from the panel.', 'Make a fine-grained GitHub token for this repository (Contents: read and write) and add it as GITHUB_TOKEN.');
+  else {
+    try {
+      const r = await fetch(GH_API, { headers: { 'user-agent': 'studio-panel', accept: 'application/vnd.github+json', authorization: `Bearer ${String(env.GITHUB_TOKEN).trim()}` } });
+      const exp = r.headers.get('github-authentication-token-expiration');
+      const days = exp ? Math.floor((Date.parse(exp.replace(' UTC', 'Z').replace(' ', 'T')) - Date.now()) / 864e5) : null;
+      if (!r.ok) add(G, 'ghkey', 'Panel can publish projects (GitHub key)', keyWhere, 'error', r.status === 401 ? 'GitHub refused the key: it has expired or was deleted.' : `GitHub answered ${r.status}.`, 'Make a new fine-grained token (this repository, Contents: read and write) and replace GITHUB_TOKEN.');
+      else add(G, 'ghkey', 'Panel can publish projects (GitHub key)', keyWhere, days !== null && days < 14 ? 'warn' : 'ok', days === null ? 'Working (no end date)' : `Working · ends in ${days} day${days === 1 ? '' : 's'}`, days !== null && days < 14 ? 'Make a new key before it ends and replace GITHUB_TOKEN, or uploads stop.' : '');
+    } catch (err) { add(G, 'ghkey', 'Panel can publish projects (GitHub key)', keyWhere, 'info', `Couldn't check: ${clip(String(err.message || err), 120)}`, ''); }
+  }
   // Logs older than 7 days leave the panel; the daily workflow saves them to the repo first.
   if (env.DRIVE_KV) {
     const lm = await logMarks(env);
@@ -1210,6 +1540,34 @@ async function healthRun(env, trigger) {
       if (s) {
         const short = s.projects.filter((p) => p.inDrive < p.onSite).map((p) => `${p.title} ${p.inDrive}/${p.onSite}`);
         add(R, 'drivecomplete', 'Every published file is in Drive', 'Google Drive → brandsbykasun.com → Work', short.length ? 'warn' : 'ok', short.length ? `Missing files: ${short.join(', ')}` : `${s.files} files in Drive`, short.length ? 'Press Sync now on the Drive sync page.' : '');
+      }
+    }
+  }
+
+  // ---- Google: is the site being indexed? (the background check's last result; no extra requests) ----
+  const GG = 'Google';
+  if (env.DRIVE_KV) {
+    const [ix, gauth] = await Promise.all([kvGet(env, 'index:state'), kvGet(env, 'drive:auth')]);
+    const conn = 'Panel → Drive sync → Connect Google again (allow Search Console)';
+    if (!hasGsc(gauth)) add(GG, 'gsc', 'Search Console connected', conn, 'info', 'Not connected yet. Google still finds new pages through the sitemap, but the panel can\'t tell if one fails.', 'Open Drive sync and connect Google again, allowing Search Console.');
+    else if (!ix || !ix.at) add(GG, 'gsc', 'Search Console connected', 'Google Search Console', 'info', 'Connected. The first check runs within the hour.', '');
+    else {
+      const fix = ix.reconnect ? 'Open Drive sync and connect Google again.' : /turned off in Google Cloud/.test(ix.error || '') ? 'Google Cloud → APIs & Services → Library → Google Search Console API → Enable.' : 'Usually temporary; it tries again every hour.';
+      add(GG, 'gsc', 'Search Console connected', 'Google Search Console', ix.error ? 'warn' : 'ok', ix.error || `${ix.site} · checked ${historyStamp(ix.at)}`, ix.error ? fix : '');
+      if (ix.sitemap) {
+        const sm = ix.sitemap;
+        add(GG, 'gscsitemap', 'Google reads the sitemap', 'Google Search Console → Sitemaps', sm.errors ? 'error' : sm.warnings ? 'warn' : 'ok', `${sm.errors} errors, ${sm.warnings} warnings${sm.lastDownloaded ? ` · last read ${String(sm.lastDownloaded).slice(0, 10)}` : ''}${sm.pending ? ' · reading now' : ''}`, sm.errors || sm.warnings ? 'Open Search Console → Sitemaps → sitemap.xml to see the lines Google flagged.' : '');
+      }
+      for (const [u, p] of Object.entries(ix.pages || {})) {
+        const path = u.slice(SITE.length) || '/';
+        const age = (Date.now() - Date.parse(p.firstSeen || ix.at)) / 864e5;
+        let st, detail, pfix = '';
+        if (p.error && !p.verdict) { st = 'info'; detail = `Couldn't check: ${p.error}`; }
+        else if (p.verdict === 'PASS') { st = 'ok'; detail = `Indexed${p.lastCrawl ? ` · Google last visited ${String(p.lastCrawl).slice(0, 10)}` : ''}`; }
+        else if (p.verdict === 'FAIL') { st = 'error'; detail = p.coverage || 'Google can\'t index this page'; pfix = 'Search Console → URL inspection → this page shows why. Fix it, then choose Request indexing.'; }
+        else if (age < INDEX_NEW_DAYS) { st = 'info'; detail = `New page: not in Google yet (${p.coverage || 'waiting'}). This usually takes up to two weeks.`; }
+        else { st = 'warn'; detail = `Not indexed after ${Math.floor(age)} days: ${p.coverage || 'unknown'}`; pfix = 'Search Console → URL inspection → this page → Request indexing.'; }
+        add(GG, `index:${path}`, `In Google: ${path}`, 'Google Search Console → URL inspection', st, detail, pfix);
       }
     }
   }

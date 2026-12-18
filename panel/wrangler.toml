@@ -17,4 +17,4 @@ id = "66753b5157bf412c81a42dea67ad2971"
 # Drive sync has no schedule: it runs when the site is published (GitHub Action → /api/drive/hook).
 # One daily health check (06:00 Sri Lanka time) fills the Health page's log grid. It only reads.
 [triggers]
-crons = ["30 0 * * *"]
+crons = ["30 0 * * *", "15 * * * *"]

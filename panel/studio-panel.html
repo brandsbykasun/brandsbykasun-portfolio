@@ -245,11 +245,52 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .scrollbox th{position:sticky;top:0;background:var(--surface);z-index:1;padding-top:12px}
 .scrollbox .hrow-group td{position:sticky;top:36px;background:var(--surface)}
 
-/* ===== Prepare images ===== */
+/* ===== Upload / edit a project ===== */
 .field{display:flex;flex-direction:column;gap:7px;margin-bottom:16px}
 .field label{font-size:13px;font-weight:500;color:var(--ink-2)}
-.field input{height:42px;border:1px solid var(--line-2);border-radius:10px;padding:0 14px;font-size:15px;background:var(--surface-2);color:var(--ink);outline:none}
-.field input:focus{border-color:var(--ink)}
+.field label .opt{font-weight:400;color:var(--muted);margin-left:4px}
+.field input,.field select,.field textarea,.addrow input{height:42px;border:1px solid var(--line-2);border-radius:10px;padding:0 14px;font:inherit;font-size:14.5px;background:var(--surface-2);color:var(--ink);outline:none;width:100%}
+.field textarea{height:auto;padding:10px 14px;line-height:1.5;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus,.addrow input:focus{border-color:var(--ink)}
+.field input[hidden]{display:none}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chipset{display:flex;flex-wrap:wrap;gap:6px}
+.chipset button{height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--ink-2);font:inherit;font-size:12.5px;cursor:pointer}
+.chipset button[aria-pressed="true"]{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+.addrow{display:flex;gap:8px;margin-top:8px}
+.addrow input{height:36px;font-size:13.5px}
+.tagbox{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid var(--line-2);border-radius:10px;padding:7px;background:var(--surface-2);min-height:42px;cursor:text}
+.tagbox:focus-within{border-color:var(--ink)}
+.tagbox input{flex:1;min-width:140px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:14px;outline:none;height:26px;padding:0 6px}
+.tag{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 4px 0 10px;border-radius:999px;background:var(--raised);font-size:12.5px;color:var(--ink)}
+.tag button{width:20px;height:20px;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center;padding:0}
+.tag button:hover{color:var(--ink);background:var(--line-2)}
+.tag button svg{width:11px;height:11px}
+.serp{font-size:13px;line-height:1.45}
+.serp .u{color:var(--muted);font-size:12px}
+.serp .h{color:var(--ink);font-size:17px;margin:3px 0}
+.serp .d{color:var(--ink-2)}
+.serp .f{margin-top:10px;font-size:12px;color:var(--muted)}
+.ed-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.ed-top-r{display:flex;align-items:center;gap:10px}
+#edBlocked{margin:0 0 16px}
+#orderNote{margin-top:14px;font-size:12.5px;line-height:1.55;border-radius:10px;padding:10px 12px;background:var(--warn-bg);color:var(--warn)}
+#orderNote ul{margin:4px 0 0;padding-left:18px}
+#orderNote label{display:flex;gap:8px;align-items:center;margin-top:8px;color:var(--ink);font-weight:500;cursor:pointer}
+.btn.danger{background:var(--bad-bg);color:var(--bad);border-color:transparent}
+.btn.danger:hover:not(:disabled){filter:brightness(1.1);background:var(--bad-bg)}
+.btn.small{height:30px;padding:0 10px;font-size:12.5px}
+.rowact{display:flex;gap:6px;justify-content:flex-end}
+dialog#confirmDlg{border:1px solid var(--line-2);border-radius:16px;background:var(--surface);color:var(--ink);padding:22px 22px 18px;max-width:420px;width:calc(100% - 40px);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+dialog#confirmDlg::backdrop{background:rgba(0,0,0,.55)}
+dialog#confirmDlg h3{margin:0 0 8px;font-size:17px;font-weight:600}
+dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(--ink-2)}
+.dlg-actions{display:flex;justify-content:flex-end;gap:8px}
+.pcard.is-hidden .thumb img,.pcard.is-hidden .thumb video{opacity:.35}
+.pbadge{position:absolute;left:7px;bottom:7px;font-size:10.5px;font-weight:600;background:var(--surface);color:var(--ink-2);border-radius:6px;padding:3px 7px}
+.pcap{width:100%;margin-top:7px;height:30px;border:1px solid var(--line);border-radius:8px;padding:0 9px;font:inherit;font-size:12px;background:var(--surface);color:var(--ink);outline:none}
+.pcap:focus{border-color:var(--ink)}
+.psel{height:24px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink-2);font:inherit;font-size:11px;padding:0 4px}
 .field .hint{font-size:12.5px;color:var(--muted)}
 .field .hint code{color:var(--ink)}
 #drop{border:1.5px dashed var(--line-2);border-radius:14px;padding:30px 20px;text-align:center;cursor:pointer;background:var(--surface-2);transition:border-color .15s}
@@ -375,7 +416,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       <a href="#performance" data-page="performance"><svg class="i" viewBox="0 0 24 24"><path d="M12 14l3.5-3.5"/><path d="M3.3 17a10 10 0 1 1 17.4 0"/></svg>Performance</a>
       <div class="group">Files</div>
       <a href="#files" data-page="files"><svg class="i" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>File server</a>
-      <a href="#prepare" data-page="prepare"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/></svg>Prepare images</a>
+
       <a href="#drive" data-page="drive"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Drive sync<span class="tag" id="driveTag">Set up</span></a>
       <div class="group">Studio</div>
       <a href="#progress" data-page="progress"><svg class="i" viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Progress</a>
@@ -481,10 +522,11 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     <!-- ============ 03 PROJECTS ============ -->
     <section class="page" data-page="projects">
       <div class="card" style="margin-bottom:20px">
-        <div class="card-head"><div class="label">All projects</div><div class="chips"><span class="chip real" data-src="projects" data-live="Projects: live">Projects: real</span><span class="chip sample" data-src="pages" data-live="Views: live">Views: no data</span></div></div>
+        <div class="card-head"><div class="label">All projects</div><div class="chips"><span class="chip sample" data-src="pages" data-live="Views: live">Views: no data</span><a class="btn primary" href="#editor" id="uploadBtn">Upload project</a></div></div>
+        <div class="note warnbox" id="workNote" hidden style="margin:0 0 14px"></div>
         <div style="overflow-x:auto">
           <table>
-            <thead><tr><th>#</th><th>Project</th><th>Discipline</th><th class="num">Year</th><th class="num">Media</th><th class="num">Views · 30d</th><th>Share</th><th>Status</th></tr></thead>
+            <thead><tr><th>#</th><th>Project</th><th>Discipline</th><th class="num">Year</th><th class="num">Media</th><th class="num">Views · 30d</th><th>Share</th><th></th></tr></thead>
             <tbody id="tProjects"></tbody>
           </table>
         </div>
@@ -498,7 +540,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
         </div>
         <div class="card">
           <div class="card-head"><div class="label">How a project goes live</div></div>
-          <div class="note">Keep your images in <b>Drive → brandsbykasun.com → Work → project → PNGs</b>. Prepare them (Prepare images), add them in Pages CMS, check the preview, then say <b>"Yes, publish it"</b>. Once it's live, <b>Drive sync</b> copies the published project into its <b>Website copy</b> folder on its own.</div>
+          <div class="note"><b>Upload project</b>, drop the PNGs, fill in the details and keywords, then <b>Publish</b>. The panel makes the site images, names them for Google, and the project is live in about a minute. Google is told about it on its own, and <b>Drive sync</b> keeps a copy in Drive. If anything fails, the Health page says so.</div>
         </div>
       </div>
     </section>
@@ -586,53 +628,52 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       </div>
     </section>
 
-    <!-- ============ 05 PREPARE IMAGES ============ -->
-    <section class="page" data-page="prepare">
-      <div class="grid g4">
-        <div class="card score" id="stReady"><div class="label">Files ready</div><div class="v">0</div><div class="sub">of 0 added</div><div class="edge" style="width:0"></div></div>
-        <div class="card score" id="stSize"><div class="label">Total size</div><div class="v">0 MB</div><div class="sub">for the site</div></div>
-        <div class="card score" id="stSaved"><div class="label">Space saved</div><div class="v">0%</div><div class="sub">vs. originals</div></div>
-        <div class="card score" id="stWarn"><div class="label">Needs a look</div><div class="v">0</div><div class="sub">warnings or skipped</div></div>
+    <!-- ============ 05 UPLOAD / EDIT A PROJECT ============ -->
+    <section class="page" data-page="editor">
+      <div class="ed-top">
+        <a class="btn" href="#projects">← All projects</a>
+        <div class="ed-top-r"><span class="chip" id="edState">New project</span><button class="btn primary" id="edPublish" type="button" disabled>Publish</button></div>
       </div>
+      <div class="note warnbox bad" id="edBlocked" hidden></div>
       <div class="grid g21">
         <div class="card">
-          <div class="card-head"><div class="label">Project images</div>
-            <div class="chips">
-              <button class="btn" id="clear" type="button" disabled>Start over</button>
-              <button class="btn" id="saveFolder" type="button" disabled>Save into a folder</button>
-              <button class="btn primary" id="saveZip" type="button" disabled>Download ZIP</button>
-            </div>
+          <div class="card-head"><div class="label">Images</div><span class="chip" id="edCount">0 images</span></div>
+          <div id="drop" tabindex="0" role="button" aria-label="Add PNG images">
+            <strong>Drop your PNGs here</strong>
+            <span>Or click to choose. PNG only. Number them 01, 02, 03… and the panel keeps that order. The first image is the hero and the Work thumbnail.</span>
           </div>
-          <div class="field">
-            <label for="project">Project name</label>
-            <input id="project" type="text" placeholder="Project name" autocomplete="off">
-            <div class="hint">Files will be named <code id="example">projectname-01.webp</code> · the first image is the hero and Work thumbnail</div>
-          </div>
-          <div id="drop" tabindex="0" role="button" aria-label="Add images">
-            <strong>Drop images or a project folder</strong>
-            <span>Only the PNGs folder is used · PNG, JPG, WebP, MP4 · editable files are skipped</span>
-          </div>
-          <input id="picker" type="file" multiple accept="image/png,image/jpeg,image/webp,video/mp4" hidden>
+          <input id="picker" type="file" multiple accept="image/png,.png" hidden>
           <div class="progress" id="progress"><i></i></div>
+          <div id="orderNote" hidden></div>
           <div id="pgrid"></div>
         </div>
         <div>
           <div class="card" style="margin-bottom:20px">
-            <div class="card-head"><div class="label">Details</div><span class="chip" id="inspName">—</span></div>
-            <div id="inspector"><div class="empty">Select an image to see its details.</div></div>
+            <div class="card-head"><div class="label">Project details</div></div>
+            <div class="field"><label for="fTitle">Project name</label><input id="fTitle" type="text" maxlength="120" autocomplete="off" placeholder="Project name"></div>
+            <div class="field"><label for="fIdea">The idea</label><textarea id="fIdea" rows="2" maxlength="600" placeholder="One line on the thinking behind it"></textarea></div>
+            <div class="field"><label for="fOverview">Project overview</label><textarea id="fOverview" rows="6" maxlength="4000" placeholder="What the project is and what you made"></textarea></div>
+            <div class="field"><label for="fDiscipline">Discipline</label><select id="fDiscipline"></select><input id="fDisciplineNew" type="text" maxlength="160" placeholder="New discipline" hidden></div>
+            <div class="field"><label>Scope</label><div class="chipset" id="fScope"></div><div class="addrow"><input id="fScopeNew" type="text" maxlength="60" placeholder="Add to scope"><button class="btn" id="fScopeAdd" type="button">Add</button></div></div>
+            <div class="row2">
+              <div class="field"><label for="fYear">Year</label><select id="fYear"></select></div>
+              <div class="field"><label for="fCategory">Work page filter</label><select id="fCategory"></select></div>
+            </div>
+            <div class="field"><label for="fClient">Client</label><select id="fClient"></select><input id="fClientNew" type="text" maxlength="120" placeholder="New client name" hidden></div>
+            <div class="field"><label for="fClientUrl">Client website <span class="opt">optional</span></label><input id="fClientUrl" type="url" maxlength="300" placeholder="https://" autocomplete="off"><div class="hint">Makes the client name on the project page a link to their site.</div></div>
+          </div>
+          <div class="card" style="margin-bottom:20px">
+            <div class="card-head"><div class="label">Keywords</div><span class="chip" id="kwCount">0 / 10</span></div>
+            <div class="tagbox" id="kwBox"><input id="kwInput" type="text" maxlength="40" placeholder="Type a keyword, press Enter" autocomplete="off"></div>
+            <div class="hint" style="margin-top:8px">Up to 10, like hashtags. Google doesn't read hashtags, so the panel works them into what Google does read: the page title, its description, the image file names and the image descriptions.</div>
           </div>
           <div class="card">
-            <div class="card-head"><div class="label">Then, in Pages CMS</div></div>
-            <ul class="roadmap">
-              <li><span class="n">1</span><div><b>Cover image</b><p>Upload <span class="mono">-01</span> (or a <span class="mono">-00</span> film).</p></div><span></span></li>
-              <li><span class="n">2</span><div><b>Project gallery</b><p>Add <span class="mono">-02</span>, <span class="mono">-03</span>… one item each.</p></div><span></span></li>
-              <li><span class="n">3</span><div><b>Film first?</b><p>Give it a poster image: that still becomes the Work thumbnail.</p></div><span></span></li>
-            </ul>
+            <div class="card-head"><div class="label">How it shows on Google</div></div>
+            <div class="serp" id="serp"></div>
           </div>
         </div>
       </div>
     </section>
-
     <!-- ============ 07 PERFORMANCE ============ -->
     <section class="page" data-page="performance">
       <div class="grid g4" id="perfScores"></div>
@@ -680,6 +721,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     </section>
   </main>
 </div>
+<dialog id="confirmDlg"><form method="dialog"><h3 id="cfTitle"></h3><p id="cfText"></p><div class="dlg-actions"><button class="btn" value="no">Cancel</button><button class="btn danger" id="cfYes" value="yes">Delete</button></div></form></dialog>
+
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="tip" aria-hidden="true"></div>
 
@@ -1056,11 +1099,16 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     const views = PROJECTS.map((p) => viewsFor(`/projects/${p.slug}/`));
     const total = sum(views);
     const known = LIVE.pages;
+    const canEdit = ONLINE && WORK && WORK.connected;
     $('tProjects').innerHTML = PROJECTS.map((p, i) => `<tr><td class="mono" style="font-size:12px;color:var(--muted)">${String(i + 1).padStart(2, '0')}</td>
         <td><b style="font-weight:500">${esc(p.title)}</b><div class="mono" style="font-size:11px;color:var(--muted)">/projects/${esc(p.slug)}/</div></td>
         <td>${esc(p.discipline || '')}</td><td class="num">${esc(p.year || '')}</td><td class="num">${p.media}</td>
         <td class="num">${known ? fmt(views[i]) : NONE}</td>
-        <td>${known && total ? `<div class="bar" style="margin:0;width:90px"><i style="width:${pct(views[i], total)}%"></i></div>` : `<span style="color:var(--faint)">${NONE}</span>`}</td><td><span class="status live">Live</span></td></tr>`).join('');
+        <td>${known && total ? `<div class="bar" style="margin:0;width:90px"><i style="width:${pct(views[i], total)}%"></i></div>` : `<span style="color:var(--faint)">${NONE}</span>`}</td>
+        <td>${canEdit ? `<div class="rowact"><a class="btn small" href="#editor/${encodeURIComponent(p.slug)}">Edit</a><button class="btn small danger" type="button" data-trash="${esc(p.slug)}" title="Delete this project"${busy ? ' disabled' : ''}>Trash</button></div>` : ''}</td></tr>`).join('');
+    $('uploadBtn').hidden = !canEdit;
+    const why = !ONLINE ? '' : workError || (WORK && !WORK.connected ? 'Uploading needs the panel\'s GitHub key: see the Health page.' : '');
+    $('workNote').hidden = !why; $('workNote').textContent = why;
   }
 
   function drawFiles() {
@@ -1115,7 +1163,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   // From /api/health: real checks across the site, DNS/email, the domain, GitHub, Cloudflare
   // and Drive sync. Nothing here is made up; checks that can't run say so.
   let HEALTH = null, healthBusy = false, healthFilter = 'all';
-  const HGROUPS = ['Website', 'Security', 'DNS & email', 'Domain (Namecheap)', 'GitHub', 'Cloudflare', 'Drive sync', 'Accounts'];
+  const HGROUPS = ['Website', 'Security', 'DNS & email', 'Domain (Namecheap)', 'GitHub', 'Cloudflare', 'Drive sync', 'Google', 'Accounts'];
   const HLABEL = { ok: 'Fine', warn: 'Needs a look', error: 'Problem', info: "Couldn't check" };
   const hStatus = (s) => `<span class="status ${s === 'ok' ? 'live good' : s === 'warn' ? 'ni' : s === 'error' ? 'poor' : 'info'}">${HLABEL[s] || s}</span>`;
   const whenText = (iso) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -1371,12 +1419,12 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   });
 
   // ================= ROUTER & HEADER =================
-  const TITLES = { dashboard: 'Dashboard', analytics: 'Analytics', projects: 'Projects', health: 'Health', files: 'File server', drive: 'Drive sync', prepare: 'Prepare images', performance: 'Performance', progress: 'Progress' };
+  const TITLES = { dashboard: 'Dashboard', analytics: 'Analytics', projects: 'Projects', health: 'Health', files: 'File server', drive: 'Drive sync', editor: 'Upload project', performance: 'Performance', progress: 'Progress' };
   const greeting = () => 'Welcome back, Kasun';
   const drawn = {};
-  const DRAW = { dashboard: drawDashboard, analytics: drawAnalytics, projects: drawProjects, files: drawFiles, drive: drawDrive, health: drawHealth, performance: drawPerformance, progress: drawProgress };
+  const DRAW = { dashboard: drawDashboard, analytics: drawAnalytics, projects: drawProjects, files: drawFiles, drive: drawDrive, health: drawHealth, editor: () => {}, performance: drawPerformance, progress: drawProgress };
   function route() {
-    const page = (location.hash || '#dashboard').slice(1);
+    const [page, arg] = (location.hash || '#dashboard').slice(1).split('/');
     const name = document.querySelector(`.page[data-page="${page}"]`) ? page : 'dashboard';
     document.querySelectorAll('.page').forEach((p) => p.classList.toggle('on', p.dataset.page === name));
     document.querySelectorAll('.nav a[data-page]').forEach((a) => {
@@ -1384,9 +1432,12 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       a.classList.toggle('active', on);
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
-    $('title').textContent = name === 'dashboard' ? greeting() : TITLES[name];
-    $('crumb').textContent = TITLES[name];
-    document.title = `${TITLES[name]} · Studio`;
+    const label = name === 'editor' ? (arg ? 'Edit project' : 'Upload project') : TITLES[name];
+    document.querySelectorAll('.nav a[data-page="projects"]').forEach((a) => { if (name === 'editor') a.classList.add('active'); });
+    $('title').textContent = name === 'dashboard' ? greeting() : label;
+    $('crumb').textContent = label;
+    document.title = `${label} · Studio`;
+    if (name === 'editor') drawEditor(decodeURIComponent(arg || ''));
     if (DRAW[name] && (!drawn[name] || name === 'progress' || name === 'dashboard' || name === 'drive' || name === 'health')) { DRAW[name](); drawn[name] = true; }
     markLive();
     window.scrollTo(0, 0);
@@ -1445,66 +1496,98 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 4200);
   }
 
-  // ================= PREPARE IMAGES =================
-  const MAX_SIDE = 2000;
-  const MAX_BYTES = 1000 * 1000;          // "under 1 MB", with room to spare
-  const FILM_WARN = 20 * 1024 * 1024;     // site rule: MP4 under 20 MB
-  const FILM_LIMIT = 25 * 1024 * 1024;    // Cloudflare refuses files over 25 MB
-  const SMALL_SIDE = 1200;                // warn: may look soft as a hero
+  // ================= UPLOAD & EDIT PROJECTS =================
+  // A project is published from here: drop the PNGs, fill in the details, Publish. The browser
+  // makes the site images (WebP in five sizes, SEO file names, credit embedded in each file),
+  // the panel saves everything on GitHub as one change, and the site rebuilds on its own.
+  // The site orders a project's media by the number at the end of each file name (lowest = hero
+  // and Work thumbnail), so the editor names files by position: what you see is what the site shows.
+  const ONLINE = document.querySelector('meta[name="panel-online"]').content === '1';
+  const MAX_SIDE = 2000, MAX_BYTES = 1000 * 1000, SMALL_SIDE = 1200, VARIANTS = [1920, 1440, 960, 480];
+  const CATEGORIES = { identity: 'Brand identity', architecture: 'Architecture', hospitality: 'Hospitality', furniture: 'Furniture', other: 'Other' };
+  const OWNER = 'Kasun Ranawake';
   const pgrid = $('pgrid'), drop = $('drop'), picker = $('picker');
-  let items = [], nextId = 1, selectedId = null, skippedCount = 0, droppedFolderName = '';
-  let queue = Promise.resolve();
+  let WORK = null, workError = '', workLoading = null;
+  let draft = null, nextId = 1, busy = false;
   const ICON = {
     left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
     right: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
     remove: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
-    arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>'
+    eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+    eyeOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.4 10.4 0 0 1 12 19c-6.4 0-10-7-10-7a18.5 18.5 0 0 1 4.1-5.1M9.9 5.2A9.6 9.6 0 0 1 12 5c6.4 0 10 7 10 7a18.6 18.6 0 0 1-2.2 3.2M1 1l22 22"/><path d="M14.1 14.1a3 3 0 1 1-4.2-4.2"/></svg>',
+    swap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5"/></svg>',
   };
 
-  function slug() {
-    return $('project').value.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
+  // ---- names and text the panel writes for Google ----
+  const slugify = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  const titleCase = (s) => String(s).replace(/(^|\s)([a-z])/g, (m, a, b) => a + b.toUpperCase());
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const mediaNumber = (v) => { const m = String(v || '').match(/[-_](\d{1,3})\.[a-z0-9]+$/i); return m ? Number(m[1]) : null; };
+  const pathOf = (src) => decodeURIComponent(String(src || '').replace(/^\/+/, ''));
+  const stemOf = (path) => path.replace(/^assets\//, '').replace(/\.[^.]+$/, '');
+  function variantsOf(path) {
+    const s = stemOf(path);
+    if (s.includes('/') || /\.mp4$/i.test(path)) return [path];
+    return [path, `assets/${s}-1920.webp`, `assets/${s}-1440.webp`, `assets/responsive/${s}-960.webp`, `assets/responsive/${s}-480.webp`];
   }
-  function goodItems() { return items.filter((it) => !it.error); }
-  function newName(item) {
-    const good = goodItems(); const index = good.indexOf(item);
-    if (index < 0) return 'Not included';
-    // A film placed first leads the project as 00; images then start at 01.
-    const start = good[0] && good[0].kind === 'video' ? 0 : 1;
-    return `${slug() || 'projectname'}-${String(start + index).padStart(2, '0')}.${item.kind === 'video' ? 'mp4' : 'webp'}`;
+  const variantPath = (stem, w) => (w >= 1440 ? `assets/${stem}-${w}.webp` : `assets/responsive/${stem}-${w}.webp`);
+  function fileStem(slug, keywords, discipline) {
+    const kw = slugify((keywords[0] || String(discipline || '').split(/[·,]/).pop() || '')).split('-').filter(Boolean).slice(0, 4).join('-');
+    if (!kw) return slug;
+    if (kw.startsWith(slug)) return kw;
+    return `${slug}-${kw}`.split('-').slice(0, 8).join('-');
   }
-  const IMAGE_EXT = /\.(png|jpe?g|webp)$/i, VIDEO_EXT = /\.mp4$/i;
-  const kindOf = (f) => (IMAGE_EXT.test(f.name) ? 'image' : VIDEO_EXT.test(f.name) ? 'video' : null);
+  function firstSentence(text, max) {
+    const t = String(text || '').replace(/\s+/g, ' ').trim();
+    const m = t.match(/^.+?[.!?](\s|$)/);
+    let s = (m ? m[0] : t).trim();
+    if (s.length > max) s = s.slice(0, max - 1).replace(/\s+\S*$/, '') + '…';
+    return s;
+  }
+  function seoFor(d) {
+    const kw = d.keywords[0] || String(d.discipline || '').split(/\s*[·,]\s*/).pop() || '';
+    const head = kw && !d.title.toLowerCase().includes(kw.toLowerCase()) ? `${d.title} ${titleCase(kw)}` : d.title;
+    const title = `${head} | ${OWNER}`.length <= 62 ? `${head} | ${OWNER}` : `${d.title} | ${OWNER}`;
+    let desc = String(d.overview || d.idea || '').replace(/\s+/g, ' ').trim();
+    if (desc.length > 155) desc = desc.slice(0, 152).replace(/\s+\S*$/, '').replace(/[,;:]$/, '') + '…';
+    if (desc && desc.length < 120) desc = `${desc.replace(/\.?$/, '.')} By ${OWNER}.`;
+    return { seoTitle: title, seoDescription: desc || `${d.title}, a ${String(d.discipline || 'design').toLowerCase()} project by ${OWNER}.`, summary: firstSentence(d.overview || d.idea, 200) };
+  }
+  function altFor(d, it, i) {
+    if (it.caption) return `${d.title}: ${it.caption}`;
+    const kws = d.keywords.length ? d.keywords : String(d.scope || d.discipline || 'project').split(/\s*·\s*/);
+    return `${d.title} ${String(kws[i % kws.length] || 'project').toLowerCase()}`;
+  }
 
-  // Reads a dropped folder. If it holds a folder whose name starts with "PNG",
-  // only that folder (or folders) is used; "Editable files" is never read.
-  async function readEntry(entry) {
-    if (entry.isFile) return [await new Promise((res, rej) => entry.file(res, rej))];
-    const reader = entry.createReader(); const children = [];
-    for (;;) { const batch = await new Promise((res, rej) => reader.readEntries(res, rej)); if (!batch.length) break; children.push(...batch); }
-    const pngDirs = children.filter((c) => c.isDirectory && /^png/i.test(c.name.trim()));
-    const pick = pngDirs.length ? pngDirs : children.filter((c) => !(c.isDirectory && /^editable/i.test(c.name.trim())));
-    let out = []; for (const c of pick) out = out.concat(await readEntry(c)); return out;
+  // ---- file order: the numbers in your file names ----
+  // The number that orders a file: the last number in its name, ignoring copy marks like " (1)" or " copy 2".
+  // Camera-style numbers (over 999, like IMG_4821) don't say where a picture goes, so they count as no number.
+  const rawNumber = (name) => { const m = String(name).replace(/\.[^.]+$/, '').replace(/\s*\(\d+\)\s*$/, '').replace(/[\s_-]*copy(\s*\d+)?\s*$/i, '').match(/(\d+)(?!.*\d)/); return m ? Number(m[1]) : null; };
+  const lastNumber = (name) => { const n = rawNumber(name); return n !== null && n <= 999 ? n : null; };
+  const ODD = /(copy|final|untitled|screen ?shot|^img[_ -]?\d|^dsc|^image\s*\d*$|\(\d+\)|new folder)/i;
+  function orderCheck(files) {
+    const rows = files.map((f) => ({ f, n: lastNumber(f.name) }));
+    const natural = (a, b) => a.f.name.localeCompare(b.f.name, undefined, { numeric: true, sensitivity: 'base' });
+    const numbered = rows.filter((r) => r.n !== null).sort((a, b) => a.n - b.n || natural(a, b));
+    const plain = rows.filter((r) => r.n === null).sort(natural);
+    const notes = [];
+    if (plain.length) notes.push(plain.length === 1 ? `No order number in ${plain[0].f.name}, so it's placed last. Rename it (01, 02…) or move it into place below.` : `No order number in these names, so they're placed last: ${plain.map((r) => r.f.name).join(', ')}. Rename them (01, 02…) or move them into place below.`);
+    const byN = {};
+    numbered.forEach((r) => { (byN[r.n] = byN[r.n] || []).push(r.f.name); });
+    Object.entries(byN).filter(([, v]) => v.length > 1).forEach(([n, v]) => notes.push(`Two files are number ${n}: ${v.join(' and ')}. Check which comes first.`));
+    const odd = rows.filter((r) => ODD.test(r.f.name) || (rawNumber(r.f.name) || 0) > 999);
+    if (odd.length) notes.push(`${odd.length === 1 ? 'This name looks' : 'These names look'} like a camera, screenshot or copy name, not a project number: ${odd.map((r) => r.f.name).join(', ')}.`);
+    const ns = [...new Set(numbered.map((r) => r.n))];
+    if (ns.length > 1) {
+      const missing = [];
+      for (let n = ns[0] + 1; n < ns[ns.length - 1] && missing.length < 8; n++) if (!ns.includes(n)) missing.push(n);
+      if (missing.length) notes.push(`Number${missing.length === 1 ? '' : 's'} ${missing.join(', ')} ${missing.length === 1 ? 'is' : 'are'} missing. Fine if that's on purpose.`);
+    }
+    return { order: [...numbered, ...plain].map((r) => r.f), notes, confirm: plain.length > 0 || odd.length > 0 || Object.values(byN).some((v) => v.length > 1) };
   }
-  const naturalSort = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
 
-  function addFiles(files) {
-    const skipped = [], fresh = [];
-    files.sort(naturalSort).forEach((file) => {
-      const kind = kindOf(file);
-      if (!kind) { skipped.push(file.name); return; }
-      fresh.push({ id: nextId++, file, kind, url: URL.createObjectURL(file), out: null, error: null, warn: null, busy: true });
-    });
-    skippedCount += skipped.length;
-    items = items.concat(fresh);
-    if (!$('project').value.trim() && droppedFolderName) $('project').value = droppedFolderName;
-    if (selectedId === null && fresh.length) selectedId = fresh[0].id;
-    updateExample();
-    if (skipped.length) toast(`Skipped ${skipped.length === 1 ? '1 file that isn\'t' : skipped.length + ' files that aren\'t'} PNG, JPG, WebP or MP4: ${skipped.slice(0, 4).join(', ')}${skipped.length > 4 ? '…' : ''}`);
-    fresh.forEach((item) => { queue = queue.then(() => processItem(item)); });
-  }
-
+  // ---- images: PNG → WebP (five sizes) with the credit embedded ----
   const toBlob = (canvas, type, q) => new Promise((res) => canvas.toBlob(res, type, q));
-  // Downscale in halving steps for a clean result, then to the exact size.
   function drawScaled(source, w, h, tw, th) {
     let cur = source, cw = w, ch = h;
     while (cw / 2 >= tw * 1.0001 && ch / 2 >= th) {
@@ -1516,229 +1599,491 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     const ctx = out.getContext('2d'); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(cur, 0, 0, tw, th);
     return out;
   }
-  async function convertImage(file) {
+  const xmlEsc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  function xmpPacket(m) {
+    return `<?xpacket begin="\uFEFF" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">`
+      + '<rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:photoshop="http://ns.adobe.com/photoshop/1.0/" xmlns:xmpRights="http://ns.adobe.com/xap/1.0/rights/">'
+      + `<dc:title><rdf:Alt><rdf:li xml:lang="x-default">${xmlEsc(m.title)}</rdf:li></rdf:Alt></dc:title>`
+      + `<dc:description><rdf:Alt><rdf:li xml:lang="x-default">${xmlEsc(m.description)}</rdf:li></rdf:Alt></dc:description>`
+      + `<dc:creator><rdf:Seq><rdf:li>${OWNER}</rdf:li></rdf:Seq></dc:creator>`
+      + `<dc:rights><rdf:Alt><rdf:li xml:lang="x-default">© ${xmlEsc(m.year)} ${OWNER}. All rights reserved.</rdf:li></rdf:Alt></dc:rights>`
+      + (m.keywords.length ? `<dc:subject><rdf:Bag>${m.keywords.map((k) => `<rdf:li>${xmlEsc(k)}</rdf:li>`).join('')}</rdf:Bag></dc:subject>` : '')
+      + `<photoshop:Credit>${OWNER}</photoshop:Credit><xmpRights:Marked>True</xmpRights:Marked><xmpRights:WebStatement>https://brandsbykasun.com/</xmpRights:WebStatement>`
+      + '</rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="w"?>';
+  }
+  // Adds an XMP chunk (and the VP8X header it needs) to a WebP file. If the result can't be
+  // read back, the plain image is used: the picture always wins over its metadata.
+  async function withXmp(blob, w, h, meta) {
+    const src = new Uint8Array(await blob.arrayBuffer());
+    const tag = (o) => String.fromCharCode(src[o], src[o + 1], src[o + 2], src[o + 3]);
+    if (src.length < 20 || tag(0) !== 'RIFF' || tag(8) !== 'WEBP') return blob;
+    const chunks = []; let off = 12;
+    while (off + 8 <= src.length) {
+      const size = src[off + 4] | (src[off + 5] << 8) | (src[off + 6] << 16) | (src[off + 7] << 24);
+      chunks.push({ id: tag(off), data: src.subarray(off + 8, off + 8 + size) });
+      off += 8 + size + (size & 1);
+    }
+    if (chunks.some((c) => c.id === 'XMP ')) return blob;
+    const chunk = (id, data) => {
+      const out = new Uint8Array(8 + data.length + (data.length & 1));
+      for (let i = 0; i < 4; i++) out[i] = id.charCodeAt(i);
+      new DataView(out.buffer).setUint32(4, data.length, true); out.set(data, 8);
+      return out;
+    };
+    let parts;
+    const vp8x = chunks.find((c) => c.id === 'VP8X');
+    if (vp8x) { const d = new Uint8Array(vp8x.data); d[0] |= 0x04; parts = chunks.map((c) => chunk(c.id, c === vp8x ? d : c.data)); }
+    else {
+      const d = new Uint8Array(10); let flags = 0x04;
+      if (chunks[0] && chunks[0].id === 'VP8L' && chunks[0].data.length > 4 && (chunks[0].data[4] & 0x10)) flags |= 0x10;
+      d[0] = flags; const W = w - 1, H = h - 1;
+      d[4] = W & 255; d[5] = (W >> 8) & 255; d[6] = (W >> 16) & 255; d[7] = H & 255; d[8] = (H >> 8) & 255; d[9] = (H >> 16) & 255;
+      parts = [chunk('VP8X', d), ...chunks.map((c) => chunk(c.id, c.data))];
+    }
+    parts.push(chunk('XMP ', new TextEncoder().encode(xmpPacket(meta))));
+    const head = new Uint8Array(12); head.set([82, 73, 70, 70]); head.set([87, 69, 66, 80], 8);
+    new DataView(head.buffer).setUint32(4, 4 + parts.reduce((s, p) => s + p.length, 0), true);
+    const out = new Blob([head, ...parts], { type: 'image/webp' });
+    try { (await createImageBitmap(out)).close(); return out; } catch (e) { return blob; }
+  }
+  async function makeImages(file) {
+    if (!/\.png$/i.test(file.name)) throw new Error('Only PNG files can be uploaded.');
     let bmp;
-    try { bmp = await createImageBitmap(file); } catch (e) { throw new Error("Can't read this file. Export it again as PNG or JPG."); }
-    const w = bmp.width, h = bmp.height, scale = Math.min(1, MAX_SIDE / Math.max(w, h));
-    let tw = Math.round(w * scale), th = Math.round(h * scale);
+    try { bmp = await createImageBitmap(file); } catch (e) { throw new Error("Can't read this PNG. Export it again."); }
+    const w = bmp.width, h = bmp.height;
     try {
-      for (let round = 0; round < 6; round++) {
+      const scale = Math.min(1, MAX_SIDE / Math.max(w, h));
+      let tw = Math.round(w * scale), th = Math.round(h * scale), base = null;
+      for (let round = 0; round < 6 && !base; round++) {
         const canvas = drawScaled(bmp, w, h, tw, th);
         for (const q of [0.9, 0.85, 0.8, 0.75, 0.7, 0.64, 0.58]) {
           const blob = await toBlob(canvas, 'image/webp', q);
-          if (!blob || blob.type !== 'image/webp') throw new Error("This browser can't make WebP files. Open this page in Chrome or Edge.");
-          if (blob.size < MAX_BYTES) return { blob, w: tw, h: th, q, srcW: w, srcH: h };
+          if (!blob || blob.type !== 'image/webp') throw new Error("This browser can't make WebP images. Use Chrome or Edge.");
+          if (blob.size < MAX_BYTES) { base = { blob, w: tw, h: th }; break; }
         }
-        tw = Math.round(tw * 0.9); th = Math.round(th * 0.9);
+        if (!base) { tw = Math.round(tw * 0.9); th = Math.round(th * 0.9); }
       }
+      if (!base) throw new Error("Couldn't get this image under 1 MB.");
+      const sizes = {};
+      for (const vw of VARIANTS) {
+        if (vw >= base.w) continue;
+        const vh = Math.round(base.h * vw / base.w);
+        sizes[vw] = { blob: await toBlob(drawScaled(bmp, w, h, vw, vh), 'image/webp', 0.82), w: vw, h: vh };
+      }
+      return { base, sizes, srcW: w, srcH: h, layout: w / h >= 1.9 ? 'full' : h > w * 1.1 ? 'tall' : 'wide' };
     } finally { bmp.close(); }
-    throw new Error("Couldn't get this image under 1 MB.");
-  }
-  async function processItem(item) {
-    if (!items.includes(item)) return;
-    if (item.kind === 'video') {
-      if (item.file.size > FILM_LIMIT) item.error = `Film is ${mb(item.file.size)}. Cloudflare refuses files over 25 MB: compress it first.`;
-      else if (item.file.size > FILM_WARN) item.warn = `Film is ${mb(item.file.size)}. Keep films under 20 MB.`;
-      item.out = item.error ? null : { blob: item.file };
-    } else {
-      try {
-        item.out = await convertImage(item.file);
-        item.outUrl = URL.createObjectURL(item.out.blob);
-        if (Math.max(item.out.srcW, item.out.srcH) < SMALL_SIDE) item.warn = `Small original (${item.out.srcW}×${item.out.srcH}px). It may look soft on large screens.`;
-      } catch (e) { item.error = e.message; }
-    }
-    item.busy = false;
-    renderPrep();
   }
 
-  const mb = (b) => (b / 1048576).toFixed(b < 10485760 ? 2 : 1) + ' MB';
-  const size = (b) => (b < 1048576 ? Math.round(b / 1024) + ' KB' : mb(b));
+  // ---- the draft: one project being uploaded or edited ----
+  function orderedMedia(p) {
+    const cover = { type: 'image', src: p.cover, alt: p.coverAlt, isCover: true };
+    const seen = new Set();
+    let list = [cover, ...(p.gallery || [])].filter((it) => { const k = pathOf(it.src); if (!it.src || seen.has(k)) return false; seen.add(k); return true; });
+    if (list.every((it) => mediaNumber(it.src) !== null)) list = list.map((it, i) => ({ it, i })).sort((a, b) => mediaNumber(a.it.src) - mediaNumber(b.it.src) || a.i - b.i).map((x) => x.it);
+    return list;
+  }
+  function newDraft() {
+    return { slug: '', isNew: true, title: '', idea: '', overview: '', discipline: '', scope: [], year: String(new Date().getFullYear()), category: 'identity', client: 'Self-initiated', clientUrl: '', keywords: [], items: [], removed: [], notes: [], confirm: false, confirmed: false, seoAuto: true, original: null };
+  }
+  function draftFrom(p) {
+    const d = newDraft();
+    Object.assign(d, { slug: p.slug, isNew: false, title: p.title || '', idea: p.idea || '', overview: p.overview || '', discipline: p.discipline || '', scope: String(p.scope || '').split(/\s*[·•]\s*/).filter(Boolean),
+      year: p.year || '', category: p.category || 'other', client: p.client || '', clientUrl: p.clientUrl || '', keywords: (p.keywords || []).slice(0, 10), seoAuto: p.seoAuto === true, original: p });
+    d.items = orderedMedia(p).map((it) => ({ id: nextId++, type: it.type === 'video' ? 'video' : 'image', src: it.src, path: pathOf(it.src), poster: it.poster || '', alt: it.alt || '', caption: it.caption || '', layout: it.layout || 'wide', hidden: !!it.hidden, isCover: !!it.isCover }));
+    return d;
+  }
+  const visibleItems = () => draft.items.filter((it) => !it.hidden);
+
+  function addFiles(files) {
+    const png = files.filter((f) => /\.png$/i.test(f.name));
+    const other = files.filter((f) => !png.includes(f));
+    if (other.length) toast(`Only PNG files can be uploaded. Skipped: ${other.slice(0, 4).map((f) => f.name).join(', ')}${other.length > 4 ? '…' : ''}`);
+    if (!png.length) return;
+    const check = orderCheck(png);
+    draft.notes = check.notes; draft.confirm = check.confirm; draft.confirmed = false;
+    const fresh = check.order.map((file) => ({ id: nextId++, type: 'image', file, url: URL.createObjectURL(file), out: null, busy: true, error: '', warn: '', caption: '', layout: 'wide', hidden: false }));
+    draft.items = draft.items.concat(fresh);
+    renderEditor();
+    fresh.forEach((it) => processItem(it));
+  }
+  let queue = Promise.resolve();
+  function processItem(it) {
+    queue = queue.then(async () => {
+      if (!draft || !draft.items.includes(it)) return;
+      try {
+        it.out = await makeImages(it.file);
+        it.outUrl = URL.createObjectURL(it.out.base.blob);
+        it.layout = it.out.layout;
+        if (Math.max(it.out.srcW, it.out.srcH) < SMALL_SIDE) it.warn = `Small (${it.out.srcW}×${it.out.srcH}px): may look soft on big screens.`;
+      } catch (e) { it.error = e.message; }
+      it.busy = false;
+      renderEditor();
+    });
+    return queue;
+  }
+
+  // ---- form ----
+  const uniq = (arr) => [...new Set(arr.map((s) => String(s || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  function fillChoice(sel, values, current, extra = []) {
+    const vals = uniq([...values, ...extra, current]);
+    sel.innerHTML = (current ? '' : '<option value="" selected>Choose…</option>') + vals.map((v) => `<option value="${esc(v)}"${v === current ? ' selected' : ''}>${esc(v)}</option>`).join('') + '<option value="__new">Add new…</option>';
+  }
+  function choiceValue(sel, input) { return sel.value === '__new' ? input.value.trim() : sel.value; }
+  function bindChoice(sel, input) {
+    sel.addEventListener('change', () => { input.hidden = sel.value !== '__new'; if (!input.hidden) input.focus(); readForm(); });
+    input.addEventListener('input', readForm);
+  }
+  function fillForm() {
+    const all = WORK ? WORK.projects : [];
+    $('fTitle').value = draft.title; $('fIdea').value = draft.idea; $('fOverview').value = draft.overview; $('fClientUrl').value = draft.clientUrl;
+    fillChoice($('fDiscipline'), all.map((p) => p.discipline), draft.discipline); $('fDisciplineNew').hidden = true; $('fDisciplineNew').value = '';
+    fillChoice($('fClient'), all.map((p) => p.client), draft.client, ['Self-initiated']); $('fClientNew').hidden = true; $('fClientNew').value = '';
+    const y = new Date().getFullYear(), years = []; for (let i = y + 1; i >= 2015; i--) years.push(String(i));
+    if (draft.year && !years.includes(draft.year)) years.push(draft.year);
+    $('fYear').innerHTML = years.map((v) => `<option${v === draft.year ? ' selected' : ''}>${v}</option>`).join('');
+    const cats = { ...CATEGORIES }; all.forEach((p) => { if (p.category && !cats[p.category]) cats[p.category] = titleCase(p.category); });
+    $('fCategory').innerHTML = Object.entries(cats).map(([k, v]) => `<option value="${esc(k)}"${k === draft.category ? ' selected' : ''}>${esc(v)}</option>`).join('');
+    renderScope(); renderTags();
+  }
+  function scopeOptions() { return uniq([...(WORK ? WORK.projects : []).flatMap((p) => String(p.scope || '').split(/\s*[·•]\s*/)), ...draft.scope]); }
+  function renderScope() {
+    $('fScope').innerHTML = scopeOptions().map((s) => `<button type="button" aria-pressed="${draft.scope.includes(s)}" data-scope="${esc(s)}">${esc(s)}</button>`).join('');
+  }
+  function renderTags() {
+    $('kwBox').querySelectorAll('.tag').forEach((t) => t.remove());
+    draft.keywords.forEach((k, i) => {
+      const s = document.createElement('span'); s.className = 'tag';
+      s.innerHTML = `${esc(k)}<button type="button" data-kw="${i}" aria-label="Remove ${esc(k)}">${ICON.remove}</button>`;
+      $('kwBox').insertBefore(s, $('kwInput'));
+    });
+    $('kwCount').textContent = `${draft.keywords.length} / 10`;
+    $('kwInput').disabled = draft.keywords.length >= 10;
+    $('kwInput').placeholder = draft.keywords.length >= 10 ? '10 keywords: the most that helps' : 'Type a keyword, press Enter';
+  }
+  function addKeyword(raw) {
+    raw.split(/[,#\n]/).map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean).forEach((k) => {
+      if (draft.keywords.length < 10 && !draft.keywords.some((x) => x.toLowerCase() === k.toLowerCase())) draft.keywords.push(k.slice(0, 40));
+    });
+    renderTags(); renderSerp();
+  }
+  function readForm() {
+    if (!draft) return;
+    draft.title = $('fTitle').value.trim(); draft.idea = $('fIdea').value.trim(); draft.overview = $('fOverview').value.trim();
+    draft.discipline = choiceValue($('fDiscipline'), $('fDisciplineNew')); draft.client = choiceValue($('fClient'), $('fClientNew'));
+    draft.year = $('fYear').value; draft.category = $('fCategory').value; draft.clientUrl = $('fClientUrl').value.trim();
+    renderSerp(); renderState();
+  }
+  function renderSerp() {
+    const slug = draft.slug || slugify(draft.title) || 'project-name';
+    const s = seoFor(draft);
+    const keep = !draft.isNew && !draft.seoAuto && draft.original;
+    const title = keep && draft.original.seoTitle ? draft.original.seoTitle : s.seoTitle;
+    const desc = keep && draft.original.seoDescription ? draft.original.seoDescription : s.seoDescription;
+    $('serp').innerHTML = `<div class="u">brandsbykasun.com › projects › ${esc(slug)}</div><div class="h">${esc(draft.title ? title : 'Project name | ' + OWNER)}</div><div class="d">${esc(draft.title ? desc : 'The project overview becomes the description Google shows.')}</div>`
+      + `<div class="f">Image files: <span class="mono">${esc(fileStem(slug, draft.keywords, draft.discipline))}-01.webp</span>, -02…${keep ? ' · This project keeps its hand-written Google title and description.' : ''}</div>`;
+  }
+
+  // ---- images grid ----
   function pillFor(it) {
     if (it.busy) return '<span class="pill busy"><span class="spin"></span>Working</span>';
-    if (it.error) return '<span class="pill bad">Skipped</span>';
+    if (it.error) return '<span class="pill bad">Can\'t use</span>';
     if (it.warn) return '<span class="pill warn">Check</span>';
-    return '<span class="pill ok">Ready</span>';
+    if (it.hidden) return '<span class="pill busy">Hidden</span>';
+    return it.file ? '<span class="pill ok">New</span>' : '<span class="pill busy">On site</span>';
   }
-  function renderPrep() {
+  function renderEditor() {
+    if (!draft) return;
+    const items = draft.items;
     drop.classList.toggle('compact', items.length > 0);
-    pgrid.innerHTML = !items.length ? '<div class="empty">No images yet. Drop a project folder above to begin.</div>'
-      : items.map((it, i) => {
-        const media = it.kind === 'video' ? `<video src="${it.url}" muted loop playsinline autoplay></video>` : `<img src="${it.outUrl || it.url}" alt="">`;
-        const name = newName(it);
-        const num = it.error ? '—' : name.match(/-(\d+)\./)[1];
-        const dim = it.busy ? 'Preparing…' : it.error ? 'Not included' : it.kind === 'video' ? `Film · ${size(it.file.size)}` : `${it.out.w}×${it.out.h} · ${size(it.out.blob.size)}`;
-        return `<div class="pcard${it.id === selectedId ? ' selected' : ''}" draggable="true" data-id="${it.id}" tabindex="0" aria-label="${esc(name)}">
-          <div class="thumb">${media}<span class="pnum">${num}</span>${i === 0 && !it.error ? '<span class="phero">Hero</span>' : ''}
-            <div class="ptools">
-              <button type="button" data-act="left" title="Move earlier" aria-label="Move earlier" ${i === 0 ? 'disabled' : ''}>${ICON.left}</button>
-              <button type="button" data-act="right" title="Move later" aria-label="Move later" ${i === items.length - 1 ? 'disabled' : ''}>${ICON.right}</button>
-              <button type="button" data-act="remove" title="Remove" aria-label="Remove">${ICON.remove}</button>
-            </div></div>
-          <div class="pmeta"><div class="pname">${esc(name)}</div><div class="prow"><span>${dim}</span>${pillFor(it)}</div></div></div>`;
-      }).join('');
-    renderPrepStats(); renderInspector();
+    const firstVisible = items.find((it) => !it.hidden && !it.error);
+    pgrid.innerHTML = !items.length ? '<div class="empty">No images yet. Drop the project\'s PNGs above.</div>' : items.map((it, i) => {
+      const src = it.outUrl || it.url || it.src || '';
+      const media = it.type === 'video' ? `<video src="${esc(src)}" muted loop playsinline${ONLINE ? ' autoplay' : ''}></video>` : (src ? `<img src="${esc(src)}" alt="" loading="lazy">` : '');
+      const dim = it.busy ? 'Preparing…' : it.error ? esc(it.error) : it.out ? `${it.out.base.w}×${it.out.base.h} · ${Object.keys(it.out.sizes).length + 1} sizes` : it.type === 'video' ? 'Film' : esc(stemOf(it.path || ''));
+      return `<div class="pcard${it.hidden ? ' is-hidden' : ''}" draggable="true" data-id="${it.id}" tabindex="0" aria-label="Image ${i + 1}">
+        <div class="thumb">${media}<span class="pnum">${pad2(i + 1)}</span>${it === firstVisible ? '<span class="phero">Hero</span>' : it.hidden ? '<span class="pbadge">Hidden</span>' : it.type === 'video' ? '<span class="pbadge">Film</span>' : ''}
+          <div class="ptools">
+            <button type="button" data-act="left" title="Move earlier" aria-label="Move earlier" ${i === 0 ? 'disabled' : ''}>${ICON.left}</button>
+            <button type="button" data-act="right" title="Move later" aria-label="Move later" ${i === items.length - 1 ? 'disabled' : ''}>${ICON.right}</button>
+            <button type="button" data-act="hide" title="${it.hidden ? 'Show on the site' : 'Hide from the site for now'}" aria-label="${it.hidden ? 'Show' : 'Hide'}">${it.hidden ? ICON.eye : ICON.eyeOff}</button>
+            ${it.type === 'image' ? `<button type="button" data-act="replace" title="Replace with another PNG" aria-label="Replace">${ICON.swap}</button>` : ''}
+            <button type="button" data-act="remove" title="Delete this image" aria-label="Delete">${ICON.remove}</button>
+          </div></div>
+        <div class="pmeta"><div class="prow" style="margin-top:0"><span title="${it.file ? esc(it.file.name) : ''}">${dim}</span>${pillFor(it)}</div>
+          ${it.warn ? `<div class="prow" style="color:var(--warn)">${esc(it.warn)}</div>` : ''}
+          <div class="prow"><input class="pcap" data-cap="${it.id}" maxlength="200" placeholder="Caption (optional)" value="${esc(it.caption || '')}"></div>
+          <div class="prow"><span>Width on page</span><select class="psel" data-layout="${it.id}">${['wide', 'full', 'tall'].map((l) => `<option value="${l}"${it.layout === l ? ' selected' : ''}>${{ wide: 'Wide', full: 'Full width', tall: 'Tall' }[l]}</option>`).join('')}</select></div>
+        </div></div>`;
+    }).join('');
+    const on = items.filter((it) => !it.hidden).length;
+    $('edCount').textContent = `${items.length} image${items.length === 1 ? '' : 's'}${items.length !== on ? ` · ${items.length - on} hidden` : ''}`;
+    const note = $('orderNote');
+    note.hidden = !draft.notes.length;
+    note.innerHTML = draft.notes.length ? `<b>Check the order</b><ul>${draft.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>${draft.confirm ? `<label><input type="checkbox" id="orderOk"${draft.confirmed ? ' checked' : ''}> The order above is right</label>` : ''}` : '';
+    const busyN = items.filter((it) => it.busy).length, p = $('progress');
+    p.classList.toggle('on', busyN > 0);
+    p.querySelector('i').style.width = items.length ? ((items.length - busyN) / items.length) * 100 + '%' : '0';
+    renderState();
   }
-  function setScore(id, v, sub, pct) {
-    const el = $(id); el.querySelector('.v').textContent = v; el.querySelector('.sub').textContent = sub;
-    const edge = el.querySelector('.edge'); if (edge) edge.style.width = (pct || 0) + '%';
+  function problems() {
+    const out = [];
+    if (!draft.title) out.push('Add the project name.');
+    if (!visibleItems().some((it) => it.type === 'image' && !it.error)) out.push('Add at least one image (a visible PNG).');
+    if (draft.items.some((it) => it.busy)) out.push('Images are still being prepared.');
+    if (draft.items.some((it) => it.error)) out.push('Delete the images marked "Can\'t use".');
+    if (draft.confirm && !draft.confirmed) out.push('Check the image order and tick "The order above is right".');
+    if (draft.clientUrl && !/^https?:\/\/\S+\.\S+/i.test(draft.clientUrl)) out.push('The client website must start with https://');
+    if ($('fDiscipline').value === '__new' && !draft.discipline) out.push('Type the new discipline.');
+    if ($('fClient').value === '__new' && !draft.client) out.push('Type the new client name.');
+    return out;
   }
-  function renderPrepStats() {
-    const good = goodItems(), done = items.filter((it) => !it.busy), busy = items.length - done.length;
-    const outTotal = good.reduce((s, it) => s + (it.out && !it.busy ? it.out.blob.size : 0), 0);
-    const inTotal = good.filter((it) => !it.busy).reduce((s, it) => s + it.file.size, 0);
-    const warnings = items.filter((it) => it.warn || it.error).length + skippedCount;
-    const readyN = good.filter((it) => !it.busy).length;
-    setScore('stReady', String(readyN), `of ${items.length} added`, items.length ? (readyN / items.length) * 100 : 0);
-    setScore('stSize', outTotal ? size(outTotal) : '0 MB', 'for the site');
-    setScore('stSaved', inTotal ? Math.max(0, Math.round((1 - outTotal / inTotal) * 100)) + '%' : '0%', inTotal ? `${size(inTotal)} → ${size(outTotal)}` : 'vs. originals');
-    setScore('stWarn', String(warnings), 'warnings or skipped');
-    const p = $('progress'); p.classList.toggle('on', busy > 0);
-    p.querySelector('i').style.width = items.length ? (done.length / items.length) * 100 + '%' : '0';
-    const ready = good.length && !busy && slug();
-    $('saveZip').disabled = !ready;
-    $('saveFolder').disabled = !ready || !window.showDirectoryPicker;
-    $('saveFolder').title = window.showDirectoryPicker ? '' : 'Not available here: use Download ZIP';
-    $('clear').disabled = !items.length;
+  function renderState() {
+    if (!draft) return;
+    const ready = ONLINE && WORK && WORK.connected && !busy;
+    const issues = problems();
+    $('edPublish').disabled = !ready || issues.length > 0;
+    $('edPublish').title = issues.join(' ');
+    $('edPublish').textContent = busy ? 'Publishing…' : draft.isNew ? 'Publish' : 'Publish changes';
+    $('edState').textContent = draft.isNew ? 'New project' : `Editing: ${draft.original.title}`;
+    const blocked = $('edBlocked');
+    const why = !ONLINE ? 'Uploading works when the panel is online (admin.brandsbykasun.com).'
+      : workError ? workError
+      : WORK && !WORK.connected ? 'The panel has no GitHub key yet, so it can\'t publish. See the Health page.' : '';
+    blocked.hidden = !why; blocked.textContent = why;
   }
-  function renderInspector() {
-    const box = $('inspector'), it = items.find((x) => x.id === selectedId);
-    if (!it) { $('inspName').textContent = '—'; box.innerHTML = '<div class="empty">Select an image to see its details.</div>'; return; }
-    $('inspName').textContent = it.error ? 'Skipped' : newName(it);
-    let body = `<div class="insp-media">${it.kind === 'video' ? `<video src="${it.url}" muted loop playsinline autoplay controls></video>` : `<img src="${it.outUrl || it.url}" alt="">`}</div>`;
-    if (it.busy) body += '<div class="empty"><span class="spin"></span>Preparing this image…</div>';
-    else if (it.kind === 'image' && it.out) {
-      body += `<div class="compare"><div class="box"><div class="label">Original</div><b>${size(it.file.size)}</b><span>${it.out.srcW}×${it.out.srcH}</span></div>${ICON.arrow}
-        <div class="box"><div class="label">For the site</div><b>${size(it.out.blob.size)}</b><span>${it.out.w}×${it.out.h}</span></div></div>`;
+
+  // ---- publish: one commit with every file and the new Work page ----
+  function buildProject(d, stem) {
+    const lead = d.items[0] && d.items[0].type === 'video' ? 0 : 1;
+    const named = d.items.map((it, i) => ({ it, path: `assets/${stem}-${pad2(lead + i)}.${it.type === 'video' ? 'mp4' : 'webp'}` }));
+    const seo = seoFor(d);
+    const keep = !d.isNew && !d.seoAuto && d.original;
+    const coverEntry = named.find((x) => !x.it.hidden && x.it.type === 'image');
+    const p = {
+      slug: d.slug, title: d.title, category: d.category, discipline: d.discipline, client: d.client, ...(d.clientUrl ? { clientUrl: d.clientUrl } : {}),
+      year: d.year, scope: d.scope.join(' · '), keywords: d.keywords,
+      cover: `/${coverEntry.path}`, coverAlt: coverEntry.it.alt && !d.seoAuto && !coverEntry.it.file ? coverEntry.it.alt : altFor(d, coverEntry.it, 0),
+      summary: keep && d.original.summary ? d.original.summary : seo.summary, idea: d.idea, overview: d.overview,
+      seoTitle: keep && d.original.seoTitle ? d.original.seoTitle : seo.seoTitle, seoDescription: keep && d.original.seoDescription ? d.original.seoDescription : seo.seoDescription,
+      ...(d.seoAuto ? { seoAuto: true } : {}),
+      gallery: named.filter((x) => x !== coverEntry).map((x, i) => {
+        const it = x.it;
+        const g = { type: it.type, src: `/${x.path}`, alt: it.alt && !it.file && !d.seoAuto ? it.alt : altFor(d, it, i + 1), layout: it.layout || 'wide' };
+        if (it.caption) g.caption = it.caption;
+        if (it.type === 'video' && it.poster) g.poster = it.poster;
+        if (it.hidden) g.hidden = true;
+        return g;
+      }),
+    };
+    return { p, named };
+  }
+  async function send(path, blob) {
+    const r = await fetch('/api/work/blob', { method: 'POST', credentials: 'same-origin', headers: { 'x-panel': '1', 'x-path': path, 'content-type': 'image/webp' }, body: blob });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.sha) throw new Error(d.error || `Upload failed (${r.status}).`);
+    return d.sha;
+  }
+  async function commit(body) {
+    const r = await fetch('/api/work/commit', { method: 'POST', credentials: 'same-origin', headers: { 'x-panel': '1', 'content-type': 'application/json' }, body: JSON.stringify({ base: WORK.sha, ...body }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) throw new Error(d.error || `Saving failed (${r.status}).`);
+    return d;
+  }
+  async function publish() {
+    readForm();
+    if (problems().length || busy) return;
+    busy = true; renderState();
+    try {
+      const d = draft;
+      const taken = new Set(WORK.projects.map((p) => p.slug));
+      if (d.isNew) { let s = slugify(d.title) || 'project', n = 2; const base = s; while (taken.has(s)) s = `${base}-${n++}`; d.slug = s; }
+      const stem = fileStem(d.slug, d.keywords, d.discipline);
+      const { p, named } = buildProject(d, stem);
+      const add = {}, remove = new Set(d.removed.flatMap(variantsOf));
+      // count uploads for the progress line
+      const jobs = [];
+      for (const [idx, { it, path }] of named.entries()) {
+        if (it.out) {
+          const s = stemOf(path), meta = { title: d.title, description: altFor(d, it, idx), year: d.year || new Date().getFullYear(), keywords: d.keywords };
+          jobs.push([path, () => withXmp(it.out.base.blob, it.out.base.w, it.out.base.h, meta)]);
+          VARIANTS.forEach((w) => { if (it.out.sizes[w]) jobs.push([variantPath(s, w), () => withXmp(it.out.sizes[w].blob, w, it.out.sizes[w].h, meta)]); });
+          if (it.path) variantsOf(it.path).forEach((v) => remove.add(v)); // a replaced image: its old files go (unless reused)
+        } else if (it.path !== path) {
+          // same picture, new place or name: move the files GitHub already has (no upload)
+          const oldV = variantsOf(it.path), newV = it.type === 'video' ? [path] : variantsOf(path);
+          oldV.forEach((ov, k) => { if (WORK.files[ov] && newV[k]) add[newV[k]] = WORK.files[ov]; remove.add(ov); });
+        }
+      }
+      let done = 0;
+      for (const [path, make] of jobs) {
+        $('edPublish').textContent = `Uploading ${++done} of ${jobs.length}…`;
+        add[path] = await send(path, await make());
+      }
+      $('edPublish').textContent = 'Saving…';
+      const projects = WORK.projects.filter((x) => x.slug !== d.slug);
+      const at = WORK.projects.findIndex((x) => x.slug === d.slug);
+      if (at < 0) projects.push(p); else projects.splice(at, 0, p);
+      const res = await commit({ projects, add, remove: [...remove].filter((x) => !(x in add)), message: `${d.isNew ? 'Added' : 'Updated'} project: ${d.title} (from the panel)` });
+      toast(`${d.isNew ? 'Published' : 'Saved'}: ${d.title}. It's live on the site in about a minute.`);
+      busy = false; draft = null;
+      await loadWork(true);
+      location.hash = '#projects';
+      void res;
+    } catch (e) {
+      busy = false;
+      toast(e.message || 'Publishing failed. Nothing was changed on the site.');
+      renderState();
+      if (/changed somewhere else|changed while saving/i.test(e.message)) loadWork(true);
     }
-    const pos = items.indexOf(it);
-    body += `<dl class="kv"><dt>From</dt><dd title="${esc(it.file.name)}">${esc(it.file.name)}</dd><dt>Saves as</dt><dd>${esc(newName(it))}</dd>
-      <dt>Type</dt><dd>${it.kind === 'video' ? 'Film, kept as is' : 'WebP image'}</dd>${it.out && it.out.q ? `<dt>Quality</dt><dd>${Math.round(it.out.q * 100)}</dd>` : ''}
-      <dt>Position</dt><dd>${pos + 1} of ${items.length}${pos === 0 ? ' · Hero' : ''}</dd></dl>`;
-    if (it.warn) body += `<div class="warnbox">${esc(it.warn)}</div>`;
-    if (it.error) body += `<div class="warnbox bad">${esc(it.error)}</div>`;
-    box.innerHTML = body;
   }
-  function updateExample() { $('example').textContent = `${slug() || 'projectname'}-01.webp`; renderPrep(); }
+
+  // ---- trash a project ----
+  function askConfirm(title, text, yes) {
+    const dlg = $('confirmDlg');
+    $('cfTitle').textContent = title; $('cfText').textContent = text; $('cfYes').textContent = yes;
+    return new Promise((res) => { dlg.returnValue = ''; dlg.addEventListener('close', () => res(dlg.returnValue === 'yes'), { once: true }); dlg.showModal(); });
+  }
+  async function trashProject(slug) {
+    const p = WORK && WORK.projects.find((x) => x.slug === slug);
+    if (!p || busy) return;
+    const ok = await askConfirm(`Delete "${p.title}"?`, 'It comes off your website and the Work page, its images are deleted from the site, and the panel\'s Website copy in Drive goes to Drive\'s trash. Your own PNGs and Editable files in Drive stay. This can\'t be undone from the panel.', 'Delete project');
+    if (!ok) return;
+    busy = true; drawProjects();
+    try {
+      const files = orderedMedia(p).flatMap((it) => [...variantsOf(pathOf(it.src)), ...(it.poster ? [pathOf(it.poster)] : [])]);
+      await commit({ projects: WORK.projects.filter((x) => x.slug !== slug), add: {}, remove: files, trash: slug, message: `Deleted project: ${p.title} (from the panel)` });
+      toast(`Deleted: ${p.title}. It's off the site in about a minute.`);
+    } catch (e) { toast(e.message); }
+    busy = false;
+    await loadWork(true);
+  }
+
+  // ---- loading, opening, events ----
+  function loadWork(force) {
+    if (!ONLINE) return Promise.resolve(null);
+    if (workLoading && !force) return workLoading;
+    workLoading = fetch('/api/work', { credentials: 'same-origin' })
+      .then((r) => r.json().then((d) => ({ r, d })))
+      .then(({ r, d }) => {
+        if (!r.ok && d.connected !== false) { workError = d.error || 'The projects couldn\'t load just now.'; return null; }
+        workError = ''; WORK = d;
+        if (d.connected && Array.isArray(d.projects)) {
+          PROJECTS = d.projects.slice().reverse().map((p) => ({ slug: p.slug, title: p.title, discipline: p.discipline, year: p.year, media: orderedMedia(p).length, hidden: (p.gallery || []).filter((g) => g.hidden).length }));
+        }
+        return d;
+      })
+      .catch(() => { workError = 'The projects couldn\'t load just now. Check the connection and reload.'; return null; })
+      .finally(() => { const name = document.querySelector('.page.on')?.dataset.page; if (name === 'projects') drawProjects(); if (name === 'editor') renderState(); });
+    return workLoading;
+  }
+  function openEditor(slug) {
+    const p = slug && WORK && WORK.projects.find((x) => x.slug === slug);
+    if (draft && draft.items) draft.items.forEach((it) => { if (it.url) URL.revokeObjectURL(it.url); if (it.outUrl) URL.revokeObjectURL(it.outUrl); });
+    draft = p ? draftFrom(p) : newDraft();
+    fillForm(); renderEditor(); renderSerp();
+  }
+  function drawEditor(arg) {
+    const want = arg || '';
+    if (!draft || (draft.slug || '') !== want || (!want && !draft.isNew)) {
+      if (want && ONLINE && !WORK) { loadWork().then(() => { if ((location.hash || '').startsWith('#editor')) openEditor(want); }); draft = newDraft(); fillForm(); renderEditor(); renderSerp(); return; }
+      openEditor(want);
+    } else renderState();
+  }
   function move(id, delta) {
-    const i = items.findIndex((it) => it.id === id), j = i + delta;
-    if (i < 0 || j < 0 || j >= items.length) return;
-    [items[i], items[j]] = [items[j], items[i]]; renderPrep();
+    const i = draft.items.findIndex((it) => it.id === id), j = i + delta;
+    if (i < 0 || j < 0 || j >= draft.items.length) return;
+    [draft.items[i], draft.items[j]] = [draft.items[j], draft.items[i]]; renderEditor();
   }
-  let dragId = null;
-  pgrid.addEventListener('dragstart', (e) => {
-    const c = e.target.closest('.pcard'); if (!c) return;
-    dragId = Number(c.dataset.id); c.classList.add('dragging');
-    e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(dragId));
-  });
-  pgrid.addEventListener('dragend', () => { dragId = null; renderPrep(); });
-  pgrid.addEventListener('dragover', (e) => {
-    if (dragId === null) return; const c = e.target.closest('.pcard'); if (!c) return;
-    e.preventDefault(); pgrid.querySelectorAll('.target').forEach((x) => x.classList.remove('target'));
-    if (Number(c.dataset.id) !== dragId) c.classList.add('target');
-  });
+  let dragId = null, replaceId = null;
+  pgrid.addEventListener('dragstart', (e) => { const c = e.target.closest('.pcard'); if (!c) return; dragId = Number(c.dataset.id); c.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(dragId)); });
+  pgrid.addEventListener('dragend', () => { dragId = null; renderEditor(); });
+  pgrid.addEventListener('dragover', (e) => { if (dragId === null) return; const c = e.target.closest('.pcard'); if (!c) return; e.preventDefault(); pgrid.querySelectorAll('.target').forEach((x) => x.classList.remove('target')); if (Number(c.dataset.id) !== dragId) c.classList.add('target'); });
   pgrid.addEventListener('drop', (e) => {
     if (dragId === null) return; e.preventDefault(); e.stopPropagation();
     const c = e.target.closest('.pcard'); if (!c) return;
-    const from = items.findIndex((it) => it.id === dragId), to = items.findIndex((it) => it.id === Number(c.dataset.id));
+    const from = draft.items.findIndex((it) => it.id === dragId), to = draft.items.findIndex((it) => it.id === Number(c.dataset.id));
     if (from < 0 || to < 0 || from === to) return;
-    const [m] = items.splice(from, 1); items.splice(to, 0, m); dragId = null; renderPrep();
+    const [m] = draft.items.splice(from, 1); draft.items.splice(to, 0, m); dragId = null; renderEditor();
   });
   pgrid.addEventListener('click', (e) => {
-    const c = e.target.closest('.pcard'); if (!c) return;
-    const id = Number(c.dataset.id), btn = e.target.closest('button[data-act]');
-    if (!btn) { selectedId = id; renderPrep(); return; }
+    const c = e.target.closest('.pcard'), btn = e.target.closest('button[data-act]');
+    if (!c || !btn) return;
+    const id = Number(c.dataset.id), it = draft.items.find((x) => x.id === id);
     if (btn.dataset.act === 'left') move(id, -1);
     if (btn.dataset.act === 'right') move(id, 1);
+    if (btn.dataset.act === 'hide') { it.hidden = !it.hidden; renderEditor(); }
+    if (btn.dataset.act === 'replace') { replaceId = id; picker.multiple = false; picker.click(); }
     if (btn.dataset.act === 'remove') {
-      const it = items.find((x) => x.id === id);
-      URL.revokeObjectURL(it.url); if (it.outUrl) URL.revokeObjectURL(it.outUrl);
-      items = items.filter((x) => x.id !== id);
-      if (selectedId === id) selectedId = items.length ? items[0].id : null;
-      renderPrep();
+      if (it.path) draft.removed.push(it.path);
+      if (it.url) URL.revokeObjectURL(it.url); if (it.outUrl) URL.revokeObjectURL(it.outUrl);
+      draft.items = draft.items.filter((x) => x.id !== id); renderEditor();
     }
   });
-  pgrid.addEventListener('keydown', (e) => {
-    const c = e.target.closest('.pcard'); if (!c || e.target !== c) return;
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectedId = Number(c.dataset.id); renderPrep(); }
+  pgrid.addEventListener('input', (e) => { const id = Number(e.target.dataset.cap); if (!id) return; const it = draft.items.find((x) => x.id === id); if (it) it.caption = e.target.value.trim(); });
+  pgrid.addEventListener('change', (e) => { const id = Number(e.target.dataset.layout); if (!id) return; const it = draft.items.find((x) => x.id === id); if (it) it.layout = e.target.value; });
+  $('orderNote').addEventListener('change', (e) => { if (e.target.id === 'orderOk') { draft.confirmed = e.target.checked; renderState(); } });
+  drop.addEventListener('click', () => { replaceId = null; picker.multiple = true; picker.click(); });
+  drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); drop.click(); } });
+  picker.addEventListener('change', () => {
+    const files = [...picker.files]; picker.value = '';
+    if (replaceId !== null) {
+      const it = draft.items.find((x) => x.id === replaceId), f = files[0]; replaceId = null;
+      if (!it || !f) return;
+      if (!/\.png$/i.test(f.name)) { toast('Only PNG files can be uploaded.'); return; }
+      Object.assign(it, { file: f, url: URL.createObjectURL(f), out: null, outUrl: '', busy: true, error: '', warn: '', alt: '' });
+      renderEditor(); processItem(it); return;
+    }
+    addFiles(files);
   });
-  drop.addEventListener('click', () => picker.click());
-  drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); picker.click(); } });
-  picker.addEventListener('change', () => { addFiles([...picker.files]); picker.value = ''; });
   ['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => { if (dragId !== null) return; e.preventDefault(); drop.classList.add('over'); }));
   ['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, () => drop.classList.remove('over')));
+  async function readEntry(entry) {
+    if (entry.isFile) return [await new Promise((res, rej) => entry.file(res, rej))];
+    const reader = entry.createReader(), children = [];
+    for (;;) { const batch = await new Promise((res, rej) => reader.readEntries(res, rej)); if (!batch.length) break; children.push(...batch); }
+    const pngDirs = children.filter((c) => c.isDirectory && /^png/i.test(c.name.trim()));
+    const pick = pngDirs.length ? pngDirs : children.filter((c) => !(c.isDirectory && /^editable/i.test(c.name.trim())));
+    let out = []; for (const c of pick) out = out.concat(await readEntry(c)); return out;
+  }
   drop.addEventListener('drop', async (e) => {
     if (dragId !== null) return; e.preventDefault();
     const entries = [...e.dataTransfer.items].map((i) => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
     if (!entries.length) { addFiles([...e.dataTransfer.files]); return; }
-    const folder = entries.find((en) => en.isDirectory);
-    if (folder && entries.length === 1) droppedFolderName = folder.name;
+    const folder = entries.length === 1 && entries[0].isDirectory ? entries[0] : null;
     let found = []; for (const en of entries) found = found.concat(await readEntry(en));
+    if (folder && !$('fTitle').value.trim()) { $('fTitle').value = folder.name.replace(/[-_]+/g, ' ').trim(); readForm(); }
     addFiles(found);
   });
-  // Files dropped outside the drop area are ignored, so the browser doesn't open them.
   window.addEventListener('dragover', (e) => e.preventDefault());
   window.addEventListener('drop', (e) => e.preventDefault());
-  $('project').addEventListener('input', updateExample);
-  $('clear').addEventListener('click', () => {
-    items.forEach((it) => { URL.revokeObjectURL(it.url); if (it.outUrl) URL.revokeObjectURL(it.outUrl); });
-    items = []; selectedId = null; skippedCount = 0; droppedFolderName = '';
-    renderPrep(); toast('Cleared. Ready for the next project.');
+  ['fTitle', 'fIdea', 'fOverview', 'fClientUrl'].forEach((idf) => $(idf).addEventListener('input', readForm));
+  ['fYear', 'fCategory'].forEach((idf) => $(idf).addEventListener('change', readForm));
+  bindChoice($('fDiscipline'), $('fDisciplineNew'));
+  bindChoice($('fClient'), $('fClientNew'));
+  $('fScope').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-scope]'); if (!b) return;
+    const s = b.dataset.scope; draft.scope = draft.scope.includes(s) ? draft.scope.filter((x) => x !== s) : [...draft.scope, s];
+    renderScope(); renderSerp();
   });
-  const outputs = () => goodItems().map((it) => ({ name: newName(it), blob: it.out.blob }));
-  $('saveFolder').addEventListener('click', async () => {
-    let dir;
-    try { dir = await window.showDirectoryPicker({ mode: 'readwrite' }); } catch (e) { return; }
-    try {
-      const files = outputs();
-      for (const f of files) {
-        const h = await dir.getFileHandle(f.name, { create: true });
-        const w = await h.createWritable(); await w.write(f.blob); await w.close();
-      }
-      toast(`Saved ${files.length} files into "${dir.name}".`);
-    } catch (e) { toast(`Couldn't save into that folder (${e.message}). Use Download ZIP instead.`); }
+  const addScope = () => { const v = $('fScopeNew').value.trim(); if (!v) return; if (!draft.scope.includes(v)) draft.scope.push(v.slice(0, 60)); $('fScopeNew').value = ''; renderScope(); };
+  $('fScopeAdd').addEventListener('click', addScope);
+  $('fScopeNew').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addScope(); } });
+  $('kwInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); addKeyword($('kwInput').value); $('kwInput').value = ''; }
+    if (e.key === 'Backspace' && !$('kwInput').value && draft.keywords.length) { draft.keywords.pop(); renderTags(); renderSerp(); }
   });
-  $('saveZip').addEventListener('click', async () => {
-    const files = outputs(), zip = await makeZip(files), a = document.createElement('a');
-    a.href = URL.createObjectURL(zip); a.download = `${slug()}-images.zip`;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-    toast(`Downloaded ${a.download} (${files.length} files). Right-click it → Extract All.`);
-  });
-
-  // Minimal ZIP writer (files stored as they are; WebP and MP4 are already compressed).
-  const CRC_TABLE = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
-  function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
-  async function makeZip(files) {
-    const enc = new TextEncoder(), d = new Date();
-    const time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
-    const date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
-    const parts = [], central = []; let offset = 0;
-    for (const f of files) {
-      const data = new Uint8Array(await f.blob.arrayBuffer()), name = enc.encode(f.name), crc = crc32(data);
-      const lh = new DataView(new ArrayBuffer(30));
-      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
-      lh.setUint16(10, time, true); lh.setUint16(12, date, true); lh.setUint32(14, crc, true);
-      lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
-      parts.push(lh, name, data);
-      const ch = new DataView(new ArrayBuffer(46));
-      ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
-      ch.setUint16(10, 0, true); ch.setUint16(12, time, true); ch.setUint16(14, date, true); ch.setUint32(16, crc, true);
-      ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true); ch.setUint16(28, name.length, true);
-      ch.setUint16(30, 0, true); ch.setUint16(32, 0, true); ch.setUint16(34, 0, true); ch.setUint16(36, 0, true);
-      ch.setUint32(38, 0, true); ch.setUint32(42, offset, true);
-      central.push(ch, name); offset += 30 + name.length + data.length;
-    }
-    const cdSize = central.reduce((s, p) => s + p.byteLength, 0), end = new DataView(new ArrayBuffer(22));
-    end.setUint32(0, 0x06054b50, true); end.setUint16(4, 0, true); end.setUint16(6, 0, true);
-    end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
-    end.setUint32(12, cdSize, true); end.setUint32(16, offset, true); end.setUint16(20, 0, true);
-    return new Blob([...parts, ...central, end], { type: 'application/zip' });
-  }
+  $('kwInput').addEventListener('paste', (e) => { const t = (e.clipboardData || window.clipboardData).getData('text'); if (/[,#\n]/.test(t)) { e.preventDefault(); addKeyword(t); } });
+  $('kwInput').addEventListener('blur', () => { if ($('kwInput').value.trim()) { addKeyword($('kwInput').value); $('kwInput').value = ''; } });
+  $('kwBox').addEventListener('click', (e) => { const b = e.target.closest('button[data-kw]'); if (b) { draft.keywords.splice(Number(b.dataset.kw), 1); renderTags(); renderSerp(); } else $('kwInput').focus(); });
+  $('edPublish').addEventListener('click', publish);
+  $('tProjects').addEventListener('click', (e) => { const b = e.target.closest('button[data-trash]'); if (b) trashProject(b.dataset.trash); });
+  $('uploadBtn').addEventListener('click', () => { draft = null; });
+  window.addEventListener('beforeunload', (e) => { if (busy) { e.preventDefault(); e.returnValue = ''; } });
 
   // Exposed for testing only.
-  window.__prep = { addFiles, makeZip, outputs, applyLive, setDrive, setHealth, get items() { return items; }, get todos() { return todoState; } };
-  renderPrep();
+  window.__panel = { applyLive, setDrive, setHealth, orderCheck, seoFor, fileStem, altFor, withXmp, makeImages, buildProject, draftFrom, addFiles, publish, trashProject, openEditor, setWork(w) { WORK = w; }, get draft() { return draft; }, get todos() { return todoState; } };
   route();
+  loadWork();
 
   // Online (served by the panel Worker): load live figures. Opened as a file: keep the snapshot.
   if (document.querySelector('meta[name="panel-online"]').content === '1') {
