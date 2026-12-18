@@ -273,8 +273,15 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .serp .f{margin-top:10px;font-size:12px;color:var(--muted)}
 .kwsugg-label{font-size:12px;color:var(--muted);margin:12px 0 6px}
 #kwSugg button{height:28px;font-size:12px}
-.drop-hint{font-size:12px;font-weight:400;color:var(--muted);margin-left:8px;text-transform:none;letter-spacing:0}
-#projectsCard.drop-over{outline:2px dashed var(--ink);outline-offset:-6px}
+#projDrop{display:flex;flex-direction:column;align-items:center;gap:6px;border:1.5px dashed var(--line-2);border-radius:14px;padding:34px 20px;text-align:center;cursor:pointer;background:var(--surface-2);transition:border-color .15s}
+#projDrop:hover,#projDrop.over{border-color:var(--ink)}
+#projDrop:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+#projDrop .i{width:22px;height:22px;color:var(--muted);margin-bottom:4px}
+#projDrop strong{font-weight:600;font-size:15px}
+#projDrop span{font-size:12.5px;color:var(--muted);max-width:460px}
+#projDrop .manual{margin-top:4px;color:var(--ink-2)}
+#projDrop .manual a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+#projDropCard[hidden]{display:none}
 tr.is-hidden td{color:var(--muted)}
 tr.is-hidden td b{color:var(--muted)}
 .ed-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
@@ -527,8 +534,17 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
 
     <!-- ============ 03 PROJECTS ============ -->
     <section class="page" data-page="projects">
+      <div class="card" id="projDropCard" style="margin-bottom:20px">
+        <div id="projDrop" tabindex="0" role="button" aria-label="Upload a project: drop its folder or PNGs, or press Enter to choose files">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/></svg>
+          <strong>Drop a project folder or its PNGs here</strong>
+          <span>Numbered 01, 02, 03… in PNG. The panel prepares the images, names them for Google and publishes the project.</span>
+          <span class="manual">or <a href="#" id="projPick">upload manually</a></span>
+        </div>
+        <input id="projPicker" type="file" multiple accept=".png,image/png" hidden>
+      </div>
       <div class="card" id="projectsCard" style="margin-bottom:20px">
-        <div class="card-head"><div class="label">All projects <span class="drop-hint" id="dropHint">or drop a project folder here</span></div><div class="chips"><span class="chip sample" data-src="pages" data-live="Views: live">Views: no data</span><a class="btn primary" href="#editor" id="uploadBtn">Upload project</a></div></div>
+        <div class="card-head"><div class="label">All projects</div><div class="chips"><span class="chip sample" data-src="pages" data-live="Views: live">Views: no data</span></div></div>
         <div class="note warnbox" id="workNote" hidden style="margin:0 0 14px"></div>
         <div style="overflow-x:auto">
           <table>
@@ -546,7 +562,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
         </div>
         <div class="card">
           <div class="card-head"><div class="label">How a project goes live</div></div>
-          <div class="note"><b>Upload project</b>, drop the PNGs, fill in the details and keywords, then <b>Publish</b>. The panel makes the site images, names them for Google, and the project is live in about a minute. Google is told about it on its own, and <b>Drive sync</b> keeps a copy in Drive. If anything fails, the Health page says so.</div>
+          <div class="note"><b>Drop the project folder</b> in the box at the top (or upload manually), pick the details, add keywords, then <b>Publish</b>. The panel makes the site images, names them for Google, and the project is live in about a minute. Google is told about it on its own, and <b>Drive sync</b> keeps a copy in Drive. If anything fails, the Health page says so.</div>
         </div>
       </div>
     </section>
@@ -1118,8 +1134,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
         <td class="num">${known ? fmt(views[i]) : NONE}</td>
         <td>${known && total ? `<div class="bar" style="margin:0;width:90px"><i style="width:${pct(views[i], total)}%"></i></div>` : `<span style="color:var(--faint)">${NONE}</span>`}</td>
         <td>${canEdit ? `<div class="rowact"><a class="btn small" href="#editor/${encodeURIComponent(p.slug)}">Edit</a><button class="btn small" type="button" data-toggle="${esc(p.slug)}" title="${p.off ? 'Put it back on the website' : 'Take it off the website for now (nothing is deleted)'}"${busy ? ' disabled' : ''}>${p.off ? 'Show' : 'Hide'}</button><button class="btn small danger" type="button" data-trash="${esc(p.slug)}" title="Delete this project"${busy ? ' disabled' : ''}>Trash</button></div>` : ''}</td></tr>`).join('');
-    $('uploadBtn').hidden = !canEdit;
-    $('dropHint').hidden = !canEdit;
+    $('projDropCard').hidden = !canEdit;
     const why = !ONLINE ? '' : workError || (WORK && !WORK.connected ? 'Uploading needs the panel\'s GitHub key: see the Health page.' : '');
     $('workNote').hidden = !why; $('workNote').textContent = why;
   }
@@ -2027,11 +2042,14 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     if (folder) { $('fTitle').value = folder.name.replace(/[-_]+/g, ' ').replace(/^\d+\s+/, '').trim(); readForm(); }
     addFiles(found);
   }
-  const pcard = $('projectsCard');
-  ['dragenter', 'dragover'].forEach((ev) => pcard.addEventListener(ev, (e) => { if (!(ONLINE && WORK && WORK.connected)) return; e.preventDefault(); pcard.classList.add('drop-over'); }));
-  pcard.addEventListener('dragleave', (e) => { if (!pcard.contains(e.relatedTarget)) pcard.classList.remove('drop-over'); });
-  pcard.addEventListener('drop', (e) => {
-    pcard.classList.remove('drop-over'); e.preventDefault();
+  const pdrop = $('projDrop'), ppick = $('projPicker');
+  ['dragenter', 'dragover'].forEach((ev) => pdrop.addEventListener(ev, (e) => { e.preventDefault(); pdrop.classList.add('over'); }));
+  pdrop.addEventListener('dragleave', (e) => { if (!pdrop.contains(e.relatedTarget)) pdrop.classList.remove('over'); });
+  pdrop.addEventListener('click', (e) => { e.preventDefault(); ppick.click(); });
+  pdrop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ppick.click(); } });
+  ppick.addEventListener('change', () => { const files = [...ppick.files]; ppick.value = ''; if (files.length) startUpload([], files); });
+  pdrop.addEventListener('drop', (e) => {
+    pdrop.classList.remove('over'); e.preventDefault();
     const entries = [...e.dataTransfer.items].map((i) => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
     startUpload(entries, [...e.dataTransfer.files]);
   });
@@ -2158,7 +2176,6 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   $('kwBox').addEventListener('click', (e) => { const b = e.target.closest('button[data-kw]'); if (b) { draft.keywords.splice(Number(b.dataset.kw), 1); renderTags(); renderSerp(); } else $('kwInput').focus(); });
   $('edPublish').addEventListener('click', publish);
   $('tProjects').addEventListener('click', (e) => { const b = e.target.closest('button[data-trash]'); if (b) trashProject(b.dataset.trash); const h = e.target.closest('button[data-toggle]'); if (h) toggleProject(h.dataset.toggle); });
-  $('uploadBtn').addEventListener('click', () => { draft = null; });
   window.addEventListener('beforeunload', (e) => { if (busy) { e.preventDefault(); e.returnValue = ''; } });
 
   // Exposed for testing only.
