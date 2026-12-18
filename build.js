@@ -457,12 +457,14 @@ function buildServicesPage(site, personLD) {
   const lowest = Math.min(...data.packages.map((p) => p.price));
   const title = 'Brand Identity & Logo Design Services | Kasun Ranawake';
   const description = `Brand identity and logo design packages for businesses worldwide, from ${usd(lowest)}. Clear scope, two rounds of changes, by ex-Ogilvy Art Director Kasun Ranawake.`;
-  const packagesHTML = data.packages.map((p, i) => `<article class="studio-col services-package">
-          <h2 class="studio-label"><span class="services-num">[${String(i + 1).padStart(2, '0')}]</span> ${esc(p.name)}</h2>
-          <p class="services-price">From ${esc(usd(p.price))}</p>
-          ${p.time ? `<p class="services-time">${esc(p.time)}</p>` : ''}
-          ${p.summary ? `<p class="studio-text">${esc(p.summary)}</p>` : ''}
-          ${p.includes.length ? `<ul class="services-list">${p.includes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+  // Each package is a framed table: number and time on top, name, one line, the price, what's included, a button.
+  const packagesHTML = data.packages.map((p, i) => `<article class="services-package" aria-labelledby="package-${i + 1}">
+          <div class="services-package-top"><span>[${String(i + 1).padStart(2, '0')}]</span>${p.time ? `<span>${esc(p.time)}</span>` : ''}</div>
+          <h2 class="services-name" id="package-${i + 1}">${esc(p.name)}</h2>
+          <p class="services-summary">${esc(p.summary)}</p>
+          <p class="services-price"><span class="services-from">From</span><span class="services-amount">${esc(usd(p.price))}</span></p>
+          <ul class="services-list" aria-label="Included">${p.includes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+          <button class="services-cta" type="button" data-contact-open aria-haspopup="dialog" aria-controls="contact-panel">Start a project</button>
         </article>`).join('\n        ');
   const processHTML = data.process.map((s, i) => `<li><span class="studio-num">${String(i + 1).padStart(2, '0')}</span><span>${esc(s)}</span></li>`).join('');
   const termsHTML = data.terms.map((s) => `<li>${esc(s)}</li>`).join('');
@@ -687,7 +689,7 @@ function main() {
     // A missing page has no canonical address and no structured data.
     .replace(/\n\s*<link rel="canonical"[^>]*>/, '')
     .replace(/\n\s*<script type="application\/ld\+json">\{\{JSON_LD\}\}<\/script>/, '')
-    .replace('{{MAIN}}', '<section class="nf" aria-labelledby="nf-title"><h1 id="nf-title" class="nf-label">[404] Page not found</h1><figure class="nf-quote"><blockquote><p>“Good design is as little design as possible.”</p></blockquote><figcaption>Dieter Rams</figcaption></figure><p class="nf-aside">This page took that literally.</p><nav class="nf-links" aria-label="Where to next"><a href="/work/">Work</a><a href="/about/">Studio</a><a href="/">Home</a></nav><p class="nf-giant" aria-hidden="true">404</p></section>'));
+    .replace('{{MAIN}}', '<section class="nf" aria-labelledby="nf-title"><h1 id="nf-title" class="nf-label">[404] Page not found</h1><figure class="nf-quote"><blockquote><p>“Good design is as little design as possible.”</p></blockquote><figcaption>Dieter Rams</figcaption></figure><p class="nf-aside">This page took that literally.</p><nav class="nf-links" aria-label="Where to next"><a href="/work/">Work</a><a href="/services/">Services</a><a href="/about/">Studio</a><a href="/">Home</a></nav><p class="nf-giant" aria-hidden="true">404</p></section>'));
 
   const projectTemplate = shell(read('project-template.html'), site, true);
   // Previous/next links follow the Work page order (newest first) and wrap around.
