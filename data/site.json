@@ -73,8 +73,9 @@
         "Typography and a full color palette",
         "Image and photography direction",
         "Brand guidelines (PDF)",
-        "Three key applications, such as business cards, social profiles or a presentation"
-      ]
+        "Three applications: business cards, social profiles or a presentation"
+      ],
+      "featured": true
     },
     {
       "name": "Brand identity + digital",

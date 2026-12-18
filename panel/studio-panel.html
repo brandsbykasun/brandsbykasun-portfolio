@@ -2640,7 +2640,8 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
       const pk = SITE.packages;
       $('stPkgs').innerHTML = pk.map((p, i) => `<div class="stexp"><div><div class="row3"><input data-pkg="${i}" data-f="name" placeholder="Package name" maxlength="60" value="${esc(p.name || '')}" aria-label="Package name"><input data-pkg="${i}" data-f="price" type="number" min="1" step="1" placeholder="Price in USD, e.g. 1500" value="${esc(p.price || '')}" aria-label="Starting price in US dollars"><input data-pkg="${i}" data-f="time" placeholder="Time, e.g. 3–4 weeks" maxlength="40" value="${esc(p.time || '')}" aria-label="Typical time"></div>
         <input data-pkg="${i}" data-f="summary" placeholder="One line about who it's for" maxlength="300" value="${esc(p.summary || '')}" aria-label="Summary" style="margin-top:8px">
-        <textarea data-pkg="${i}" data-f="includes" rows="4" placeholder="What's included. One item per line." style="margin-top:8px">${esc((p.includes || []).join('\n'))}</textarea></div>${acts('packages', i, pk.length)}</div>`).join('') || '<span class="hint">No packages yet. The page needs at least one.</span>';
+        <textarea data-pkg="${i}" data-f="includes" rows="4" placeholder="What's included. One item per line." style="margin-top:8px">${esc((p.includes || []).join('\n'))}</textarea>
+        <label class="hint" style="display:flex;align-items:center;gap:8px;margin-top:8px"><input type="checkbox" data-pkg="${i}" data-f="featured"${p.featured ? ' checked' : ''}> Recommended (shown as the dark card; one package only)</label></div>${acts('packages', i, pk.length)}</div>`).join('') || '<span class="hint">No packages yet. The page needs at least one.</span>';
       $('stProcess').innerHTML = line('process', 'One step, one sentence', 200);
       $('stTerms').innerHTML = line('terms', 'One short line', 200);
       const tq = SITE.testimonials || [];
@@ -2676,7 +2677,12 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     else if (el.dataset.li) SITE[el.dataset.li][Number(el.dataset.i)] = el.value;
     else if (el.dataset.soc) SITE.socials[Number(el.dataset.soc)][el.dataset.f] = el.value;
     else if (el.dataset.exp) { const x = SITE.experience[Number(el.dataset.exp)]; x[el.dataset.f] = el.dataset.f === 'details' ? el.value.split('\n') : el.value; }
-    else if (el.dataset.pkg) { const x = SITE.packages[Number(el.dataset.pkg)]; const f = el.dataset.f; x[f] = f === 'includes' ? el.value.split('\n') : f === 'price' ? (el.value === '' ? '' : Number(el.value)) : el.value; }
+    else if (el.dataset.pkg && el.dataset.f === 'featured') {
+      // One recommended package: ticking one unticks the others.
+      SITE.packages.forEach((p, n) => { if (n === Number(el.dataset.pkg)) { if (el.checked) p.featured = true; else delete p.featured; } else delete p.featured; });
+      stPage.querySelectorAll('input[data-f="featured"]').forEach((c) => { c.checked = !!SITE.packages[Number(c.dataset.pkg)].featured; });
+    }
+    else if (el.dataset.pkg) { const x = SITE.packages[Number(el.dataset.pkg)]; const f = el.dataset.f; x[f] =f === 'includes' ? el.value.split('\n') : f === 'price' ? (el.value === '' ? '' : Number(el.value)) : el.value; }
     else if (el.dataset.tst) SITE.testimonials[Number(el.dataset.tst)][el.dataset.f] = el.value;
     else if (el.dataset.faq) SITE.faq[Number(el.dataset.faq)][el.dataset.f] = el.value;
     else return;

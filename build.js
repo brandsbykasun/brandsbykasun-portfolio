@@ -276,7 +276,7 @@ const ASSET_VERSION = Date.now().toString(36);
 const headAssets = () => `<script>try{if(localStorage.getItem('kasun-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@400;500&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/site.css?v=${ASSET_VERSION}">`;
@@ -427,7 +427,7 @@ function renderChips(projects) {
   const counts = new Map();
   projects.forEach((p) => counts.set(p.category || 'other', (counts.get(p.category || 'other') || 0) + 1));
   if (counts.size < 2) return '';
-  return `<div class="chips" role="group" aria-label="Show projects by type" data-chips><button class="chip" type="button" data-filter="all" aria-pressed="true">All</button>${[...counts].map(([c]) => `<button class="chip" type="button" data-filter="${escapeHTML(c)}" aria-pressed="false">${escapeHTML(categoryLabel(c))}</button>`).join('')}</div>`;
+  return `<div class="chips"><div class="chips-in" role="group" aria-label="Show projects by type" data-chips><button class="chip" type="button" data-filter="all" aria-pressed="true">All</button>${[...counts].map(([c]) => `<button class="chip" type="button" data-filter="${escapeHTML(c)}" aria-pressed="false">${escapeHTML(categoryLabel(c))}</button>`).join('')}</div></div>`;
 }
 // The designer card (Airbnb host card): portrait, name, role and three facts from site.json "profile".
 function renderHostCard(site, size = 'large') {
@@ -443,14 +443,33 @@ function renderHostCard(site, size = 'large') {
           </div>`;
 }
 // Service tiles (Apple-style) for the homepage: name, one line, price, time, two links.
-const renderTiles = (data) => data.packages.map((p) => `<article class="tile">
+const renderTiles = (data, projects = []) => data.packages.map((p, i) => {
+  const still = projects.length ? projectHeroStill(projects[i % projects.length]) : null;
+  return `<article class="tile">
+            ${still ? `<img class="tile-bg" src="${escapeHTML(publicPath(still.src))}" alt="" loading="lazy" decoding="async" aria-hidden="true">` : ''}
+            <span class="tag">${escapeHTML(p.time)}</span>
             <h3 class="tile-name">${escapeHTML(p.name)}</h3>
             <p class="tile-summary">${escapeHTML(p.summary)}</p>
             <p class="tile-price"><span>From</span> ${escapeHTML(usd(p.price))}</p>
-            <p class="tile-time">${escapeHTML(p.time)}</p>
             <div class="tile-links"><a class="link" href="/services/#${slugOf(p.name)}">Learn more</a><a class="link" href="/contact/?package=${encodeURIComponent(p.name)}">Start</a></div>
-          </article>`).join('\n          ');
-// Which package a project is closest to, for the project page's "Want something similar?" card.
+          </article>`;
+}).join('\n          ');
+// "Meet your designer" (homepage): a large portrait, a two-tone heading, a short bio, three stat cells, two actions.
+function renderDesigner(site) {
+  const p = site.profile || {};
+  const facts = (Array.isArray(p.facts) ? p.facts : []).filter((f) => f && f.value && f.label).slice(0, 3);
+  const bio = String(site.aboutIntro || '').split(/(?<=\.)\s+/).slice(1, 3).join(' ');
+  return `<div class="designer">
+          ${p.photo ? `<figure class="designer-photo"><img src="${escapeHTML(p.photo)}" width="640" height="640" alt="Kasun Ranawake" loading="lazy" decoding="async"></figure>` : ''}
+          <div class="designer-body">
+            <p class="pill-label">Meet your designer</p>
+            <h2 class="designer-title" id="designer-title">Kasun Ranawake <span class="soft">${escapeHTML(p.role || 'Brand identity designer')}</span></h2>
+            <p class="designer-bio">${escapeHTML(bio)}</p>
+            ${facts.length ? `<dl class="stats">${facts.map((f) => `<div class="stat"><dt>${escapeHTML(f.label)}</dt><dd>${escapeHTML(f.value)}</dd></div>`).join('')}</dl>` : ''}
+            <div class="actions"><a class="btn btn-primary" href="/contact/">Start a project</a><a class="btn btn-secondary" href="/about/">More about the studio</a></div>
+          </div>
+        </div>`;
+}// Which package a project is closest to, for the project page's "Want something similar?" card.
 function packageFor(project, packages) {
   if (!packages.length) return null;
   const s = `${project.scope || ''} ${(project.keywords || []).join(' ')} ${project.discipline || ''}`.toLowerCase();
@@ -483,7 +502,7 @@ const slugOf = (s) => String(s).toLowerCase().replace(/&/g, 'and').replace(/[^a-
 function servicesData(site) {
   const packages = (Array.isArray(site.packages) ? site.packages : [])
     .filter((p) => p && String(p.name || '').trim() && Number(p.price) > 0)
-    .map((p) => ({ name: String(p.name).trim(), price: Math.round(Number(p.price)), time: String(p.time || '').trim(), summary: String(p.summary || '').trim(), includes: cleanList(p.includes) }));
+    .map((p) => ({ name: String(p.name).trim(), price: Math.round(Number(p.price)), time: String(p.time || '').trim(), summary: String(p.summary || '').trim(), includes: cleanList(p.includes), featured: p.featured === true }));
   const faq = (Array.isArray(site.faq) ? site.faq : []).filter((f) => f && String(f.q || '').trim() && String(f.a || '').trim()).map((f) => ({ q: String(f.q).trim(), a: String(f.a).trim() }));
   const testimonials = (Array.isArray(site.testimonials) ? site.testimonials : []).filter((t) => t && String(t.quote || '').trim() && String(t.name || '').trim())
     .map((t) => ({ quote: String(t.quote).trim(), name: String(t.name).trim(), detail: String(t.detail || '').trim(), project: String(t.project || '').trim() }));
@@ -492,7 +511,7 @@ function servicesData(site) {
 // The packages as a short price list (homepage): name, time, "From $…", linking to the Services page.
 const renderPriceList = (data) => data.packages.map((p) => `<li><a class="price-row" href="/services/#${slugOf(p.name)}"><span class="price-name">${escapeHTML(p.name)}</span><span class="price-time">${escapeHTML(p.time)}</span><span class="price-from">From ${escapeHTML(usd(p.price))}</span></a></li>`).join('');
 // Client words: shown on Services (and the homepage) once there is at least one.
-const renderQuotes = (data) => data.testimonials.map((t) => `<figure class="quote">${t.project ? `<p class="quote-project">${escapeHTML(t.project)}</p>` : ''}<blockquote><p>${escapeHTML(t.quote)}</p></blockquote><figcaption><strong>${escapeHTML(t.name)}</strong>${t.detail ? `<span>${escapeHTML(t.detail)}</span>` : ''}</figcaption></figure>`).join('\n          ');
+const renderQuotes = (data) => data.testimonials.map((t) => `<figure class="quote">${t.project ? `<span class="tag">${escapeHTML(t.project)}</span>` : ''}<blockquote><p>${escapeHTML(t.quote)}</p></blockquote><figcaption><strong>${escapeHTML(t.name)}</strong>${t.detail ? `<span>${escapeHTML(t.detail)}</span>` : ''}</figcaption><p class="quote-source"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg>Upwork review</p></figure>`).join('\n          ');
 // Where the reviews come from (the Upwork profile in site.json socials), shown under the section title.
 const quotesSource = (site) => { const up = (site.socials || []).find((s) => /upwork/i.test(String(s.label))); return up ? `<p class="section-note">From client reviews on <a href="${escapeHTML(up.url)}" target="_blank" rel="noopener noreferrer">Upwork</a></p>` : ''; };
 function buildServicesPage(site, personLD) {
@@ -503,16 +522,25 @@ function buildServicesPage(site, personLD) {
   const lowest = Math.min(...data.packages.map((p) => p.price));
   const title = 'Brand Identity & Logo Design Services | Kasun Ranawake';
   const description = `Brand identity and logo design packages for businesses worldwide, from ${usd(lowest)}. Clear scope, two rounds of changes, by ex-Ogilvy Art Director Kasun Ranawake.`;
-  // Each package is a card; on wide screens its parts share rows with the other cards (CSS subgrid), so names,
-  // prices and lists line up. The button takes the package name to the Contact page (it fills the email subject).
-  const packagesHTML = data.packages.map((p) => `<article class="plan" id="${slugOf(p.name)}" aria-labelledby="plan-${slugOf(p.name)}">
-            <p class="plan-time">${esc(p.time)}</p>
+  // Each package is a card (equal-height flex columns; the summary keeps a minimum height so prices and lists start
+  // level). The package marked "featured" in site.json is the dark recommended card. An "Everything in …" line is
+  // its own row above the list. The button takes the package name to the Contact page (it fills the email subject).
+  const CLOCK = '<svg class="plan-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+  const CHECK = '<svg class="plan-mark" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10"/><path d="M6.2 10.3l2.5 2.5 5.1-5.3"/></svg>';
+  const PLUS = '<svg class="plan-mark plan-mark--square" viewBox="0 0 22 22" aria-hidden="true"><rect width="22" height="22" rx="6"/><path d="M11 7v8M7 11h8"/></svg>';
+  const packagesHTML = data.packages.map((p) => {
+    const base = p.includes.find((x) => /^everything in\b/i.test(x));
+    const items = p.includes.filter((x) => x !== base);
+    return `<article class="plan${p.featured ? ' plan--featured' : ''}" id="${slugOf(p.name)}" aria-labelledby="plan-${slugOf(p.name)}">
+            <div class="plan-top">${p.time ? `<p class="plan-time">${CLOCK}${esc(p.time)}</p>` : ''}${p.featured ? '<span class="plan-badge">Recommended</span>' : ''}</div>
             <h2 class="plan-name" id="plan-${slugOf(p.name)}">${esc(p.name)}</h2>
             <p class="plan-summary">${esc(p.summary)}</p>
-            <p class="plan-price"><span>From</span><strong>${esc(usd(p.price))}</strong></p>
-            <ul class="check-list" aria-label="Included">${p.includes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-            <a class="btn btn-secondary" href="/contact/?package=${encodeURIComponent(p.name)}">Start with ${esc(p.name)}</a>
-          </article>`).join('\n          ');
+            <p class="plan-price"><span>From</span><strong>${esc(usd(p.price))}</strong><span>USD</span></p>
+            <div class="plan-body">${base ? `<p class="plan-base">${PLUS}<span>${esc(base)}</span></p>` : ''}
+            <ul class="plan-list" aria-label="Included">${items.map((x) => `<li>${CHECK}<span>${esc(x)}</span></li>`).join('')}</ul></div>
+            <a class="btn plan-btn" href="/contact/?package=${encodeURIComponent(p.name)}">Start with ${esc(p.name)}</a>
+          </article>`;
+  }).join('\n          ');
   const processHTML = data.process.map((s, i) => `<li><span class="step-num">${i + 1}</span><p>${esc(s)}</p></li>`).join('');
   const termsHTML = data.terms.map((s) => `<li>${esc(s)}</li>`).join('');
   const faqHTML = data.faq.map((f) => `<details class="faq-item"><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('\n          ');
@@ -699,9 +727,8 @@ function main() {
     .replace('{{PROJECT_GRID}}', () => orderedProjects.map((p, i) => renderProjectCard(p, i, 'h3')).join('\n        '))
     .replace('{{FEATURE}}', () => renderFeature(orderedProjects[0]))
     .replace('{{CHIPS}}', () => renderChips(orderedProjects))
-    .replace('{{HOST_CARD}}', () => renderHostCard(site))
-    .replace('{{ABOUT_SHORT}}', () => esc(String(site.aboutIntro || '').split(/(?<=\.)\s+/).slice(0, 3).join(' ')))
-    .replace('{{TILES}}', () => renderTiles(services))
+    .replace('{{TILES}}', () => renderTiles(services, orderedProjects))
+    .replace('{{DESIGNER}}', () => renderDesigner(site))
     .replace('{{QUOTES}}', () => (services.testimonials.length ? `<section class="section" aria-labelledby="home-quotes"><div class="wrap"><div class="section-head section-head--center"><h2 class="section-title" id="home-quotes">Client words</h2>${quotesSource(site)}</div><div class="quotes">${renderQuotes(services)}</div></div></section>` : ''));
   out('index.html', home);
 
