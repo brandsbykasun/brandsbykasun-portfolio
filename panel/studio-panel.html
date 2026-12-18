@@ -1689,14 +1689,18 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     if (desc && desc.length < 120) desc = `${desc.replace(/\.?$/, '.')} By ${OWNER}.`;
     return { seoTitle: title, seoDescription: desc || `${d.title}, a ${String(d.discipline || 'design').toLowerCase()} project by ${OWNER}.`, summary: firstSentence(d.overview || d.idea, 200) };
   }
-  // A saved description: the site's alt text is "Project title: what's in the image".
-  function descFrom(title, alt, caption) {
-    const pre = `${title}: `;
-    if (!title || !alt || !alt.startsWith(pre)) return '';
-    const rest = alt.slice(pre.length).trim();
-    return rest && rest !== caption ? rest : '';
+  // Image descriptions are the site's alt text. One written from the image (descAuto) is saved as
+  // "Project title: description"; one you wrote yourself is saved exactly as you wrote it.
+  // Hand-written projects show their saved alt text as it is; automatic projects show only real descriptions.
+  function descLoad(p, it) {
+    const alt = String(it.alt || '').trim();
+    if (!alt) return { desc: '', descAuto: false };
+    if (p.seoAuto !== true) return { desc: alt, descAuto: false };
+    const pre = `${p.title}: `;
+    const rest = alt.startsWith(pre) ? alt.slice(pre.length).trim() : '';
+    return rest && rest !== it.caption ? { desc: rest, descAuto: true } : { desc: '', descAuto: false };
   }
-  const altText = (d, it, i) => (it.desc ? `${d.title}: ${it.desc}` : it.alt && !it.file && !d.seoAuto ? it.alt : altFor(d, it, i));
+  const altText = (d, it, i) => (it.desc ? (it.descAuto ? `${d.title}: ${it.desc}` : it.desc) : altFor(d, it, i));
   function altFor(d, it, i) {
     if (it.caption) return `${d.title}: ${it.caption}`;
     const kws = d.keywords.length ? d.keywords : String(d.scope || d.discipline || 'project').split(/\s*·\s*/);
@@ -1834,14 +1838,14 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     const d = newDraft();
     Object.assign(d, { slug: p.slug, isNew: false, title: p.title || '', idea: p.idea || '', overview: p.overview || '', discipline: p.discipline || '', scope: String(p.scope || '').split(/\s*[·•]\s*/).filter(Boolean),
       year: p.year || '', category: p.category || 'other', client: p.client || '', clientUrl: p.clientUrl || '', keywords: (p.keywords || []).slice(0, 10), seoAuto: p.seoAuto === true, original: p, projectHidden: p.hidden === true, categoryTouched: true });
-    d.items = orderedMedia(p).map((it) => ({ id: nextId++, type: it.type === 'video' ? 'video' : 'image', src: it.src, path: pathOf(it.src), poster: it.poster || '', alt: it.alt || '', desc: descFrom(p.title, it.alt, it.caption), caption: it.caption || '', layout: it.layout || 'wide', hidden: !!it.hidden, isCover: !!it.isCover }));
+    d.items = orderedMedia(p).map((it) => ({ id: nextId++, type: it.type === 'video' ? 'video' : 'image', src: it.src, path: pathOf(it.src), poster: it.poster || '', alt: it.alt || '', ...descLoad(p, it), caption: it.caption || '', layout: it.layout || 'wide', hidden: !!it.hidden, isCover: !!it.isCover }));
     return d;
   }
   const visibleItems = () => draft.items.filter((it) => !it.hidden);
   // What would be saved, to tell whether anything changed since opening (or the last save).
   function snapshot(d) {
     return JSON.stringify({ t: d.title, i: d.idea, o: d.overview, di: d.discipline, s: d.scope, y: d.year, c: d.category, cl: d.client, u: d.clientUrl, k: d.keywords,
-      items: d.items.map((it) => [it.id, it.path || '', !!it.file, !!it.hidden, it.caption || '', it.layout || '', it.desc || '']), r: d.removed.length });
+      items: d.items.map((it) => [it.id, it.path || '', !!it.file, !!it.hidden, it.caption || '', it.layout || '', it.desc || '', !!it.descAuto]), r: d.removed.length });
   }
   const changed = () => !draft || draft.isNew || !draft.snap || snapshot(draft) !== draft.snap;
 
@@ -1858,13 +1862,13 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
       if (target && target.type === 'image' && !used.has(target)) {
         used.add(target);
         if (target.url) URL.revokeObjectURL(target.url); if (target.outUrl) URL.revokeObjectURL(target.outUrl);
-        Object.assign(target, { file, url: URL.createObjectURL(file), out: null, outUrl: '', busy: true, error: '', warn: '', alt: '', desc: '', mark: 'replaced', saved: false });
+        Object.assign(target, { file, url: URL.createObjectURL(file), out: null, outUrl: '', busy: true, error: '', warn: '', alt: '', desc: '', descAuto: false, mark: 'replaced', saved: false });
         replaced.push(target);
       } else rest.push(file);
     });
     const check = orderCheck(rest);
     draft.notes = rest.length ? check.notes : []; draft.confirm = rest.length ? check.confirm : false; draft.confirmed = false;
-    const fresh = check.order.map((file) => ({ id: nextId++, type: 'image', file, url: URL.createObjectURL(file), out: null, busy: true, error: '', warn: '', desc: '', caption: '', layout: 'wide', hidden: false, mark: 'new' }));
+    const fresh = check.order.map((file) => ({ id: nextId++, type: 'image', file, url: URL.createObjectURL(file), out: null, busy: true, error: '', warn: '', desc: '', descAuto: false, caption: '', layout: 'wide', hidden: false, mark: 'new' }));
     draft.items = draft.items.concat(fresh);
     if (replaced.length) toast(`Replaced ${replaced.length} image${replaced.length === 1 ? '' : 's'} (matched by number)${fresh.length ? ` and added ${fresh.length}` : ''}.`);
     renderEditor();
@@ -1905,8 +1909,8 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   async function smallJpeg(it) {
     const src = it.outUrl || it.url || (it.src ? `/api/work/image?src=${encodeURIComponent(it.src)}` : '');
     if (!src) throw new Error('No image to read.');
-    const img = new Image(); img.decoding = 'async'; img.src = src;
-    await img.decode();
+    const img = new Image();
+    await new Promise((ok, bad) => { img.onload = ok; img.onerror = () => bad(new Error('Could not load the image.')); img.src = src; });
     const k = Math.min(1, 560 / Math.max(img.naturalWidth, img.naturalHeight));
     const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
     const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
@@ -1924,7 +1928,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
         if (d.limit) { descStopped = true; descWaiting.forEach((x) => { x.descBusy = false; paintDesc(x); }); descWaiting = []; }
         throw new Error(d.error || `The panel answered ${r.status}.`);
       }
-      if (it.desc === before) it.desc = d.description;   // never overwrite what you typed meanwhile
+      if (it.desc === before) { it.desc = d.description; it.descAuto = true; }   // never overwrite what you typed meanwhile
     } catch (e) {
       if (!it.descErrShown) toast(e.message);
       it.descErrShown = true;
@@ -1936,7 +1940,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     if (it.type !== 'image') return '';
     const busy = !!it.descBusy;
     const ph = busy ? (it.descBusy === 'wait' ? 'Waiting to read the image…' : 'Reading the image…') : 'What\'s in the image (for Google)';
-    return `<div class="pdesc" data-descrow="${it.id}"><input class="pcap" data-desc="${it.id}" maxlength="150" placeholder="${ph}" value="${esc(it.desc || '')}"${busy ? ' disabled' : ''} title="Saved as the image's alt text: “${esc(draft.title || 'Project')}: …”">`
+    return `<div class="pdesc" data-descrow="${it.id}"><input class="pcap" data-desc="${it.id}" maxlength="150" placeholder="${ph}" value="${esc(it.desc || '')}"${busy ? ' disabled' : ''} title="${it.descAuto ? `Saved on the site as “${esc(draft.title || 'Project')}: …”` : 'Saved on the site exactly as written'}">`
       + `<button type="button" class="pai" data-describe="${it.id}" title="${it.desc ? 'Write it again from the image' : 'Write it from the image'}" aria-label="Describe from the image"${busy || !ONLINE ? ' disabled' : ''}>${busy ? '<span class="spin"></span>' : SPARK}</button></div>`;
   }
   function paintDesc(it) {
@@ -2486,7 +2490,8 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   pgrid.addEventListener('input', (e) => {
     const cap = Number(e.target.dataset.cap), dsc = Number(e.target.dataset.desc);
     const it = draft.items.find((x) => x.id === (cap || dsc)); if (!it) return;
-    if (cap) it.caption = e.target.value.trim(); else it.desc = e.target.value.replace(/\s+/g, ' ').trim();
+    if (cap) it.caption = e.target.value.trim();
+    else { it.desc = e.target.value.replace(/\s+/g, ' ').trim(); if (!it.desc) it.descAuto = false; }
   });
   pgrid.addEventListener('click', (e) => {
     const b = e.target.closest('[data-describe]'); if (!b) return;
