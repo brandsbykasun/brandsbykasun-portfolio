@@ -25,15 +25,21 @@
 <body class="page-home">
   {{HEADER}}
   <main id="main">
-    <section class="hero" aria-labelledby="home-title">
+    <section class="hero hero--center" aria-labelledby="home-title">
       <div class="wrap">
         <h1 id="home-title">An independent practice building brands with a point of view.</h1>
         <div class="actions"><a class="btn btn-primary" href="#work">See the work</a><a class="btn btn-secondary" href="/services/">Services and prices</a></div>
       </div>
     </section>
-    <section class="section section--work" id="work" aria-labelledby="work-title">
+    <section class="feature" aria-label="Latest work">
+      <div class="wrap wrap--wide">
+        {{FEATURE}}
+      </div>
+    </section>
+    <section class="section surface" id="work" aria-labelledby="work-title">
       <div class="wrap">
-        <div class="section-head"><h2 class="section-title" id="work-title">Selected work</h2><span class="section-note">{{WORK_COUNT}}</span></div>
+        <div class="section-head section-head--center"><h2 class="section-title" id="work-title">Selected work</h2><p class="section-note">{{WORK_COUNT}}</p></div>
+        {{CHIPS}}
         <div class="work-grid" data-work-grid data-per-page="6">
         {{PROJECT_GRID}}
         </div>
@@ -44,13 +50,22 @@
         </div>
       </div>
     </section>
-    <section class="section section--rule" aria-labelledby="prices-title">
-      <div class="wrap split">
-        <div>
-          <h2 class="section-title" id="prices-title">Services</h2>
-          <a class="link" href="/services/">What's included in each package</a>
+    <section class="section" aria-labelledby="designer-title">
+      <div class="wrap designer">
+        {{HOST_CARD}}
+        <div class="designer-text">
+          <h2 class="section-title" id="designer-title">Meet your designer</h2>
+          <p class="body-large">{{ABOUT_SHORT}}</p>
+          <a class="link" href="/about/">More about the studio</a>
         </div>
-        <ul class="price-list">{{PRICE_LIST}}</ul>
+      </div>
+    </section>
+    <section class="section surface" aria-labelledby="services-title">
+      <div class="wrap">
+        <div class="section-head section-head--center"><h2 class="section-title" id="services-title">Services</h2><p class="section-note">Clear packages in US dollars. Every project is quoted after a short call.</p></div>
+        <div class="tiles">
+          {{TILES}}
+        </div>
       </div>
     </section>
 {{QUOTES}}

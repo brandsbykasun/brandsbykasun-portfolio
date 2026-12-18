@@ -13,9 +13,9 @@
  *  - the logo never overlaps the header buttons
  *  - footer columns never overlap
  *  - tap targets at least 24px tall/wide (links/buttons; aria-hidden duplicates excluded)
- *  - one background colour: no visible element with a background different from the page, except the
- *    filled buttons (.btn-primary), the frosted header (.site-header), controls over images (.on-media)
- *    and the clock dot (.footer-clock-dot)
+ *  - backgrounds: no visible element with a background different from the page, except the allowed ones:
+ *    filled buttons and chips, the frosted header and phone booking bar, light-grey sections/callouts/footer,
+ *    controls over photos, the photo viewer and the clock dot (see allowedBg)
  * This file lives in /tools (not deployed; build.js only copies /assets).
  */
 async function siteAudit(opts = {}) {
@@ -35,7 +35,7 @@ async function siteAudit(opts = {}) {
     const tag = `${theme} ${w}x${h} ${u}`;
     const vis = (e) => { const cs = win.getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
     const skip = (e) => e.closest('.site-menu,[hidden]');
-    const allowedBg = (e) => e.closest('.btn-primary,.site-header,.on-media,.footer-clock-dot,.skip-link');
+    const allowedBg = (e) => e.closest('.btn-primary,.site-header,.footer-clock-dot,.skip-link,.surface,.site-footer,.callout,.form-note,.chip,.card-dots,.card-arrow,.mosaic-all,.book-bar,.lightbox,.fact-list');
     if (d.documentElement.scrollWidth > w + 1) issues.push(`${tag}: horizontal overflow (${d.documentElement.scrollWidth}px)`);
     const paper = win.getComputedStyle(d.body).backgroundColor;
     for (const e of d.querySelectorAll('body, body *')) {

@@ -1,6 +1,6 @@
-/* Kasun Ranawake: site script (redesign 2026-12-18). No dependencies.
-   Theme switch, phone menu, homepage work pages (six at a time), the typing belief line, current-page links,
-   live Colombo clock, the Contact page email (package in the subject, copy button), calm videos for reduced motion. */
+/* Kasun Ranawake: site script (2026-12-18). No dependencies.
+   Theme switch, phone menu, swipeable project cards, type chips with six-at-a-time paging, the photo viewer,
+   the enquiry form, the typing belief line, current-page links, year and Colombo clock, calm videos for reduced motion. */
 (() => {
   const root = document.documentElement;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -21,6 +21,16 @@
   try { saved = localStorage.getItem('kasun-theme') || 'light'; } catch (e) { /* private mode */ }
   applyTheme(saved);
   themeToggle?.addEventListener('click', () => applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'));
+
+  /* Keep keyboard focus inside an open sheet or viewer. */
+  const trapTab = (box, event) => {
+    const focusable = [...box.querySelectorAll('a[href],button:not([disabled])')].filter((el) => el.offsetParent !== null);
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  };
 
   /* Phone menu: a full-screen sheet opened by the menu button. */
   const siteMenu = document.getElementById('site-menu');
@@ -45,44 +55,173 @@
   document.addEventListener('keydown', (event) => {
     if (!siteMenu || siteMenu.hidden) return;
     if (event.key === 'Escape') closeMenu();
-    if (event.key === 'Tab') {
-      const focusable = [...siteMenu.querySelectorAll('a[href],button:not([disabled])')];
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-    }
+    if (event.key === 'Tab') trapTab(siteMenu, event);
   });
   window.matchMedia('(min-width: 821px)').addEventListener?.('change', (event) => { if (event.matches) closeMenu(false); });
 
-  /* Homepage work: six projects at a time, Next/Previous for the rest. Every card is in the page (for Google and
-     without JavaScript); this only hides the ones on other pages. The pager stays hidden with six or fewer. */
+  /* Project cards: swipe (touch) or step with the arrows (mouse); the dots follow. */
+  document.querySelectorAll('[data-carousel]').forEach((box) => {
+    const track = box.querySelector('.card-track');
+    const dots = [...box.querySelectorAll('.card-dots span')];
+    const prev = box.querySelector('[data-carousel-prev]');
+    const next = box.querySelector('[data-carousel-next]');
+    const count = track.children.length;
+    const at = () => Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+    const paint = () => {
+      const i = at();
+      dots.forEach((d, k) => d.classList.toggle('is-on', k === i));
+      if (prev) prev.disabled = i <= 0;
+      if (next) next.disabled = i >= count - 1;
+    };
+    const go = (i) => track.scrollTo({ left: Math.max(0, Math.min(count - 1, i)) * track.clientWidth, behavior: reduceMotion ? 'auto' : 'smooth' });
+    prev?.addEventListener('click', () => go(at() - 1));
+    next?.addEventListener('click', () => go(at() + 1));
+    let raf = 0;
+    track.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(paint); }, { passive: true });
+    paint();
+  });
+
+  /* Homepage work: type chips and six projects at a time with Previous/Next. Every card is in the page (for
+     Google and without JavaScript); this only hides cards outside the chosen type or page. */
   const grid = document.querySelector('[data-work-grid]');
-  const pager = document.querySelector('[data-pager]');
-  if (grid && pager) {
+  if (grid) {
     const cards = [...grid.querySelectorAll('.work-card')];
     const per = Number(grid.dataset.perPage) || 6;
-    const pages = Math.ceil(cards.length / per);
-    if (pages > 1) {
-      const prev = pager.querySelector('[data-pager-prev]');
-      const next = pager.querySelector('[data-pager-next]');
-      const label = pager.querySelector('[data-pager-count]');
-      let page = 0;
-      const show = (n, scroll) => {
-        page = Math.max(0, Math.min(pages - 1, n));
-        cards.forEach((card, i) => { card.hidden = Math.floor(i / per) !== page; });
+    const pager = document.querySelector('[data-pager]');
+    const prev = pager?.querySelector('[data-pager-prev]');
+    const next = pager?.querySelector('[data-pager-next]');
+    const label = pager?.querySelector('[data-pager-count]');
+    const chips = [...document.querySelectorAll('[data-chips] [data-filter]')];
+    let filter = 'all';
+    let page = 0;
+    const render = (scroll) => {
+      const shown = cards.filter((c) => filter === 'all' || c.dataset.category === filter);
+      const pages = Math.max(1, Math.ceil(shown.length / per));
+      page = Math.max(0, Math.min(pages - 1, page));
+      cards.forEach((c) => { c.hidden = true; });
+      shown.forEach((c, i) => { c.hidden = Math.floor(i / per) !== page; });
+      if (pager) {
+        pager.hidden = pages < 2;
         prev.disabled = page === 0;
         next.disabled = page === pages - 1;
         label.textContent = `${page + 1} / ${pages}`;
-        if (scroll) document.getElementById('work')?.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
-      };
-      prev.addEventListener('click', () => show(page - 1, true));
-      next.addEventListener('click', () => show(page + 1, true));
-      pager.hidden = false;
-      show(0, false);
-    }
+      }
+      if (scroll) document.getElementById('work')?.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
+    };
+    chips.forEach((chip) => chip.addEventListener('click', () => {
+      filter = chip.dataset.filter;
+      page = 0;
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+      render(false);
+    }));
+    prev?.addEventListener('click', () => { page -= 1; render(true); });
+    next?.addEventListener('click', () => { page += 1; render(true); });
+    render(false);
   }
-  /* The belief line types itself once, in its final position (no reflow). */
+
+  /* Project page: the full-screen photo viewer, opened from the mosaic (arrows, swipe, Escape). */
+  const viewer = document.querySelector('[data-lightbox]');
+  const photoBox = document.querySelector('[data-photos]');
+  if (viewer && photoBox && typeof viewer.showModal === 'function') {
+    let photos = [];
+    try { photos = JSON.parse(photoBox.dataset.photos || '[]'); } catch (e) { photos = []; }
+    const img = viewer.querySelector('[data-lb-img]');
+    const cap = viewer.querySelector('[data-lb-cap]');
+    const count = viewer.querySelector('[data-lb-count]');
+    let index = 0;
+    let opener = null;
+    const show = (i) => {
+      if (!photos.length) return;
+      index = (i + photos.length) % photos.length;
+      const p = photos[index];
+      img.removeAttribute('srcset');
+      img.src = p.src;
+      if (p.srcset) { img.srcset = p.srcset; img.sizes = '100vw'; }
+      img.alt = p.alt || '';
+      cap.textContent = p.alt || '';
+      count.textContent = `${index + 1} / ${photos.length}`;
+    };
+    const close = () => { viewer.close(); };
+    viewer.addEventListener('close', () => { document.body.classList.remove('lightbox-open'); opener?.focus(); });
+    document.querySelectorAll('[data-open-photo]').forEach((btn) => btn.addEventListener('click', () => {
+      opener = btn;
+      show(Number(btn.dataset.openPhoto) || 0);
+      viewer.showModal();
+      document.body.classList.add('lightbox-open');
+    }));
+    viewer.querySelector('[data-lb-close]')?.addEventListener('click', close);
+    viewer.querySelector('[data-lb-prev]')?.addEventListener('click', () => show(index - 1));
+    viewer.querySelector('[data-lb-next]')?.addEventListener('click', () => show(index + 1));
+    viewer.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') show(index - 1);
+      if (event.key === 'ArrowRight') show(index + 1);
+    });
+    let startX = null;
+    viewer.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; }, { passive: true });
+    viewer.addEventListener('touchend', (e) => {
+      if (startX === null) return;
+      const dx = e.changedTouches[0].clientX - startX;
+      if (Math.abs(dx) > 40) show(index + (dx < 0 ? 1 : -1));
+      startX = null;
+    });
+  }
+
+  /* Contact page: the email link (address joined here), and the enquiry form (package and project carried
+     over from the link that brought the visitor, clear errors next to the field, email as the fallback). */
+  const mail = document.querySelector('[data-mail]');
+  const params = new URLSearchParams(window.location.search);
+  const pkg = (params.get('package') || '').slice(0, 60);
+  const fromProject = (params.get('project') || '').slice(0, 80);
+  const address = mail && mail.dataset.user && mail.dataset.domain ? `${mail.dataset.user}@${mail.dataset.domain}` : '';
+  if (mail && address) {
+    mail.href = `mailto:${address}?subject=${encodeURIComponent(pkg ? `Project enquiry: ${pkg}` : 'Project enquiry')}`;
+    mail.textContent = address;
+  }
+  const form = document.querySelector('[data-enquiry]');
+  if (form) {
+    const opened = Date.now();
+    const status = form.querySelector('[data-form-status]');
+    const button = form.querySelector('button[type="submit"]');
+    const note = form.querySelector('[data-package-note]');
+    if (pkg) {
+      const select = form.elements.package;
+      if ([...select.options].some((o) => o.text === pkg)) select.value = pkg;
+      if (note) { note.textContent = fromProject ? `About a project like ${fromProject}, ${pkg} package.` : `About the ${pkg} package.`; note.hidden = false; }
+    }
+    if (fromProject) form.elements.project.value = fromProject;
+    const say = (text, state) => { status.textContent = text; status.dataset.state = state || ''; };
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
+      const data = Object.fromEntries(new FormData(form).entries());
+      const bad = !data.name.trim() ? 'name' : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email.trim()) ? 'email' : data.message.trim().length < 10 ? 'message' : '';
+      if (bad) {
+        const el = form.elements[bad];
+        el.setAttribute('aria-invalid', 'true');
+        el.focus();
+        say({ name: 'Add your name.', email: 'Check your email address.', message: 'Add a line or two about your project.' }[bad], 'error');
+        return;
+      }
+      button.disabled = true;
+      say('Sending…');
+      try {
+        const res = await fetch(form.action, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...data, elapsed: Date.now() - opened }) });
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok || !out.ok) {
+          if (out.field && form.elements[out.field]) { form.elements[out.field].setAttribute('aria-invalid', 'true'); form.elements[out.field].focus(); }
+          throw new Error(out.error || 'The message couldn\'t be sent.');
+        }
+        form.reset();
+        say(`Thank you, ${data.name.trim().split(' ')[0]}. Your message is on its way; you'll hear back by email.`, 'ok');
+      } catch (err) {
+        say(`${err.message}${address ? ` You can also email ${address}.` : ''}`, 'error');
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+
+  /* The belief line types itself once, when it comes into view (no reflow). */
   const typing = document.querySelector('[data-typing-once]');
   if (typing && !reduceMotion) {
     const text = typing.textContent.trim();
@@ -112,7 +251,6 @@
       if (/[.!?]/.test(ch)) delay = 390;
       window.setTimeout(type, delay);
     };
-    // Start when the line comes into view.
     const begin = () => window.setTimeout(type, 260);
     if ('IntersectionObserver' in window) {
       const io = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) { io.disconnect(); begin(); } }, { threshold: 0.4 });
@@ -135,33 +273,9 @@
     window.setInterval(tick, 15000);
   }
 
-  /* Contact page: the email address (joined here), the chosen package in the subject, and a copy button. */
-  const mail = document.querySelector('[data-mail]');
-  if (mail && mail.dataset.user && mail.dataset.domain) {
-    const address = `${mail.dataset.user}@${mail.dataset.domain}`;
-    const pkg = new URLSearchParams(window.location.search).get('package');
-    const subject = pkg ? `Project enquiry: ${pkg.slice(0, 60)}` : 'Project enquiry';
-    mail.href = `mailto:${address}?subject=${encodeURIComponent(subject)}`;
-    mail.textContent = address;
-    const note = document.querySelector('[data-package-note]');
-    if (pkg && note) { note.textContent = `You're asking about: ${pkg.slice(0, 60)}. The email subject is filled in for you.`; note.hidden = false; }
-  }
-  document.querySelectorAll('[data-copy-email]').forEach((button) => {
-    button.addEventListener('click', async () => {
-      const address = `${button.dataset.copyEmail}@${button.dataset.copyDomain}`;
-      try {
-        await navigator.clipboard.writeText(address);
-        button.textContent = 'Copied';
-        window.setTimeout(() => { button.textContent = 'Copy'; }, 1800);
-      } catch (e) {
-        button.textContent = 'Select the address to copy';
-      }
-    });
-  });
-
-  /* Reduced motion: project films hold still (with controls on project pages). */
+  /* Reduced motion: films hold still (with controls on project pages). */
   if (reduceMotion) {
     document.querySelectorAll('.gallery-media video[autoplay]').forEach((v) => { v.removeAttribute('autoplay'); v.pause(); v.controls = true; });
-    document.querySelectorAll('.work-media video[autoplay]').forEach((v) => { v.removeAttribute('autoplay'); v.pause(); });
+    document.querySelectorAll('.card-slide video[autoplay], .feature-media video[autoplay]').forEach((v) => { v.removeAttribute('autoplay'); v.pause(); });
   }
 })();

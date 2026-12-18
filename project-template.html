@@ -23,23 +23,44 @@
 <body class="page-project">
   {{HEADER}}
   <main id="main">
-    <section class="page-hero project-hero" aria-labelledby="project-title">
+    <section class="listing-head" aria-labelledby="project-title">
       <div class="wrap">
         <nav class="crumbs" aria-label="Breadcrumb"><a href="/#work">Work</a><span aria-hidden="true">/</span><span aria-current="page">{{PROJECT_TITLE}}</span></nav>
         <h1 id="project-title">{{PROJECT_TITLE}}</h1>
-        {{IDEA_HTML}}
-        <h2 class="visually-hidden">Project overview</h2>
-        <p class="lead lead--long">{{OVERVIEW}}</p>
-        <h2 class="visually-hidden">Project details</h2>
-        <dl class="facts">{{METADATA}}</dl>
+        <p class="listing-sub">{{SUBLINE}}</p>
       </div>
     </section>
-    <section class="gallery-section" aria-label="Project images">
-      <div class="wrap gallery">
+    <section class="mosaic-section" aria-label="Photos">
+      <div class="wrap mosaic-wrap" data-photos="{{PHOTOS_JSON}}">
+        {{MOSAIC}}
+      </div>
+    </section>
+    <section class="listing" aria-label="About the project">
+      <div class="wrap listing-grid">
+        <div class="listing-main doc">
+          {{IDEA_HTML}}
+          <h2>Overview</h2>
+          <p>{{OVERVIEW}}</p>
+          <h2>Project details</h2>
+          <dl class="callout facts">{{METADATA}}</dl>
+          {{HOST_ROW}}
+        </div>
+        <aside class="listing-aside" aria-label="Start a similar project">
+          <div class="book-card">
+            {{BOOK_CARD}}
+          </div>
+        </aside>
+      </div>
+    </section>
+    <section class="gallery-section" aria-labelledby="work-images">
+      <div class="wrap">
+        <h2 class="section-title" id="work-images">The work</h2>
+        <div class="gallery">
 {{GALLERY}}
+        </div>
       </div>
     </section>
-    <section class="section section--rule" aria-labelledby="more-title">
+    <section class="section surface" aria-labelledby="more-title">
       <div class="wrap">
         <div class="section-head"><h2 class="section-title" id="more-title">More work</h2><a class="link" href="/#work">All work</a></div>
         <div class="work-grid work-grid--pair">
@@ -50,6 +71,13 @@
     {{CTA}}
   </main>
   {{FOOTER}}
+  {{BOOK_BAR}}
+  <dialog class="lightbox" data-lightbox aria-label="Photos of {{PROJECT_TITLE}}">
+    <div class="lightbox-top"><span class="lightbox-count" data-lb-count></span><button class="lightbox-btn" type="button" data-lb-close aria-label="Close photos"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <figure class="lightbox-stage"><img data-lb-img alt=""><figcaption class="lightbox-cap" data-lb-cap></figcaption></figure>
+    <button class="lightbox-btn lightbox-prev" type="button" data-lb-prev aria-label="Previous photo"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+    <button class="lightbox-btn lightbox-next" type="button" data-lb-next aria-label="Next photo"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+  </dialog>
   <script src="/assets/js/site.js?v={{ASSET_VERSION}}" defer></script>
 </body>
 </html>

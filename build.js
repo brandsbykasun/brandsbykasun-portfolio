@@ -231,11 +231,37 @@ function buildProjectPage(project, index, projects, site, template) {
     METADATA: renderMetadata(project),
     GALLERY: renderProjectMedia(project),
     PROJECT_NAVIGATION: renderProjectNavigation(projects, index),
-    CTA: ctaHTML()
+    CTA: ctaHTML(),
+    SUBLINE: escapeHTML([lineFor(project), project.year].filter(Boolean).join(' · ')),
+    ...listingParts(project, site)
   };
   for (const [key, value] of Object.entries(replacements)) html = html.replaceAll(`{{${key}}}`, () => value);
   assertNoPlaceholders(html, `projects/${project.slug}`);
   write(`projects/${project.slug}/index.html`, html);
+}
+
+// Project page parts in Airbnb's listing layout: a photo mosaic (one large, up to four small) whose tiles open
+// the full-screen viewer at that photo, and the "Want something similar?" card (sticky on wide screens, a bar
+// at the bottom on phones) with the closest package and a link that carries it to the Contact form.
+function listingParts(project, site) {
+  const esc = escapeHTML;
+  const stills = projectStills(project);
+  const tiles = stills.slice(0, 5).map((s, i) => `<button class="mosaic-item${i === 0 ? ' mosaic-item--main' : ''}" type="button" data-open-photo="${i}" aria-label="Open photo ${i + 1} of ${stills.length}">${imgTag(s.src, s.alt, i === 0 ? '(max-width: 760px) 100vw, 640px' : '(max-width: 760px) 50vw, 320px', { lazy: i > 0, high: i === 0 })}</button>`).join('');
+  const pkg = packageFor(project, servicesData(site).packages);
+  const contact = pkg ? `/contact/?package=${encodeURIComponent(pkg.name)}&project=${encodeURIComponent(project.title)}` : '/contact/';
+  const book = pkg ? `<p class="book-label">Want something similar?</p>
+            <p class="book-price">From ${esc(usd(pkg.price))}</p>
+            <p class="book-package">${esc(pkg.name)}${pkg.time ? ` · ${esc(pkg.time)}` : ''}</p>
+            <a class="btn btn-primary btn-block" href="${contact}">Start a similar project</a>
+            <a class="btn btn-secondary btn-block" href="/services/#${slugOf(pkg.name)}">See what's included</a>
+            <p class="book-note">No commitment. Every project is quoted after a short call.</p>` : '';
+  return {
+    MOSAIC: `<div class="mosaic mosaic--${Math.min(stills.length, 5)}">${tiles}</div>${stills.length > 1 ? `<button class="btn btn-secondary btn-small mosaic-all" type="button" data-open-photo="0">Show all ${stills.length} photos</button>` : ''}`,
+    PHOTOS_JSON: escapeHTML(JSON.stringify(stills.map((s) => ({ src: publicPath(s.src), srcset: responsiveSrcset(s.src), alt: s.alt })))),
+    BOOK_CARD: book,
+    BOOK_BAR: pkg ? `<div class="book-bar"><p><strong>From ${esc(usd(pkg.price))}</strong><span>${esc(pkg.name)}</span></p><a class="btn btn-primary btn-small" href="${contact}">Start a similar project</a></div>` : '',
+    HOST_ROW: `<a class="host-row" href="/about/">${site.profile && site.profile.photo ? `<img src="${esc(site.profile.photo)}" width="640" height="640" alt="" loading="lazy" decoding="async">` : ''}<span><strong>Designed by Kasun Ranawake</strong><span>${esc((site.profile && site.profile.role) || 'Brand identity designer')}</span></span></a>`
+  };
 }
 
 function assertNoPlaceholders(html, page) {
@@ -330,6 +356,7 @@ const ldJSON = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
 const personNode = (site) => ({
   '@type': 'Person', '@id': PERSON_ID, name: 'Kasun Ranawake', url: `${BASE_URL}/`,
   jobTitle: 'Brand Identity Designer and Art Director',
+  ...(site.profile && site.profile.photo ? { image: absoluteURL(site.profile.photo) } : {}),
   ...(site.aboutHeadline ? { description: String(site.aboutHeadline) } : {}),
   ...((site.capabilities || []).filter(Boolean).length ? { knowsAbout: site.capabilities.filter(Boolean).map(String) } : {}),
   sameAs: (site.socials || []).map((s) => s.url).filter(Boolean)
@@ -337,29 +364,100 @@ const personNode = (site) => ({
 const websiteNode = () => ({ '@type': 'WebSite', '@id': WEBSITE_ID, url: `${BASE_URL}/`, name: 'Kasun Ranawake', publisher: { '@id': PERSON_ID } });
 const breadcrumbs = (items) => ({ '@type': 'BreadcrumbList', itemListElement: items.map(([name, url], i) => ({ '@type': 'ListItem', position: i + 1, name, item: url })) });
 
-// Project card: one component for the homepage work grid and "More work" on project pages.
-// The whole card is one link (image and title). If the project's hero is a film (Name-00.mp4), the card
-// plays it muted on a loop with the hero still as its poster (owner rule 2026-12-14); on hover the image
-// turns monochrome (owner rule 2026-12-14).
+// Still images of a project in page order (a film counts as its poster): for card swiping, the mosaic and the viewer.
+function projectStills(project) {
+  const seen = new Set();
+  return orderedProjectMedia(project)
+    .map((it) => (it.type === 'video' ? (it.poster ? { src: it.poster, alt: it.alt || project.title } : null) : { src: gallerySource(it), alt: it.alt || project.coverAlt || project.title }))
+    .filter((x) => x && x.src && !seen.has(cleanPath(x.src)) && seen.add(cleanPath(x.src)));
+}
+const imgTag = (src, alt, sizes, { lazy = true, high = false } = {}) => {
+  const dims = imageSize(src);
+  const srcset = responsiveSrcset(src);
+  return `<img src="${escapeHTML(publicPath(src))}"${srcset ? ` srcset="${escapeHTML(srcset)}"` : ''} sizes="${sizes}" width="${dims.w}" height="${dims.h}" alt="${escapeHTML(alt)}"${high ? ' fetchpriority="high"' : lazy ? ' loading="lazy"' : ''} decoding="async">`;
+};
+const lineFor = (project) => [project.discipline || categoryLabel(project.category), /^self[- ]initiated$/i.test(String(project.client || '').trim()) ? 'Self-initiated' : ''].filter(Boolean).join(' · ');
+// Project card (Airbnb-style), one component for the homepage grid and "More work": up to five images you can
+// swipe (or step with the arrows on hover), dots showing where you are, then title, year and discipline.
+// If the hero is a film (Name-00.mp4) the first slide plays it muted on a loop (owner rule 2026-12-14).
+// Images turn monochrome on hover (owner rule 2026-12-14). The text is the one accessible link; the image links
+// repeat it for mouse and touch, hidden from screen readers.
 function renderProjectCard(project, index, heading = 'h3') {
   const esc = escapeHTML;
-  const thumb = projectHeroStill(project);
-  const heroItem = orderedProjectMedia(project)[0];
-  const dims = imageSize(thumb.src);
-  const srcset = responsiveSrcset(thumb.src);
   const href = `/projects/${esc(project.slug)}/`;
-  const media = heroItem && heroItem.type === 'video'
-    ? `<video src="${esc(publicPath(gallerySource(heroItem)))}" poster="${esc(publicPath(thumb.src))}" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>`
-    : `<img src="${esc(publicPath(thumb.src))}"${srcset ? ` srcset="${esc(srcset)}"` : ''} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 420px" width="${dims.w}" height="${dims.h}" alt="${esc(thumb.alt)}" loading="lazy" decoding="async">`;
-  const self = /^self[- ]initiated$/i.test(String(project.client || '').trim());
-  const line = [project.discipline || categoryLabel(project.category), self ? 'Self-initiated' : ''].filter(Boolean).join(' · ');
+  const heroItem = orderedProjectMedia(project)[0];
+  const stills = projectStills(project).slice(0, 5);
+  const sizes = '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 420px';
+  const slides = stills.map((s, i) => (i === 0 && heroItem && heroItem.type === 'video'
+    ? `<video src="${esc(publicPath(gallerySource(heroItem)))}" poster="${esc(publicPath(s.src))}" autoplay muted loop playsinline preload="metadata"></video>`
+    : imgTag(s.src, s.alt, sizes)));
+  const many = slides.length > 1;
   return `<article class="work-card" data-category="${esc(project.category || 'other')}">
+          <div class="card-media"${many ? ' data-carousel' : ''}>
+            <div class="card-track">${slides.map((m) => `<a class="card-slide" href="${href}" tabindex="-1" aria-hidden="true">${m}</a>`).join('')}</div>
+            ${many ? `<button class="card-arrow card-arrow--prev" type="button" data-carousel-prev aria-label="Previous image of ${esc(project.title)}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+            <button class="card-arrow card-arrow--next" type="button" data-carousel-next aria-label="Next image of ${esc(project.title)}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+            <div class="card-dots" aria-hidden="true">${slides.map((_, i) => `<span${i === 0 ? ' class="is-on"' : ''}></span>`).join('')}</div>` : ''}
+          </div>
           <a class="work-link" href="${href}">
-            <div class="work-media">${media}</div>
-            <div class="work-meta"><${heading} class="work-title">${esc(project.title)}</${heading}><span class="work-year">${esc(project.year || '')}</span></div>
-            <p class="work-line">${esc(line)}</p>
+            <span class="work-meta"><${heading} class="work-title">${esc(project.title)}</${heading}><span class="work-year">${esc(project.year || '')}</span></span>
+            <span class="work-line">${esc(lineFor(project))}</span>
           </a>
         </article>`;
+}
+// Homepage feature (Apple-style): the newest project's hero, large, with its name and a link under it.
+function renderFeature(project) {
+  const esc = escapeHTML;
+  const href = `/projects/${esc(project.slug)}/`;
+  const heroItem = orderedProjectMedia(project)[0];
+  const still = projectHeroStill(project);
+  const media = heroItem && heroItem.type === 'video'
+    ? `<video src="${esc(publicPath(gallerySource(heroItem)))}" poster="${esc(publicPath(still.src))}" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>`
+    : imgTag(still.src, still.alt, '(max-width: 1440px) 100vw, 1440px', { lazy: false, high: true });
+  return `<a class="feature-media" href="${href}" tabindex="-1" aria-hidden="true">${media}</a>
+        <div class="feature-caption">
+          <p class="kicker">Latest work</p>
+          <h2 class="feature-title">${esc(project.title)}</h2>
+          <p class="feature-line">${esc(lineFor(project))}</p>
+          <a class="link" href="${href}">View the case study</a>
+        </div>`;
+}
+// Category chips above the work grid (only when there are two or more categories).
+function renderChips(projects) {
+  const counts = new Map();
+  projects.forEach((p) => counts.set(p.category || 'other', (counts.get(p.category || 'other') || 0) + 1));
+  if (counts.size < 2) return '';
+  return `<div class="chips" role="group" aria-label="Show projects by type" data-chips><button class="chip" type="button" data-filter="all" aria-pressed="true">All</button>${[...counts].map(([c]) => `<button class="chip" type="button" data-filter="${escapeHTML(c)}" aria-pressed="false">${escapeHTML(categoryLabel(c))}</button>`).join('')}</div>`;
+}
+// The designer card (Airbnb host card): portrait, name, role and three facts from site.json "profile".
+function renderHostCard(site, size = 'large') {
+  const p = site.profile || {};
+  const facts = (Array.isArray(p.facts) ? p.facts : []).filter((f) => f && f.value && f.label).slice(0, 3);
+  return `<div class="host-card host-card--${size}">
+            <div class="host-id">
+              ${p.photo ? `<img class="host-photo" src="${escapeHTML(p.photo)}" width="640" height="640" alt="Kasun Ranawake" loading="lazy" decoding="async">` : ''}
+              <p class="host-name">Kasun Ranawake</p>
+              <p class="host-role">${escapeHTML(p.role || 'Brand identity designer')}</p>
+            </div>
+            ${facts.length ? `<dl class="host-facts">${facts.map((f) => `<div><dt>${escapeHTML(f.label)}</dt><dd>${escapeHTML(f.value)}</dd></div>`).join('')}</dl>` : ''}
+          </div>`;
+}
+// Service tiles (Apple-style) for the homepage: name, one line, price, time, two links.
+const renderTiles = (data) => data.packages.map((p) => `<article class="tile">
+            <h3 class="tile-name">${escapeHTML(p.name)}</h3>
+            <p class="tile-summary">${escapeHTML(p.summary)}</p>
+            <p class="tile-price"><span>From</span> ${escapeHTML(usd(p.price))}</p>
+            <p class="tile-time">${escapeHTML(p.time)}</p>
+            <div class="tile-links"><a class="link" href="/services/#${slugOf(p.name)}">Learn more</a><a class="link" href="/contact/?package=${encodeURIComponent(p.name)}">Start</a></div>
+          </article>`).join('\n          ');
+// Which package a project is closest to, for the project page's "Want something similar?" card.
+function packageFor(project, packages) {
+  if (!packages.length) return null;
+  const s = `${project.scope || ''} ${(project.keywords || []).join(' ')} ${project.discipline || ''}`.toLowerCase();
+  const by = (re) => packages.find((p) => re.test(p.name.toLowerCase()));
+  if (/website|web|digital|motion|social/.test(s)) return by(/digital/) || packages[packages.length - 1];
+  if (/identity|brand/.test(s)) return by(/^brand identity$/) || packages[Math.min(1, packages.length - 1)];
+  return packages[0];
 }
 // Studio page: experience as rows (company, role and period, one line of detail).
 // Older entries that only have "Company, Role" in `role` are still supported.
@@ -388,13 +486,15 @@ function servicesData(site) {
     .map((p) => ({ name: String(p.name).trim(), price: Math.round(Number(p.price)), time: String(p.time || '').trim(), summary: String(p.summary || '').trim(), includes: cleanList(p.includes) }));
   const faq = (Array.isArray(site.faq) ? site.faq : []).filter((f) => f && String(f.q || '').trim() && String(f.a || '').trim()).map((f) => ({ q: String(f.q).trim(), a: String(f.a).trim() }));
   const testimonials = (Array.isArray(site.testimonials) ? site.testimonials : []).filter((t) => t && String(t.quote || '').trim() && String(t.name || '').trim())
-    .map((t) => ({ quote: String(t.quote).trim(), name: String(t.name).trim(), detail: String(t.detail || '').trim() }));
+    .map((t) => ({ quote: String(t.quote).trim(), name: String(t.name).trim(), detail: String(t.detail || '').trim(), project: String(t.project || '').trim() }));
   return { packages, faq, testimonials, process: cleanList(site.process), terms: cleanList(site.terms) };
 }
 // The packages as a short price list (homepage): name, time, "From $…", linking to the Services page.
 const renderPriceList = (data) => data.packages.map((p) => `<li><a class="price-row" href="/services/#${slugOf(p.name)}"><span class="price-name">${escapeHTML(p.name)}</span><span class="price-time">${escapeHTML(p.time)}</span><span class="price-from">From ${escapeHTML(usd(p.price))}</span></a></li>`).join('');
 // Client words: shown on Services (and the homepage) once there is at least one.
-const renderQuotes = (data) => data.testimonials.map((t) => `<figure class="quote"><blockquote><p>${escapeHTML(t.quote)}</p></blockquote><figcaption><strong>${escapeHTML(t.name)}</strong>${t.detail ? `<span>${escapeHTML(t.detail)}</span>` : ''}</figcaption></figure>`).join('\n          ');
+const renderQuotes = (data) => data.testimonials.map((t) => `<figure class="quote">${t.project ? `<p class="quote-project">${escapeHTML(t.project)}</p>` : ''}<blockquote><p>${escapeHTML(t.quote)}</p></blockquote><figcaption><strong>${escapeHTML(t.name)}</strong>${t.detail ? `<span>${escapeHTML(t.detail)}</span>` : ''}</figcaption></figure>`).join('\n          ');
+// Where the reviews come from (the Upwork profile in site.json socials), shown under the section title.
+const quotesSource = (site) => { const up = (site.socials || []).find((s) => /upwork/i.test(String(s.label))); return up ? `<p class="section-note">From client reviews on <a href="${escapeHTML(up.url)}" target="_blank" rel="noopener noreferrer">Upwork</a></p>` : ''; };
 function buildServicesPage(site, personLD) {
   const esc = escapeHTML;
   const data = servicesData(site);
@@ -418,7 +518,7 @@ function buildServicesPage(site, personLD) {
   const faqHTML = data.faq.map((f) => `<details class="faq-item"><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('\n          ');
   const testimonialsHTML = data.testimonials.length ? `<section class="section" aria-labelledby="quotes-title">
         <div class="wrap">
-          <h2 class="section-title" id="quotes-title">Client words</h2>
+          <div class="section-head section-head--center"><h2 class="section-title" id="quotes-title">Client words</h2>${quotesSource(site)}</div>
           <div class="quotes">${renderQuotes(data)}</div>
         </div>
       </section>` : '';
@@ -471,7 +571,9 @@ function buildContactPage(site, personLD) {
     EMAIL: esc(email), EMAIL_USER: esc(user || ''), EMAIL_DOMAIN: esc(domain || ''),
     CONTACT_LEAD: esc(site.servicesCta || 'Tell me about your business and what you need. I\'ll reply with next steps and a quote.'),
     PRICE_LIST: renderPriceList(data),
-    SOCIALS: (site.socials || []).map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)}</a></li>`).join('')
+    PACKAGE_OPTIONS: data.packages.map((p) => `<option>${esc(p.name)}</option>`).join(''),
+    HOST_CARD: renderHostCard(site, 'small'),
+    SOCIALS_INLINE: (site.socials || []).map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)}</a>`).join(', ')
   };
   for (const [key, value] of Object.entries(fill)) html = html.replaceAll(`{{${key}}}`, () => value);
   assertNoPlaceholders(html, 'contact');
@@ -584,7 +686,9 @@ function main() {
   const out = (file, html) => { assertNoPlaceholders(html, file); write(file, html); };
   const services = servicesData(site);
 
-  // Homepage (owner 2026-12-18): headline, the work (three to a row, six at a time, Next/Previous for more; all of it is in the page for Google), a short price list, the belief line.
+  // Homepage (owner 2026-12-18; Apple, Airbnb and Notion direction): centred headline; the newest project large (Apple);
+  // the work as swipeable cards with type chips, three to a row, six at a time (Airbnb); the designer card; service tiles;
+  // client words (only when there are any); the belief line; the invitation.
   const homeLD = { '@context': 'https://schema.org', '@graph': [personNode(site), websiteNode(),
     { '@type': 'ItemList', '@id': `${BASE_URL}/#work`, name: 'Selected work', itemListElement: orderedProjects.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${BASE_URL}/projects/${p.slug}/`, name: p.title })) }] };
   const home = shell(read('index.html'), site)
@@ -593,13 +697,18 @@ function main() {
     .replace('{{PERSON_SCHEMA}}', () => ldJSON(homeLD))
     .replace('{{WORK_COUNT}}', `${orderedProjects.length} project${orderedProjects.length === 1 ? '' : 's'}`)
     .replace('{{PROJECT_GRID}}', () => orderedProjects.map((p, i) => renderProjectCard(p, i, 'h3')).join('\n        '))
-    .replace('{{PRICE_LIST}}', () => renderPriceList(services))
-    .replace('{{QUOTES}}', () => (services.testimonials.length ? `<section class="section" aria-labelledby="home-quotes"><div class="wrap"><h2 class="section-title" id="home-quotes">Client words</h2><div class="quotes">${renderQuotes(services)}</div></div></section>` : ''));
+    .replace('{{FEATURE}}', () => renderFeature(orderedProjects[0]))
+    .replace('{{CHIPS}}', () => renderChips(orderedProjects))
+    .replace('{{HOST_CARD}}', () => renderHostCard(site))
+    .replace('{{ABOUT_SHORT}}', () => esc(String(site.aboutIntro || '').split(/(?<=\.)\s+/).slice(0, 3).join(' ')))
+    .replace('{{TILES}}', () => renderTiles(services))
+    .replace('{{QUOTES}}', () => (services.testimonials.length ? `<section class="section" aria-labelledby="home-quotes"><div class="wrap"><div class="section-head section-head--center"><h2 class="section-title" id="home-quotes">Client words</h2>${quotesSource(site)}</div><div class="quotes">${renderQuotes(services)}</div></div></section>` : ''));
   out('index.html', home);
 
   const aboutPage = shell(read('about-template.html'), site)
     .replace('{{ABOUT_HEADLINE}}', () => esc(site.aboutHeadline || 'Kasun Ranawake is a brand identity designer and art director.'))
     .replace('{{ABOUT_INTRO}}', () => esc(site.aboutIntro || ''))
+    .replace('{{HOST_CARD}}', () => renderHostCard(site))
     .replace('{{ABOUT_APPROACH}}', () => esc(site.aboutApproach || ''))
     .replace('{{CAPABILITIES}}', () => renderCapabilities(site))
     .replace('{{PRINCIPLES_HTML}}', () => {
@@ -659,7 +768,7 @@ function main() {
     "font-src 'self' https://fonts.gstatic.com",
     "img-src 'self' data:",
     "media-src 'self'",
-    "connect-src 'self' https://cloudflareinsights.com",
+    "connect-src 'self' https://cloudflareinsights.com https://admin.brandsbykasun.com",
     "frame-ancestors 'self'",
     "base-uri 'self'",
     "form-action 'self'",

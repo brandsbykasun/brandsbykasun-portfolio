@@ -26,37 +26,47 @@
   {{HEADER}}
   <main id="main">
     <section class="page-hero" aria-labelledby="contact-title">
-      <div class="wrap">
-        <h1 id="contact-title">Have a project in mind?</h1>
-        <p class="lead lead--long">{{CONTACT_LEAD}}</p>
-        <p class="contact-about" data-package-note hidden></p>
-        <div class="contact-email">
-          <a class="email-link" href="mailto:{{EMAIL}}" data-mail data-user="{{EMAIL_USER}}" data-domain="{{EMAIL_DOMAIN}}">{{EMAIL}}</a>
-          <button class="btn btn-secondary btn-small" type="button" data-copy-email="{{EMAIL_USER}}" data-copy-domain="{{EMAIL_DOMAIN}}">Copy</button>
+      <div class="wrap contact-grid">
+        <div>
+          <h1 id="contact-title">Have a project in mind?</h1>
+          <p class="lead">{{CONTACT_LEAD}}</p>
+          <form class="form" data-enquiry action="https://admin.brandsbykasun.com/api/enquiry" method="post" novalidate>
+            <p class="form-note" data-package-note hidden></p>
+            <div class="field-row">
+              <label class="field"><span>Your name</span><input name="name" type="text" autocomplete="name" maxlength="80" required></label>
+              <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" maxlength="120" required></label>
+            </div>
+            <div class="field-row">
+              <label class="field"><span>Package</span><select name="package"><option value="">Not sure yet</option>{{PACKAGE_OPTIONS}}</select></label>
+              <label class="field"><span>Budget</span><select name="budget"><option value="">Choose a range</option><option>Under $1,000</option><option>$1,000 to $3,000</option><option>$3,000 to $6,000</option><option>$6,000 or more</option></select></label>
+            </div>
+            <label class="field"><span>When would you like to start?</span><select name="timeline"><option value="">Choose</option><option>As soon as possible</option><option>Within a month</option><option>In 1 to 3 months</option><option>Just exploring</option></select></label>
+            <label class="field"><span>About your project</span><textarea name="message" rows="6" maxlength="3000" required placeholder="Your business, what you need, and anything that helps."></textarea></label>
+            <div class="visually-hidden" aria-hidden="true"><label>Leave this empty <input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+            <input type="hidden" name="project">
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit">Send enquiry</button>
+              <p class="form-status" data-form-status role="status" aria-live="polite"></p>
+            </div>
+          </form>
+          <p class="form-alt">Prefer email? <a class="email-inline" href="mailto:{{EMAIL}}" data-mail data-user="{{EMAIL_USER}}" data-domain="{{EMAIL_DOMAIN}}">{{EMAIL}}</a></p>
         </div>
-      </div>
-    </section>
-    <section class="section section--rule" aria-label="Details">
-      <div class="wrap cards">
-        <div class="card">
-          <h2>What to include</h2>
-          <ul class="check-list">
-            <li>Your business, in a sentence or two</li>
-            <li>What you need, such as a logo or a full identity</li>
-            <li>When you'd like to start</li>
-            <li>A budget range, if you have one</li>
-          </ul>
-        </div>
-        <div class="card">
-          <h2>Packages</h2>
-          <ul class="price-list price-list--compact">{{PRICE_LIST}}</ul>
-          <a class="link" href="/services/">What's included</a>
-        </div>
-        <div class="card">
-          <h2>Elsewhere</h2>
-          <ul class="plain-list plain-list--links">{{SOCIALS}}</ul>
-          <p class="card-note">Based in Colombo, Sri Lanka. Working with clients worldwide. Local time <time data-local-time>GMT+5:30</time>.</p>
-        </div>
+        <aside class="contact-aside" aria-label="About working together">
+          {{HOST_CARD}}
+          <div class="callout">
+            <h2>What happens next</h2>
+            <ol class="steps steps--small">
+              <li><span class="step-num">1</span><p>I read your message and reply with a few questions or a first idea of the price.</p></li>
+              <li><span class="step-num">2</span><p>A short call to agree the scope, timeline and price.</p></li>
+              <li><span class="step-num">3</span><p>50% to start, then the work begins.</p></li>
+            </ol>
+          </div>
+          <div class="callout">
+            <h2>Packages</h2>
+            <ul class="price-list price-list--compact">{{PRICE_LIST}}</ul>
+          </div>
+          <p class="card-note">Based in Colombo, Sri Lanka, working with clients worldwide. Local time <time data-local-time>GMT+5:30</time>. Also on {{SOCIALS_INLINE}}.</p>
+        </aside>
       </div>
     </section>
   </main>

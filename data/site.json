@@ -36,6 +36,15 @@
     "Brand motion",
     "Web & digital"
   ],
+  "profile": {
+    "photo": "/assets/people/kasun-ranawake-640.jpg",
+    "role": "Brand identity designer and art director",
+    "facts": [
+      { "value": "10+", "label": "years in branding" },
+      { "value": "5", "label": "years at Ogilvy" },
+      { "value": "Worldwide", "label": "remote clients" }
+    ]
+  },
   "servicesHeadline": "Brand identity and logo design for businesses anywhere.",
   "servicesIntro": "Clear packages, honest prices, and one designer from the first call to the final files. I'm Kasun Ranawake, a brand identity designer with over ten years of experience, five of them as an Art Director at Ogilvy. I work remotely with founders and teams worldwide, by email and video call, at times that suit your time zone.",
   "packages": [
@@ -96,7 +105,26 @@
     "Everything happens by email and video call, wherever you are."
   ],
   "servicesCta": "Tell me about your business and what you need. I'll reply with next steps and a quote.",
-  "testimonials": [],
+  "testimonials": [
+    {
+      "quote": "Fantastic experience with Kasun. He was incredibly responsive, worked efficiently and expertly, and it was good client experience from start to finish. Happy to recommend him to others to do logo/brand design work and I personally would like to work with him again in the future.",
+      "name": "Cassandra John",
+      "detail": "Managing Director, CFO, Sif Capital Advisors",
+      "project": "Logo design and basic brand identity"
+    },
+    {
+      "quote": "Incredible artist and fantastic alignment with my wild concepts!",
+      "name": "Skyler Meek",
+      "detail": "Chief Marketing Officer, Just Video Walls",
+      "project": "Logo design"
+    },
+    {
+      "quote": "Kasun made the process easy! Skilled designer, good collaboration and communication. He delivered exactly what we asked for, and the end result was better than we expected. 100% recommend Kasun for logo design.",
+      "name": "Stephanie Peebles",
+      "detail": "Director of Product Marketing, Direct Travel",
+      "project": "Icon design"
+    }
+  ],
   "faq": [
     {
       "q": "How much does a brand identity cost?",
