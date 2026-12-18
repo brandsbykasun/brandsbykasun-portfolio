@@ -77,6 +77,13 @@ async function handle(request, env, ctx) {
   if (url.pathname === '/api/drive/files') return json(await driveFiles(env));
   if (url.pathname === '/api/health') return json(await health(env, url, ctx, 'open'));
   if (url.pathname === '/api/search') return json(await searchStats(env, url.searchParams.get('fresh') === '1'));
+  // A test of the email alerts (signed-in, the panel's own header only).
+  if (url.pathname === '/api/alert/test' && request.method === 'POST') {
+    if (request.headers.get('x-panel') !== '1') return json({ ok: false, error: 'not allowed' }, 403);
+    if (!env.ALERT_EMAIL) return json({ ok: false, error: 'Email alerts are not set up.' }, 503);
+    try { await sendAlert(env, 'Studio panel: test alert', 'This is a test of the Studio panel email alerts.\n\nWhen the Health page finds a new problem, you get an email like this one, saying what broke, where, and how to fix it.\n\nAll checks: https://admin.brandsbykasun.com/#health'); if (env.DRIVE_KV) await env.DRIVE_KV.delete('alert:error'); return json({ ok: true }); }
+    catch (err) { if (env.DRIVE_KV) await kvPut(env, 'alert:error', { at: new Date().toISOString(), error: clip(String(err.message || err), 200) }); return json({ ok: false, error: clip(String(err.message || err), 200) }, 502); }
+  }
   if (url.pathname === '/api/drive/sync' && request.method === 'POST') return json(await driveSync(env, 'manual', {}));
   if (url.pathname === '/api/drive/disconnect' && request.method === 'POST') return json(await driveDisconnect(env));
   if (url.pathname === '/api/work' || url.pathname.startsWith('/api/work/')) return workRoute(request, url, env);
