@@ -276,7 +276,7 @@ const ASSET_VERSION = Date.now().toString(36);
 const headAssets = () => `<script>try{if(localStorage.getItem('kasun-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@400;500&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/site.css?v=${ASSET_VERSION}">`;
@@ -459,15 +459,28 @@ function renderDesigner(site) {
   const p = site.profile || {};
   const facts = (Array.isArray(p.facts) ? p.facts : []).filter((f) => f && f.value && f.label).slice(0, 3);
   const bio = String(site.aboutIntro || '').split(/(?<=\.)\s+/).slice(1, 3).join(' ');
-  return `<div class="designer">
-          ${p.photo ? `<figure class="designer-photo"><img src="${escapeHTML(p.photo)}" width="640" height="640" alt="Kasun Ranawake" loading="lazy" decoding="async"></figure>` : ''}
-          <div class="designer-body">
+  // Owner 2026-12-19 (references: a centred portrait with floating cards and thin connector lines): the portrait sits
+  // small in the middle of a faint grid stage; around it, in order of weight, the facts as white cards (a numeric fact
+  // gets one tick per year; a word gets a globe), "What I do" as the dark card (first three capabilities), and an
+  // availability pill on the photo when the experience says the studio is open for new work.
+  const what = (Array.isArray(site.capabilities) ? site.capabilities : []).map((c) => String(c || '').trim()).filter(Boolean).slice(0, 3);
+  const open = (site.experience || []).some((e) => (e.details || []).some((d) => /open for new/i.test(String(d))));
+  const GLOBE = '<svg class="meet-globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 3.9 5.7 3.9 9s-1.3 6.3-3.9 9c-2.6-2.7-3.9-5.7-3.9-9S9.4 5.7 12 3z"/></svg>';
+  const graphic = (v) => { const n = parseInt(v, 10); return Number.isFinite(n) && n > 0 ? `<span class="meet-ticks" aria-hidden="true">${'<i></i>'.repeat(Math.min(n, 12))}</span>` : GLOBE; };
+  const factCards = facts.map((f, i) => `<li class="meet-card meet-card--${i + 1}"><strong>${escapeHTML(f.value)}</strong><span>${escapeHTML(f.label)}</span>${graphic(f.value)}</li>`).join('');
+  return `<div class="meet">
+          <div class="meet-head">
             <p class="pill-label">Meet your designer</p>
-            <h2 class="designer-title" id="designer-title">Kasun Ranawake <span class="soft">${escapeHTML(p.role || 'Brand identity designer')}</span></h2>
-            <p class="designer-bio">${escapeHTML(bio)}</p>
-            ${facts.length ? `<dl class="stats">${facts.map((f) => `<div class="stat"><dt>${escapeHTML(f.label)}</dt><dd>${escapeHTML(f.value)}</dd></div>`).join('')}</dl>` : ''}
-            <div class="actions"><a class="btn btn-primary" href="/contact/">Start a project</a><a class="btn btn-secondary" href="/about/">More about the studio</a></div>
+            <h2 class="meet-title" id="designer-title">Kasun Ranawake <span class="soft">${escapeHTML(p.role || 'Brand identity designer')}</span></h2>
           </div>
+          <div class="meet-stage">
+            <svg class="meet-lines" viewBox="0 0 1040 560" aria-hidden="true"><path d="M0 486C84 486 96 400 156 400"/><path d="M156 400h0" class="meet-dot"/><path d="M1040 96C978 96 968 172 932 172"/><path d="M932 172h0" class="meet-dot"/></svg>
+            ${p.photo ? `<figure class="meet-photo"><img src="${escapeHTML(p.photo)}" width="640" height="640" alt="Kasun Ranawake" loading="lazy" decoding="async">${open ? '<p class="meet-open"><span aria-hidden="true"></span>Open for new projects</p>' : ''}</figure>` : ''}
+            ${factCards ? `<ul class="meet-facts">${factCards}</ul>` : ''}
+            ${what.length ? `<div class="meet-card meet-card--dark"><p>What I do</p><ul>${what.map((c) => `<li>${escapeHTML(c)}</li>`).join('')}</ul></div>` : ''}
+          </div>
+          <p class="meet-bio">${escapeHTML(bio)}</p>
+          <div class="actions"><a class="btn btn-primary" href="/contact/">Start a project</a><a class="btn btn-secondary" href="/about/">More about the studio</a></div>
         </div>`;
 }// Which package a project is closest to, for the project page's "Want something similar?" card.
 function packageFor(project, packages) {
@@ -511,7 +524,15 @@ function servicesData(site) {
 // The packages as a short price list (homepage): name, time, "From $…", linking to the Services page.
 const renderPriceList = (data) => data.packages.map((p) => `<li><a class="price-row" href="/services/#${slugOf(p.name)}"><span class="price-name">${escapeHTML(p.name)}</span><span class="price-time">${escapeHTML(p.time)}</span><span class="price-from">From ${escapeHTML(usd(p.price))}</span></a></li>`).join('');
 // Client words: shown on Services (and the homepage) once there is at least one.
-const renderQuotes = (data) => data.testimonials.map((t) => `<figure class="quote">${t.project ? `<span class="tag">${escapeHTML(t.project)}</span>` : ''}<blockquote><p>${escapeHTML(t.quote)}</p></blockquote><figcaption><strong>${escapeHTML(t.name)}</strong>${t.detail ? `<span>${escapeHTML(t.detail)}</span>` : ''}</figcaption><p class="quote-source"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg>Upwork review</p></figure>`).join('\n          ');
+// Owner 2026-12-19: five small stars (all three Upwork reviews are 5.0), the client's initials as a small mark, and the
+// first review (panel order) as the large slate lead card when there are three or more.
+const STAR = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8l2.4 5 5.4.7-4 3.8 1 5.4L10 14.1l-4.8 2.6 1-5.4-4-3.8 5.4-.7z"/></svg>';
+const initialsOf = (name) => { const w = String(name).trim().split(/\s+/); return ((w[0] || '')[0] + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase(); };
+const renderQuotes = (data) => data.testimonials.map((t, i) => `<figure class="quote${i === 0 && data.testimonials.length >= 3 ? ' quote--lead' : ''}">
+            <div class="quote-head"><p class="quote-rating"><span class="quote-stars">${STAR.repeat(5)}</span><span class="visually-hidden">Rated 5 out of 5</span><span aria-hidden="true">5.0</span> on Upwork</p>${t.project ? `<span class="tag">${escapeHTML(t.project)}</span>` : ''}</div>
+            <blockquote><p>${escapeHTML(t.quote)}</p></blockquote>
+            <figcaption><span class="quote-mark" aria-hidden="true">${escapeHTML(initialsOf(t.name))}</span><span class="quote-who"><strong>${escapeHTML(t.name)}</strong>${t.detail ? `<span>${escapeHTML(t.detail)}</span>` : ''}</span></figcaption>
+          </figure>`).join('\n          ');
 // Where the reviews come from (the Upwork profile in site.json socials), shown under the section title.
 const quotesSource = (site) => { const up = (site.socials || []).find((s) => /upwork/i.test(String(s.label))); return up ? `<p class="section-note">From client reviews on <a href="${escapeHTML(up.url)}" target="_blank" rel="noopener noreferrer">Upwork</a></p>` : ''; };
 function buildServicesPage(site, personLD) {

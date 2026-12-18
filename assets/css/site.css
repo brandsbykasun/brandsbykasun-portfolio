@@ -16,15 +16,17 @@
   --soft:#9AAAB0;         /* the second, softer part of a headline */
   --line:#DCE1E3;         /* borders that frame */
   --line-soft:#ECEFF0;    /* hairlines, rails, dividers */
-  --accent:#8D744E;       /* brand bronze: hovers only */
+  --accent:#8D744E;       /* brand bronze: hovers and review stars */
+  --accent-soft:#C9A96E;  /* review stars on the slate lead card */
   --tag-bg:#E8F3EB;--tag-ink:#3B7A4B;  /* soft green tags */
   --btn:#1F2B30;--btn-hover:#34444B;   /* slate buttons */
   --danger:#C4314B;
   --success:#2F7D45;
   --glass:rgba(255,255,255,.82);
   --shadow:0 18px 40px rgba(28,37,41,.12);
+  --shadow-soft:0 14px 34px -14px rgba(28,37,41,.22);  /* floating cards (Meet your designer) */
   --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  --font-head:"Inter Tight","Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --font-head:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   --font-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
   /* type scale */
   --t-12:12px;--t-13:13px;--t-15:15px;--t-17:17px;--t-19:19px;--t-21:19px;--t-24:24px;--t-28:24px;
@@ -42,16 +44,17 @@
 }
 html[data-theme="dark"]{
   --bg:#0A0D0E;--bg-2:#121719;--ink:#EEF2F3;--ink-2:#A3AEB2;--ink-3:#7F8B90;--soft:#6E7C82;--line:#2B3336;--line-soft:#1D2427;
-  --tag-bg:#15281B;--tag-ink:#7FC793;--btn:#EEF2F3;--btn-hover:#C9D2D5;
+  --tag-bg:#15281B;--tag-ink:#7FC793;--accent-soft:#8D744E;--btn:#EEF2F3;--btn-hover:#C9D2D5;
   --danger:#FF7A8A;--success:#6CCB85;
   --glass:rgba(10,13,14,.78);
   --shadow:0 18px 40px rgba(0,0,0,.5);
+  --shadow-soft:0 14px 34px -14px rgba(0,0,0,.7);
   color-scheme:dark;
 }
 /* ===== Base ===== */
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:84px}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:var(--t-17);line-height:1.52;letter-spacing:-.011em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:var(--t-17);line-height:1.52;letter-spacing:-.011em;font-optical-sizing:auto;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
 h1,h2,h3,h4,p,ul,ol,dl,dd,figure,blockquote{margin:0}
 h1,h2,h3,h4{font-family:var(--font-head);font-weight:500;letter-spacing:-.025em;line-height:1.12;text-wrap:balance}
 ul,ol{padding:0;list-style:none}
@@ -210,18 +213,51 @@ main > section + section{border-top:1px solid var(--line-soft)}
   .work-grid,.work-grid--pair{grid-template-columns:minmax(0,1fr)}
 }
 
-/* ===== Meet your designer (homepage) and the designer card (Studio, Contact) ===== */
-.designer{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,64px);align-items:center}
-.designer-photo{overflow:hidden;aspect-ratio:4/5;border:1px solid var(--line-soft);border-radius:var(--r-m);background:var(--bg-2)}
-.designer-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
-.designer-title{font-size:var(--t-40);font-weight:400;letter-spacing:-.03em;line-height:1.15}
-.designer-title .soft{display:block}
-.designer-bio{max-width:34em;margin-top:var(--s-5);font-size:var(--t-17);line-height:1.65;color:var(--ink-2)}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-2);margin-top:var(--s-6)}
-.stat{display:flex;flex-direction:column-reverse;gap:2px;padding:var(--s-4);border:1px solid var(--line-soft);border-radius:var(--r-s);background:var(--bg-2)}
-.stat dt{font-size:var(--t-13);color:var(--ink-3)}
-.stat dd{font-family:var(--font-head);font-size:var(--t-24);font-weight:500;letter-spacing:-.025em;line-height:1.2}
-.designer .actions{align-items:center}
+/* ===== Meet your designer (homepage, .meet) and the designer card (Studio, Contact, .host-card) ===== */
+/* Owner 2026-12-19 (two references: a centred portrait with floating info cards and thin connector lines). The stage
+   is a faint grid; the portrait sits small in the middle; around it the facts (white cards, one tick per year), the
+   dark "What I do" card and the availability pill. Floating only where the stage is exactly the content width
+   (≥1140px, so the SVG lines meet the cards); below that the cards sit in a grid under the photo. */
+.meet-head{text-align:center}
+.meet-head .pill-label{margin-inline:auto}
+.meet-title{font-size:var(--t-40);font-weight:400;letter-spacing:-.03em;line-height:1.15}
+.meet-title .soft{display:block}
+.meet-stage{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-3);margin-top:var(--s-6);padding:var(--s-6) var(--s-4);border:1px solid var(--line-soft);border-radius:28px;background-color:var(--bg);background-image:linear-gradient(var(--line-soft) 1px,transparent 1px),linear-gradient(90deg,var(--line-soft) 1px,transparent 1px);background-size:40px 40px;background-position:-1px -1px}
+.meet-lines{display:none}
+.meet-photo{position:relative;grid-column:1/-1;justify-self:center;width:min(300px,78%);margin-bottom:var(--s-4)}
+.meet-photo img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 25%;border:1px solid var(--line);border-radius:32px;box-shadow:var(--shadow-soft)}
+.meet-open{position:absolute;top:18px;right:-14px;display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--bg);box-shadow:var(--shadow-soft);font-size:var(--t-13);font-weight:500;white-space:nowrap}
+.meet-open span{width:8px;height:8px;border-radius:50%;background:var(--success);box-shadow:0 0 0 3px color-mix(in srgb,var(--success) 22%,transparent)}
+.meet-facts{display:contents}
+.meet-card{display:flex;flex-direction:column;padding:16px 18px;border:1px solid var(--line);border-radius:18px;background:var(--bg);box-shadow:var(--shadow-soft)}
+.meet-card strong{font-size:clamp(26px,6vw,30px);font-weight:500;letter-spacing:-.035em;line-height:1.05}
+.meet-card span{margin-top:4px;font-size:var(--t-13);color:var(--ink-2)}
+.meet-ticks{display:flex;gap:4px;margin-top:14px}
+.meet-ticks i{width:5px;height:16px;border-radius:3px;background:var(--ink)}
+.meet-globe{width:24px;height:24px;margin-top:12px;fill:none;stroke:var(--ink);stroke-width:1.5}
+.meet-card--dark{border-color:var(--btn);background:var(--btn);color:var(--bg)}
+.meet-card--dark p{font-size:var(--t-13);color:color-mix(in srgb,var(--bg) 62%,transparent)}
+.meet-card--dark ul{margin-top:8px}
+.meet-card--dark li{padding:7px 0;border-top:1px solid color-mix(in srgb,var(--bg) 16%,transparent);font-size:var(--t-15);font-weight:500;line-height:1.3}
+.meet-card--dark li:first-child{border-top:0;padding-top:2px}
+.meet-bio{max-width:36em;margin:var(--s-6) auto 0;font-size:var(--t-17);line-height:1.65;color:var(--ink-2);text-align:center}
+.meet .actions{justify-content:center}
+@media(max-width:359px){
+  .meet-stage{grid-template-columns:minmax(0,1fr)}
+}
+@media(min-width:1140px){
+  .meet-stage{display:block;height:560px;padding:0}
+  .meet-lines{display:block;position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--ink-3);stroke-width:1.2}
+  .meet-lines .meet-dot{stroke:var(--ink);stroke-width:10;stroke-linecap:round}
+  .meet-photo{position:absolute;left:370px;top:92px;width:300px;margin:0}
+  .meet-photo img{aspect-ratio:auto;height:375px}
+  .meet-open{right:-46px}
+  .meet-card{position:absolute;width:210px;grid-column:auto}
+  .meet-card--1{left:120px;top:70px}
+  .meet-card--2{left:710px;top:110px}
+  .meet-card--3{left:640px;top:350px}
+  .meet-card--dark{left:166px;top:322px;width:230px}
+}
 .host-card{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:var(--s-5);padding:var(--s-5);border:1px solid var(--line-soft);border-radius:var(--r-m);background:var(--bg-2)}
 .host-id{display:flex;flex-direction:column;align-items:center;text-align:center}
 .host-photo{width:96px;height:96px;border-radius:50%;object-fit:cover}
@@ -239,12 +275,9 @@ main > section + section{border-top:1px solid var(--line-soft)}
 .host-card--small .host-facts div{padding:var(--s-3) 0 0;border-bottom:0;border-top:1px solid var(--line-soft)}
 .host-card--small .host-facts dd{font-size:var(--t-17)}
 @media(max-width:820px){
-  .designer{grid-template-columns:minmax(0,1fr)}
-  .designer-photo{max-width:420px;aspect-ratio:1/1}
 }
 @media(max-width:480px){
   .host-card{grid-template-columns:minmax(0,1fr)}
-  .stats{grid-template-columns:minmax(0,1fr)}
 }
 /* ===== Service tiles (Apple tiles on a grey section) ===== */
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,24px)}
@@ -269,17 +302,32 @@ main > section + section{border-top:1px solid var(--line-soft)}
 }
 
 /* ===== Client quotes ===== */
-.quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:var(--s-5)}
-.quote{padding:var(--s-5);border:1px solid var(--line-soft);border-radius:var(--r-m);background:var(--bg-2)}
-.quote-source{display:flex;align-items:center;gap:6px;margin-top:var(--s-4);padding-top:var(--s-4);border-top:1px solid var(--line-soft);font-size:var(--t-13);color:var(--ink-3)}
-.quote-source .icon{width:14px;height:14px}
-.quote{display:flex;flex-direction:column}
-.quote p{font-size:var(--t-17);line-height:1.55;letter-spacing:-.011em}
-.quote .tag{align-self:flex-start;margin-bottom:var(--s-4)}
-.quote figcaption{margin-top:auto;padding-top:var(--s-5)}
+/* Owner 2026-12-19 ("generic and boring"): a lead review (first in the panel, when there are 3+) as a large slate card
+   spanning two rows, the others stacked beside it in grey. Each card: five bronze stars + "5.0 on Upwork" and the
+   project tag; the quote; the client's initials as a small mark, name and role. The lead inverts in dark mode
+   (--btn is light there), like the recommended price card. */
+.quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:var(--s-4)}
+.quote{--q-bg:var(--bg-2);--q-ink:var(--ink);--q-muted:var(--ink-2);--q-line:var(--line-soft);--q-mark:var(--bg);
+  display:flex;flex-direction:column;padding:var(--s-5);border:1px solid var(--q-line);border-radius:var(--r-l);background:var(--q-bg);color:var(--q-ink)}
+.quote--lead{--q-bg:var(--btn);--q-ink:var(--bg);--q-muted:color-mix(in srgb,var(--bg) 66%,transparent);--q-line:var(--btn);--q-mark:color-mix(in srgb,var(--bg) 12%,transparent)}
+.quote-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s-2) var(--s-3)}
+.quote-rating{display:inline-flex;align-items:center;gap:8px;font-size:var(--t-13);color:var(--q-muted)}
+.quote-rating [aria-hidden="true"]{font-weight:600;color:var(--q-ink)}
+.quote-stars{display:inline-flex;gap:2px}
+.quote-stars svg{width:14px;height:14px;fill:var(--accent)}
+.quote--lead .quote-stars svg{fill:var(--accent-soft)}
+.quote blockquote{margin-top:var(--s-5)}
+.quote blockquote p{font-size:var(--t-17);line-height:1.55;letter-spacing:-.011em}
+.quote figcaption{display:flex;align-items:center;gap:var(--s-3);margin-top:auto;padding-top:var(--s-6)}
+.quote-mark{flex:none;display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--q-line);border-radius:10px;background:var(--q-mark);font-size:var(--t-13);font-weight:600;letter-spacing:.02em}
+.quote-who{display:flex;flex-direction:column;min-width:0;font-size:var(--t-13);line-height:1.4;color:var(--q-muted)}
+.quote-who strong{font-size:var(--t-15);font-weight:600;color:var(--q-ink)}
+@media(min-width:900px){
+  .quotes:has(> .quote--lead){grid-template-columns:7fr 5fr}
+  .quote--lead{grid-row:span 2;padding:var(--s-6)}
+  .quote--lead blockquote p{font-size:clamp(22px,2.2vw,26px);line-height:1.4;letter-spacing:-.02em}
+}
 .section-note a{display:inline-block;padding:3px 0;margin:-3px 0;color:var(--ink);text-underline-offset:3px}
-.quote figcaption{display:flex;flex-direction:column;font-size:var(--t-15);color:var(--ink-2)}
-.quote figcaption strong{font-weight:600;color:var(--ink)}
 
 /* ===== Belief (homepage) ===== */
 .belief{padding:clamp(64px,8vw,112px) 0;text-align:center}
