@@ -287,6 +287,22 @@ tr.is-hidden td b{color:var(--muted)}
 .ed-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
 .ed-top-r{display:flex;align-items:center;gap:10px}
 #edBlocked{margin:0 0 16px}
+#upCard[hidden]{display:none}
+.uprow{display:grid;grid-template-columns:44px minmax(0,1.3fr) minmax(80px,1fr) 44px 22px;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.uprow:first-child{border-top:0}
+.uprow img{width:44px;height:33px;object-fit:cover;border-radius:6px;background:var(--raised);display:block}
+.uprow .upn{min-width:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uprow .upn small{display:block;font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.upbar{height:4px;border-radius:99px;background:var(--raised);overflow:hidden}
+.upbar i{display:block;height:100%;width:0;background:var(--ink);transition:width .15s}
+.uppct{font-size:12px;color:var(--ink-2);text-align:right;font-variant-numeric:tabular-nums}
+.upico{width:20px;height:20px;display:grid;place-items:center}
+.upico svg{width:16px;height:16px}
+.upico.done{color:var(--live)}
+.upico.fail{color:var(--bad)}
+.uprow.is-fail .upn small{color:var(--bad)}
+#upFoot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--ink-2)}
+#upFoot:empty{display:none}
 #orderNote{margin-top:14px;font-size:12.5px;line-height:1.55;border-radius:10px;padding:10px 12px;background:var(--warn-bg);color:var(--warn)}
 #orderNote ul{margin:4px 0 0;padding-left:18px}
 #orderNote label{display:flex;gap:8px;align-items:center;margin-top:8px;color:var(--ink);font-weight:500;cursor:pointer}
@@ -535,13 +551,13 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     <!-- ============ 03 PROJECTS ============ -->
     <section class="page" data-page="projects">
       <div class="card" id="projDropCard" style="margin-bottom:20px">
-        <div id="projDrop" tabindex="0" role="button" aria-label="Upload a project: drop its folder or PNGs, or press Enter to choose files">
+        <div id="projDrop" tabindex="0" role="button" aria-label="Upload a project: drop its folder or images, or press Enter to choose files">
           <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/></svg>
-          <strong>Drop a project folder or its PNGs here</strong>
-          <span>Numbered 01, 02, 03… in PNG. The panel prepares the images, names them for Google and publishes the project.</span>
+          <strong>Drop a project folder or its images here</strong>
+          <span>Numbered 01, 02, 03…, in PNG or JPG. The panel prepares the images, names them for Google and publishes the project.</span>
           <span class="manual">or <a href="#" id="projPick">upload manually</a></span>
         </div>
-        <input id="projPicker" type="file" multiple accept=".png,image/png" hidden>
+        <input id="projPicker" type="file" multiple accept=".png,.jpg,.jpeg,image/png,image/jpeg" hidden>
       </div>
       <div class="card" id="projectsCard" style="margin-bottom:20px">
         <div class="card-head"><div class="label">All projects</div><div class="chips"><span class="chip sample" data-src="pages" data-live="Views: live">Views: no data</span></div></div>
@@ -657,14 +673,19 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
         <div class="ed-top-r"><span class="chip" id="edState">New project</span><button class="btn primary" id="edPublish" type="button" disabled>Publish</button></div>
       </div>
       <div class="note warnbox bad" id="edBlocked" hidden></div>
+      <div class="card" id="upCard" hidden style="margin-bottom:20px">
+        <div class="card-head"><div class="label" id="upTitle">Uploading</div><span class="chip" id="upSum"></span></div>
+        <div id="upList"></div>
+        <div id="upFoot"></div>
+      </div>
       <div class="grid g21">
         <div class="card">
           <div class="card-head"><div class="label">Images</div><span class="chip" id="edCount">0 images</span></div>
-          <div id="drop" tabindex="0" role="button" aria-label="Add PNG images">
-            <strong>Drop your PNGs here</strong>
-            <span>Or click to choose. PNG only. Number them 01, 02, 03… and the panel keeps that order. The first image is the hero and the Work thumbnail.</span>
+          <div id="drop" tabindex="0" role="button" aria-label="Add PNG or JPG images">
+            <strong>Drop your images here</strong>
+            <span>Or click to choose. PNG or JPG. Number them 01, 02, 03… and the panel keeps that order. The first image is the hero and the Work thumbnail.</span>
           </div>
-          <input id="picker" type="file" multiple accept="image/png,.png" hidden>
+          <input id="picker" type="file" multiple accept=".png,.jpg,.jpeg,image/png,image/jpeg" hidden>
           <div class="progress" id="progress"><i></i></div>
           <div id="orderNote" hidden></div>
           <div id="pgrid"></div>
@@ -1525,7 +1546,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   }
 
   // ================= UPLOAD & EDIT PROJECTS =================
-  // A project is published from here: drop the PNGs, fill in the details, Publish. The browser
+  // A project is published from here: drop the images (PNG or JPG), fill in the details, Publish. The browser
   // makes the site images (WebP in five sizes, SEO file names, credit embedded in each file),
   // the panel saves everything on GitHub as one change, and the site rebuilds on its own.
   // The site orders a project's media by the number at the end of each file name (lowest = hero
@@ -1620,7 +1641,8 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     return { order: [...numbered, ...plain].map((r) => r.f), notes, confirm: plain.length > 0 || odd.length > 0 || Object.values(byN).some((v) => v.length > 1) };
   }
 
-  // ---- images: PNG → WebP (five sizes) with the credit embedded ----
+  // ---- images: PNG or JPG → WebP (five sizes) with the credit embedded ----
+  const IMG_OK = /\.(png|jpe?g)$/i;
   const toBlob = (canvas, type, q) => new Promise((res) => canvas.toBlob(res, type, q));
   function drawScaled(source, w, h, tw, th) {
     let cur = source, cw = w, ch = h;
@@ -1681,9 +1703,9 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     try { (await createImageBitmap(out)).close(); return out; } catch (e) { return blob; }
   }
   async function makeImages(file) {
-    if (!/\.png$/i.test(file.name)) throw new Error('Only PNG files can be uploaded.');
+    if (!IMG_OK.test(file.name)) throw new Error('Only PNG or JPG files can be uploaded.');
     let bmp;
-    try { bmp = await createImageBitmap(file); } catch (e) { throw new Error("Can't read this PNG. Export it again."); }
+    try { bmp = await createImageBitmap(file); } catch (e) { throw new Error("Can't read this image. Export it again as PNG or JPG."); }
     const w = bmp.width, h = bmp.height;
     try {
       const scale = Math.min(1, MAX_SIDE / Math.max(w, h));
@@ -1729,9 +1751,9 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   const visibleItems = () => draft.items.filter((it) => !it.hidden);
 
   function addFiles(files) {
-    const png = files.filter((f) => /\.png$/i.test(f.name));
+    const png = files.filter((f) => IMG_OK.test(f.name));
     const other = files.filter((f) => !png.includes(f));
-    if (other.length) toast(`Only PNG files can be uploaded. Skipped: ${other.slice(0, 4).map((f) => f.name).join(', ')}${other.length > 4 ? '…' : ''}`);
+    if (other.length) toast(`Only PNG or JPG files can be uploaded. Skipped: ${other.slice(0, 4).map((f) => f.name).join(', ')}${other.length > 4 ? '…' : ''}`);
     if (!png.length) return;
     const check = orderCheck(png);
     draft.notes = check.notes; draft.confirm = check.confirm; draft.confirmed = false;
@@ -1855,7 +1877,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     const items = draft.items;
     drop.classList.toggle('compact', items.length > 0);
     const firstVisible = items.find((it) => !it.hidden && !it.error);
-    pgrid.innerHTML = !items.length ? '<div class="empty">No images yet. Drop the project\'s PNGs above.</div>' : items.map((it, i) => {
+    pgrid.innerHTML = !items.length ? '<div class="empty">No images yet. Drop the project\'s images above.</div>' : items.map((it, i) => {
       const src = it.outUrl || it.url || it.src || '';
       const media = it.type === 'video' ? `<video src="${esc(src)}" muted loop playsinline${ONLINE ? ' autoplay' : ''}></video>` : (src ? `<img src="${esc(src)}" alt="" loading="lazy">` : '');
       const dim = it.busy ? 'Preparing…' : it.error ? esc(it.error) : it.out ? `${it.out.base.w}×${it.out.base.h} · ${Object.keys(it.out.sizes).length + 1} sizes` : it.type === 'video' ? 'Film' : esc(stemOf(it.path || ''));
@@ -1865,7 +1887,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
             <button type="button" data-act="left" title="Move earlier" aria-label="Move earlier" ${i === 0 ? 'disabled' : ''}>${ICON.left}</button>
             <button type="button" data-act="right" title="Move later" aria-label="Move later" ${i === items.length - 1 ? 'disabled' : ''}>${ICON.right}</button>
             <button type="button" data-act="hide" title="${it.hidden ? 'Show on the site' : 'Hide from the site for now'}" aria-label="${it.hidden ? 'Show' : 'Hide'}">${it.hidden ? ICON.eye : ICON.eyeOff}</button>
-            ${it.type === 'image' ? `<button type="button" data-act="replace" title="Replace with another PNG" aria-label="Replace">${ICON.swap}</button>` : ''}
+            ${it.type === 'image' ? `<button type="button" data-act="replace" title="Replace with another image (PNG or JPG)" aria-label="Replace">${ICON.swap}</button>` : ''}
             <button type="button" data-act="remove" title="Delete this image" aria-label="Delete">${ICON.remove}</button>
           </div></div>
         <div class="pmeta"><div class="prow" style="margin-top:0"><span title="${it.file ? esc(it.file.name) : ''}">${dim}</span>${pillFor(it)}</div>
@@ -1887,7 +1909,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   function problems() {
     const out = [];
     if (!draft.title) out.push('Add the project name.');
-    if (!visibleItems().some((it) => it.type === 'image' && !it.error)) out.push('Add at least one image (a visible PNG).');
+    if (!visibleItems().some((it) => it.type === 'image' && !it.error)) out.push('Add at least one visible image.');
     if (draft.items.some((it) => it.busy)) out.push('Images are still being prepared.');
     if (draft.items.some((it) => it.error)) out.push('Delete the images marked "Can\'t use".');
     if (draft.confirm && !draft.confirmed) out.push('Check the image order and tick "The order above is right".');
@@ -1901,9 +1923,9 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     if (!draft) return;
     const ready = ONLINE && WORK && WORK.connected && !busy;
     const issues = problems();
-    $('edPublish').disabled = !ready || issues.length > 0;
+    $('edPublish').disabled = !ready || issues.length > 0 || !!draft.published;
     $('edPublish').title = issues.join(' ');
-    $('edPublish').textContent = busy ? 'Publishing…' : draft.isNew ? 'Publish' : 'Publish changes';
+    $('edPublish').textContent = draft.published ? 'Published ✓' : busy ? 'Publishing…' : draft.isNew ? 'Publish' : 'Publish changes';
     $('edState').textContent = draft.isNew ? 'New project' : `Editing: ${draft.original.title}`;
     const blocked = $('edBlocked');
     const why = !ONLINE ? 'Uploading works when the panel is online (admin.brandsbykasun.com).'
@@ -1937,11 +1959,48 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     };
     return { p, named };
   }
-  async function send(path, blob) {
-    const r = await fetch('/api/work/blob', { method: 'POST', credentials: 'same-origin', headers: { 'x-panel': '1', 'x-path': path, 'content-type': 'image/webp' }, body: blob });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok || !d.sha) throw new Error(d.error || `Upload failed (${r.status}).`);
-    return d.sha;
+  // One file to GitHub through the panel, reporting how much of it has been sent.
+  function send(path, blob, onProgress = () => {}) {
+    return new Promise((resolve, reject) => {
+      const x = new XMLHttpRequest();
+      x.open('POST', '/api/work/blob');
+      x.withCredentials = true;
+      x.setRequestHeader('x-panel', '1'); x.setRequestHeader('x-path', path); x.setRequestHeader('content-type', 'image/webp');
+      x.upload.onprogress = (e) => { if (e.lengthComputable) onProgress(Math.min(e.loaded, blob.size)); };
+      x.onload = () => {
+        let d = {}; try { d = JSON.parse(x.responseText); } catch (e) { d = {}; }
+        if (x.status >= 200 && x.status < 300 && d.sha) resolve(d.sha); else reject(new Error(d.error || `Upload failed (${x.status}).`));
+      };
+      x.onerror = () => reject(new Error('Upload stopped: check the internet connection, then press Publish again.'));
+      x.send(blob);
+    });
+  }
+  // ---- the upload list: each image with its percentage, a green check when done ----
+  const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+  const CROSS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+  let up = null, upFrame = 0;
+  function upPaint() {
+    if (upFrame) return;
+    upFrame = requestAnimationFrame(() => {
+      upFrame = 0;
+      if (!up) return;
+      const rows = [...up.groups, up.save];
+      $('upList').innerHTML = rows.map((g) => {
+        const pct = g.state === 'done' ? 100 : g.total ? Math.floor((g.loaded / g.total) * 100) : 0;
+        const ico = g.state === 'done' ? `<span class="upico done" title="Done">${CHECK}</span>` : g.state === 'fail' ? `<span class="upico fail" title="Failed">${CROSS}</span>` : g.state === 'up' ? '<span class="upico"><span class="spin"></span></span>' : '<span class="upico"></span>';
+        return `<div class="uprow${g.state === 'fail' ? ' is-fail' : ''}">${g.thumb ? `<img src="${esc(g.thumb)}" alt="">` : '<span></span>'}<div class="upn">${esc(g.label)}<small>${esc(g.state === 'fail' ? g.error : g.sub)}</small></div><div class="upbar"><i style="width:${pct}%"></i></div><span class="uppct">${g.state === 'wait' ? '' : pct + '%'}</span>${ico}</div>`;
+      }).join('');
+      const done = up.groups.filter((g) => g.state === 'done').length;
+      const bytes = up.groups.reduce((s, g) => s + (g.state === 'done' ? g.total || 1 : g.loaded), 0), all = up.groups.reduce((s, g) => s + (g.total || g.guess), 0) || 1;
+      $('upSum').textContent = up.groups.length ? `Images ${done} of ${up.groups.length} · ${up.save.state === 'done' ? 100 : Math.min(99, Math.floor((bytes / all) * 100))}%` : 'No new images';
+      $('upTitle').textContent = up.save.state === 'done' ? 'Published' : up.failed ? 'Upload stopped' : 'Uploading';
+    });
+  }
+  function upShow(groups, moved, isNew) {
+    up = { groups, failed: false, save: { label: isNew ? 'Publish the project on the site' : 'Save the changes on the site', sub: moved ? `Also ${moved} image${moved === 1 ? '' : 's'} already on the site, renamed into place (no upload)` : 'Work page, project page and Google sitemap', thumb: '', state: 'wait', loaded: 0, total: 1, guess: 1 } };
+    $('upCard').hidden = false; $('upFoot').innerHTML = '';
+    $('upCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    upPaint();
   }
   async function commit(body) {
     const r = await fetch('/api/work/commit', { method: 'POST', credentials: 'same-origin', headers: { 'x-panel': '1', 'content-type': 'application/json' }, body: JSON.stringify({ base: WORK.sha, ...body }) });
@@ -1960,34 +2019,53 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
       const stem = fileStem(d.slug, d.keywords, d.discipline);
       const { p, named } = buildProject(d, stem);
       const add = {}, remove = new Set(d.removed.flatMap(variantsOf));
-      // count uploads for the progress line
-      const jobs = [];
+      // one row per image that needs uploading (each image goes up in up to five sizes)
+      const groups = []; let moved = 0;
       for (const [idx, { it, path }] of named.entries()) {
         if (it.out) {
           const s = stemOf(path), meta = { title: d.title, description: altFor(d, it, idx), year: d.year || new Date().getFullYear(), keywords: d.keywords };
-          jobs.push([path, () => withXmp(it.out.base.blob, it.out.base.w, it.out.base.h, meta)]);
+          const jobs = [[path, () => withXmp(it.out.base.blob, it.out.base.w, it.out.base.h, meta)]];
           VARIANTS.forEach((w) => { if (it.out.sizes[w]) jobs.push([variantPath(s, w), () => withXmp(it.out.sizes[w].blob, w, it.out.sizes[w].h, meta)]); });
+          groups.push({ label: it.file ? it.file.name : path.split('/').pop(), sub: `→ ${path.split('/').pop()} · ${jobs.length} size${jobs.length === 1 ? '' : 's'}`, thumb: it.outUrl || it.url || '', jobs, state: 'wait', loaded: 0, total: 0, guess: it.out.base.blob.size * 1.8 });
           if (it.path) variantsOf(it.path).forEach((v) => remove.add(v)); // a replaced image: its old files go (unless reused)
         } else if (it.path !== path) {
           // same picture, new place or name: move the files GitHub already has (no upload)
           const oldV = variantsOf(it.path), newV = it.type === 'video' ? [path] : variantsOf(path);
           oldV.forEach((ov, k) => { if (WORK.files[ov] && newV[k]) add[newV[k]] = WORK.files[ov]; remove.add(ov); });
+          moved += 1;
         }
       }
-      let done = 0;
-      for (const [path, make] of jobs) {
-        $('edPublish').textContent = `Uploading ${++done} of ${jobs.length}…`;
-        add[path] = await send(path, await make());
+      upShow(groups, moved, d.isNew);
+      let gi = 0;
+      for (const g of groups) {
+        $('edPublish').textContent = `Uploading ${++gi} of ${groups.length}…`;
+        g.state = 'up'; upPaint();
+        try {
+          const blobs = [];
+          for (const [path, make] of g.jobs) blobs.push([path, await make()]);
+          g.total = blobs.reduce((sum, [, b]) => sum + b.size, 0);
+          let sent = 0;
+          for (const [path, blob] of blobs) {
+            add[path] = await send(path, blob, (n) => { g.loaded = sent + n; upPaint(); });
+            sent += blob.size; g.loaded = sent; upPaint();
+          }
+          g.state = 'done'; upPaint();
+        } catch (err) { g.state = 'fail'; g.error = err.message; up.failed = true; upPaint(); throw err; }
       }
       $('edPublish').textContent = 'Saving…';
+      up.save.state = 'up'; up.save.loaded = 0.5; upPaint();
       const projects = WORK.projects.filter((x) => x.slug !== d.slug);
       const at = WORK.projects.findIndex((x) => x.slug === d.slug);
       if (at < 0) projects.push(p); else projects.splice(at, 0, p);
-      const res = await commit({ projects, add, remove: [...remove].filter((x) => !(x in add)), message: `${d.isNew ? 'Added' : 'Updated'} project: ${d.title} (from the panel)` });
+      let res;
+      try { res = await commit({ projects, add, remove: [...remove].filter((x) => !(x in add)), message: `${d.isNew ? 'Added' : 'Updated'} project: ${d.title} (from the panel)` }); }
+      catch (err) { up.save.state = 'fail'; up.save.error = err.message; up.failed = true; upPaint(); throw err; }
+      up.save.state = 'done'; up.save.sub = p.hidden ? 'Saved. The project is hidden, so it stays off the site.' : 'Saved. It goes live on the site in about a minute.'; upPaint();
+      $('upFoot').innerHTML = `${p.hidden ? '' : `<a class="btn" href="https://brandsbykasun.com/projects/${encodeURIComponent(d.slug)}/" target="_blank" rel="noopener">View on the site ↗</a>`}<a class="btn primary" href="#projects">Back to projects</a><span>Drive gets a copy and Google is told, on their own.</span>`;
       toast(`${d.isNew ? 'Published' : 'Saved'}: ${d.title}. It's live on the site in about a minute.`);
-      busy = false; draft = null;
+      busy = false; d.published = true;
       await loadWork(true);
-      location.hash = '#projects';
+      renderState();
       void res;
     } catch (e) {
       busy = false;
@@ -2076,11 +2154,12 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     const p = slug && WORK && WORK.projects.find((x) => x.slug === slug);
     if (draft && draft.items) draft.items.forEach((it) => { if (it.url) URL.revokeObjectURL(it.url); if (it.outUrl) URL.revokeObjectURL(it.outUrl); });
     draft = p ? draftFrom(p) : newDraft();
+    up = null; $('upCard').hidden = true; $('upFoot').innerHTML = '';
     fillForm(); renderEditor(); renderSerp();
   }
   function drawEditor(arg) {
     const want = arg || '';
-    if (!draft || (draft.slug || '') !== want || (!want && !draft.isNew)) {
+    if (!draft || draft.published || (draft.slug || '') !== want || (!want && !draft.isNew)) {
       if (want && ONLINE && !WORK) { loadWork().then(() => { if ((location.hash || '').startsWith('#editor')) openEditor(want); }); draft = newDraft(); fillForm(); renderEditor(); renderSerp(); return; }
       openEditor(want);
     } else renderState();
@@ -2125,7 +2204,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     if (replaceId !== null) {
       const it = draft.items.find((x) => x.id === replaceId), f = files[0]; replaceId = null;
       if (!it || !f) return;
-      if (!/\.png$/i.test(f.name)) { toast('Only PNG files can be uploaded.'); return; }
+      if (!IMG_OK.test(f.name)) { toast('Only PNG or JPG files can be uploaded.'); return; }
       Object.assign(it, { file: f, url: URL.createObjectURL(f), out: null, outUrl: '', busy: true, error: '', warn: '', alt: '' });
       renderEditor(); processItem(it); return;
     }
