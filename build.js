@@ -14,6 +14,7 @@ const write = (file, content) => {
   const target = path.join(OUT, file);
   fs.mkdirSync(path.dirname(target), { recursive: true });
   if (file.endsWith('.html')) {
+    content = withShareDetails(content);
     for (const m of String(content).matchAll(/<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/gi)) {
       if (/type=["']?application\/ld\+json/i.test(m[1]) || !m[2].trim()) continue;
       inlineScriptHashes.add(`'sha256-${crypto.createHash('sha256').update(m[2], 'utf8').digest('base64')}'`);
@@ -117,7 +118,8 @@ function renderGalleryItem(item, index, project) {
   const source = gallerySource(item);
   const src = publicPath(source);
   const layout = ['wide', 'tall', 'full'].includes(item.layout) ? item.layout : 'wide';
-  const caption = item.caption ? `<div class="caption">${escapeHTML(item.caption)}</div>` : '';
+  // A real figure caption (figcaption), so search engines tie the words to the image. Same look (class "caption").
+  const caption = item.caption ? `<figcaption class="caption">${escapeHTML(item.caption)}</figcaption>` : '';
   if (item.type === 'video') {
     const poster = item.poster ? ` poster="${escapeHTML(publicPath(item.poster))}"` : '';
     return `<figure class="gallery-item ${layout}"><div class="gallery-media"><video src="${escapeHTML(src)}"${poster} autoplay muted loop playsinline preload="metadata" aria-label="${escapeHTML(item.alt || project.title)}"></video></div>${caption}</figure>`;
@@ -200,7 +202,10 @@ function buildProjectPage(project, index, projects, site, template) {
   const overview = project.overview || project.summary || '';
   const pageURL = `${BASE_URL}/projects/${project.slug}/`;
   // Share image = the project's hero still (same rule as the Work thumbnail), not the CMS cover.
-  const heroImage = absoluteURL(projectHeroStill(project).src || project.cover);
+  const heroStill = projectHeroStill(project);
+  const heroImage = absoluteURL(heroStill.src || project.cover);
+  const heroSize = imageSize(heroStill.src || project.cover);
+  SHARE_DETAILS.set(heroImage, { w: heroSize.w, h: heroSize.h, alt: heroStill.alt || project.title });
   const scope = String(project.scope || '').split(/\s*[·•]\s*/).map((s) => s.trim()).filter(Boolean);
   const selfInitiated = /^self[- ]initiated$/i.test(String(project.client || '').trim());
   const jsonLD = { '@context': 'https://schema.org', '@graph': [
@@ -229,7 +234,7 @@ function buildProjectPage(project, index, projects, site, template) {
     PROJECT_NUMBER: String(index + 1).padStart(2, '0'),
     PROJECT_TITLE: escapeHTML(project.title),
     OVERVIEW: escapeHTML(overview).replace(/\n/g, '<br>'),
-    IDEA_HTML: project.idea && String(project.idea).trim() ? `<p class="project-idea-label">[The idea]</p><p class="project-idea">${escapeHTML(String(project.idea).trim())}</p>` : '',
+    IDEA_HTML: project.idea && String(project.idea).trim() ? `<h2 class="project-idea-label">[The idea]</h2><p class="project-idea">${escapeHTML(String(project.idea).trim())}</p>` : '',
     METADATA: renderMetadata(project),
     GALLERY: renderProjectMedia(project),
     PROJECT_NAVIGATION: renderProjectNavigation(projects, index),
@@ -334,6 +339,17 @@ function getHomeReelImages() {
 // Branded share image (1200x630, KASUN RANAWAKE in Bebas) for home, Work, Studio and 404. Project pages keep their own cover.
 // It lives in assets/og/ ON PURPOSE: the homepage reel scans top-level assets/ images, and the reel is locked.
 const SHARE_IMAGE = `${BASE_URL}/assets/og/og-image.png`;
+// Share image size and description, written next to every og:image (see write()), so link previews
+// (LinkedIn, Facebook, WhatsApp, X) know the picture before downloading it and can describe it.
+const SHARE_DETAILS = new Map([[SHARE_IMAGE, { w: 1200, h: 630, alt: 'Kasun Ranawake, Brand Identity & Art Direction' }]]);
+const withShareDetails = (html) => String(html).replace(/(\n?)([ \t]*)<meta property="og:image" content="([^"]+)">/, (all, nl, indent, url) => {
+  const d = SHARE_DETAILS.get(url);
+  if (!d) return all;
+  return `${all}\n${indent}<meta property="og:image:width" content="${d.w}">\n${indent}<meta property="og:image:height" content="${d.h}">\n${indent}<meta property="og:image:alt" content="${escapeHTML(d.alt)}">`;
+}).replace(/([ \t]*)<meta name="twitter:image" content="([^"]+)">/, (all, indent, url) => {
+  const d = SHARE_DETAILS.get(url);
+  return d ? `${all}\n${indent}<meta name="twitter:image:alt" content="${escapeHTML(d.alt)}">` : all;
+});
 
 // Structured data (schema.org JSON-LD). One Person and one WebSite, referenced by @id from every page,
 // so search engines connect all pages to the same person. Never add a street address, phone or "Sri Lanka" here (CLAUDE.md).
@@ -612,7 +628,8 @@ function main() {
 
   // Old addresses from earlier versions of the site, sent somewhere real (the #services section no longer exists).
   // /approach/ was reported as a 404 by Google Search Console (2026-12-15).
-  write('_redirects', '/services/ /about/ 301\n/approach/ /about/ 301\n/contact/ / 301\n');
+  // /projects/ itself has no page (each project lives under it): send it to the Work page (2026-12-18).
+  write('_redirects', '/services/ /about/ 301\n/approach/ /about/ 301\n/contact/ / 301\n/projects/ /work/ 301\n');
   // The Cloudflare *.pages.dev addresses (production and branch previews) serve full copies of the site;
   // tell search engines not to index them, so only brandsbykasun.com is indexed. The real domain is unaffected.
   // HSTS (2026-12-15): browsers always use https for this domain and its subdomains for a year.
