@@ -503,6 +503,28 @@ function renderDesigner(site, opts = {}) {
           <div class="actions"><a class="btn btn-primary" href="/contact/">Start a project</a>${opts.studio ? '' : '<a class="btn btn-secondary" href="/about/">More about the studio</a>'}</div>
         </div>`;
 }
+// Homepage top background (owner 2026-12-19, moving into web design): a faint grid of 120px cells, twinkling plus
+// signs, the year in mono digits and pixel-art web-design icons (cursor, browser window, code, crop corners, page
+// layout) drawn from the maps below. Decorative only (aria-hidden); positions and motion live in site.css (.hb-*).
+const PIXEL = {
+  cursor: ['X.........', 'XX........', 'XXX.......', 'XXXX......', 'XXXXX.....', 'XXXXXX....', 'XXXXXXX...', 'XXXXXXXX..', 'XXXXXXXXX.', 'XXXXXX....', 'XXX.XXX...', 'XX..XXX...', 'X....XXX..', '.....XXX..', '......XX..'],
+  browser: ['XXXXXXXXXXXXXXXX', 'X..............X', 'X.X.X.X........X', 'X..............X', 'XXXXXXXXXXXXXXXX', 'X..............X', 'X.XXXXX........X', 'X..............X', 'X.XXXXXXXXX....X', 'X.XXXXXXX......X', 'X..............X', 'XXXXXXXXXXXXXXXX'],
+  code: ['...X......X.X...', '..X......X...X..', '.X.......X....X.', 'X.......X......X', '.X.....X......X.', '..X....X.....X..', '...X..X.....X...'],
+  crop: ['XXXX........', 'X...........', 'X...........', 'X...........', '............', '............', '............', '............', '...........X', '...........X', '...........X', '........XXXX'],
+  layout: ['XXXXXXXXXXXXXXX', 'X.............X', 'X.............X', 'XXXXXXXXXXXXXXX', 'X....X........X', 'X....X........X', 'X....X........X', 'X....X........X', 'X....X........X', 'XXXXXXXXXXXXXXX'],
+  plus: ['..X..', '..X..', 'XXXXX', '..X..', '..X..']
+};
+const pixelSVG = (rows, scale) => {
+  const w = rows[0].length, h = rows.length;
+  const rects = rows.flatMap((row, y) => [...row.matchAll(/X+/g)].map((m) => `<rect x="${m.index}" y="${y}" width="${m[0].length}" height="1"/>`)).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" width="${w * scale}" height="${h * scale}" shape-rendering="crispEdges">${rects}</svg>`;
+};
+function renderHeroBg() {
+  const icon = (name) => `<span class="hb-item hb-icon hb-${name}">${pixelSVG(PIXEL[name], 3)}</span>`;
+  const plusGroup = (n) => `<span class="hb-item hb-plus hb-plus--${n}">${[0, 1, 2, 3].map(() => pixelSVG(PIXEL.plus, 3)).join('')}</span>`;
+  const digits = String(new Date().getFullYear()).split('').map((d, i) => `<span class="hb-item hb-digit hb-digit--${i + 1}">${d}</span>`).join('');
+  return `<div class="hero-bg" aria-hidden="true">${digits}${['cursor', 'browser', 'code', 'crop', 'layout'].map(icon).join('')}${[1, 2, 3, 4].map(plusGroup).join('')}</div>`;
+}
 // Which package a project is closest to, for the project page's "Want something similar?" card.
 function packageFor(project, packages) {
   if (!packages.length) return null;
@@ -771,6 +793,7 @@ function main() {
     .replace('{{CHIPS}}', () => renderChips(orderedProjects))
     .replace('{{TILES}}', () => renderTiles(services, orderedProjects))
     .replace('{{DESIGNER}}', () => renderDesigner(site))
+    .replace('{{HERO_BG}}', () => renderHeroBg())
     .replace('{{QUOTES}}', () => (services.testimonials.length ? `<section class="section" aria-labelledby="home-quotes"><div class="wrap"><div class="section-head section-head--center"><h2 class="section-title" id="home-quotes">Client words</h2>${quotesSource(site)}</div><div class="quotes">${renderQuotes(services)}</div></div></section>` : ''));
   out('index.html', home);
 

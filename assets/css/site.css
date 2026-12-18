@@ -42,8 +42,8 @@
   --t-80:clamp(38px,5vw,64px);
   /* spacing scale */
   --s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:24px;--s-6:32px;--s-7:48px;--s-8:64px;--s-9:96px;--s-10:136px;
-  --w:1040px;
-  --w-wide:1160px;
+  --w:1200px;             /* content width (owner 2026-12-19: 1040 felt too narrow; ideal, not full width, not fluid) */
+  --w-wide:1320px;
   --gutter:clamp(20px,4vw,48px);
   --r-s:8px;--r-m:18px;--r-l:24px;--r-pill:999px;
   --ease:cubic-bezier(.25,.1,.25,1);
@@ -124,7 +124,40 @@ body.site-menu-active{overflow:hidden}
 }
 
 /* ===== Page tops ===== */
-.hero{padding:clamp(56px,7vw,104px) 0 clamp(32px,4vw,48px)}
+.hero{position:relative;isolation:isolate;overflow:hidden;padding:clamp(56px,7vw,104px) 0 clamp(32px,4vw,48px)}
+/* Homepage top background (owner 2026-12-19, web-design reference): a faint grid of 120px cells centred on the page,
+   fading out at the edges; on wide screens the year in mono digits, pixel-art web-design icons and twinkling plus
+   signs sit in the cells around the headline (cell centres at 50% + n*120px, 60px + n*120px). Pixel motion uses
+   steps(); reduced motion keeps everything still. Background only: the headline and buttons are unchanged. */
+.hero-bg{position:absolute;inset:0;z-index:-1;pointer-events:none;color:var(--ink-3)}
+.hero-bg::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:120px 120px;background-position:50% 0;opacity:.7;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent),linear-gradient(180deg,#000 55%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent),linear-gradient(180deg,#000 55%,transparent);mask-composite:intersect}
+.hb-item{position:absolute;left:calc(50% + var(--x));top:var(--y);display:none;transform:translate(-50%,-50%)}
+.hb-item svg{display:block;fill:currentColor}
+.hb-digit{font-family:var(--font-mono);font-size:40px;line-height:1;color:var(--soft)}
+.hb-plus{width:120px;height:120px;grid-template-columns:1fr 1fr;place-items:center;color:var(--soft)}
+.hb-digit--1{--x:240px;--y:60px}.hb-digit--2{--x:360px;--y:60px}.hb-digit--3{--x:480px;--y:60px}.hb-digit--4{--x:600px;--y:60px}
+.hb-crop{--x:-360px;--y:60px}.hb-layout{--x:-600px;--y:60px}
+.hb-browser{--x:-600px;--y:180px}.hb-cursor{--x:600px;--y:180px;color:var(--ink)}
+.hb-code{--x:600px;--y:300px}
+.hb-plus--1{--x:-600px;--y:300px}.hb-plus--2{--x:-480px;--y:420px}.hb-plus--3{--x:480px;--y:420px}.hb-plus--4{--x:-360px;--y:420px}
+@media(min-width:1200px){
+  .hb-item{display:block}
+  .hb-plus{display:grid}
+}
+@media(prefers-reduced-motion:no-preference){
+  .hb-cursor svg{animation:hb-cursor 6s steps(1) infinite}
+  .hb-browser svg,.hb-layout svg{animation:hb-bob 4s steps(2) infinite}
+  .hb-layout svg{animation-delay:-2s}
+  .hb-code svg{animation:hb-bob 5s steps(2) infinite -1s}
+  .hb-crop svg{animation:hb-crop 3s steps(1) infinite}
+  .hb-plus svg{animation:hb-twinkle 3.2s steps(1) infinite}
+  .hb-plus svg:nth-child(2){animation-delay:-.8s}.hb-plus svg:nth-child(3){animation-delay:-1.6s}.hb-plus svg:nth-child(4){animation-delay:-2.4s}
+  .hb-plus--2 svg{animation-duration:4s}.hb-plus--3 svg{animation-duration:3.6s}
+}
+@keyframes hb-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes hb-crop{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@keyframes hb-twinkle{0%,100%{opacity:.35}25%{opacity:1}50%{opacity:.6}}
+@keyframes hb-cursor{0%{transform:translate(0,0)}20%{transform:translate(-9px,-6px)}40%{transform:translate(-15px,-12px)}50%{transform:translate(-15px,-12px) scale(.82)}60%{transform:translate(-15px,-12px)}80%{transform:translate(-6px,-3px)}100%{transform:translate(0,0)}}
 .hero h1{max-width:16em;font-size:var(--t-80);font-weight:400;letter-spacing:-.04em;line-height:1.08}
 .hero--center{text-align:center}
 .hero--center h1{margin:0 auto}
@@ -280,7 +313,7 @@ main{position:relative}
 /* Laptops and up: the spec sheet */
 @media(min-width:1140px){
   /* No box (owner 2026-12-19): the faint grid sits on the page and fades out to the background at the sides (softly at top and bottom too). */
-  .meet-stage{position:relative;height:480px;margin-top:var(--s-6)}
+  .meet-stage{position:relative;width:1040px;height:480px;margin:var(--s-6) auto 0}
   .meet-stage::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:40px 40px;background-position:-1px -1px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent),linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent),linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent);mask-composite:intersect;pointer-events:none}
   .meet-photo{position:absolute;left:400px;top:90px;width:240px}
   .meet-photo img{height:300px;border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow-soft)}
