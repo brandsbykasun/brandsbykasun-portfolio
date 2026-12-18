@@ -305,6 +305,12 @@ tr.is-hidden td b{color:var(--muted)}
 .ed-top-r{display:flex;align-items:center;gap:10px}
 #edBlocked{margin:0 0 16px}
 #upCard[hidden]{display:none}
+.upmark{font-size:10.5px;font-weight:700;border-radius:999px;padding:2px 7px;background:var(--primary);color:var(--primary-ink)}
+.trashrow{align-items:center}
+.trashrow img{width:64px;height:48px;object-fit:cover;border-radius:8px;background:var(--raised);flex:none}
+.trashrow .t small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.greet-ico{display:inline-grid;place-items:center;width:1.15em;height:1.15em;margin-right:.35em;vertical-align:-.16em}
+.greet-ico svg{width:100%;height:100%}
 .uprow{display:grid;grid-template-columns:44px minmax(0,1.3fr) minmax(80px,1fr) 44px 22px;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
 .uprow:first-child{border-top:0}
 .uprow img{width:44px;height:33px;object-fit:cover;border-radius:6px;background:var(--raised);display:block}
@@ -348,7 +354,9 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
 .progress{height:3px;background:var(--raised);border-radius:99px;overflow:hidden;margin-top:14px;opacity:0;transition:opacity .2s}
 .progress.on{opacity:1}
 .progress i{display:block;height:100%;width:0;background:var(--ink);transition:width .25s}
-#pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:16px}
+#pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:4px}
+@media (max-width:1200px){#pgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:820px){#pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .empty{grid-column:1/-1;text-align:center;color:var(--muted);font-size:13px;padding:24px 0 6px}
 .pcard{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface-2);cursor:grab}
 .pcard.selected{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
@@ -358,10 +366,14 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
 .thumb img,.thumb video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .pnum{position:absolute;left:7px;top:7px;font-size:11px;font-weight:600;background:var(--surface);border-radius:6px;padding:3px 7px}
 .phero{position:absolute;left:7px;bottom:7px;font-size:10.5px;font-weight:600;background:var(--primary);color:var(--primary-ink);border-radius:6px;padding:3px 7px}
-.ptools{position:absolute;right:7px;top:7px;display:flex;gap:4px;opacity:0;transition:opacity .15s}
-.pcard:hover .ptools,.pcard:focus-within .ptools{opacity:1}
-.ptools button{width:26px;height:26px;border-radius:7px;border:0;background:var(--surface);cursor:pointer;display:grid;place-items:center;padding:0}
-.ptools button svg{width:13px;height:13px}
+.ptools{display:flex;justify-content:space-between;gap:8px;padding:10px 10px 2px}
+.ptools button{flex:1;max-width:40px;height:32px;border-radius:9px;border:1px solid var(--line-2);background:var(--btn);color:var(--ink-2);cursor:pointer;display:grid;place-items:center;padding:0}
+.ptools button:hover:not(:disabled){background:var(--btn-hover);color:var(--ink)}
+.ptools button svg{width:15px;height:15px}
+.pmark{position:absolute;right:8px;top:8px;display:grid;place-items:center;border-radius:999px;font-size:10.5px;font-weight:700;letter-spacing:.02em}
+.pmark.ok{width:22px;height:22px;background:var(--live);color:#0b0b0c}
+.pmark.ok svg{width:13px;height:13px}
+.pmark.new{height:20px;padding:0 7px;background:var(--primary);color:var(--primary-ink)}
 .ptools button:disabled{opacity:.35;cursor:default}
 .pmeta{padding:9px 11px 11px}
 .pname{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -458,6 +470,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
       <a href="#dashboard" data-page="dashboard"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Dashboard</a>
       <a href="#analytics" data-page="analytics"><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>Analytics</a>
       <a href="#projects" data-page="projects"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>Projects</a>
+      <a href="#trash" data-page="trash"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg>Trash<span class="tag" id="trashTag" hidden></span></a>
       <a href="#sitetext" data-page="sitetext"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h10"/><path d="M4 18h13"/></svg>Site text</a>
       <a href="#health" data-page="health"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Health<span class="tag" id="healthTag" hidden></span></a>
       <a href="#performance" data-page="performance"><svg class="i" viewBox="0 0 24 24"><path d="M12 14l3.5-3.5"/><path d="M3.3 17a10 10 0 1 1 17.4 0"/></svg>Performance</a>
@@ -466,7 +479,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
 
       <a href="#drive" data-page="drive"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Drive sync<span class="tag" id="driveTag">Set up</span></a>
       <div class="group">Studio</div>
-      <a href="#progress" data-page="progress"><svg class="i" viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Progress</a>
+
       <div class="sep"></div>
       <div class="group">Products</div>
       <a class="product" href="https://brandsbykasun.com/" target="_blank" rel="noopener"><span class="dot" style="background:#e5e5e5"></span>brandsbykasun.com<span class="tag live">Live</span></a>
@@ -494,7 +507,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
         <a class="btn primary" href="https://brandsbykasun.com/" target="_blank" rel="noopener">Open site<svg class="i" viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
       </div>
     </header>
-    <div class="hero"><h1 id="title">Welcome back, Kasun</h1><div class="date" id="today"></div></div>
+    <div class="hero"><h1 id="title">Hello, Kasun</h1><div class="date" id="today"></div></div>
 
     <!-- ============ 01 DASHBOARD ============ -->
     <section class="page" data-page="dashboard">
@@ -513,14 +526,10 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
         </div>
       </div>
 
-      <div class="grid g2">
+      <div class="grid">
         <div class="card">
           <div class="card-head"><div class="label">Views per project</div><div class="chips"><span class="chip sample" data-src="pages">No data</span><span class="chip">30 days</span></div></div>
           <div class="hbars" id="hbProjects"></div>
-        </div>
-        <div class="card">
-          <div class="card-head"><div class="label">Today's focus</div><span class="chip dark" id="focusCount">0 of 0</span></div>
-          <ul class="list" id="focusList"></ul>
         </div>
       </div>
 
@@ -684,6 +693,14 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
       </div>
     </section>
 
+    <!-- ============ TRASH ============ -->
+    <section class="page" data-page="trash">
+      <div class="card">
+        <div class="card-head"><div class="label">Trash</div><span class="chip">Restore or delete forever</span></div>
+        <ul class="list" id="trashList"></ul>
+      </div>
+    </section>
+
     <!-- ============ SITE TEXT (was Pages CMS "Site information") ============ -->
     <section class="page" data-page="sitetext">
       <div class="ed-top">
@@ -733,6 +750,15 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
         <div class="ed-top-r"><span class="chip" id="edState">New project</span><button class="btn" id="edSave" type="button" disabled title="Keeps your work without putting it on the site. Save as often as you like.">Save draft</button><button class="btn primary" id="edPublish" type="button" disabled>Publish</button></div>
       </div>
       <div class="note warnbox bad" id="edBlocked" hidden></div>
+      <div class="card" id="dropCard" style="margin-bottom:20px">
+        <div id="drop" tabindex="0" role="button" aria-label="Add or replace images (PNG or JPG)">
+          <strong id="dropTitle">Drop your images here</strong>
+          <span id="dropHint">Or click to choose. PNG or JPG. Number them 01, 02, 03… and the panel keeps that order. The first image is the hero and the Work thumbnail.</span>
+        </div>
+        <input id="picker" type="file" multiple accept=".png,.jpg,.jpeg,image/png,image/jpeg" hidden>
+        <div class="progress" id="progress"><i></i></div>
+        <div id="orderNote" hidden></div>
+      </div>
       <div class="card" id="upCard" hidden style="margin-bottom:20px">
         <div class="card-head"><div class="label" id="upTitle">Uploading</div><span class="chip" id="upSum"></span></div>
         <div id="upList"></div>
@@ -741,13 +767,6 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
       <div class="grid g21">
         <div class="card">
           <div class="card-head"><div class="label">Images</div><span class="chip" id="edCount">0 images</span></div>
-          <div id="drop" tabindex="0" role="button" aria-label="Add PNG or JPG images">
-            <strong>Drop your images here</strong>
-            <span>Or click to choose. PNG or JPG. Number them 01, 02, 03… and the panel keeps that order. The first image is the hero and the Work thumbnail.</span>
-          </div>
-          <input id="picker" type="file" multiple accept=".png,.jpg,.jpeg,image/png,image/jpeg" hidden>
-          <div class="progress" id="progress"><i></i></div>
-          <div id="orderNote" hidden></div>
           <div id="pgrid"></div>
         </div>
         <div>
@@ -808,26 +827,6 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
       </div>
     </section>
 
-    <!-- ============ 08 PROGRESS ============ -->
-    <section class="page" data-page="progress">
-      <div class="grid g4" id="progScores"></div>
-      <div class="grid g2">
-        <div class="card">
-          <div class="card-head"><div class="label">Studio panel build plan</div><span class="chip dark">Stage 4 of 6</span></div>
-          <ul class="roadmap" id="roadmap"></ul>
-        </div>
-        <div>
-          <div class="card" style="margin-bottom:20px">
-            <div class="card-head"><div class="label">To do</div><span class="chip dark" id="todoCount">0 of 0</span></div>
-            <ul class="list" id="todoList"></ul>
-          </div>
-          <div class="card">
-            <div class="card-head"><div class="label">Recent decisions</div><span class="chip real">Real</span></div>
-            <ul class="list" id="decisions"></ul>
-          </div>
-        </div>
-      </div>
-    </section>
   </main>
 </div>
 <dialog id="confirmDlg"><form method="dialog"><h3 id="cfTitle"></h3><p id="cfText"></p><div class="dlg-actions"><button class="btn" value="no">Cancel</button><button class="btn danger" id="cfYes" value="yes">Delete</button></div></form></dialog>
@@ -867,33 +866,6 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
       { path: 'assets/Studio-03.webp', bytes: 0.19 * MB },
     ],
   };
-  const DECISIONS = [
-    ['Panel GitHub key never ends (old one deleted)', '18 Dec'],
-    ['Projects and site text are edited in the panel; Pages CMS retired', '18 Dec'],
-    ['Panel logs: 7 days here, everything older saved to the repo', '18 Dec'],
-    ['Your own visits are never counted, on any device you use the panel on', '18 Dec'],
-    ['Drive sync: every Work page project is copied to Drive; never deletes', '15 Dec'],
-    ['Panel shows real figures only; counting restarted clean', '15 Dec'],
-    ['Two-factor on for Cloudflare and GitHub (authenticator app)', '15 Dec'],
-    ['Panel: dark SaaS design; your own visits are no longer counted', '15 Dec'],
-    ['Private panel online behind Google sign-in (Stage 2)', '15 Dec'],
-    ['Drive is the home of your work; only PNGs folders are read', '15 Dec'],
-    ['Content system: free version, no card anywhere', '15 Dec'],
-    ['Security: HSTS, DMARC (monitoring) and DNSSEC on', '15 Dec'],
-    ['Google Search Console and Bing set up', '15 Dec'],
-  ];
-  const ROADMAP = [
-    ['done', 'Private panel', 'Online at admin.brandsbykasun.com, behind Google sign-in, with live analytics.'],
-    ['done', 'Drive sync', 'Every project on the Work page is copied to Google Drive each time you publish.'],
-    ['done', 'Upload from the panel', 'Drop a folder, pick the details, Save draft or Publish. Images, SEO names and Google are handled.'],
-    ['done', 'Site text in the panel', 'Homepage description, contact and the Studio page. Pages CMS retired.'],
-    ['done', 'Permanent GitHub key', 'The panel\'s GitHub key never ends now, so uploads won\'t stop. Health still checks it daily.'],
-  ];
-  const TODO_DEFAULT = [
-    { id: 't3', t: 'Check Search Console impressions', end: 'Early Jan' },
-    { id: 't5', t: 'Keep the 2FA recovery codes somewhere safe', end: 'Security' },
-  ];
-
   // Visitor figures: empty until real ones arrive from /api/summary. No made-up numbers, ever.
   let DAYS = [];
   let HOURS24 = new Array(24).fill(0);
@@ -957,7 +929,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
 
     const time = new Date(d.generated || Date.now()).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
     const notLive = Object.keys(d.errors || {});
-    $('sideFoot').innerHTML = `<b>● Live</b> · updated ${time}.${STATS_FROM ? ` Counting since ${sinceText()}, your visits excluded.` : ''}${d.botsExcluded === false ? ' Bots included.' : ''}` +
+    $('sideFoot').innerHTML = `<b>● Live</b> · updated ${time}.${STATS_FROM ? ` Counting since ${sinceText()}.` : ''}${d.botsExcluded === false ? ' Bots included.' : ''}` +
       (notLive.length ? ` Still sample: ${esc(notLive.join(', '))}.` : '');
     Object.keys(drawn).forEach((k) => delete drawn[k]);
     route();
@@ -1170,7 +1142,6 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
         ['Stability (CLS)', VITALS.cls || 0, 0.25, `${VITALS.cls == null ? NONE : VITALS.cls.toFixed(2)}<small>good under 0.1</small>`, false, rateTone(VITALS.cls, 0.1, 0.25)],
       ]);
     } else emptyNote($('hbVitals'), LIVE.vitals ? 'Not enough visits yet to measure speed.' : 'Speed figures appear here once the panel is online.');
-    renderChecklist($('focusList'), $('focusCount'), 3);
   }
 
   function drawAnalytics() {
@@ -1181,7 +1152,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     const share = (type) => pct(sum(DEVICES.filter((d) => d.type.toLowerCase() === type), (d) => d.visits), devTotal);
     const period = DAYS.length && DAYS.length < 30 ? `/ ${DAYS.length} day${DAYS.length === 1 ? '' : 's'}` : '/ 30 days';
     scoreCards($('anaScores'), [
-      ['Visitors', t ? fmt(sumV) : NONE, t ? period : '', t && sumV ? 70 : 0, t ? `Since ${sinceText() || 'the clean start'} · your visits excluded` : 'Waiting for live figures', 'Sample|traffic'],
+      ['Visitors', t ? fmt(sumV) : NONE, t ? period : '', t && sumV ? 70 : 0, t ? `Since ${sinceText() || 'the clean start'}` : 'Waiting for live figures', 'Sample|traffic'],
       ['Page views', t ? fmt(sumP) : NONE, t ? period : '', t && sumP ? 64 : 0, t && sumV ? `${(sumP / sumV).toFixed(1)} pages per visit` : t ? 'No visits yet' : 'Waiting for live figures', 'Sample|traffic'],
       ['Top source', topSrc ? `${pct(topSrc.visits, srcTotal)}%` : NONE, '', topSrc ? pct(topSrc.visits, srcTotal) : 0, topSrc ? esc(topSrc.name) : 'No visits yet', 'Sample|sources'],
       ['On phones', devTotal ? `${share('mobile')}%` : NONE, '', devTotal ? share('mobile') : 0, devTotal ? `Desktop ${share('desktop')}% · tablet ${share('tablet')}%` : 'No visits yet', 'Sample|devices'],
@@ -1216,7 +1187,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
         <td>${esc(p.discipline || '')}</td><td class="num">${esc(p.year || '')}</td><td class="num">${p.media}</td>
         <td class="num">${known ? fmt(views[i]) : NONE}</td>
         <td>${known && total ? `<div class="bar" style="margin:0;width:90px"><i style="width:${pct(views[i], total)}%"></i></div>` : `<span style="color:var(--faint)">${NONE}</span>`}</td>
-        <td>${canEdit ? `<div class="rowact"><a class="btn small" href="#editor/${encodeURIComponent(p.slug)}">Edit</a><button class="btn small" type="button" data-toggle="${esc(p.slug)}" title="${p.off ? 'Put it back on the website' : 'Take it off the website for now (nothing is deleted)'}"${busy ? ' disabled' : ''}>${p.off ? 'Show' : 'Hide'}</button><button class="btn small danger" type="button" data-trash="${esc(p.slug)}" title="Delete this project"${busy ? ' disabled' : ''}>Trash</button></div>` : ''}</td></tr>`).join('');
+        <td>${canEdit ? `<div class="rowact"><a class="btn small" href="#editor/${encodeURIComponent(p.slug)}">Edit</a><button class="btn small" type="button" data-toggle="${esc(p.slug)}" title="${p.off ? 'Put it back on the website' : 'Take it off the website for now (nothing is deleted)'}"${busy ? ' disabled' : ''}>${p.off ? 'Show' : 'Hide'}</button><button class="btn small danger" type="button" data-trash="${esc(p.slug)}" title="Move to Trash (you can restore it)"${busy ? ' disabled' : ''}>Trash</button></div>` : ''}</td></tr>`).join('');
     $('projDropCard').hidden = !canEdit;
     const why = !ONLINE ? '' : workError || (WORK && !WORK.connected ? 'Uploading needs the panel\'s GitHub key: see the Health page.' : '');
     $('workNote').hidden = !why; $('workNote').textContent = why;
@@ -1255,19 +1226,6 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     $('tSpeed').innerHTML = VPAGES.slice(0, 10).map((p) => { const r = rate(p.lcp, p.inp, p.cls); return `<tr><td>${esc(pageTitle(p.path))}</td><td class="num">${secText(p.lcp)}</td>
       <td class="num">${p.inp == null ? NONE : Math.round(p.inp) + ' ms'}</td><td class="num">${p.cls == null ? NONE : p.cls.toFixed(2)}</td>
       <td><span class="status ${r === 'Needs work' ? 'ni' : 'good'}">${r}</span></td></tr>`; }).join('') || '<tr><td colspan="5" class="empty">Not enough visits yet.</td></tr>';
-  }
-
-  function drawProgress() {
-    const doneTodos = loadTodos().filter((t) => t.done).length;
-    scoreCards($('progScores'), [
-      ['Panel build', '3', '/ 6 stages', 50, 'Next: new work from Drive', 'Real'],
-      ['Projects live', String(PROJECTS.length), '/ 8', pct(PROJECTS.length, 8), 'Archive page opens at 8', 'Real'],
-      ['To do', String(doneTodos), `/ ${TODO_DEFAULT.length} done`, (doneTodos / TODO_DEFAULT.length) * 100, 'Tick items off below', ''],
-      ['Monthly cost', '$0', '', 100, 'Free plan, no card anywhere', 'Real'],
-    ]);
-    $('roadmap').innerHTML = ROADMAP.map(([st, t, p], i) => `<li class="${st}"><span class="n">${st === 'done' ? '✓' : i + 1}</span><div><b>${esc(t)}</b><p>${esc(p)}</p></div><span class="chip${st === 'now' ? ' dark' : ''}">${st === 'done' ? 'Built' : st === 'now' ? 'Next' : 'Later'}</span></li>`).join('');
-    renderChecklist($('todoList'), $('todoCount'));
-    $('decisions').innerHTML = DECISIONS.map(([t, d]) => `<li><span class="t">${esc(t)}</span><span class="end">${d}</span></li>`).join('');
   }
 
   // ================= HEALTH =================
@@ -1507,33 +1465,20 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     }
   });
 
-  // Checklist, saved on this computer
-  // Kept in memory too, so ticking works even where the browser blocks saving.
-  let todoState = {};
-  try { todoState = JSON.parse(localStorage.getItem('panel-todos') || '{}'); } catch (e) {}
-  function loadTodos() { return TODO_DEFAULT.map((t) => ({ ...t, done: !!todoState[t.id] })); }
-  function saveTodo(id, done) {
-    todoState[id] = done;
-    try { localStorage.setItem('panel-todos', JSON.stringify(todoState)); } catch (e) {}
-  }
-  function renderChecklist(ul, counter, limit) {
-    const todos = loadTodos();
-    const shown = limit ? todos.slice(0, limit) : todos;
-    ul.innerHTML = shown.map((t, i) => `<li class="${t.done ? 'done' : ''}"><input class="check" type="checkbox" data-todo="${t.id}" ${t.done ? 'checked' : ''} aria-label="${esc(t.t)}"><span class="t">${esc(t.t)}</span><span class="end">${limit ? 'P0' + (i + 1) : esc(t.end)}</span></li>`).join('');
-    counter.textContent = `${shown.filter((t) => t.done).length} of ${shown.length}`;
-  }
-  document.addEventListener('change', (e) => {
-    const box = e.target.closest('[data-todo]'); if (!box) return;
-    saveTodo(box.dataset.todo, box.checked);
-    renderChecklist($('focusList'), $('focusCount'), 3);
-    drawProgress();
-  });
-
   // ================= ROUTER & HEADER =================
-  const TITLES = { dashboard: 'Dashboard', analytics: 'Analytics', projects: 'Projects', health: 'Health', files: 'File server', drive: 'Drive sync', editor: 'Upload project', sitetext: 'Site text', performance: 'Performance', progress: 'Progress' };
-  const greeting = () => 'Welcome back, Kasun';
+  const TITLES = { dashboard: 'Dashboard', analytics: 'Analytics', projects: 'Projects', health: 'Health', files: 'File server', drive: 'Drive sync', editor: 'Upload project', sitetext: 'Site text', trash: 'Trash', performance: 'Performance' };
+  // Greeting by the time of day, with a small colourful picture for each part of the day.
+  const GREET_ICONS = {
+    morning: '<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="gm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd36b"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient></defs><g stroke="#ffb547" stroke-width="2.6" stroke-linecap="round"><path d="M24 8v5M10.5 14.5l3.5 3.5M37.5 14.5 34 18M5 28h5M38 28h5"/></g><path d="M12 32a12 12 0 0 1 24 0z" fill="url(#gm)"/><path d="M6 35h36" stroke="#7aa7ff" stroke-width="2.6" stroke-linecap="round"/><path d="M12 40h24" stroke="#7aa7ff" stroke-width="2.6" stroke-linecap="round" opacity=".6"/></svg>',
+    afternoon: '<svg viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="ga" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff3a6"/><stop offset=".6" stop-color="#ffd23f"/><stop offset="1" stop-color="#ffb020"/></radialGradient></defs><g stroke="#ffc53d" stroke-width="2.6" stroke-linecap="round"><path d="M24 4v5M24 39v5M4 24h5M39 24h5M9.9 9.9l3.5 3.5M34.6 34.6l3.5 3.5M9.9 38.1l3.5-3.5M34.6 13.4l3.5-3.5"/></g><circle cx="24" cy="24" r="10" fill="url(#ga)"/></svg>',
+    evening: '<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="ge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a5a"/><stop offset="1" stop-color="#ff4f7b"/></linearGradient></defs><path d="M10 30a14 14 0 0 1 28 0z" fill="url(#ge)"/><path d="M5 33h38" stroke="#b07cff" stroke-width="2.6" stroke-linecap="round"/><path d="M11 38h26" stroke="#8b6bff" stroke-width="2.6" stroke-linecap="round" opacity=".75"/><path d="M17 43h14" stroke="#6b5bff" stroke-width="2.6" stroke-linecap="round" opacity=".5"/></svg>',
+    night: '<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="gn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c7b8ff"/><stop offset="1" stop-color="#6d5bff"/></linearGradient></defs><path d="M30 8a15 15 0 1 0 10 25A13 13 0 0 1 30 8z" fill="url(#gn)"/><g fill="#ffe27a"><path d="M11 9l1.2 2.6L15 13l-2.8 1.3L11 17l-1.2-2.7L7 13l2.8-1.4z"/><circle cx="40" cy="11" r="1.6"/><circle cx="7" cy="27" r="1.3"/></g></svg>',
+  };
+  function partOfDay(d = new Date()) { const h = d.getHours(); return h >= 5 && h < 12 ? 'morning' : h >= 12 && h < 17 ? 'afternoon' : h >= 17 && h < 21 ? 'evening' : 'night'; }
+  const greetingHTML = () => { const p = partOfDay(); return `<span class="greet-ico">${GREET_ICONS[p]}</span>Good ${p}, Kasun`; };
+  setInterval(() => { if (document.querySelector('.page.on')?.dataset.page === 'dashboard') $('title').innerHTML = greetingHTML(); }, 5 * 60 * 1000);
   const drawn = {};
-  const DRAW = { dashboard: drawDashboard, analytics: drawAnalytics, projects: drawProjects, files: drawFiles, drive: drawDrive, health: drawHealth, editor: () => {}, sitetext: () => drawSite(), performance: drawPerformance, progress: drawProgress };
+  const DRAW = { dashboard: drawDashboard, analytics: drawAnalytics, projects: drawProjects, files: drawFiles, drive: drawDrive, health: drawHealth, editor: () => {}, sitetext: () => drawSite(), trash: () => drawTrash(), performance: drawPerformance };
   function route() {
     const [page, arg] = (location.hash || '#dashboard').slice(1).split('/');
     const name = document.querySelector(`.page[data-page="${page}"]`) ? page : 'dashboard';
@@ -1545,11 +1490,11 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     });
     const label = name === 'editor' ? (arg ? 'Edit project' : 'Upload project') : TITLES[name];
     document.querySelectorAll('.nav a[data-page="projects"]').forEach((a) => { if (name === 'editor') a.classList.add('active'); });
-    $('title').textContent = name === 'dashboard' ? greeting() : label;
+    if (name === 'dashboard') $('title').innerHTML = greetingHTML(); else $('title').textContent = label;
     $('crumb').textContent = label;
     document.title = `${label} · Studio`;
     if (name === 'editor') drawEditor(decodeURIComponent(arg || ''));
-    if (DRAW[name] && (!drawn[name] || name === 'progress' || name === 'dashboard' || name === 'drive' || name === 'health' || name === 'sitetext')) { DRAW[name](); drawn[name] = true; }
+    if (DRAW[name] && (!drawn[name] || name === 'dashboard' || name === 'drive' || name === 'health' || name === 'sitetext' || name === 'trash')) { DRAW[name](); drawn[name] = true; }
     markLive();
     window.scrollTo(0, 0);
   }
@@ -1811,18 +1756,37 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     return d;
   }
   const visibleItems = () => draft.items.filter((it) => !it.hidden);
+  // What would be saved, to tell whether anything changed since opening (or the last save).
+  function snapshot(d) {
+    return JSON.stringify({ t: d.title, i: d.idea, o: d.overview, di: d.discipline, s: d.scope, y: d.year, c: d.category, cl: d.client, u: d.clientUrl, k: d.keywords,
+      items: d.items.map((it) => [it.id, it.path || '', !!it.file, !!it.hidden, it.caption || '', it.layout || '']), r: d.removed.length });
+  }
+  const changed = () => !draft || draft.isNew || !draft.snap || snapshot(draft) !== draft.snap;
 
   function addFiles(files) {
     const png = files.filter((f) => IMG_OK.test(f.name));
     const other = files.filter((f) => !png.includes(f));
     if (other.length) toast(`Only PNG or JPG files can be uploaded. Skipped: ${other.slice(0, 4).map((f) => f.name).join(', ')}${other.length > 4 ? '…' : ''}`);
     if (!png.length) return;
-    const check = orderCheck(png);
-    draft.notes = check.notes; draft.confirm = check.confirm; draft.confirmed = false;
-    const fresh = check.order.map((file) => ({ id: nextId++, type: 'image', file, url: URL.createObjectURL(file), out: null, busy: true, error: '', warn: '', caption: '', layout: 'wide', hidden: false }));
+    // A file numbered like an image already here replaces that image (03 replaces image 03);
+    // everything else is added after the others, in file-number order.
+    const rest = [], replaced = [], used = new Set();
+    orderCheck(png).order.forEach((file) => {
+      const n = lastNumber(file.name), target = n ? draft.items[n - 1] : null;
+      if (target && target.type === 'image' && !used.has(target)) {
+        used.add(target);
+        if (target.url) URL.revokeObjectURL(target.url); if (target.outUrl) URL.revokeObjectURL(target.outUrl);
+        Object.assign(target, { file, url: URL.createObjectURL(file), out: null, outUrl: '', busy: true, error: '', warn: '', alt: '', mark: 'replaced', saved: false });
+        replaced.push(target);
+      } else rest.push(file);
+    });
+    const check = orderCheck(rest);
+    draft.notes = rest.length ? check.notes : []; draft.confirm = rest.length ? check.confirm : false; draft.confirmed = false;
+    const fresh = check.order.map((file) => ({ id: nextId++, type: 'image', file, url: URL.createObjectURL(file), out: null, busy: true, error: '', warn: '', caption: '', layout: 'wide', hidden: false, mark: 'new' }));
     draft.items = draft.items.concat(fresh);
+    if (replaced.length) toast(`Replaced ${replaced.length} image${replaced.length === 1 ? '' : 's'} (matched by number)${fresh.length ? ` and added ${fresh.length}` : ''}.`);
     renderEditor();
-    fresh.forEach((it) => processItem(it));
+    [...replaced, ...fresh].forEach((it) => processItem(it));
   }
   let queue = Promise.resolve();
   function processItem(it) {
@@ -1944,7 +1908,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     if (it.error) return '<span class="pill bad">Can\'t use</span>';
     if (it.warn) return '<span class="pill warn">Check</span>';
     if (it.hidden) return '<span class="pill busy">Hidden</span>';
-    return it.file ? '<span class="pill ok">New</span>' : it.saved ? '<span class="pill busy">Saved</span>' : '<span class="pill busy">On site</span>';
+    return it.file ? (it.mark === 'replaced' ? '<span class="pill ok">Replacement</span>' : '<span class="pill ok">New</span>') : it.saved ? '<span class="pill busy">Saved</span>' : '<span class="pill busy">On site</span>';
   }
   function renderEditor() {
     if (!draft) return;
@@ -1956,14 +1920,14 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
       const media = it.type === 'video' ? `<video src="${esc(src)}" muted loop playsinline${ONLINE ? ' autoplay' : ''}></video>` : (src ? `<img src="${esc(src)}" alt="" loading="lazy">` : '');
       const dim = it.busy ? 'Preparing…' : it.error ? esc(it.error) : it.out ? `${it.out.base.w}×${it.out.base.h} · ${Object.keys(it.out.sizes).length + 1} sizes` : it.type === 'video' ? 'Film' : esc(stemOf(it.path || ''));
       return `<div class="pcard${it.hidden ? ' is-hidden' : ''}" draggable="true" data-id="${it.id}" tabindex="0" aria-label="Image ${i + 1}">
-        <div class="thumb">${media}<span class="pnum">${pad2(i + 1)}</span>${it === firstVisible ? '<span class="phero">Hero</span>' : it.hidden ? '<span class="pbadge">Hidden</span>' : it.type === 'video' ? '<span class="pbadge">Film</span>' : ''}
+        <div class="thumb">${media}<span class="pnum">${pad2(i + 1)}</span>${it === firstVisible ? '<span class="phero">Hero</span>' : it.hidden ? '<span class="pbadge">Hidden</span>' : it.type === 'video' ? '<span class="pbadge">Film</span>' : ''}${it.mark === 'replaced' ? `<span class="pmark ok" title="Replaced">${CHECK}</span>` : it.mark === 'new' ? '<span class="pmark new" title="Newly added">NEW</span>' : ''}</div>
           <div class="ptools">
             <button type="button" data-act="left" title="Move earlier" aria-label="Move earlier" ${i === 0 ? 'disabled' : ''}>${ICON.left}</button>
             <button type="button" data-act="right" title="Move later" aria-label="Move later" ${i === items.length - 1 ? 'disabled' : ''}>${ICON.right}</button>
             <button type="button" data-act="hide" title="${it.hidden ? 'Show on the site' : 'Hide from the site for now'}" aria-label="${it.hidden ? 'Show' : 'Hide'}">${it.hidden ? ICON.eye : ICON.eyeOff}</button>
             ${it.type === 'image' ? `<button type="button" data-act="replace" title="Replace with another image (PNG or JPG)" aria-label="Replace">${ICON.swap}</button>` : ''}
             <button type="button" data-act="remove" title="Delete this image" aria-label="Delete">${ICON.remove}</button>
-          </div></div>
+          </div>
         <div class="pmeta"><div class="prow" style="margin-top:0"><span title="${it.file ? esc(it.file.name) : ''}">${dim}</span>${pillFor(it)}</div>
           ${it.warn ? `<div class="prow" style="color:var(--warn)">${esc(it.warn)}</div>` : ''}
           <div class="prow"><input class="pcap" data-cap="${it.id}" maxlength="200" ${it === firstVisible ? 'disabled placeholder="The hero image has no caption" value=""' : `placeholder="Caption (optional)" value="${esc(it.caption || '')}"`}></div>
@@ -1975,6 +1939,9 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     const note = $('orderNote');
     note.hidden = !draft.notes.length;
     note.innerHTML = draft.notes.length ? `<b>Check the order</b><ul>${draft.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>${draft.confirm ? `<label><input type="checkbox" id="orderOk"${draft.confirmed ? ' checked' : ''}> The order above is right</label>` : ''}` : '';
+    renderPending();
+    $('dropTitle').textContent = draft.isNew ? 'Drop your images here' : 'Drop images to add or replace';
+    $('dropHint').textContent = draft.isNew ? 'Or click to choose. PNG or JPG. Number them 01, 02, 03… and the panel keeps that order. The first image is the hero and the Work thumbnail.' : 'Or click to choose. PNG or JPG. A file numbered like an image here replaces it (03 replaces image 03); other files are added at the end.';
     const busyN = items.filter((it) => it.busy).length, p = $('progress');
     p.classList.toggle('on', busyN > 0);
     p.querySelector('i').style.width = items.length ? ((items.length - busyN) / items.length) * 100 + '%' : '0';
@@ -1999,10 +1966,12 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     const issues = problems();
     // Not on the site yet (new, or a saved draft, or hidden): Save draft + Publish. Live: one Save changes.
     const live = !draft.isNew && !draft.projectHidden;
-    $('edPublish').disabled = !ready || issues.length > 0;
-    $('edPublish').title = issues.join(' ');
+    // Save buttons light up only when something changed (a new project, or any edit since the last save).
+    const dirty = changed();
+    $('edPublish').disabled = !ready || issues.length > 0 || (live && !dirty);
+    $('edPublish').title = issues.length ? issues.join(' ') : live && !dirty ? 'Nothing has changed yet.' : '';
     $('edSave').hidden = live;
-    $('edSave').disabled = !ready || issues.length > 0;
+    $('edSave').disabled = !ready || issues.length > 0 || !dirty;
     $('edSave').title = issues.length ? issues.join(' ') : 'Keeps your work without putting it on the site. Save as often as you like.';
     if (!busy) { $('edPublish').textContent = live ? 'Save changes' : 'Publish'; $('edSave').textContent = draft.isNew ? 'Save draft' : 'Save'; }
     $('edState').textContent = draft.isNew ? 'New project' : draft.projectHidden ? `Draft, not on the site: ${draft.title || draft.original.title}` : `Editing: ${draft.original.title}`;
@@ -2101,6 +2070,18 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     }
     if (up === u) { u.live.state = 'done'; u.live.sub = 'Taking longer than usual: the link should work in a minute.'; upPaint(); liveFoot(slug, true, ''); }
   }
+  // Before saving, the card lists what will change: replaced images (check mark) and new ones (NEW).
+  function renderPending() {
+    if (!draft || busy) return;
+    const pend = draft.items.map((it, i) => ({ it, i })).filter(({ it }) => it.file && it.mark);
+    if (!pend.length) { if (!up) $('upCard').hidden = true; return; }
+    up = null;
+    $('upCard').hidden = false;
+    $('upTitle').textContent = 'Ready to save';
+    $('upSum').textContent = `${pend.filter((x) => x.it.mark === 'replaced').length} replaced · ${pend.filter((x) => x.it.mark === 'new').length} new`;
+    $('upList').innerHTML = pend.map(({ it, i }) => `<div class="uprow"><img src="${esc(it.outUrl || it.url || '')}" alt=""><div class="upn">${esc(it.file.name)}<small>${it.mark === 'replaced' ? `Replaces image ${pad2(i + 1)}` : `New image ${pad2(i + 1)}`}${it.busy ? ' · preparing…' : ''}</small></div><div class="upbar"><i style="width:0"></i></div><span class="uppct"></span>${it.mark === 'replaced' ? `<span class="upico done" title="Replaced">${CHECK}</span>` : '<span class="upmark" title="New">NEW</span>'}</div>`).join('');
+    $('upFoot').innerHTML = '<span>Press ' + ($('edPublish').textContent || 'Save') + ' to put these on the site.</span>';
+  }
   function upShow(groups, moved, isNew, draftSave) {
     up = { draftSave, groups, failed: false, save: { label: draftSave ? 'Save the draft (not on the site)' : isNew ? 'Publish the project on the site' : 'Save the changes on the site', sub: moved ? `Also ${moved} image${moved === 1 ? '' : 's'} already on the site, renamed into place (no upload)` : 'Work page, project page and Google sitemap', thumb: '', state: 'wait', loaded: 0, total: 1, guess: 1 } };
     $('upCard').hidden = false; $('upFoot').innerHTML = '';
@@ -2180,6 +2161,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
       // The draft now matches what was saved: images are in place, so the next save only sends what changes.
       named.forEach(({ it, path }) => { it.path = path; it.src = `/${path}`; if (it.out) { it.out = null; it.file = null; it.saved = true; } it.alt = it.alt || ''; });
       Object.assign(d, { isNew: false, removed: [], notes: [], confirm: false, confirmed: false, original: p });
+      d.snap = snapshot(d);
       busy = false;
       await loadWork(true);
       renderEditor(); renderSerp(); renderState();
@@ -2198,21 +2180,54 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     $('cfTitle').textContent = title; $('cfText').textContent = text; $('cfYes').textContent = yes;
     return new Promise((res) => { dlg.returnValue = ''; dlg.addEventListener('close', () => res(dlg.returnValue === 'yes'), { once: true }); dlg.showModal(); });
   }
+  // Trash: a project moved to the Trash leaves the site (like hidden) but keeps its files and
+  // details, so Restore puts it back exactly as it was. Delete forever removes it everywhere:
+  // the site's files, the Drive "Website copy" (to Drive's trash) and the panel's records.
   async function trashProject(slug) {
     const p = WORK && WORK.projects.find((x) => x.slug === slug);
     if (!p || busy) return;
-    const ok = await askConfirm(`Delete "${p.title}"?`, 'It comes off your website and the Work page, its images are deleted from the site, and the panel\'s Website copy in Drive goes to Drive\'s trash. Your own PNGs and Editable files in Drive stay. This can\'t be undone from the panel.', 'Delete project');
-    if (!ok) return;
     busy = true; drawProjects();
     try {
-      const files = orderedMedia(p).flatMap((it) => [...variantsOf(pathOf(it.src)), ...(it.poster ? [pathOf(it.poster)] : [])]);
-      await commit({ projects: WORK.projects.filter((x) => x.slug !== slug), add: {}, remove: files, trash: slug, message: `Deleted project: ${p.title} (from the panel)` });
-      toast(`Deleted: ${p.title}. It's off the site in about a minute.`);
+      await commit({ projects: WORK.projects.map((x) => (x.slug === slug ? { ...x, trashed: new Date().toISOString() } : x)), add: {}, remove: [], message: `Moved to Trash: ${p.title} (from the panel)` });
+      toast(`Moved to Trash: ${p.title}. It's off the site in about a minute; restore it from Trash any time.`);
     } catch (e) { toast(e.message); }
     busy = false;
     await loadWork(true);
   }
-
+  async function restoreProject(slug) {
+    const p = WORK && WORK.projects.find((x) => x.slug === slug);
+    if (!p || busy) return;
+    busy = true; drawTrash();
+    try {
+      await commit({ projects: WORK.projects.map((x) => { if (x.slug !== slug) return x; const c = { ...x }; delete c.trashed; return c; }), add: {}, remove: [], message: `Restored project: ${p.title} (from the panel)` });
+      toast(p.hidden ? `Restored: ${p.title}. It was hidden before, so it stays hidden.` : `Restored: ${p.title}. It's back on the site in about a minute.`);
+    } catch (e) { toast(e.message); }
+    busy = false;
+    await loadWork(true);
+  }
+  async function deleteForever(slug) {
+    const p = WORK && WORK.projects.find((x) => x.slug === slug);
+    if (!p || busy) return;
+    const ok = await askConfirm(`Delete "${p.title}" forever?`, 'Its images and details are deleted from the site files, the panel\'s Website copy in Google Drive goes to Drive\'s trash, and the panel forgets its records. Your own PNGs and Editable files in Drive stay. This can\'t be undone.', 'Delete forever');
+    if (!ok) return;
+    busy = true; drawTrash();
+    try {
+      const files = orderedMedia(p).flatMap((it) => [...variantsOf(pathOf(it.src)), ...(it.poster ? [pathOf(it.poster)] : [])]);
+      await commit({ projects: WORK.projects.filter((x) => x.slug !== slug), add: {}, remove: files, trash: slug, message: `Deleted forever: ${p.title} (from the panel)` });
+      toast(`Deleted forever: ${p.title}.`);
+    } catch (e) { toast(e.message); }
+    busy = false;
+    await loadWork(true);
+  }
+  function drawTrash() {
+    const list = (WORK && WORK.connected ? WORK.projects : []).filter((p) => p.trashed).sort((a, b) => b.trashed.localeCompare(a.trashed));
+    $('trashTag').hidden = !list.length; $('trashTag').textContent = String(list.length);
+    const thumb = (p) => { const m = orderedMedia(p).find((it) => it.type !== 'video') || {}; return m.src ? `https://brandsbykasun.com${m.src}` : ''; };
+    $('trashList').innerHTML = !ONLINE ? '<li><span class="t" style="color:var(--muted)">The Trash opens when the panel is online.</span></li>'
+      : !(WORK && WORK.connected) ? '<li><span class="t" style="color:var(--muted)">Loading…</span></li>'
+      : list.length ? list.map((p) => `<li class="trashrow"><img src="${esc(thumb(p))}" alt="" loading="lazy"><span class="t"><b style="font-weight:500">${esc(p.title)}</b><small>${esc(p.discipline || '')} · moved to Trash ${esc(whenText(p.trashed))}</small></span><span class="rowact"><button class="btn small" type="button" data-restore="${esc(p.slug)}"${busy ? ' disabled' : ''}>Restore</button><button class="btn small danger" type="button" data-forever="${esc(p.slug)}"${busy ? ' disabled' : ''}>Delete forever</button></span></li>`).join('')
+      : '<li><span class="t" style="color:var(--muted)">The Trash is empty. Projects you trash on the Projects page wait here until you restore them or delete them forever.</span></li>';
+  }
   // ---- hide or show a whole project (nothing is deleted; Drive keeps its copy) ----
   async function toggleProject(slug) {
     const p = WORK && WORK.projects.find((x) => x.slug === slug);
@@ -2259,18 +2274,19 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
         if (!r.ok && d.connected !== false) { workError = d.error || 'The projects couldn\'t load just now.'; return null; }
         workError = ''; WORK = d;
         if (d.connected && Array.isArray(d.projects)) {
-          PROJECTS = d.projects.slice().reverse().map((p) => ({ slug: p.slug, title: p.title, discipline: p.discipline, year: p.year, media: orderedMedia(p).length, hidden: (p.gallery || []).filter((g) => g.hidden).length, off: p.hidden === true }));
+          PROJECTS = d.projects.filter((p) => !p.trashed).slice().reverse().map((p) => ({ slug: p.slug, title: p.title, discipline: p.discipline, year: p.year, media: orderedMedia(p).length, hidden: (p.gallery || []).filter((g) => g.hidden).length, off: p.hidden === true }));
         }
         return d;
       })
       .catch(() => { workError = 'The projects couldn\'t load just now. Check the connection and reload.'; return null; })
-      .finally(() => { const name = document.querySelector('.page.on')?.dataset.page; if (name === 'projects') drawProjects(); if (name === 'editor') renderState(); if (name === 'sitetext') drawSite(); });
+      .finally(() => { const name = document.querySelector('.page.on')?.dataset.page; if (name === 'projects') drawProjects(); if (name === 'editor') renderState(); if (name === 'sitetext') drawSite(); drawTrash(); });
     return workLoading;
   }
   function openEditor(slug) {
     const p = slug && WORK && WORK.projects.find((x) => x.slug === slug);
     if (draft && draft.items) draft.items.forEach((it) => { if (it.url) URL.revokeObjectURL(it.url); if (it.outUrl) URL.revokeObjectURL(it.outUrl); });
     draft = p ? draftFrom(p) : newDraft();
+    if (p) { fillForm(); readForm(); draft.snap = snapshot(draft); }
     up = null; $('upCard').hidden = true; $('upFoot').innerHTML = '';
     fillForm(); renderEditor(); renderSerp();
   }
@@ -2370,8 +2386,12 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   $('kwSugg').addEventListener('click', (e) => { const b = e.target.closest('button[data-sugg]'); if (b) addKeyword(b.dataset.sugg); });
   $('fCategory').addEventListener('change', () => { if (draft) draft.categoryTouched = true; });
   $('kwBox').addEventListener('click', (e) => { const b = e.target.closest('button[data-kw]'); if (b) { draft.keywords.splice(Number(b.dataset.kw), 1); renderTags(); renderSerp(); } else $('kwInput').focus(); });
+  // Any change on the page re-checks whether there is something to save (real time).
+  const edSection = document.querySelector('section.page[data-page="editor"]');
+  ['input', 'change', 'click'].forEach((ev) => edSection.addEventListener(ev, () => setTimeout(() => { if (draft && !busy) renderState(); }, 0)));
   $('edPublish').addEventListener('click', () => publish('publish'));
   $('edSave').addEventListener('click', () => publish('save'));
+  $('trashList').addEventListener('click', (e) => { const r = e.target.closest('button[data-restore]'); if (r) restoreProject(r.dataset.restore); const f = e.target.closest('button[data-forever]'); if (f) deleteForever(f.dataset.forever); });
   $('tProjects').addEventListener('click', (e) => { const b = e.target.closest('button[data-trash]'); if (b) trashProject(b.dataset.trash); const h = e.target.closest('button[data-toggle]'); if (h) toggleProject(h.dataset.toggle); });
   window.addEventListener('beforeunload', (e) => { if (busy) { e.preventDefault(); e.returnValue = ''; } });
 
@@ -2469,7 +2489,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   window.addEventListener('beforeunload', (e) => { if (siteDirty) { e.preventDefault(); e.returnValue = ''; } });
 
   // Exposed for testing only.
-  window.__panel = { applyLive, setDrive, setHealth, orderCheck, seoFor, fileStem, altFor, withXmp, makeImages, buildProject, draftFrom, addFiles, publish, trashProject, toggleProject, startUpload, openEditor, setWork(w) { WORK = w; }, get draft() { return draft; }, get todos() { return todoState; } };
+  window.__panel = { applyLive, setDrive, setHealth, orderCheck, seoFor, fileStem, altFor, withXmp, makeImages, buildProject, draftFrom, addFiles, publish, trashProject, restoreProject, deleteForever, drawTrash, toggleProject, startUpload, openEditor, setWork(w) { WORK = w; }, get draft() { return draft; } };
   route();
   loadWork();
 

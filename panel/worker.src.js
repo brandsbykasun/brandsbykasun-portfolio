@@ -1117,7 +1117,9 @@ function cleanProjects(list, exists) {
     out.coverAlt = str(p.coverAlt, 300);
     [['summary', 400], ['idea', 600], ['overview', 4000], ['seoTitle', 120], ['seoDescription', 320]].forEach(([k, n]) => { out[k] = str(p[k], n); });
     if (p.seoAuto === true) out.seoAuto = true;
-    if (p.hidden === true) out.hidden = true; // hidden from the site (Work page, its page, sitemap); kept in the files and Drive // the panel writes this project's Google text (not hand-written)
+    if (p.hidden === true) out.hidden = true; // hidden from the site (Work page, its page, sitemap); kept in the files and Drive
+    // In the panel's Trash: off the site like hidden, files kept so it can be restored. ISO date of when it was trashed.
+    if (typeof p.trashed === 'string' && /^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(p.trashed)) out.trashed = p.trashed; // the panel writes this project's Google text (not hand-written)
     const gallery = Array.isArray(p.gallery) ? p.gallery : [];
     if (gallery.length > 80) throw new Error(`${title}: at most 80 images.`);
     out.gallery = gallery.map((g) => {
@@ -1192,6 +1194,9 @@ async function workCommit(request, env) {
     const t = (await kvGet(env, 'work:trashed')) || {};
     t[trashed] = new Date().toISOString();
     await kvPut(env, 'work:trashed', t);
+    // Deleted forever: the panel forgets its Google check too (Drive sync clears the rest).
+    const ix = await kvGet(env, 'index:state');
+    if (ix && ix.pages) { Object.keys(ix.pages).filter((u) => u.endsWith(`/projects/${trashed}/`)).forEach((u) => delete ix.pages[u]); await kvPut(env, 'index:state', ix); }
   }
   if (env.DRIVE_KV) {
     await kvPut(env, 'work:last', { at: new Date().toISOString(), message, commit: made.sha });
@@ -1355,7 +1360,7 @@ async function indexRun(env, { submit = false, inspect = false } = {}) {
     if (inspect) {
       run.used += 1;
       const pj = await fetch(`https://raw.githubusercontent.com/${REPO}/main/data/projects.json`, { headers: { 'user-agent': 'studio-panel' } });
-      const projects = pj.ok ? (await pj.json()).filter((p) => p && p.slug && !p.hidden) : []; // hidden projects have no page
+      const projects = pj.ok ? (await pj.json()).filter((p) => p && p.slug && !p.hidden && !p.trashed) : []; // hidden or trashed projects have no page
       const urls = [`${SITE}/`, `${SITE}/work/`, ...projects.reverse().slice(0, 10).map((p) => `${SITE}/projects/${p.slug}/`)];
       const pages = {};
       for (const u of urls) {
@@ -1423,7 +1428,7 @@ async function healthRun(env, trigger) {
   try {
     const pr = await fetch(`https://raw.githubusercontent.com/${REPO}/main/data/projects.json`, { headers: { 'user-agent': 'studio-panel' } });
     // Up to 10 projects are checked per run, to stay inside the free plan's 50 requests.
-    projects = pr.ok ? (await pr.json()).filter((p) => p && p.slug && !p.hidden).slice(-10) : []; // hidden projects have no page to check
+    projects = pr.ok ? (await pr.json()).filter((p) => p && p.slug && !p.hidden && !p.trashed).slice(-10) : []; // hidden or trashed projects have no page to check
   } catch (e) { projects = []; }
   const W = 'Website';
   const home = await timed(`https://${SITE_HOST}/`);
