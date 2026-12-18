@@ -22,43 +22,47 @@
   <script type="application/ld+json">{{JSON_LD}}</script>
   {{HEAD_ASSETS}}
 </head>
-<body class="page-about page-services">
-  <div class="shell">
-    {{HEADER}}
-    <main id="main" class="about-page about-studio services-page">
-      <section class="studio-hero" aria-labelledby="services-title">
-        <h1 id="services-title" class="studio-statement">{{SERVICES_HEADLINE}}</h1>
-        <p class="studio-intro">{{SERVICES_INTRO}}</p>
-      </section>
-      <section class="services-packages" aria-label="Packages">
-        <div class="services-tables">
-        {{PACKAGES}}
+<body class="page-services">
+  {{HEADER}}
+  <main id="main">
+    <section class="page-hero" aria-labelledby="services-title">
+      <div class="wrap">
+        <h1 id="services-title">{{SERVICES_HEADLINE}}</h1>
+        <p class="lead lead--long">{{SERVICES_INTRO}}</p>
+      </div>
+    </section>
+    <section class="plans-section" aria-label="Packages">
+      <div class="wrap">
+        <div class="plans">
+          {{PACKAGES}}
         </div>
-        <p class="services-note">{{PACKAGES_NOTE}}</p>
-      </section>
-      <section class="studio-index" aria-label="How it works">
-        <div class="studio-col">
-          <h2 class="studio-label">[Process]</h2>
-          <ol class="studio-principles">{{PROCESS}}</ol>
-        </div>
-        <div class="studio-col">
-          <h2 class="studio-label">[Good to know]</h2>
-          <ul class="services-list">{{TERMS}}</ul>
-        </div>
-        <div class="studio-col">
-          <h2 class="studio-label">[Start a project]</h2>
-          <p class="studio-text">{{CTA_TEXT}}</p>
-          <button class="services-cta" type="button" data-contact-open aria-haspopup="dialog" aria-controls="contact-panel">Start a project</button>
-        </div>
-      </section>
+        <p class="note">{{PACKAGES_NOTE}}</p>
+      </div>
+    </section>
+    <section class="section section--rule" aria-labelledby="process-title">
+      <div class="wrap split">
+        <h2 class="section-title" id="process-title">How it works</h2>
+        <ol class="steps">{{PROCESS}}</ol>
+      </div>
+    </section>
+    <section class="section section--rule" aria-labelledby="terms-title">
+      <div class="wrap split">
+        <h2 class="section-title" id="terms-title">Good to know</h2>
+        <ul class="check-list check-list--large">{{TERMS}}</ul>
+      </div>
+    </section>
 {{TESTIMONIALS}}
-      <section class="studio-index services-faq" aria-labelledby="faq-title">
-        <h2 id="faq-title" class="studio-label">[Questions]</h2>
-        <dl class="services-qa">{{FAQ}}</dl>
-      </section>
-    </main>
-    {{FOOTER}}
-  </div>
+    <section class="section section--rule" aria-labelledby="faq-title">
+      <div class="wrap split">
+        <h2 class="section-title" id="faq-title">Questions</h2>
+        <div class="faq">
+          {{FAQ}}
+        </div>
+      </div>
+    </section>
+    {{CTA}}
+  </main>
+  {{FOOTER}}
   <script src="/assets/js/site.js?v={{ASSET_VERSION}}" defer></script>
 </body>
 </html>

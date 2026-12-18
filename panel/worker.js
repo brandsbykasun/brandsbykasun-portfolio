@@ -1461,7 +1461,7 @@ async function indexRun(env, { submit = false, inspect = false } = {}) {
       run.used += 1;
       const pj = await fetch(`https://raw.githubusercontent.com/${REPO}/main/data/projects.json`, { headers: { 'user-agent': 'studio-panel' } });
       const projects = pj.ok ? (await pj.json()).filter((p) => p && p.slug && !p.hidden && !p.trashed) : []; // hidden or trashed projects have no page
-      const urls = [`${SITE}/`, `${SITE}/work/`, ...projects.reverse().slice(0, 10).map((p) => `${SITE}/projects/${p.slug}/`)];
+      const urls = [`${SITE}/`, `${SITE}/services/`, ...projects.reverse().slice(0, 10).map((p) => `${SITE}/projects/${p.slug}/`)];
       const pages = {};
       for (const u of urls) {
         const before = state.pages[u] || {};
@@ -1622,7 +1622,7 @@ async function healthRun(env, trigger) {
     add(S, 'csp', 'Content Security Policy (limits which scripts can run)', 'GitHub → build.js → _headers', csp ? 'ok' : 'warn', csp ? clip(csp, 160) : 'Not set. The site works, but this is the strongest protection against injected scripts.',
       csp ? '' : 'Ask Claude to add a Content-Security-Policy to build.js (_headers). It needs testing on a preview branch first, so nothing on the site breaks.');
   }
-  const pages = [['/work/', 'Work page'], ['/about/', 'Studio page']].concat(projects.map((p) => [`/projects/${p.slug}/`, `Project: ${p.title}`]));
+  const pages = [['/services/', 'Services page'], ['/about/', 'Studio page'], ['/contact/', 'Contact page']].concat(projects.map((p) => [`/projects/${p.slug}/`, `Project: ${p.title}`]));
   const pageResults = await Promise.all(pages.map(([path]) => timed(`https://${SITE_HOST}${path}`, { method: 'HEAD' })));
   pages.forEach(([path, name], i) => {
     const { r, err, ms } = pageResults[i];
@@ -1632,7 +1632,7 @@ async function healthRun(env, trigger) {
   const covers = projects.map((p) => p.cover).filter(Boolean);
   const coverResults = await Promise.all(covers.map((c) => timed(`https://${SITE_HOST}${c}`, { method: 'HEAD' })));
   const brokenCovers = covers.filter((c, i) => coverResults[i].err || coverResults[i].r.status !== 200);
-  add(W, 'covers', 'Work page images load', 'brandsbykasun.com/assets (from GitHub assets/)', covers.length ? (brokenCovers.length ? 'error' : 'ok') : 'info',
+  add(W, 'covers', 'Project cover images load', 'brandsbykasun.com/assets (from GitHub assets/)', covers.length ? (brokenCovers.length ? 'error' : 'ok') : 'info',
     covers.length ? (brokenCovers.length ? `Missing: ${brokenCovers.join(', ')}` : `${covers.length} of ${covers.length} cover images load`) : 'No projects found to check',
     brokenCovers.length ? 'The image is listed in Pages CMS but the file is missing in assets/. Upload it again in Pages CMS.' : '');
   const missing = await timed(`https://${SITE_HOST}/health-check-missing-page/`, { method: 'HEAD' });
@@ -1655,8 +1655,8 @@ async function healthRun(env, trigger) {
   const toHttps = !http.err && [301, 302, 307, 308].includes(http.r.status) && /^https:/.test(http.r.headers.get('location') || '');
   await drain(http.r);
   add('Security', 'https', 'http:// goes to https://', 'Cloudflare → SSL/TLS (Always Use HTTPS)', toHttps ? 'ok' : 'error', http.err || `${http.r.status} → ${http.r.headers.get('location') || 'no redirect'}`, toHttps ? '' : 'Turn on Always Use HTTPS in Cloudflare → SSL/TLS → Edge Certificates.');
-  const www = await timed(`https://www.${SITE_HOST}/work/`);
-  const wwwOk = !www.err && www.r.status === 301 && (www.r.headers.get('location') || '').startsWith(`https://${SITE_HOST}/work/`);
+  const www = await timed(`https://www.${SITE_HOST}/about/`);
+  const wwwOk = !www.err && www.r.status === 301 && (www.r.headers.get('location') || '').startsWith(`https://${SITE_HOST}/about/`);
   await drain(www.r);
   add(W, 'www', 'www. goes to the main address', 'Cloudflare → Rules → "Redirect from WWW to root"', wwwOk ? 'ok' : 'warn', www.err || `${www.r.status} → ${www.r.headers.get('location') || 'no redirect'}`, wwwOk ? '' : 'Check the Single Redirect rule in Cloudflare → Rules.');
 

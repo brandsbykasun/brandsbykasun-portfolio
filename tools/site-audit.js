@@ -1,24 +1,25 @@
 /*
- * brandsbykasun.com: site audit (phones, tablet; light and dark).
+ * brandsbykasun.com: site audit (phones, tablet; light and dark). Updated for the 2026-12-18 redesign.
  *
  * HOW TO RUN: open any page of the site (live, or a branch preview such as
- * https://<branch>.brandsbykasun-portfolio.pages.dev/work/), open the browser console,
+ * https://<branch>.brandsbykasun-portfolio.pages.dev/), open the browser console,
  * paste this whole file, press Enter, then:   await siteAudit()
  * It loads every page type in hidden iframes at 6 sizes x 2 themes and returns a list of problems.
  * An EMPTY list means pass. Run it after any visible change, before publishing.
  *
  * Checks (rules from CLAUDE.md):
  *  - no horizontal overflow, nothing off-screen
- *  - no visible text below 11px on phones/tablet
- *  - wordmark never overlaps the header controls; footer pieces never overlap
- *  - the phone homepage fits one screen (no scroll) when height >= 540
+ *  - no visible text below 12px on phones/tablet
+ *  - the logo never overlaps the header buttons
+ *  - footer columns never overlap
  *  - tap targets at least 24px tall/wide (links/buttons; aria-hidden duplicates excluded)
- *  - one background colour: no visible element with a background different from the page
- *    (exceptions: the phone menu, the contact panel, the footer clock dot)
+ *  - one background colour: no visible element with a background different from the page, except the
+ *    filled buttons (.btn-primary), the frosted header (.site-header), controls over images (.on-media)
+ *    and the clock dot (.footer-clock-dot)
  * This file lives in /tools (not deployed; build.js only copies /assets).
  */
 async function siteAudit(opts = {}) {
-  const pages = opts.pages || ['/', '/work/', '/about/', '/projects/gudfellas/', '/projects/formwork/', '/projects/aterra/', '/this-page-does-not-exist/'];
+  const pages = opts.pages || ['/', '/services/', '/about/', '/contact/', '/projects/gudfellas/', '/projects/formwork/', '/projects/aterra/', '/this-page-does-not-exist/'];
   const sizes = opts.sizes || [[320, 568], [360, 640], [375, 667], [390, 844], [412, 915], [768, 1024]];
   const themes = opts.themes || ['light', 'dark'];
   const issues = [];
@@ -29,38 +30,39 @@ async function siteAudit(opts = {}) {
     document.body.appendChild(f);
     await new Promise((r) => (f.onload = r));
     const d = f.contentDocument, win = f.contentWindow;
-    d.documentElement.classList.remove('intro-pending');
     d.documentElement.dataset.theme = theme;
     await new Promise((r) => setTimeout(r, 450));
     const tag = `${theme} ${w}x${h} ${u}`;
     const vis = (e) => { const cs = win.getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
-    const skip = (e) => e.closest('.site-menu,#contact-panel,[hidden]');
-
+    const skip = (e) => e.closest('.site-menu,[hidden]');
+    const allowedBg = (e) => e.closest('.btn-primary,.site-header,.on-media,.footer-clock-dot,.skip-link');
     if (d.documentElement.scrollWidth > w + 1) issues.push(`${tag}: horizontal overflow (${d.documentElement.scrollWidth}px)`);
     const paper = win.getComputedStyle(d.body).backgroundColor;
     for (const e of d.querySelectorAll('body, body *')) {
       if (skip(e) || !vis(e)) continue;
       const tagName = e.tagName.toUpperCase();
-      if (!['IMG', 'VIDEO', 'SOURCE', 'SVG', 'PATH', 'PICTURE'].includes(tagName) && !e.classList.contains('footer-clock-dot')) {
+      if (!['IMG', 'VIDEO', 'SOURCE', 'SVG', 'PATH', 'PICTURE', 'CIRCLE'].includes(tagName) && !allowedBg(e)) {
         const bg = win.getComputedStyle(e).backgroundColor;
         if (bg !== 'rgba(0, 0, 0, 0)' && bg !== paper) issues.push(`${tag}: off-colour background ${bg} on ${tagName.toLowerCase()}.${String(e.className).split(' ')[0]}`);
       }
       if (e.childElementCount || !e.textContent.trim()) continue;
       const fs = parseFloat(win.getComputedStyle(e).fontSize);
-      if (w <= 1024 && fs < 11) issues.push(`${tag}: text ${fs}px "${e.textContent.trim().slice(0, 24)}"`);
+      if (w <= 1024 && fs < 12) issues.push(`${tag}: text ${fs}px "${e.textContent.trim().slice(0, 24)}"`);
       const r = e.getBoundingClientRect();
       if (r.right > w + 1 || r.left < -1) issues.push(`${tag}: off-screen "${e.textContent.trim().slice(0, 24)}"`);
     }
-    const wm = d.querySelector('.wordmark').getBoundingClientRect();
-    for (const s of ['.menu-toggle', '.theme-toggle', '.header-group-left a', '.header-contact']) {
-      const e = d.querySelector(s); if (!e || !vis(e)) continue; const r = e.getBoundingClientRect();
-      if (r.right > wm.left - 4 && r.left < wm.right + 4 && r.bottom > wm.top && r.top < wm.bottom) issues.push(`${tag}: header overlap ${s}`);
+    const logo = d.querySelector('.site-header .site-logo');
+    if (logo) {
+      const lr = logo.getBoundingClientRect();
+      for (const e of d.querySelectorAll('.site-header .site-nav a, .site-header .header-actions > *')) {
+        if (!vis(e)) continue; const r = e.getBoundingClientRect();
+        if (r.left < lr.right + 8 && r.right > lr.left && r.top < lr.bottom && r.bottom > lr.top) issues.push(`${tag}: header overlap ${e.className || e.textContent.trim()}`);
+      }
     }
-    const fp = [...d.querySelectorAll('.shared-footer__left,.shared-footer__copyright,.shared-footer__nav,.shared-footer__right')].filter(vis).map((e) => [e.className, e.getBoundingClientRect()]);
-    for (let i = 0; i < fp.length; i++) for (let j = i + 1; j < fp.length; j++) { const a = fp[i][1], b = fp[j][1]; if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) issues.push(`${tag}: footer overlap ${fp[i][0]} / ${fp[j][0]}`); }
-    if (u === '/' && w <= 760 && h >= 540) { const m = d.querySelector('main'); if (m.scrollHeight > m.clientHeight + 1) issues.push(`${tag}: phone homepage does not fit one screen`); }
-    if (w <= 1024) for (const a of d.querySelectorAll('a[href],button')) {
-      if (skip(a) || !vis(a) || a.getAttribute('aria-hidden') === 'true') continue;
+    const cols = [...d.querySelectorAll('.footer-grid > *')].filter(vis).map((e) => e.getBoundingClientRect());
+    for (let i = 0; i < cols.length; i++) for (let j = i + 1; j < cols.length; j++) { const a = cols[i], b = cols[j]; if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) issues.push(`${tag}: footer columns overlap`); }
+    if (w <= 1024) for (const a of d.querySelectorAll('a[href],button,summary')) {
+      if (skip(a) || !vis(a) || a.getAttribute('aria-hidden') === 'true' || a.classList.contains('skip-link')) continue;
       const r = a.getBoundingClientRect();
       if (r.height < 24 || r.width < 24) issues.push(`${tag}: small tap target ${Math.round(r.width)}x${Math.round(r.height)} "${(a.textContent.trim() || a.getAttribute('aria-label') || '').slice(0, 20)}"`);
     }

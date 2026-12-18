@@ -22,32 +22,39 @@
   <script type="application/ld+json">{{JSON_LD}}</script>
   {{HEAD_ASSETS}}
 </head>
-<body class="page-about">
-  <div class="shell">
-    {{HEADER}}
-    <main id="main" class="about-page about-studio">
-      <section class="studio-hero" aria-labelledby="about-title">
-        <h1 id="about-title" class="studio-statement">{{ABOUT_HEADLINE}}</h1>
-        <p class="studio-intro">{{ABOUT_INTRO}}</p>
-      </section>
-      <section class="studio-index" aria-label="Practice">
-        <div class="studio-col">
-          <h2 class="studio-label">[Disciplines]</h2>
-          <ul class="studio-list">{{CAPABILITIES}}</ul>
-        </div>
-        <div class="studio-col">
-          <h2 class="studio-label">[Approach]</h2>
-          <p class="studio-text">{{ABOUT_APPROACH}}</p>
+<body class="page-studio">
+  {{HEADER}}
+  <main id="main">
+    <section class="page-hero" aria-labelledby="about-title">
+      <div class="wrap">
+        <h1 id="about-title">{{ABOUT_HEADLINE}}</h1>
+        <p class="lead lead--long">{{ABOUT_INTRO}}</p>
+      </div>
+    </section>
+    <section class="section section--rule" aria-labelledby="disciplines-title">
+      <div class="wrap split">
+        <h2 class="section-title" id="disciplines-title">Disciplines</h2>
+        <ul class="plain-list">{{CAPABILITIES}}</ul>
+      </div>
+    </section>
+    <section class="section section--rule" aria-labelledby="approach-title">
+      <div class="wrap split">
+        <h2 class="section-title" id="approach-title">Approach</h2>
+        <div>
+          <p class="body-large">{{ABOUT_APPROACH}}</p>
           {{PRINCIPLES_HTML}}
         </div>
-        <div class="studio-col studio-col--experience">
-          <h2 class="studio-label">[Experience]</h2>
-          <ol class="studio-experience">{{EXPERIENCE_LIST}}</ol>
-        </div>
-      </section>
-    </main>
-    {{FOOTER}}
-  </div>
+      </div>
+    </section>
+    <section class="section section--rule" aria-labelledby="experience-title">
+      <div class="wrap split">
+        <h2 class="section-title" id="experience-title">Experience</h2>
+        <ol class="rows">{{EXPERIENCE_LIST}}</ol>
+      </div>
+    </section>
+    {{CTA}}
+  </main>
+  {{FOOTER}}
   <script src="/assets/js/site.js?v={{ASSET_VERSION}}" defer></script>
 </body>
 </html>

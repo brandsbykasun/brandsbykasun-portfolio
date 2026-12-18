@@ -87,23 +87,20 @@ const clientURL = (project) => {
   return url;
 };
 
+// Project facts: a row of label/value pairs under the introduction (Client, Discipline, Year, Scope).
 function renderMetadata(project) {
   const category = project.discipline || project.category || '';
   const services = String(project.scope || '').split(/\s*[·•]\s*/).map((item) => item.trim()).filter(Boolean);
   const rows = [];
-  if (category) rows.push('<div class="detail-row"><span class="detail-label">Discipline</span><span class="detail-value">' + escapeHTML(category) + '</span></div>');
-  if (services.length) {
-    // Read as a list by screen readers and plain-text tools; looks the same (one item per line).
-    const serviceItems = services.map((item) => '<span role="listitem">' + escapeHTML(item) + '</span>').join('');
-    rows.push('<div class="detail-row"><span class="detail-label">Scope</span><span class="detail-value detail-services" role="list">' + serviceItems + '</span></div>');
-  }
-  if (project.year) rows.push('<div class="detail-row"><span class="detail-label">Year</span><span class="detail-value">' + escapeHTML(project.year) + '</span></div>');
   if (project.client && String(project.client).trim()) {
     // A client website (optional, set in the Studio panel) makes the name a link to their site.
     const url = clientURL(project);
     const name = escapeHTML(project.client);
-    rows.push('<div class="detail-row"><span class="detail-label">Client</span><span class="detail-value">' + (url ? `<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${name}</a>` : name) + '</span></div>');
+    rows.push(`<div class="fact"><dt>Client</dt><dd>${url ? `<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${name}</a>` : name}</dd></div>`);
   }
+  if (category) rows.push(`<div class="fact"><dt>Discipline</dt><dd>${escapeHTML(category)}</dd></div>`);
+  if (project.year) rows.push(`<div class="fact"><dt>Year</dt><dd>${escapeHTML(project.year)}</dd></div>`);
+  if (services.length) rows.push(`<div class="fact fact--wide"><dt>Scope</dt><dd><ul class="fact-list">${services.map((item) => `<li>${escapeHTML(item)}</li>`).join('')}</ul></dd></div>`);
   return rows.join('\n');
 }
 function gallerySource(item) {
@@ -127,7 +124,8 @@ function renderGalleryItem(item, index, project) {
   const srcset = responsiveSrcset(source);
   const dimensions = imageSize(source);
   const imageSrcset = srcset ? ` srcset="${escapeHTML(srcset)}"` : '';
-  const sizes = layout === 'full' ? '100vw' : '(max-width: 760px) 100vw, 74vw';
+  // Gallery: "tall" images sit two to a row on wide screens; "wide" and "full" span the page width (max 1280px).
+  const sizes = layout === 'tall' ? '(max-width: 760px) 100vw, 640px' : '(max-width: 1280px) 100vw, 1280px';
   return `<figure class="gallery-item ${layout}"><div class="gallery-media"><img src="${escapeHTML(src)}"${imageSrcset} sizes="${sizes}" width="${dimensions.w}" height="${dimensions.h}" alt="${escapeHTML(item.alt || project.title)}" loading="lazy" decoding="async"></div>${caption}</figure>`;
 }
 
@@ -170,24 +168,19 @@ function renderProjectMedia(project) {
     if (item.isCover) {
       const dims = imageSize(project.cover);
       const srcset = responsiveSrcset(project.cover);
-      return `<figure class="gallery-item"><div class="gallery-media"><img src="${escapeHTML(publicPath(project.cover))}"${srcset ? ` srcset="${escapeHTML(srcset)}"` : ''} sizes="(max-width: 960px) 100vw, 70vw" width="${dims.w}" height="${dims.h}" alt="${escapeHTML(item.alt)}" ${hero ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div></figure>`;
+      return `<figure class="gallery-item wide"><div class="gallery-media"><img src="${escapeHTML(publicPath(project.cover))}"${srcset ? ` srcset="${escapeHTML(srcset)}"` : ''} sizes="(max-width: 1280px) 100vw, 1280px" width="${dims.w}" height="${dims.h}" alt="${escapeHTML(item.alt)}" ${hero ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div></figure>`;
     }
     const html = renderGalleryItem(item, i, project);
     return hero ? html.replace('loading="lazy"', 'fetchpriority="high"') : html;
   }).join('\n');
 }
 
-// Bottom strip on project pages: [← Previous] · [NN / NN] All work · [Next →].
-// Wraps around (the last project's Next is the first), so every page has both sides.
+// "More work" at the end of a project page: the next two projects as the same cards as the homepage
+// (one component), wrapping around so every page has some. With a single project there's nothing to show.
 function renderProjectNavigation(projects, index) {
-  const total = projects.length;
-  const pad = (n) => String(n).padStart(2, '0');
-  const link = (p, cls, label, rel) => `<a class="pn-item ${cls}" href="/projects/${escapeHTML(p.slug)}/" rel="${rel}"><span class="pn-label">${label}</span><span class="pn-title">${escapeHTML(p.title)}</span></a>`;
-  const all = `<a class="pn-item pn-all" href="/work/"><span class="pn-label">[${pad(index + 1)} / ${pad(total)}]</span><span class="pn-title">All work</span></a>`;
-  if (total < 2) return all;
-  const prev = projects[(index - 1 + total) % total];
-  const next = projects[(index + 1) % total];
-  return link(prev, 'pn-prev', '[<span aria-hidden="true">← </span>Previous]', 'prev') + all + link(next, 'pn-next', '[Next<span aria-hidden="true"> →</span>]', 'next');
+  const others = [];
+  for (let k = 1; k < projects.length && others.length < 2; k++) others.push(projects[(index + k) % projects.length]);
+  return others.map((p) => renderProjectCard(p, 1, 'h3')).join('\n');
 }
 
 // Keywords for structured data: the scope, plus the project's own keywords (set in the Studio panel).
@@ -217,7 +210,7 @@ function buildProjectPage(project, index, projects, site, template) {
       ...(project.year ? { dateCreated: String(project.year) } : {}),
       ...(project.client && !selfInitiated ? { sourceOrganization: { '@type': 'Organization', name: String(project.client), ...(clientURL(project) ? { url: clientURL(project) } : {}) } } : {})
     },
-    breadcrumbs([['Home', `${BASE_URL}/`], ['Work', `${BASE_URL}/work/`], [project.title, pageURL]])
+    breadcrumbs([['Home', `${BASE_URL}/`], [project.title, pageURL]])
   ] };
   let html = template;
   const replacements = {
@@ -234,13 +227,11 @@ function buildProjectPage(project, index, projects, site, template) {
     PROJECT_NUMBER: String(index + 1).padStart(2, '0'),
     PROJECT_TITLE: escapeHTML(project.title),
     OVERVIEW: escapeHTML(overview).replace(/\n/g, '<br>'),
-    IDEA_HTML: project.idea && String(project.idea).trim() ? `<h2 class="project-idea-label">[The idea]</h2><p class="project-idea">${escapeHTML(String(project.idea).trim())}</p>` : '',
+    IDEA_HTML: project.idea && String(project.idea).trim() ? `<p class="project-idea">${escapeHTML(String(project.idea).trim())}</p>` : '',
     METADATA: renderMetadata(project),
     GALLERY: renderProjectMedia(project),
     PROJECT_NAVIGATION: renderProjectNavigation(projects, index),
-    AVAILABILITY: escapeHTML(site.availability || ''),
-    EMAIL: escapeHTML(site.email || ''),
-    SOCIAL_LINKS: socialLinks(site)
+    CTA: ctaHTML()
   };
   for (const [key, value] of Object.entries(replacements)) html = html.replaceAll(`{{${key}}}`, () => value);
   assertNoPlaceholders(html, `projects/${project.slug}`);
@@ -254,91 +245,70 @@ function assertNoPlaceholders(html, page) {
 
 
 const ASSET_VERSION = Date.now().toString(36);
-const phoneTel = (p = '') => 'tel:' + String(p).replace(/[^+\d]/g, '');
-const headAssets = () => `<link rel="preconnect" href="https://fonts.googleapis.com">
+// Redesign 2026-12-18 (owner: "like Apple, Figma, Notion and Airbnb designers built it"): one typeface, Inter.
+// The small inline script sets dark mode before the first paint (no white flash); build.js fingerprints it for the CSP.
+const headAssets = () => `<script>try{if(localStorage.getItem('kasun-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono&family=Oswald:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/site.css?v=${ASSET_VERSION}">`;
-const headerHTML = (site) => {
-  const socialLinks = (site.socials || []).map((item) =>
-    `<a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(item.label)}</a>`
-  ).join('');
-  return `<a class="skip-link" href="#main">Skip to content</a>
-    <div class="scroll-progress" aria-hidden="true"><span></span></div>
+const ICONS = {
+  moon: '<svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>',
+  sun: '<svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  menu: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>',
+  close: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'
+};
+// The site's main links, in one place: header, phone menu and footer all use this list.
+const NAV = [['/#work', 'work', 'Work'], ['/services/', 'services', 'Services'], ['/about/', 'about', 'Studio'], ['/contact/', 'contact', 'Contact']];
+const headerHTML = () => `<a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
-      <nav class="header-group header-group-left" aria-label="Main navigation"><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu">Menu</button><a href="/work/" data-nav="work">Work</a><a href="/services/" data-nav="services">Services</a><a href="/about/" data-nav="about">Studio</a></nav>
-      <a class="wordmark" href="/" aria-label="Kasun Ranawake, home">Kasun Ranawake</a>
-      <div class="header-group header-group-right"><button class="header-contact" type="button" data-contact-open aria-haspopup="dialog" aria-controls="contact-panel">Contact</button><button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">Switch <span class="theme-toggle-mark" aria-hidden="true">◐</span></button></div>
+      <div class="site-header-in">
+        <a class="site-logo" href="/" aria-label="Kasun Ranawake, home">Kasun Ranawake</a>
+        <nav class="site-nav" aria-label="Main navigation">${NAV.slice(0, 3).map(([href, key, label]) => `<a href="${href}" data-nav="${key}">${label}</a>`).join('')}</nav>
+        <div class="header-actions">
+          <button class="icon-btn theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">${ICONS.moon}${ICONS.sun}</button>
+          <a class="btn btn-primary btn-small header-cta" href="/contact/" data-nav="contact">Contact</a>
+          <button class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu">${ICONS.menu}</button>
+        </div>
+      </div>
     </header>
     <div class="site-menu" id="site-menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>
-      <div class="site-menu-top">
-        <button type="button" class="site-menu-close" data-menu-close aria-label="Close menu">[Close]</button>
-        <span>© Kasun Ranawake</span>
-      </div>
-      <nav class="site-menu-nav" aria-label="Menu links">
-        <a href="/work/" data-nav="work"><span class="site-menu-num">[01]</span><span class="site-menu-label">Work</span></a>
-        <a href="/services/" data-nav="services"><span class="site-menu-num">[02]</span><span class="site-menu-label">Services</span></a>
-        <a href="/about/" data-nav="about"><span class="site-menu-num">[03]</span><span class="site-menu-label">Studio</span></a>
-        <a href="#contact-panel" class="site-menu-offset" data-contact-open data-menu-contact><span class="site-menu-num">[04]</span><span class="site-menu-label">Contact</span></a>
-      </nav>
-    </div>
-    <section class="contact-panel" id="contact-panel" role="dialog" aria-modal="true" aria-label="Contact Kasun" hidden>
-      <div class="contact-panel-top">
-        <span>© KASUN RANAWAKE</span>
-        <button type="button" class="contact-panel-close" data-contact-close aria-label="Close contact panel">[CLOSE]</button>
-      </div>
-      <div class="contact-panel-content">
-        <div class="contact-panel-intro">
-          <p>I work with founders, studios and teams who want a brand with a point of view, and the discipline to keep it.</p>
-          <p>Starting something new, or ready to rethink what you have? Tell me about it.</p>
-        </div>
-        <div class="contact-panel-details">
-          <div class="contact-panel-row">
-            <span>[New work]</span>
-            <a href="mailto:${escapeHTML(site.email || '')}">${escapeHTML(site.email || '')}</a>
+      <div class="site-menu-top"><a class="site-logo" href="/">Kasun Ranawake</a><button class="icon-btn" type="button" data-menu-close aria-label="Close menu">${ICONS.close}</button></div>
+      <nav class="site-menu-nav" aria-label="Menu links">${NAV.map(([href, key, label]) => `<a href="${href}" data-nav="${key}">${label}</a>`).join('')}</nav>
+    </div>`;
+// SITE-WIDE FOOTER RULE: this is the only footer markup for the whole site (every template uses {{FOOTER}}).
+const footerHTML = (site) => `<footer class="site-footer" aria-label="Practice information">
+      <div class="wrap">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a class="site-logo" href="/">Kasun Ranawake</a>
+            <p>Independent design practice for brand identity and art direction. Working with clients worldwide.</p>
           </div>
-          <div class="contact-panel-follow">
-            <span>FOLLOW</span>
-            <nav aria-label="Social links">${socialLinks}</nav>
-          </div>
+          <div class="footer-col"><h2>Site</h2><ul>${NAV.map(([href, , label]) => `<li><a href="${href}">${label}</a></li>`).join('')}</ul></div>
+          <div class="footer-col"><h2>Follow</h2><ul>${(site.socials || []).map((s) => `<li><a href="${escapeHTML(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(s.label)}</a></li>`).join('')}</ul></div>
+          <div class="footer-col"><h2>Studio</h2><ul><li>Colombo, Sri Lanka</li><li><span class="footer-clock"><span class="footer-clock-dot" aria-hidden="true"></span><time data-local-time>GMT+5:30</time></span></li></ul></div>
         </div>
+        <div class="footer-bottom"><span>© <span data-year>${new Date().getFullYear()}</span> Kasun Ranawake</span><span>Brand identity and art direction</span></div>
       </div>
-      <p class="contact-panel-statement" aria-hidden="true">HAVE A PROJECT IN MIND?</p>
-    </section>`;
-};
-// SITE-WIDE FOOTER RULE: this is the only footer markup for the entire site.
-// Every page template must pass through shell() and use {{FOOTER}}. Keep the four
-// items and their shared alignment here. Do not create page-specific footer markup
-// or spacing overrides. The shared-footer--home modifier changes only the corner
-// labels' viewport anchoring; it must not change their size, baseline, or offsets.
-const footerHTML = (modifier = '') => `<footer class="shared-footer${modifier}" id="contact" aria-label="Practice information">
-      <span class="shared-footer__left">INDEPENDENT<br>DESIGN PRACTICE</span>
-      <span class="shared-footer__copyright">© <span data-year>${new Date().getFullYear()}</span> KASUN RANAWAKE</span>
-      <nav class="shared-footer__nav" aria-label="Footer navigation"><a href="/work/">WORK</a><a href="/about/">STUDIO</a><a href="#contact-panel" data-contact-open>CONTACT</a></nav>
-      <span class="shared-footer__right">COLOMBO, SRI LANKA<br><span class="footer-clock"><span class="footer-clock-dot" aria-hidden="true"></span><time data-local-time>GMT+5:30</time></span></span>
     </footer>`;
-const shell = (html, site, compactFooter = false) => html
+// Closing invitation used at the end of every page except Contact (one component).
+const ctaHTML = () => `<section class="cta" aria-labelledby="cta-title">
+        <div class="wrap">
+          <h2 id="cta-title">Have a project in mind?</h2>
+          <p class="lead">Tell me about your business and what you need. I'll reply with next steps and a quote.</p>
+          <div class="actions"><a class="btn btn-primary" href="/contact/">Start a project</a><a class="btn btn-secondary" href="/services/">See services and prices</a></div>
+        </div>
+      </section>`;
+const shell = (html, site) => html
   .replaceAll('{{HEAD_ASSETS}}', () => headAssets())
   .replaceAll('{{HEADER}}', () => headerHTML(site))
-  .replaceAll('{{FOOTER}}', () => footerHTML(' shared-footer--home'))
+  .replaceAll('{{FOOTER}}', () => footerHTML(site))
+  .replaceAll('{{CTA}}', () => ctaHTML())
   .replaceAll('{{ASSET_VERSION}}', ASSET_VERSION);
 
-function renderFilters(projects) {
-  const categories = [...new Set(projects.map((p) => p.category || 'other'))];
-  if (categories.length < 2) return '';
-  const buttons = categories.map((c) => `<button type="button" data-filter="${escapeHTML(c)}" aria-pressed="false">${escapeHTML(categoryLabel(c))}</button>`).join('');
-  return `<nav class="work-filters" aria-label="Filter projects"><button type="button" data-filter="all" aria-pressed="true">All</button>${buttons}</nav>`;
-}
-function getHomeReelImages() {
-  return fs.readdirSync(path.join(ROOT, 'assets'))
-    .filter((name) => /\.(avif|webp|png|jpe?g)$/i.test(name) && !/-(1440|1920)\.(avif|webp|png|jpe?g)$/i.test(name))
-    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
-    .map((name) => `/assets/${name}`);
-}
 // Branded share image (1200x630, KASUN RANAWAKE in Bebas) for home, Work, Studio and 404. Project pages keep their own cover.
-// It lives in assets/og/ ON PURPOSE: the homepage reel scans top-level assets/ images, and the reel is locked.
 const SHARE_IMAGE = `${BASE_URL}/assets/og/og-image.png`;
 // Share image size and description, written next to every og:image (see write()), so link previews
 // (LinkedIn, Facebook, WhatsApp, X) know the picture before downloading it and can describe it.
@@ -367,55 +337,33 @@ const personNode = (site) => ({
 const websiteNode = () => ({ '@type': 'WebSite', '@id': WEBSITE_ID, url: `${BASE_URL}/`, name: 'Kasun Ranawake', publisher: { '@id': PERSON_ID } });
 const breadcrumbs = (items) => ({ '@type': 'BreadcrumbList', itemListElement: items.map(([name, url], i) => ({ '@type': 'ListItem', position: i + 1, name, item: url })) });
 
-// altMap: image path -> description written in the project data (cover alt or gallery alt), for SEO and screen readers.
-function renderHomeSlides(images, altMap = {}) {
-  return images.map((src, index) => {
-    const esc = escapeHTML;
-    const dims = imageSize(src);
-    const srcset = responsiveSrcset(src);
-    const alt = altMap[publicPath(src)] || '';
-    return `<div class="home-reel-slide${index === 0 ? ' is-active' : ''}" data-reel-slide aria-hidden="${index === 0 ? 'false' : 'true'}">
-      <div class="home-reel-image">
-        <img src="${esc(publicPath(src))}"${srcset ? ` srcset="${esc(srcset)}"` : ''} sizes="(max-width: 700px) 92vw, 82vw" width="${dims.w}" height="${dims.h}" alt="${esc(alt)}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
-      </div>
-    </div>`;
-  }).join('');
-}
-function renderProjectCard(project, index) {
+// Project card: one component for the homepage work grid and "More work" on project pages.
+// The whole card is one link (image and title). If the project's hero is a film (Name-00.mp4), the card
+// plays it muted on a loop with the hero still as its poster (owner rule 2026-12-14); on hover the image
+// turns monochrome (owner rule 2026-12-14).
+function renderProjectCard(project, index, heading = 'h3') {
   const esc = escapeHTML;
-  const thumb = projectHeroStill(project); // the project's hero (first image), not necessarily `cover`
+  const thumb = projectHeroStill(project);
   const heroItem = orderedProjectMedia(project)[0];
   const dims = imageSize(thumb.src);
   const srcset = responsiveSrcset(thumb.src);
-  const title = esc(project.title);
   const href = `/projects/${esc(project.slug)}/`;
-  // If the project's hero is a film (e.g. Name-00.mp4), the Work card plays that film (muted loop), with the
-  // still as its poster; otherwise the card shows the hero image (owner rule 2026-12-14).
   const media = heroItem && heroItem.type === 'video'
     ? `<video src="${esc(publicPath(gallerySource(heroItem)))}" poster="${esc(publicPath(thumb.src))}" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>`
-    : `<img src="${esc(publicPath(thumb.src))}"${srcset ? ` srcset="${esc(srcset)}"` : ''} sizes="(max-width: 760px) 50vw, 33vw" width="${dims.w}" height="${dims.h}" alt="${esc(thumb.alt)}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
-  return `<article class="project-card" data-category="${esc(project.category || 'other')}">
-      <p class="project-number" aria-hidden="true">[${String(index + 1).padStart(2, '0')}]</p>
-      <a class="project-media" href="${href}" aria-hidden="true" tabindex="-1">
-        ${media}
-      </a>
-      <div class="project-card-copy">
-        <div class="project-card-top"><a class="project-title" href="${href}">${title}</a><span class="project-year">${esc(project.year || '')}</span></div>
-        <span class="project-discipline">${esc([project.discipline || categoryLabel(project.category), /^self[- ]initiated$/i.test(String(project.client || '').trim()) ? 'Self-initiated' : ''].filter(Boolean).join(' · '))}</span>
-      </div>
-    </article>`;
+    : `<img src="${esc(publicPath(thumb.src))}"${srcset ? ` srcset="${esc(srcset)}"` : ''} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 420px" width="${dims.w}" height="${dims.h}" alt="${esc(thumb.alt)}" loading="lazy" decoding="async">`;
+  const self = /^self[- ]initiated$/i.test(String(project.client || '').trim());
+  const line = [project.discipline || categoryLabel(project.category), self ? 'Self-initiated' : ''].filter(Boolean).join(' · ');
+  return `<article class="work-card" data-category="${esc(project.category || 'other')}">
+          <a class="work-link" href="${href}">
+            <div class="work-media">${media}</div>
+            <div class="work-meta"><${heading} class="work-title">${esc(project.title)}</${heading}><span class="work-year">${esc(project.year || '')}</span></div>
+            <p class="work-line">${esc(line)}</p>
+          </a>
+        </article>`;
 }
-const renderServices = (site) => (site.services || []).map((s, i) => {
-  const panelId = `service-panel-${i + 1}`;
-  return `<article class="service-row">
-      <h3 class="service-heading"><button class="service-toggle" type="button" aria-expanded="true" aria-controls="${panelId}"><span>${escapeHTML(s.title)}</span><span class="service-number" aria-hidden="true">0${i + 1}</span><span class="service-toggle-icon" aria-hidden="true"></span></button></h3>
-      <div class="service-description" id="${panelId}"><p>${escapeHTML(s.description)}</p>${(s.items || []).length ? `<ul class="service-items">${s.items.map((item) => `<li>${escapeHTML(item)}</li>`).join('')}</ul>` : ''}</div>
-    </article>`;
-}).join('\n');
-const renderFacts = (site) => (site.facts || []).map((f) => `<div class="fact"><span class="fact-value">${escapeHTML(f.value)}</span><span class="fact-label">${escapeHTML(f.label)}</span></div>`).join('\n');
-// About page index: numbered experience entries, [1] Company. / Role · Period / detail.
+// Studio page: experience as rows (company, role and period, one line of detail).
 // Older entries that only have "Company, Role" in `role` are still supported.
-const renderExperience = (site) => (site.experience || []).map((e, i) => {
+const renderExperience = (site) => (site.experience || []).map((e) => {
   let company = String(e.company || '').trim();
   let role = String(e.role || '').trim();
   if (!company && role.includes(',')) {
@@ -424,22 +372,16 @@ const renderExperience = (site) => (site.experience || []).map((e, i) => {
     role = parts.slice(1).join(', ');
   }
   const details = Array.isArray(e.details) ? e.details.filter(Boolean).join(' ') : String(e.details || '');
-  const meta = [role, e.period].filter(Boolean).map((part) => escapeHTML(part)).join(' · ');
-  return '<li><span class="studio-num">[' + (i + 1) + ']</span><div>' +
-    '<p class="studio-company">' + escapeHTML(company.replace(/\.$/, '')) + '.</p>' +
-    (meta ? '<p class="studio-role">' + meta + '</p>' : '') +
-    (details ? '<p class="studio-detail">' + escapeHTML(details) + '</p>' : '') +
-  '</div></li>';
+  return `<li class="row"><div class="row-main"><h3>${escapeHTML(company.replace(/\.$/, ''))}</h3>${details ? `<p>${escapeHTML(details)}</p>` : ''}</div><div class="row-side">${escapeHTML(role)}${e.period ? `<span>${escapeHTML(e.period)}</span>` : ''}</div></li>`;
 }).join('');
 const renderCapabilities = (site) => (site.capabilities || []).filter(Boolean).map((c) => '<li>' + escapeHTML(c) + '</li>').join('');
 
 // ---------- Services page (/services/, owner 2026-12-18) ----------
 // Packages with "from" prices in US dollars, the process, terms, client words (when there are any) and
-// questions. All text comes from data/site.json (editable on the panel's Site text page). It reuses the
-// Studio page's components (studio-hero, studio-index, studio-label, studio-principles); only the parts
-// the Studio page has no equivalent for have their own classes (services-*), in the Studio page CSS section.
+// questions. All text comes from data/site.json (editable on the panel's Site text page).
 const usd = (n) => `$${Number(n).toLocaleString('en-US')}`;
 const cleanList = (list) => (Array.isArray(list) ? list : []).map((s) => String(s || '').trim()).filter(Boolean);
+const slugOf = (s) => String(s).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 function servicesData(site) {
   const packages = (Array.isArray(site.packages) ? site.packages : [])
     .filter((p) => p && String(p.name || '').trim() && Number(p.price) > 0)
@@ -449,6 +391,10 @@ function servicesData(site) {
     .map((t) => ({ quote: String(t.quote).trim(), name: String(t.name).trim(), detail: String(t.detail || '').trim() }));
   return { packages, faq, testimonials, process: cleanList(site.process), terms: cleanList(site.terms) };
 }
+// The packages as a short price list (homepage): name, time, "From $…", linking to the Services page.
+const renderPriceList = (data) => data.packages.map((p) => `<li><a class="price-row" href="/services/#${slugOf(p.name)}"><span class="price-name">${escapeHTML(p.name)}</span><span class="price-time">${escapeHTML(p.time)}</span><span class="price-from">From ${escapeHTML(usd(p.price))}</span></a></li>`).join('');
+// Client words: shown on Services (and the homepage) once there is at least one.
+const renderQuotes = (data) => data.testimonials.map((t) => `<figure class="quote"><blockquote><p>${escapeHTML(t.quote)}</p></blockquote><figcaption><strong>${escapeHTML(t.name)}</strong>${t.detail ? `<span>${escapeHTML(t.detail)}</span>` : ''}</figcaption></figure>`).join('\n          ');
 function buildServicesPage(site, personLD) {
   const esc = escapeHTML;
   const data = servicesData(site);
@@ -457,28 +403,31 @@ function buildServicesPage(site, personLD) {
   const lowest = Math.min(...data.packages.map((p) => p.price));
   const title = 'Brand Identity & Logo Design Services | Kasun Ranawake';
   const description = `Brand identity and logo design packages for businesses worldwide, from ${usd(lowest)}. Clear scope, two rounds of changes, by ex-Ogilvy Art Director Kasun Ranawake.`;
-  // Each package is a framed table: number and time on top, name, one line, the price, what's included, a button.
-  const packagesHTML = data.packages.map((p, i) => `<article class="services-package" aria-labelledby="package-${i + 1}">
-          <div class="services-package-top"><span>[${String(i + 1).padStart(2, '0')}]</span>${p.time ? `<span>${esc(p.time)}</span>` : ''}</div>
-          <h2 class="services-name" id="package-${i + 1}">${esc(p.name)}</h2>
-          <p class="services-summary">${esc(p.summary)}</p>
-          <p class="services-price"><span class="services-from">From</span><span class="services-amount">${esc(usd(p.price))}</span></p>
-          <ul class="services-list" aria-label="Included">${p.includes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-          <button class="services-cta" type="button" data-contact-open aria-haspopup="dialog" aria-controls="contact-panel">Start a project</button>
-        </article>`).join('\n        ');
-  const processHTML = data.process.map((s, i) => `<li><span class="studio-num">${String(i + 1).padStart(2, '0')}</span><span>${esc(s)}</span></li>`).join('');
+  // Each package is a card; on wide screens its parts share rows with the other cards (CSS subgrid), so names,
+  // prices and lists line up. The button takes the package name to the Contact page (it fills the email subject).
+  const packagesHTML = data.packages.map((p) => `<article class="plan" id="${slugOf(p.name)}" aria-labelledby="plan-${slugOf(p.name)}">
+            <p class="plan-time">${esc(p.time)}</p>
+            <h2 class="plan-name" id="plan-${slugOf(p.name)}">${esc(p.name)}</h2>
+            <p class="plan-summary">${esc(p.summary)}</p>
+            <p class="plan-price"><span>From</span><strong>${esc(usd(p.price))}</strong></p>
+            <ul class="check-list" aria-label="Included">${p.includes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+            <a class="btn btn-secondary" href="/contact/?package=${encodeURIComponent(p.name)}">Start with ${esc(p.name)}</a>
+          </article>`).join('\n          ');
+  const processHTML = data.process.map((s, i) => `<li><span class="step-num">${i + 1}</span><p>${esc(s)}</p></li>`).join('');
   const termsHTML = data.terms.map((s) => `<li>${esc(s)}</li>`).join('');
-  const faqHTML = data.faq.map((f) => `<div class="services-qa-item"><dt>${esc(f.q)}</dt><dd>${esc(f.a)}</dd></div>`).join('');
-  const testimonialsHTML = data.testimonials.length ? `      <section class="studio-index services-quotes" aria-labelledby="quotes-title">
-        <h2 id="quotes-title" class="studio-label">[Client words]</h2>
-        ${data.testimonials.map((t) => `<figure class="services-quote"><blockquote><p>${esc(t.quote)}</p></blockquote><figcaption>${esc(t.name)}${t.detail ? `, ${esc(t.detail)}` : ''}</figcaption></figure>`).join('\n        ')}
+  const faqHTML = data.faq.map((f) => `<details class="faq-item"><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('\n          ');
+  const testimonialsHTML = data.testimonials.length ? `<section class="section" aria-labelledby="quotes-title">
+        <div class="wrap">
+          <h2 class="section-title" id="quotes-title">Client words</h2>
+          <div class="quotes">${renderQuotes(data)}</div>
+        </div>
       </section>` : '';
   const jsonLD = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'WebPage', '@id': `${pageURL}#page`, url: pageURL, name: title, isPartOf: { '@id': WEBSITE_ID }, about: { '@id': `${pageURL}#service` } },
     { '@type': 'Service', '@id': `${pageURL}#service`, name: 'Brand identity and logo design', serviceType: 'Brand identity design',
       provider: { '@id': PERSON_ID }, areaServed: 'Worldwide', url: pageURL,
       hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Packages', itemListElement: data.packages.map((p) => ({
-        '@type': 'Offer', name: p.name, ...(p.summary ? { description: p.summary } : {}), url: pageURL,
+        '@type': 'Offer', name: p.name, ...(p.summary ? { description: p.summary } : {}), url: `${pageURL}#${slugOf(p.name)}`,
         priceCurrency: 'USD', price: String(p.price),
         priceSpecification: { '@type': 'PriceSpecification', priceCurrency: 'USD', minPrice: p.price }
       })) } },
@@ -492,12 +441,41 @@ function buildServicesPage(site, personLD) {
     SERVICES_HEADLINE: esc(site.servicesHeadline || 'Brand identity and logo design.'),
     SERVICES_INTRO: esc(site.servicesIntro || ''),
     PACKAGES: packagesHTML, PACKAGES_NOTE: esc(site.packagesNote || ''),
-    PROCESS: processHTML, TERMS: termsHTML, CTA_TEXT: esc(site.servicesCta || ''),
+    PROCESS: processHTML, TERMS: termsHTML,
     TESTIMONIALS: testimonialsHTML, FAQ: faqHTML
   };
   for (const [key, value] of Object.entries(fill)) html = html.replaceAll(`{{${key}}}`, () => value);
   assertNoPlaceholders(html, 'services');
   write('services/index.html', html);
+}
+
+// ---------- Contact page (/contact/, owner 2026-12-18: a page instead of the pop-up panel) ----------
+// The email address is written split (data-user / data-domain) and joined by site.js, so the page also works
+// with Cloudflare's email protection; the visible address is a normal mailto link.
+function buildContactPage(site, personLD) {
+  const esc = escapeHTML;
+  const data = servicesData(site);
+  const email = String(site.email || '').trim();
+  const [user, domain] = email.split('@');
+  const pageURL = `${BASE_URL}/contact/`;
+  const title = 'Contact | Kasun Ranawake, Brand Identity Designer';
+  const description = 'Start a brand identity or logo design project with Kasun Ranawake. Tell me about your business and what you need, and I\'ll reply with next steps and a quote.';
+  const jsonLD = { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'ContactPage', '@id': `${pageURL}#page`, url: pageURL, name: title, isPartOf: { '@id': WEBSITE_ID }, mainEntity: { '@id': PERSON_ID } },
+    ...personLD['@graph'],
+    breadcrumbs([['Home', `${BASE_URL}/`], ['Contact', pageURL]])
+  ] };
+  let html = shell(read('contact-template.html'), site);
+  const fill = {
+    TITLE: esc(title), DESCRIPTION: esc(description), OG_IMAGE: SHARE_IMAGE, JSON_LD: ldJSON(jsonLD),
+    EMAIL: esc(email), EMAIL_USER: esc(user || ''), EMAIL_DOMAIN: esc(domain || ''),
+    CONTACT_LEAD: esc(site.servicesCta || 'Tell me about your business and what you need. I\'ll reply with next steps and a quote.'),
+    PRICE_LIST: renderPriceList(data),
+    SOCIALS: (site.socials || []).map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)}</a></li>`).join('')
+  };
+  for (const [key, value] of Object.entries(fill)) html = html.replaceAll(`{{${key}}}`, () => value);
+  assertNoPlaceholders(html, 'contact');
+  write('contact/index.html', html);
 }
 
 function assertStylesheetHealthy() {
@@ -604,60 +582,20 @@ function main() {
 
   const personLD = { '@context': 'https://schema.org', '@graph': [personNode(site), websiteNode()] };
   const out = (file, html) => { assertNoPlaceholders(html, file); write(file, html); };
+  const services = servicesData(site);
 
-  // Projects added through the CMS keep their images in assets/uploads, which the reel folder scan
-  // doesn't see. Put their cover and gallery images first (newest project first), then the existing reel.
-  // Reel order follows the Work page: each project's images (cover and gallery, in file-number
-  // order), newest project first; any other reel images in the assets folder come after.
-  const projectReel = orderedProjects.flatMap((project) => {
-    const imgs = [project.cover, ...project.gallery.filter((item) => item.type !== 'video').map(gallerySource)]
-      .filter((src) => /\.(avif|webp|png|jpe?g)$/i.test(String(src)) && !/-(1440|1920)\./i.test(String(src)));
-    const numbered = imgs.every((src) => mediaNumber(src) !== null);
-    return (numbered ? imgs.slice().sort((a, b) => mediaNumber(a) - mediaNumber(b)) : imgs).map((src) => publicPath(src));
-  });
-  const homeReelImages = [...new Set([...projectReel, ...getHomeReelImages().filter((src) => !withheld.has(src))])];
+  // Homepage (owner 2026-12-18): headline, the work (three to a row, six at a time, Next/Previous for more; all of it is in the page for Google), a short price list, the belief line.
+  const homeLD = { '@context': 'https://schema.org', '@graph': [personNode(site), websiteNode(),
+    { '@type': 'ItemList', '@id': `${BASE_URL}/#work`, name: 'Selected work', itemListElement: orderedProjects.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${BASE_URL}/projects/${p.slug}/`, name: p.title })) }] };
   const home = shell(read('index.html'), site)
-    
     .replaceAll('{{HOMEPAGE_DESCRIPTION}}', () => esc(site.metaDescription || 'Selected brand identity, art direction and visual design projects by Kasun Ranawake, an independent designer with over ten years of experience.'))
     .replaceAll('{{HOMEPAGE_IMAGE}}', SHARE_IMAGE)
-    .replace('{{PERSON_SCHEMA}}', () => ldJSON(personLD))
-    .replace('{{HERO_EYEBROW}}', () => esc(site.heroEyebrow || 'Brand identity & visual design'))
-    .replace('{{HERO_TITLE}}', () => esc(site.heroTitle || 'I build brand identities.').replace('art direction', '<em class="hero-italic">art direction</em>').replace('furniture', '<em class="hero-italic">furniture</em>'))
-    .replace('{{INTRO_HEADLINE}}', () => esc(site.introHeadline || ''))
-    .replaceAll('{{PROJECT_COUNT}}', String(homeReelImages.length).padStart(2, '0'))
-    .replace('{{HOME_SLIDES}}', () => {
-      const altMap = {};
-      orderedProjects.forEach((project) => {
-        altMap[publicPath(project.cover)] = project.coverAlt || project.title;
-        project.gallery.forEach((item) => { if (item.type !== 'video') altMap[publicPath(gallerySource(item))] = item.alt || project.title; });
-      });
-      return renderHomeSlides(homeReelImages, altMap);
-    })
-    .replace('{{FILTERS}}', renderFilters(projects.slice(0, 4)))
-    .replace('{{PROJECT_GRID}}', () => orderedProjects.slice(0, 4).map(renderProjectCard).join('\n'))
-    .replaceAll('{{ABOUT_STATEMENT}}', () => esc(site.statement || ''))
-    .replace('{{FACTS}}', () => renderFacts(site))
-    .replace('{{SERVICES_LIST}}', () => renderServices(site));
+    .replace('{{PERSON_SCHEMA}}', () => ldJSON(homeLD))
+    .replace('{{WORK_COUNT}}', `${orderedProjects.length} project${orderedProjects.length === 1 ? '' : 's'}`)
+    .replace('{{PROJECT_GRID}}', () => orderedProjects.map((p, i) => renderProjectCard(p, i, 'h3')).join('\n        '))
+    .replace('{{PRICE_LIST}}', () => renderPriceList(services))
+    .replace('{{QUOTES}}', () => (services.testimonials.length ? `<section class="section" aria-labelledby="home-quotes"><div class="wrap"><h2 class="section-title" id="home-quotes">Client words</h2><div class="quotes">${renderQuotes(services)}</div></div></section>` : ''));
   out('index.html', home);
-
-  const workPage = shell(read('layout.html'), site)
-    .replaceAll('{{TITLE}}', 'Selected Brand Identity Work | Kasun Ranawake')
-    .replaceAll('{{DESCRIPTION}}', 'Selected brand identity and art direction from the independent practice of Kasun Ranawake.')
-    .replaceAll('{{CANONICAL}}', `${BASE_URL}/work/`)
-    .replaceAll('{{OG_IMAGE}}', SHARE_IMAGE)
-    .replace('{{ROBOTS}}', '')
-    .replace('{{JSON_LD}}', () => ldJSON({ '@context': 'https://schema.org', '@graph': [
-      { '@type': 'CollectionPage', '@id': `${BASE_URL}/work/#page`, name: 'Selected Brand Identity Work', url: `${BASE_URL}/work/`,
-        isPartOf: { '@id': WEBSITE_ID }, about: { '@id': PERSON_ID },
-        mainEntity: { '@type': 'ItemList', itemListElement: orderedProjects.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${BASE_URL}/projects/${p.slug}/`, name: p.title })) } },
-      breadcrumbs([['Home', `${BASE_URL}/`], ['Work', `${BASE_URL}/work/`]])
-    ] }))
-    .replace('{{MAIN}}', `<section class="work-archive" aria-label="Selected work">
-      <h1 class="visually-hidden">All projects by Kasun Ranawake</h1>
-      <div class="work-page-heading"><p class="work-page-label">Selected work</p></div>
-      <div class="project-grid">${orderedProjects.map(renderProjectCard).join('\n')}</div>
-    </section>`);
-  out('work/index.html', workPage);
 
   const aboutPage = shell(read('about-template.html'), site)
     .replace('{{ABOUT_HEADLINE}}', () => esc(site.aboutHeadline || 'Kasun Ranawake is a brand identity designer and art director.'))
@@ -666,10 +604,8 @@ function main() {
     .replace('{{CAPABILITIES}}', () => renderCapabilities(site))
     .replace('{{PRINCIPLES_HTML}}', () => {
       const items = (site.principles || []).map((p) => String(p || '').trim()).filter(Boolean);
-      return items.length ? '<h2 class="studio-label studio-label--principles">[Principles]</h2><ol class="studio-principles">' +
-        items.map((p, i) => '<li><span class="studio-num">' + String(i + 1).padStart(2, '0') + '</span><span>' + escapeHTML(p) + '</span></li>').join('') + '</ol>' : '';
+      return items.length ? `<ol class="principles">${items.map((p, i) => `<li><span class="step-num">${i + 1}</span><p>${escapeHTML(p)}</p></li>`).join('')}</ol>` : '';
     })
-    .replace('{{FACTS}}', () => renderFacts(site))
     .replace('{{EXPERIENCE_LIST}}', () => renderExperience(site))
     .replaceAll('{{OG_IMAGE}}', SHARE_IMAGE)
     .replace('{{JSON_LD}}', () => ldJSON({ '@context': 'https://schema.org', '@graph': [
@@ -680,6 +616,7 @@ function main() {
     ] }));
   out('about/index.html', aboutPage);
   buildServicesPage(site, personLD);
+  buildContactPage(site, personLD);
 
   const layout = shell(read('layout.html'), site);
   out('404.html', layout
@@ -689,9 +626,16 @@ function main() {
     // A missing page has no canonical address and no structured data.
     .replace(/\n\s*<link rel="canonical"[^>]*>/, '')
     .replace(/\n\s*<script type="application\/ld\+json">\{\{JSON_LD\}\}<\/script>/, '')
-    .replace('{{MAIN}}', '<section class="nf" aria-labelledby="nf-title"><h1 id="nf-title" class="nf-label">[404] Page not found</h1><figure class="nf-quote"><blockquote><p>“Good design is as little design as possible.”</p></blockquote><figcaption>Dieter Rams</figcaption></figure><p class="nf-aside">This page took that literally.</p><nav class="nf-links" aria-label="Where to next"><a href="/work/">Work</a><a href="/services/">Services</a><a href="/about/">Studio</a><a href="/">Home</a></nav><p class="nf-giant" aria-hidden="true">404</p></section>'));
+    .replace('{{MAIN}}', `<section class="page-hero page-hero--center" aria-labelledby="nf-title">
+        <div class="wrap">
+          <p class="kicker">404</p>
+          <h1 id="nf-title">This page doesn't exist.</h1>
+          <p class="lead">The address may have changed. These will get you back on track.</p>
+          <div class="actions"><a class="btn btn-primary" href="/">Home and work</a><a class="btn btn-secondary" href="/services/">Services</a><a class="btn btn-secondary" href="/contact/">Contact</a></div>
+        </div>
+      </section>`));
 
-  const projectTemplate = shell(read('project-template.html'), site, true);
+  const projectTemplate = shell(read('project-template.html'), site);
   // Previous/next links follow the Work page order (newest first) and wrap around.
   orderedProjects.forEach((project, index) => buildProjectPage(project, index, orderedProjects, site, projectTemplate));
 
@@ -699,7 +643,8 @@ function main() {
   // /approach/ was reported as a 404 by Google Search Console (2026-12-15).
   // /projects/ itself has no page (each project lives under it): send it to the Work page (2026-12-18).
   // /services/ is a real page since 2026-12-18 (it used to send people to /about/).
-  write('_redirects', '/approach/ /about/ 301\n/contact/ / 301\n/projects/ /work/ 301\n');
+  // /work/ moved onto the homepage (2026-12-18); /contact/ is a real page again (2026-12-18).
+  write('_redirects', '/work/ / 301\n/approach/ /about/ 301\n/projects/ / 301\n');
   // The Cloudflare *.pages.dev addresses (production and branch previews) serve full copies of the site;
   // tell search engines not to index them, so only brandsbykasun.com is indexed. The real domain is unaffected.
   // HSTS (2026-12-15): browsers always use https for this domain and its subdomains for a year.
@@ -722,7 +667,7 @@ function main() {
     'upgrade-insecure-requests',
   ].join('; ');
   write('_headers', '/*\n  Strict-Transport-Security: max-age=31536000; includeSubDomains\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  Content-Security-Policy: ' + csp + '\n\nhttps://:project.pages.dev/*\n  X-Robots-Tag: noindex\n\nhttps://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex\n');
-  const urls = [`${BASE_URL}/`, `${BASE_URL}/services/`, `${BASE_URL}/about/`, `${BASE_URL}/work/`, ...projects.map((project) => `${BASE_URL}/projects/${project.slug}/`)];
+  const urls = [`${BASE_URL}/`, `${BASE_URL}/services/`, `${BASE_URL}/about/`, `${BASE_URL}/contact/`, ...projects.map((project) => `${BASE_URL}/projects/${project.slug}/`)];
   // Image sitemap: each project page lists its still images (hero first), so the work can be found in Google Images.
   const pageImages = {};
   orderedProjects.forEach((project) => {

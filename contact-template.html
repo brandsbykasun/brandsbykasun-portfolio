@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="author" content="Kasun Ranawake">
+  <meta name="robots" content="index, follow">
+  <title>{{TITLE}}</title>
+  <meta name="description" content="{{DESCRIPTION}}">
+  <link rel="canonical" href="https://brandsbykasun.com/contact/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Kasun Ranawake">
+  <meta property="og:title" content="{{TITLE}}">
+  <meta property="og:description" content="{{DESCRIPTION}}">
+  <meta property="og:url" content="https://brandsbykasun.com/contact/">
+  <meta property="og:image" content="{{OG_IMAGE}}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{TITLE}}">
+  <meta name="twitter:description" content="{{DESCRIPTION}}">
+  <meta name="twitter:image" content="{{OG_IMAGE}}">
+  <script type="application/ld+json">{{JSON_LD}}</script>
+  {{HEAD_ASSETS}}
+</head>
+<body class="page-contact">
+  {{HEADER}}
+  <main id="main">
+    <section class="page-hero" aria-labelledby="contact-title">
+      <div class="wrap">
+        <h1 id="contact-title">Have a project in mind?</h1>
+        <p class="lead lead--long">{{CONTACT_LEAD}}</p>
+        <p class="contact-about" data-package-note hidden></p>
+        <div class="contact-email">
+          <a class="email-link" href="mailto:{{EMAIL}}" data-mail data-user="{{EMAIL_USER}}" data-domain="{{EMAIL_DOMAIN}}">{{EMAIL}}</a>
+          <button class="btn btn-secondary btn-small" type="button" data-copy-email="{{EMAIL_USER}}" data-copy-domain="{{EMAIL_DOMAIN}}">Copy</button>
+        </div>
+      </div>
+    </section>
+    <section class="section section--rule" aria-label="Details">
+      <div class="wrap cards">
+        <div class="card">
+          <h2>What to include</h2>
+          <ul class="check-list">
+            <li>Your business, in a sentence or two</li>
+            <li>What you need, such as a logo or a full identity</li>
+            <li>When you'd like to start</li>
+            <li>A budget range, if you have one</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h2>Packages</h2>
+          <ul class="price-list price-list--compact">{{PRICE_LIST}}</ul>
+          <a class="link" href="/services/">What's included</a>
+        </div>
+        <div class="card">
+          <h2>Elsewhere</h2>
+          <ul class="plain-list plain-list--links">{{SOCIALS}}</ul>
+          <p class="card-note">Based in Colombo, Sri Lanka. Working with clients worldwide. Local time <time data-local-time>GMT+5:30</time>.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  {{FOOTER}}
+  <script src="/assets/js/site.js?v={{ASSET_VERSION}}" defer></script>
+</body>
+</html>

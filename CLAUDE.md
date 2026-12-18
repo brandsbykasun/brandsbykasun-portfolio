@@ -73,6 +73,7 @@ This file is the permanent project memory for Claude on this repository. It hold
 - 2026-12-18 (owner): the panel's GitHub key was made permanent (no expiration); the old key was deleted.
 - 2026-12-18 (owner): Progress page and Today's focus removed; time-of-day greeting; a Trash page (Restore / Delete forever); editor drop area on top with replace-by-number and New/Replaced marks; Save only when something changed; images 4 per row.
 - 2026-12-18 (owner): unsaved-changes warning, Google search card on the Dashboard, email alerts for new problems, Drafts list, honest project count, Undo for Trash and Hide, faster uploads, phone layout pass. A private preview before publishing was proposed, not built.
+- 2026-12-18 (owner: "Yes, publish it"): **full redesign** ("as if Apple, Figma, Notion and Airbnb designers built it"): Inter only, Apple neutrals, rounded images, pill buttons, frosted sticky header; work moved to the homepage (three to a row, six at a time, Previous/Next beyond six; the owner removed the slideshow); a Contact page replaces the pop-up panel; Services, Studio, project pages and 404 rebuilt in the same system; `/work/` → `/`. Panel Health and Google checks now look at Services, Studio and Contact. `tools/site-audit.js` updated (new pages, header/footer, allowed backgrounds; the phone-homepage-fits-one-screen check removed). Previewed on `redesign` (audit empty, 218 panel tests pass). Gone: Bebas/Oswald/Plex Mono, bracket labels, the homepage intro animation, the contact panel, the slideshow, the custom cursor.
 - 2026-12-18 (owner: "Yes, publish it"): logic and overlap review of site and panel. Pricing became framed tables with a button each; homepage slideshow arrows labelled "Previous/Next image" (they move one image); Services on the 404 page; footer left as it was (audit). Panel: placeholder "Next digital product · Soon" and the empty "Studio" sidebar heading removed (sidebar group renamed "Your site"); Site text warns before saving when the Services text mentions a dollar amount that isn't a package price. Kept the Work page (the only list of projects and how Google reaches them). Noted, not changed: the header's "Switch ◐" label, near-duplicate scope choices in the editor.
 - 2026-12-18 (owner): a Services page for clients anywhere (not only Sri Lanka): packages with "from" prices in USD (owner chose $650 / $1,500 / $3,200 after comparing with ChatGPT's suggestion; may raise them later once testimonials and a real client case study are on the site), process, terms (2 rounds of changes, 50% to start), questions, client quotes from Upwork to come. Services added to the menu. Previewed on `services-preview`.
 - 2026-12-18 (owner: "Yes, publish it"): SEO pass after an audit: real headings and figure captions on project pages, share image size and alt on every page, `/projects/` → `/work/` 301 (in `_redirects`), duplicate font preconnect removed from the homepage. Previewed on `seo-preview` (site audit empty; changed labels measured identical to live). Not done on purpose: sitemap lastmod (the build can't know real dates), longer image caching (the panel replaces images under the same names), self-hosted fonts (separate change).
@@ -101,134 +102,92 @@ This file is the permanent project memory for Claude on this repository. It hold
 
 ## Rules (do not break)
 
-1. **Do not change the site's appearance unless the owner explicitly asks.** Fix bugs only, as narrowly as possible: scope fixes to phones (`@media(max-width:760px)`) or to one page type when you can, so everything else stays pixel-identical. Ask before any visible change, however small.
-2. **Test on the live site before editing.** Inject the CSS/JS into https://brandsbykasun.com in a browser and measure before and after at 320, 360 and 375px and at desktop (1024, 1440, 1890). Then commit.
-3. **(Replaced 2026-12-14 by "Rules for Claude Code" above.)** The old practice of appending `!important` override blocks to the end of `site.css` is retired. Change the rule at its source, with no `!important`, and use variables.
-4. **The header and footer markup lives only in `build.js`** (`headerHTML`, `footerHTML`). Never add page-specific header or footer markup.
-5. **Typography:** see **Design system → Type** below; that is the current truth. In short: Bebas Neue for titles, names and labels; Oswald for paragraphs; IBM Plex Mono for small data labels (never on the homepage). `assets/fonts/SmithSignature.ttf` (the old script logo) is unused; keep it unless the owner confirms deletion.
-6. **Dark mode** is `html[data-theme="dark"]` and swaps the CSS variables `--ink` and `--paper` (plus `--muted`). Use those variables rather than hard-coded `#111` or `#fff`.
-7. **Keep CSS braces balanced.** `build.js` (`assertStylesheetHealthy`) fails the build otherwise. Keep `data/*.json` valid JSON.
-8. Don't rename or delete media based only on the filename. `assets/Stduio-00.mp4` is misspelled, but `data/projects.json` references it; rename both together or not at all.
+1. **Do not change the site's appearance unless the owner explicitly asks.** Visible changes go to a branch preview first and to `main` only after the owner says "Yes, publish it". Run `siteAudit()` (`tools/site-audit.js`) on the preview first; it must return an empty list.
+2. **Test on the preview before publishing:** phone (320–412px), tablet (768) and desktop, light and dark, plus the audit.
+3. **No `!important`** in `site.css` (the build rejects it). Change a rule at its source; use the tokens.
+4. **Header, phone menu, footer and the closing invitation live only in `build.js`** (`headerHTML`, `footerHTML`, `ctaHTML`, the `NAV` list). Never add page-specific copies.
+5. **One typeface: Inter** (see Design system → Type). Don't add fonts.
+6. **Dark mode** is `html[data-theme="dark"]`, which swaps the colour tokens. Use the tokens, never hard-coded colours.
+7. **Keep CSS braces balanced** (`assertStylesheetHealthy` fails the build otherwise). Keep `data/*.json` valid JSON.
+8. Don't rename or delete media based only on the file name: `data/projects.json` points at the files.
 
 ## Design system (current truth)
 
-This section is the authority on how the site looks and is built. Change logs below explain history; this section says what is true NOW. Update it whenever any of it changes.
+This section is the authority on how the site looks and is built. Change logs below explain history; this section says what is true NOW. Update it in the same commit whenever any of it changes. **Redesign 2026-12-18** (owner: "as if Apple, Figma, Notion and Airbnb designers built it"; the earlier Bebas/Domino-style design is history).
 
 ### Never change (without the owner explicitly asking)
-- **The look:** a white page, near-black ink, Bebas Neue display type, a fixed centred "KASUN RANAWAKE" wordmark, bracket labels like `[Experience]`, hairline rules, generous white space. Domino New York (dominony.com) is the reference spirit; never copy their lines or assets.
-- **Restrained scale.** The owner rejected an oversized redesign ("way too big"). Improve with modest steps (a few px), never by enlarging layouts or titles unless asked.
-- **No mono font on the homepage.** No text on the homepage may use IBM Plex Mono.
+- **The look:** white page (true black in dark mode), Apple-style neutrals, Inter only, large tight headlines, generous white space, rounded image corners, pill buttons, a frosted sticky header. Calm, no decoration.
 - **Honesty:** the three projects are **self-initiated concepts**. Never imply client work. Never claim more than the CV supports ("over ten years" / "10+", since 2015).
 - **Privacy:** never publish the phone number or the street address (Padukka). Location is shown as "Colombo, Sri Lanka".
-- **"Sri Lanka" appears ONLY in the footer ("COLOMBO, SRI LANKA") and in the experience entry "Ogilvy Sri Lanka"** (owner, 2026-12-14). Not in headlines, intros, meta/OG descriptions or JSON-LD. Elsewhere Ogilvy is just "Ogilvy". (The `Asia/Colombo` clock time zone in `site.js` is fine.)
-- **No client or brand names from past agency work** (owner's request, 2026-12-14). Never mention Nescafé, or other brands handled at Ogilvy or other employers, anywhere on the site (copy, alt text, meta, JSON-LD, file names). Describe agency work generically.
-- **ONE background colour site-wide (owner, 2026-12-14): every surface uses `--paper`** (#FFFFFF light, #111111 dark). Only the Switch button changes it. No tinted image wells, gallery panels, caption bands or card backgrounds, now or for future projects. Exceptions, both deliberate: the always-dark phone menu overlay, and the **inverted contact panel** (dark #111 with #F2F0EB text on the white site; white with #111 text on the dark site; owner request 2026-12-14, "something fun"). Enforced by the "ONE background colour everywhere" block at the end of `site.css` (`--tile` = `--paper`, plus `html body …` / `html[data-theme] body …` rules on `.project-gallery`, `.gallery-item`, `.gallery-media`, `.project-media`). Audit: a script that lists any visible element whose background ≠ body background must return nothing in light/dark × desktop/phone (the footer clock's ink dot is intended).
-- **Wording the owner dislikes:** "leaving things out" / "removing" / "fewer elements" style lines on the homepage.
-- **No "Start a project" call to action** anywhere (removed on purpose). Contact goes only through the header/footer Contact and the contact panel.
-- **The homepage slideshow is LOCKED (owner, 2026-12-14): "dont touch it, make it unclickable, keep it that way."** Slides are NOT links and must never become links or get captions or hover tags. Don't change its order, timing (275ms), sources or markup unless the owner explicitly asks. Note: `build.js` scans every top-level image in `assets/` into the reel, so never put non-reel images (share images, icons) at the top level of `assets/`; use a subfolder such as `assets/og/`.
-- **Visible changes go to a branch preview first**, then to `main` only after the owner says "Yes, publish it".
+- **"Sri Lanka" appears only in the footer Studio column ("Colombo, Sri Lanka"), on the Contact page ("Based in Colombo, Sri Lanka") and in the experience entry "Ogilvy Sri Lanka".** Not in headlines, intros, meta/OG descriptions or JSON-LD.
+- **No client or brand names from past agency work** (owner, 2026-12-14), anywhere (copy, alt text, meta, JSON-LD, file names).
+- **One background colour** for surfaces: the page colour (`--bg`). No tinted cards, wells or panels. Allowed exceptions (and exempt in the audit): filled buttons (`.btn-primary`), the frosted header (`.site-header`), the clock dot.
+- **Homepage (owner, 2026-12-18):** no slideshow; the work is three to a row, **six at a time**, with Previous/Next and "1 / 2" only when there are more than six (all cards are in the page; `site.js` hides other pages). No extra text lines under the headline.
+- **Work card hover:** the image turns monochrome and scales 2.5% (owner rule 2026-12-14, kept), mouse/trackpad only.
+- **Belief line** "Curiosity starts the work. Clarity shapes it. Consistency makes it last." types itself once when it scrolls into view.
 
-### Colour (CSS variables in `:root`, `site.css`)
-- Light: `--paper:#FFFFFF`, `--ink:#111111`, `--muted:#555555`, `--line:#D5D5D2`; `--tile` = `--paper` (was #F4F4F1, removed 2026-12-14). Body copy often renders #333 via older rules.
-- Dark (`html[data-theme="dark"]`): `--paper:#111111`, `--ink:#F2F0EB`, `--muted:#AAA7A0`, `--line:#393936`; `--tile` = `--paper` (was #1B1B19).
-- Always use the variables, never hard-coded colours, so dark mode works. The phone menu overlay is ALWAYS dark (#111 and #F2F0EB, locked).
-- `meta theme-color` is `#FFFFFF` on every page, and `site.js` `applyTheme` switches it to `#111111` in dark mode. Keep these equal to `--paper`.
-- The theme choice is saved in `localStorage` `kasun-theme`; the header button "Switch ◐/☼" toggles it.
+### Colour (tokens in `:root`, `site.css`)
+- Light: `--bg:#FFFFFF`, `--ink:#1D1D1F`, `--ink-2:#6E6E73` (secondary text), `--ink-3:#86868B` (labels, meta), `--line:#D2D2D7` (frames), `--line-soft:#E8E8ED` (dividers), `--accent:#8D744E` (bronze: hovers only), `--glass` (header).
+- Dark: `--bg:#000000`, `--ink:#F5F5F7`, `--ink-2:#A1A1A6`, `--ink-3:#86868B`, `--line:#424245`, `--line-soft:#2C2C2E`.
+- `meta theme-color` is `#FFFFFF`; `site.js` switches it to `#000000` in dark mode. The theme is saved in `localStorage` `kasun-theme`; an inline script in `<head>` (from `headAssets`) applies dark mode before the first paint. The header's round moon/sun button toggles it.
 
 ### Type
-- **Fonts:** Bebas Neue, Oswald (400/500) and IBM Plex Mono (400), all from ONE Google Fonts request in `build.js` `headAssets`. Don't add fonts.
-- **Bebas Neue:** the wordmark, titles, project names, nav, company names, Studio role/date lines (kept large on purpose), detail values, principle lines.
-- **Oswald:** paragraphs (Studio intro, approach, experience details, project overview, contact panel intro in uppercase 500).
-- **IBM Plex Mono = data, not words** (Domino's rule). It's used for 11px uppercase small labels: Work card `[01]` number, year and discipline (10–11px); on project pages `[The idea]`, "Project overview", "Project details", the Discipline/Scope/Year/Client labels, image captions and the `.pn` tags; on Studio the section labels `[Disciplines]`, `[Approach]`, `[Principles]` and `[Experience]` (11px) plus the experience `[1]` and principle `01` numbers (12px); and the 404 label. Never for headings, names, values or paragraphs. Never on the homepage.
-- **Minimum size 11px** anywhere up to tablet width (≤1024px); large desktops may use the 10px Work card meta.
-- **Tap targets at least 24px** (WCAG 2.2) on phones and tablets. Small text links get invisible hit area via `padding-block:5px` plus `margin-block:-5px`, so the layout doesn't move (footer nav, Work card titles, 404 links). New links must follow this; `tools/site-audit.js` checks it.
-- **The wordmark is the largest text in the header zone.** Page labels near it must stay smaller: the Work page "Selected work" label is 24px desktop / 20px phone, against the 32/26px wordmark (owner, 2026-12-14).
-- **Never scale text UP with transforms, and never put `will-change` on text**: both blur it. For animated text, draw it at the large size and scale down.
+- **Inter only** (400/500/600/700), one Google Fonts request in `build.js` `headAssets`, with a system-font fallback.
+- Scale tokens: `--t-12 … --t-28`, `--t-40` (section titles), `--t-56` (page titles, CTA, belief), `--t-80` (homepage and project titles). Headlines 600 weight with tight negative letter-spacing; body 17px / 1.52; secondary text `--ink-2`.
+- Labels are sentence case, 13–15px, `--ink-3`. No all-caps labels, no brackets, no mono.
+- **Minimum 12px** up to 1024px wide. **Tap targets at least 24px** (links get padding); `tools/site-audit.js` checks both.
 
-### Shared components (one source each; never duplicate per page)
-- **Header** (`headerHTML` in `build.js`): Work · Studio | wordmark (links home, no Home button) | Contact · Switch.
-  - Current page is underlined via `aria-current` (`site.js`): Work on `/work/` and `/projects/*`, Studio on `/about/`.
-  - Phones (≤760px): MENU · wordmark · SWITCH. MENU opens the `#site-menu` full-screen dark overlay with [01] Work, [02] Studio, [03] Contact.
-- **Contact panel** `#contact-panel` (also in `headerHTML`): INVERTED against the page theme (dark panel on the light site, light panel on the dark site). It swaps `--paper`/`--ink`/`--muted`/`--line` inside `.contact-panel` (CSS block "Contact panel, inverted"), with a matching inverted cursor and a dark-mode override for the global `html[data-theme="dark"] p/a/h*` light-text rule. Its 2px top border is painted in the panel's own colour (`var(--paper)` inside the panel), so no light/dark line shows at the top edge (fixed 2026-12-15; it used to be `--ink` and read as a gap). It's a slide-down dialog opened by any `[data-contact-open]`. It shows `[New work]`, `hello@brandsbykasun.com` (from `site.json` `email`) and socials (LinkedIn, Instagram @brandsby_kasun, Dribbble, Upwork) from `site.json`. Everything is visible on open; nothing collapses.
-- **Footer** (`footerHTML`):
-  - Left corner: "Independent / Design practice".
-  - Centre: © {auto year} Kasun Ranawake · WORK, STUDIO, CONTACT.
-  - Right corner: "Colombo, Sri Lanka" plus a live Asia/Colombo clock.
-- **Project bottom nav `.pn`** (`renderProjectNavigation`): a hairline, then `[← Previous]` title · `[NN / NN]` All work · `[Next →]` title. It wraps around, in newest-first order.
-- **Work card** (`renderProjectCard`):
-  - **Thumbnail = the project's HERO, never a random cover** (owner rule 2026-12-14). `projectHeroStill()` takes the first item of `orderedProjectMedia()` (the same lowest-file-number order as the project page: Name-00 / Name-01…). If that item is a video, it uses the video's `poster`; with no poster, the next still image. **If the hero is a FILM, the card PLAYS that film** (muted, looped, playsinline, `aria-hidden`, poster as the loading still); the owner wants the Gudfellas card animated with `Stduio-00.mp4`. With reduced motion, `site.js` pauses card films on the poster (no controls). The Gudfellas poster is `assets/posters/Studio-00-poster.webp` (the three-profile frame at 1.1s). Posters live in `assets/posters/`, outside the reel's scan. Its `cover` field still feeds the LOCKED homepage reel, which is unchanged.
-  - Mono `[NN]`, then the image, then the Bebas title with a mono year, then the mono discipline line (plus "· Self-initiated" when the client is self-initiated).
-  - The image link is `aria-hidden` and `tabindex="-1"`, so the title is the one accessible link.
-  - **Hover: the preview (image or film) turns monochrome** (`filter:grayscale(1)`, .35s), mouse/trackpad only via `(hover:hover) and (pointer:fine)`, with no transition under reduced motion (owner, 2026-12-14).
-- **Homepage reel:**
-  - Project images newest-first, in file-number order, 275ms each (owner doubled the speed twice: 1100 → 550 → 275).
-  - It preloads ahead and never shows a blank frame.
-- **Homepage intro** (desktop ≥1025px, fine pointer, once per visit): the name alone on white, held 700ms, then a 1300ms glide into the header while the page fades in. Any input skips it.
-- **Custom cursor:**
-  - Default: a minimal bold solid arrow (hotspot 3 2).
-  - **Over clickables: a minimal SOLID HAND, mirrored (thumb to the right)**, hotspot 14 2 at the fingertip (owner, 2026-12-14; it replaces the mirrored arrow). It's drawn from rounded rects in a 24px box, with the same weight as the arrow.
-  - Colour is always the opposite of the surface under it: #111 on the light site, #F2F0EB on the dark site, on the always-dark phone menu and on the dark contact panel; #111 on the light contact panel.
-  - The 5 hover rules (light, dark, phone menu, contact panel ×2) must all use the hand.
-  - Check: the computed `cursor` on `.project-title` / panel links / menu links decodes to a `<rect>` hand of the right colour.
-- **Favicon:** a single "K" from the real Bebas Neue outline, #F2F0EB on #111 (`assets/favicon.svg` plus `favicon.ico` 16/32/48).
-- **No tap highlight on phones (owner, 2026-12-15):** `*{-webkit-tap-highlight-color:transparent}` in the Base section removes the browser's light-blue box when a link or button is tapped. Keep it off; tap feedback comes from the page itself.
-- **Keyboard focus marker:** `:focus-visible` is a 1px `var(--ink)` outline, offset 4px (light #F2F0EB inside the dark phone menu). It replaces the old 2px #8D744E accent box. Mouse users never see it.
-- **Share image:** `assets/og/og-image.png` (1200×630, white, "KASUN RANAWAKE" in Bebas 150px, corner labels "Independent / Design practice" and "Brand identity / & art direction"). Used as og:image/twitter:image on home, Work, Studio and 404 via `SHARE_IMAGE` in `build.js`; project pages use their own cover. It was rendered from the Bebas TTF; redo it the same way if the wording changes. It contains no location (the Sri Lanka rule).
-- **Share image details (2026-12-18, SEO):** `write()` in `build.js` adds `og:image:width`, `og:image:height`, `og:image:alt` and `twitter:image:alt` after every og:image, from `SHARE_DETAILS` (the share image: 1200×630, "Kasun Ranawake, Brand Identity & Art Direction"; each project's hero still: its real size and alt text).
-- **Project page markup (2026-12-18, SEO; looks unchanged):** `[The idea]`, `Project overview` and `Project details` are `<h2>` (same classes: `.project-idea-label`, `.project-overview-label`, `.project-details-heading`); gallery captions are `<figcaption class="caption">`. Measured against the old `<p>`/`<div>`: identical size, font, colour, spacing and position, light and dark. Keep these as headings; style them only through their classes.
-- **Services page (owner, 2026-12-18):** `/services/`, built by `buildServicesPage()` in `build.js` from `services-template.html` and `data/site.json` (`servicesHeadline`, `servicesIntro`, `packages` [name, price in whole USD, time, summary, includes], `packagesNote`, `process`, `terms`, `servicesCta`, `testimonials` [quote, name, detail; the section shows only when there is one], `faq` [q, a]). Body classes `page-about page-services`: it reuses the Studio page components (`studio-hero`, `studio-statement`, `studio-intro`, `studio-index`, `studio-label`, `studio-principles`, `studio-text`) and the Studio page's fixed header and footer placement; its own parts are `services-*` rules at the end of the Studio page CSS section. **Packages are framed tables** (owner, 2026-12-18): 1px ink frame, no fill; top row [01] and time in mono with a rule under it; name in Bebas caps; one-line summary; "FROM" in mono over the price in Bebas (64–112px); includes list with hairlines; "Start a project →" button per table (opens the contact panel). Above 900px the six parts share rows through CSS subgrid so names, prices and lists line up across tables (the summary and list are always output, even when empty, to keep six rows); 900px and below the tables stack. Also: questions as a `dl`, client quotes, a "Start a project" link in [Start a project]. Prices are "From $…" in US dollars; owner's prices: Logo & wordmark from $650 (1–2 weeks), Brand identity from $1,500 (3–4 weeks), Brand identity + digital from $3,200 (5–6 weeks). Google data: WebPage, Service with an OfferCatalog (USD, minPrice per package), FAQPage, Person/WebSite, breadcrumbs. Copy uses US spelling (worldwide clients, USD). Menu: Work, Services, Studio (phone menu [01]–[04] with Contact); the 404 page links Work, Services, Studio, Home. **The footer keeps WORK, STUDIO, CONTACT only:** a fourth link was tried (2026-12-18) and the site audit failed (copyright/nav overlap at 768px, phone homepage no longer one screen at 320×568). Don't add footer links without passing the audit. Editable on the panel's Site text page ("Services page" section); the Worker checks prices are whole dollars, at least one package, quotes have a name, questions have an answer. The build fails on purpose if there's no package.
-- **Homepage (owner, 2026-12-18):** the slideshow images are not links ("just a slideshow"), the homepage gets no added text lines and no project list (Work already lists them). Don't add these for SEO.
-- **404:** "[404] Page not found", the Dieter Rams quote, "This page took that literally.", Work/Studio/Home links, and a giant faint 404.
+### Spacing and shape
+- Spacing tokens `--s-1 … --s-10` (4 → 136px). Content width `--w: 1280px` plus `--gutter` (20–48px); every section uses `.wrap`.
+- Radius: `--r-m` 18px (images, cards), `--r-l` 24px (packages, contact cards), pills for buttons and tags.
+- Breakpoints: phone ≤640px, header switches to the menu button ≤820px, tablet ≤1024px.
 
-### SEO (current truth, 2026-12-14)
-- **Structured data (JSON-LD), built by `build.js`:** one Person (`https://brandsbykasun.com/#person`: name, jobTitle, description from `aboutHeadline`, `knowsAbout` from `capabilities`, `sameAs` from `socials`) and one WebSite (`/#website`). Every page refers to them by `@id`.
-  - Home: Person + WebSite.
-  - Studio (`/about/`): ProfilePage (mainEntity = Person) + breadcrumb Home › Studio.
-  - Work: CollectionPage with an ItemList of all projects + breadcrumb Home › Work.
-  - Project pages: CreativeWork (image = the hero still, creator = Person, genre = discipline, keywords = scope, dateCreated = year; a real client becomes `sourceOrganization`, "Self-initiated" is never put there) + breadcrumb Home › Work › Project.
-  - 404: no canonical and no structured data (it's `noindex`).
-  - Never put the street address, phone or "Sri Lanka" in structured data.
-- **Share image per page:** home, Work, Studio and 404 use `assets/og/og-image.png`; each project uses its HERO still (`projectHeroStill`, the same as the Work thumbnail; a 00 film uses its poster), not the CMS cover.
-- **`sitemap.xml`** lists the 6 pages and, for each project, every still image (hero first) as an image sitemap, so the work can show in Google Images. It's built automatically, so new CMS projects are added.
-- **Titles:** Home "Kasun Ranawake | Brand Identity & Art Direction"; Studio "Studio | Kasun Ranawake, Brand Identity & Art Direction"; Work "Selected Brand Identity Work | Kasun Ranawake"; projects "<Name> <Type> Brand Identity | Kasun Ranawake" (`seoTitle` in the CMS). Descriptions stay at most about 155 characters.
-- **Bing Webmaster Tools (2026-12-15):** `https://brandsbykasun.com/` imported from Google Search Console (owner signed in with Google, read-only access granted by the owner), so no separate verification is needed. `sitemap.xml` submitted by hand (Domain properties don't pass sitemaps over). Covers Bing, DuckDuckGo and AI assistants that search via Bing.
-- **Google Search Console:** Domain property `brandsbykasun.com` in the owner's Google account (brandsbykasun@gmail.com), verified automatically by the existing `google-site-verification` TXT record in Cloudflare DNS (never delete those records). The sitemap was resubmitted on 2026-12-15 and read successfully (6 pages). Re-crawl was requested for Home, Studio, Work and Gudfellas. Not-indexed items are expected: redirects (www, http, old addresses), Cloudflare's `/cdn-cgi/l/email-protection` (email obfuscation) and old `/approach/` (now redirected to `/about/`). Claude uses it only when the owner is signed in.
-### Layout and breakpoints
-- Phone ≤760px; tablet 761–1024px; desktop ≥1025px. Fix bugs inside the narrowest matching media query.
-- Horizontal inset matches the header edge: `clamp(10px,1vw,20px)` (about 14px at 1440).
-- The phone homepage fits one screen (no scroll) at 320×568 up to 412×915. The desktop homepage scrolls inside `main.home-main`.
-- Project pages: title and overview on top; a sticky details column left, the gallery right; media in file-number order (lowest = hero).
-- Studio: a huge centred statement, then a hairline and three columns ([Disciplines] | [Approach] + [Principles] | [Experience]). It becomes 2 columns at 761–1024px and 1 on phones.
+### Shared components (one source each)
+- **Header** (`headerHTML`): logo text "Kasun Ranawake" left; Work (`/#work`), Services, Studio; round theme button; "Contact" pill (`.btn-primary`). ≤820px: logo, theme button, menu button; the menu is a full-screen sheet (`#site-menu`) with Work, Services, Studio, Contact. Current page via `aria-current` (`site.js`): Work on project pages, Services, Studio, Contact.
+- **Footer** (`footerHTML`): brand line, then columns Site (from `NAV`), Follow (socials from `site.json`), Studio (Colombo, Sri Lanka + live Colombo clock); bottom row © year and "Brand identity and art direction".
+- **Closing invitation** (`ctaHTML`, `{{CTA}}`): "Have a project in mind?", one line, "Start a project" (→ `/contact/`) and "See services and prices". On every page except Contact and 404.
+- **Buttons:** `.btn` + `.btn-primary` (filled ink) or `.btn-secondary` (hairline); `.btn-small` in the header. Text links: `.link` with a "›" chevron.
+- **Project card** (`renderProjectCard`, one component for the homepage grid and "More work"): one link around a 4:3 rounded image, title (h3) with year, and the discipline line (+ "Self-initiated"). Thumbnail = the project's hero still (`projectHeroStill`); if the hero is a film (Name-00.mp4) the card plays it muted on a loop with its poster.
+- **Price list** (`renderPriceList`): package name, time, "From $…", each linking to `/services/#package`; used on the homepage and Contact.
+- **Client quotes** (`renderQuotes`): bordered cards; the section appears on Services and the homepage only when `site.json` `testimonials` has at least one.
+- **Check list** `.check-list`: items with a ✓ drawn by a CSS mask (data: SVG, allowed by the CSP).
+- **Steps** `.steps` / `.principles`: numbered circles + sentence.
+- **Questions** `.faq`: `<details>` items that open and close (content stays in the HTML for Google).
+- **Share image:** `assets/og/og-image.png` (1200×630, from the old design; still used for home, Services, Studio, Contact and 404; projects use their hero still). Redraw it in Inter if the owner wants it to match.
+- **Favicon:** the "K" (`assets/favicon.svg` + `favicon.ico`).
+
+### Pages
+- **Home `/`:** headline "An independent practice building brands with a point of view." with "See the work" and "Services and prices"; Selected work (`#work`, count); Services price list; client quotes (when any); belief line; closing invitation. JSON-LD: Person, WebSite, ItemList of projects.
+- **Project `/projects/<slug>/`:** breadcrumb Work / Name; title; the idea (28px); overview; facts row (Client, Discipline, Year, Scope as tags) in a `dl`; gallery (wide/full span the width, "tall" two to a row, rounded, figcaptions); "More work" (next two projects); invitation. Visually hidden h2s "Project overview" / "Project details" keep the heading outline.
+- **Services `/services/`:** headline + intro; packages as cards (`.plan`, CSS subgrid so names, prices and lists line up; stacked ≤960px); each button "Start with <package>" → `/contact/?package=<name>`; note; How it works; Good to know; client quotes; Questions; invitation. Data from `site.json` (`servicesHeadline`, `servicesIntro`, `packages`, `packagesNote`, `process`, `terms`, `servicesCta`, `testimonials`, `faq`), editable on the panel's Site text page. Prices: Logo & wordmark from $650 (1–2 weeks), Brand identity from $1,500 (3–4 weeks), Brand identity + digital from $3,200 (5–6 weeks). JSON-LD: WebPage, Service + OfferCatalog (USD), FAQPage, breadcrumbs. The build fails on purpose with no package.
+- **Studio `/about/`:** statement + intro; Disciplines; Approach + numbered principles; Experience rows; invitation.
+- **Contact `/contact/`:** "Have a project in mind?", the `servicesCta` line, the email large with a Copy button (address joined by `site.js` from `data-user`/`data-domain`; with `?package=` the page says which package and fills the email subject), cards: What to include, Packages (price list), Elsewhere (socials, Colombo, local time). JSON-LD: ContactPage. Replaced the pop-up contact panel.
+- **404:** "This page doesn't exist." with Home and work, Services, Contact. `noindex`, no canonical.
+- **Redirects** (`_redirects`): `/work/` → `/`, `/projects/` → `/`, `/approach/` → `/about/`.
+
+### SEO
+- JSON-LD as listed per page; one Person (`/#person`) and WebSite (`/#website`) referenced by `@id`. Never the street address, phone or "Sri Lanka" in structured data.
+- `sitemap.xml`: home, services, about, contact and every project, with each project's still images.
+- Titles: Home "Kasun Ranawake | Brand Identity & Art Direction"; Services "Brand Identity & Logo Design Services | Kasun Ranawake"; Studio "Studio | Kasun Ranawake, Brand Identity & Art Direction"; Contact "Contact | Kasun Ranawake, Brand Identity Designer"; projects from `seoTitle`. Descriptions at most about 155 characters. Share image size/alt added by `write()` (`SHARE_DETAILS`).
+- Bing Webmaster Tools and Google Search Console: as set up on 2026-12-15 (Domain property, sitemap submitted). Claude uses Search Console only when the owner is signed in.
 
 ### Security headers (current truth, 2026-12-15)
-- All of them are written by `build.js` into `_headers`: HSTS, nosniff, Referrer-Policy, X-Frame-Options SAMEORIGIN, Permissions-Policy and **Content-Security-Policy**.
-- **CSP:** `default-src 'self'`.
-  - `script-src 'self'` + one `'sha256-…'` per inline script + `https://static.cloudflareinsights.com` (Cloudflare Web Analytics beacon, which Cloudflare injects).
-  - `style-src 'self' https://fonts.googleapis.com`; `font-src 'self' https://fonts.gstatic.com`.
-  - `img-src 'self' data:` (the CSS cursor SVGs are data: URLs); `media-src 'self'`.
-  - `connect-src 'self' https://cloudflareinsights.com` (the beacon reports to `/cdn-cgi/rum`).
-  - `frame-ancestors 'self'`; `base-uri 'self'`; `form-action 'self'`; `object-src 'none'`; `upgrade-insecure-requests`.
-- **Inline scripts:** `write()` fingerprints every inline `<script>` in the HTML it writes (JSON-LD blocks excluded), and `_headers` is written after all pages. So a new inline script is allowed automatically, but only in the exact form that was built.
-- **Never add:** `'unsafe-inline'` or `'unsafe-eval'` for scripts, inline `style=""` attributes or `<style>` blocks in templates (style-src has no `'unsafe-inline'`; setting styles from JS via `element.style` is fine), `on…=` handlers, or a new outside host, without adding it to the CSP in `build.js`.
-- A new embed, font host or analytics tool needs its host added to the CSP, and must pass a branch preview with no console CSP errors plus `siteAudit()`.
-- **Cloudflare features that inject scripts:** Email Obfuscation (`/cdn-cgi/scripts/…/email-decode.min.js`, same origin) and Web Analytics (`static.cloudflareinsights.com`) are allowed. Turning on Rocket Loader would need `ajax.cloudflare.com` and testing.
+- Written by `build.js` into `_headers`: HSTS, nosniff, Referrer-Policy, X-Frame-Options SAMEORIGIN, Permissions-Policy and **Content-Security-Policy** (`default-src 'self'`; scripts `'self'` + one `'sha256-…'` per inline script + `https://static.cloudflareinsights.com`; styles `'self' https://fonts.googleapis.com`; fonts `'self' https://fonts.gstatic.com`; images `'self' data:`; media `'self'`; connect `'self' https://cloudflareinsights.com`; frame-ancestors/base-uri/form-action `'self'`; object-src `'none'`; upgrade-insecure-requests).
+- `write()` fingerprints every inline `<script>` (JSON-LD excluded), so the theme script in `<head>` is allowed automatically in its exact built form.
+- **Never add** `'unsafe-inline'`/`'unsafe-eval'`, inline `style=""` attributes, `<style>` blocks or `on…=` handlers. (The CSP also blocks `eval`/`new Function` in the page; test scripts locally instead.) A new outside host must be added to the CSP and pass a preview with no console CSP errors plus `siteAudit()`.
+- Cloudflare Email Obfuscation and Web Analytics inject allowed scripts. Rocket Loader would need testing.
+
 ### CSS conventions
-- **Rules for Claude Code apply (see the top of this file):** one stylesheet, design variables, NO `!important` (the build enforces it), change rules at their source. Structure: tokens, then one section per component (see Rules for Claude Code, rule 1). Use the tokens (`--color-*`, `--font-*`, `--text-*`, `--space-*`, `--gutter`); theme colours use `--paper`, `--ink`, `--muted` and `--line`. A new component gets its own `/* ===== Name ===== */` section, with its rules in `@layer legacy` (or `@layer win` only if it must beat existing win rules).
-- Scope page-specific rules by body class (`home-page`, `page-about`, `project-page`) or `:not(.home-page)`.
-- Keep braces balanced (`assertStylesheetHealthy` fails the build otherwise). Check with a brace count after every edit.
-- Use the CSS variables for colour. Use `clamp()` for gentle fluid sizes. Hover feedback is `opacity:.55`.
-- The unused leftovers (old designs) were removed on 2026-12-14; `site.js` and `build.js` still contain some dead code for them (services, process steps, facts, hero spotlight), harmless and not rendered.
+- One stylesheet, `assets/css/site.css`: tokens, then base, then one `/* ===== Name ===== */` section per component in page order. No `@layer`, no `!important`, no page-specific overrides of shared components; a page-only element gets its own class.
+- Use the tokens for every colour, size, space and radius.
+- `site.js` holds only live behaviour: theme, phone menu, homepage paging, belief typing, current page, year and clock, Contact email, reduced-motion videos.
 
 ### Content and build conventions
-- Content comes only from `data/site.json` and `data/projects.json` (edited in the Studio panel). Templates hold structure; `build.js` renders.
-- Order is newest-first everywhere: the build reverses the CMS order.
-- **File names: `projectname-01.jpg`, `-02`… (a hyphen or underscore before the number is required; `mediaNumber` in `build.js` ignores bare `1.jpg`, and then the CMS order is used instead).** All uploads share `assets/uploads/`, so the project name in the file name also prevents clashes. Verified with a dummy project on 2026-12-15.
-- To practise or test in the CMS without touching the live site: create a branch (e.g. `cms-test`) from `main`, open `https://app.pagescms.org/github/brandsbykasun/brandsbykasun-portfolio/cms-test/file/projects` (the branch name is in the address), check `https://cms-test.brandsbykasun-portfolio.pages.dev`, then delete the branch. Saving on `main` publishes live.
-- **Projects and site text are edited in the Studio panel** (see Studio panel). Pages CMS was removed on 2026-12-18; the notes below about it are history (the file-number rules still apply, and the panel follows them).
-- In Pages CMS a project = one **Cover image** (file 01) plus one **Project gallery** item per extra image or film (02, 03…); the site merges them in file-number order.
-- Gallery files must end in numbers (Name-01…); the lowest is the hero AND the Work thumbnail; a `00` video can lead (give it a poster, which becomes the thumbnail). The `.pages.yml` cover and gallery descriptions say this.
-- Uploads: images about 2000px WebP/JPG under 1 MB; MP4 under 20 MB (Cloudflare rejects files over 25 MB).
-- Voice: American spelling. An independent *practice*. Short declaratives, point of view first.
+- Content comes only from `data/site.json` and `data/projects.json` (edited in the Studio panel). Templates hold structure; `build.js` renders: `index.html` (home), `project-template.html`, `services-template.html`, `about-template.html`, `contact-template.html`, `layout.html` (404).
+- Order is newest-first everywhere: the build reverses the data order.
+- **File names: `projectname-01.webp`, `-02`…** (a hyphen or underscore before the number); the lowest number is the hero and the card thumbnail; a `00` film can lead (give it a poster).
+- Uploads: images about 2000px WebP/JPG under 1 MB; MP4 under 20 MB.
+- Voice: American spelling (worldwide clients, USD). An independent *practice*. Short declaratives, point of view first.
 
 ## How changes are shipped
 
@@ -461,12 +420,12 @@ Newest last. Every dashboard or API change that affects the site, with old value
 
 ## Site map
 
-- `/`: home. It has a fixed header, the hero, an auto-cycling project reel (built from every top-level image in `assets/` except the `-1440` and `-1920` variants), a typing "belief" line and the footer. Its scroll container is `main.home-main`.
-- `/work/`: project grid (title "Selected Brand Identity Work | Kasun Ranawake"). Uses `layout.html`, as does the 404 page.
-- `/about/` (labelled "Studio" in the menu): the statement hero plus the [Disciplines], [Approach] + [Principles] and [Experience] index, from `about-template.html` and `data/site.json`. It ends with [Experience]. The body has class `page-about`.
-- `/projects/<slug>/`: Aterra, Formwork and Gudfellas, built from `project-template.html` (two-column layout: details left, gallery right, then the `.pn` prev/index/next strip). The body has class `project-page`.
-- The contact panel is the `#contact-panel` slide-down dialog, opened by `[data-contact-open]`.
-
+- `/`: home: headline, Selected work (three to a row, six at a time), Services price list, client quotes (when any), belief line, closing invitation.
+- `/services/`: packages and prices, how it works, good to know, questions.
+- `/about/` (labelled "Studio"): statement, Disciplines, Approach + principles, Experience.
+- `/contact/`: email, what to include, packages, socials and location.
+- `/projects/<slug>/`: Aterra, Formwork and Gudfellas.
+- `/work/` and `/projects/` redirect to `/`; `/approach/` to `/about/`.
 ## Change log
 
 - **91df271 (2026-12-14), bug fixes, no design change**

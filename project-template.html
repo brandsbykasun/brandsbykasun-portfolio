@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#FFFFFF" id="theme-color-meta">
+  <meta name="theme-color" content="#FFFFFF">
   <meta name="description" content="{{SEO_DESCRIPTION}}">
   <title>{{SEO_TITLE}}</title>
   <link rel="canonical" href="{{CANONICAL}}">
@@ -20,27 +20,36 @@
   <script type="application/ld+json">{{JSON_LD}}</script>
   {{HEAD_ASSETS}}
 </head>
-<body class="project-page">
-  <div class="shell">
-    {{HEADER}}
-    <main id="main">
-      <section class="project-lead" aria-label="Project introduction">
-        <h1>{{PROJECT_TITLE}}</h1>
-        <div class="project-overview-wrap">{{IDEA_HTML}}<h2 class="project-overview-label">Project overview</h2><p class="project-overview">{{OVERVIEW}}</p></div>
-      </section>
-      <section class="project-body" aria-label="Project details and images">
-        <aside class="project-details" aria-label="Project details">
-          <h2 class="project-details-heading">Project details</h2>
-          <div class="detail-list">{{METADATA}}</div>
-        </aside>
-        <div class="project-gallery" aria-label="Project imagery">
-          {{GALLERY}}
+<body class="page-project">
+  {{HEADER}}
+  <main id="main">
+    <section class="page-hero project-hero" aria-labelledby="project-title">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="/#work">Work</a><span aria-hidden="true">/</span><span aria-current="page">{{PROJECT_TITLE}}</span></nav>
+        <h1 id="project-title">{{PROJECT_TITLE}}</h1>
+        {{IDEA_HTML}}
+        <h2 class="visually-hidden">Project overview</h2>
+        <p class="lead lead--long">{{OVERVIEW}}</p>
+        <h2 class="visually-hidden">Project details</h2>
+        <dl class="facts">{{METADATA}}</dl>
+      </div>
+    </section>
+    <section class="gallery-section" aria-label="Project images">
+      <div class="wrap gallery">
+{{GALLERY}}
+      </div>
+    </section>
+    <section class="section section--rule" aria-labelledby="more-title">
+      <div class="wrap">
+        <div class="section-head"><h2 class="section-title" id="more-title">More work</h2><a class="link" href="/#work">All work</a></div>
+        <div class="work-grid work-grid--pair">
+        {{PROJECT_NAVIGATION}}
         </div>
-      </section>
-      <nav class="pn" aria-label="More projects">{{PROJECT_NAVIGATION}}</nav>
-    </main>
-    {{FOOTER}}
-  </div>
+      </div>
+    </section>
+    {{CTA}}
+  </main>
+  {{FOOTER}}
   <script src="/assets/js/site.js?v={{ASSET_VERSION}}" defer></script>
 </body>
 </html>
