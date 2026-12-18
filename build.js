@@ -504,7 +504,7 @@ function renderDesigner(site, opts = {}) {
         </div>`;
 }
 // Homepage top background (owner 2026-12-19, moving into web design): a faint grid of 120px cells, twinkling plus
-// signs, the year in mono digits and pixel-art web-design icons (cursor, browser window, code, crop corners, pencil)
+// signs, a top row of design things and pixel-art web-design icons (cursor, browser window, code, crop corners, pencil)
 // drawn from the maps below. Decorative only (aria-hidden); positions and motion live in site.css (.hb-*).
 const PIXEL = {
   cursor: ['X.........', 'XX........', 'XXX.......', 'XXXX......', 'XXXXX.....', 'XXXXXX....', 'XXXXXXX...', 'XXXXXXXX..', 'XXXXXXXXX.', 'XXXXXX....', 'XXX.XXX...', 'XX..XXX...', 'X....XXX..', '.....XXX..', '......XX..'],
@@ -512,7 +512,11 @@ const PIXEL = {
   code: ['...X......X.X...', '..X......X...X..', '.X.......X....X.', 'X.......X......X', '.X.....X......X.', '..X....X.....X..', '...X..X.....X...'],
   crop: ['XXXX........', 'X...........', 'X...........', 'X...........', '............', '............', '............', '............', '...........X', '...........X', '...........X', '........XXXX'],
   pencil: ['..........XX.', '.........X..X', '........X..X.', '.......X..X..', '......X..X...', '.....X..X....', '....X..X.....', '...X..X......', '..X..X.......', '.X.XX........', '.XX..........', 'X............'],
-  plus: ['..X..', '..X..', 'XXXXX', '..X..', '..X..']
+  plus: ['..X..', '..X..', 'XXXXX', '..X..', '..X..'],
+  toggleOn: ['.XXXXXXXXXXXX.', 'X............X', 'X.......XXXX.X', 'X.......XXXX.X', 'X.......XXXX.X', 'X.......XXXX.X', 'X............X', '.XXXXXXXXXXXX.'],
+  toggleOff: ['.XXXXXXXXXXXX.', 'X............X', 'X.XXXX.......X', 'X.XXXX.......X', 'X.XXXX.......X', 'X.XXXX.......X', 'X............X', '.XXXXXXXXXXXX.'],
+  swatch: ['XXXX.XXXX.XXXX', 'XXXX.X.XX.X..X', 'XXXX.XX.X.X..X', 'XXXX.XXXX.XXXX'],
+  bezier: ['........XXXXX........', 'XXX.....X...X.....XXX', 'XXXXXXXXX...XXXXXXXXX', 'XXX.....X...X.....XXX', '........XXXXX........']
 };
 const pixelSVG = (rows, scale) => {
   const w = rows[0].length, h = rows.length;
@@ -522,8 +526,10 @@ const pixelSVG = (rows, scale) => {
 function renderHeroBg() {
   const icon = (name) => `<span class="hb-item hb-icon hb-${name}">${pixelSVG(PIXEL[name], 2.5)}</span>`;
   const plusGroup = (n) => `<span class="hb-item hb-plus hb-plus--${n}">${[0, 1, 2, 3].map(() => pixelSVG(PIXEL.plus, 2.5)).join('')}</span>`;
-  const digits = String(new Date().getFullYear()).split('').map((d, i) => `<span class="hb-item hb-digit hb-digit--${i + 1}">${d}</span>`).join('');
-  return `<div class="hero-bg" aria-hidden="true">${digits}${['cursor', 'browser', 'code', 'crop', 'pencil'].map(icon).join('')}${[1, 2, 3, 4].map(plusGroup).join('')}</div>`;
+  // Top-right row (owner 2026-12-19 replaced the year): a type specimen, a toggle switch that flips, colour swatches and
+  // a Bezier node.
+  const row = `<span class="hb-item hb-type">Aa</span><span class="hb-item hb-toggle">${pixelSVG(PIXEL.toggleOn, 2.5).replace('<svg ', '<svg class="hb-on" ')}${pixelSVG(PIXEL.toggleOff, 2.5).replace('<svg ', '<svg class="hb-off" ')}</span>${icon('swatch')}${icon('bezier')}`;
+  return `<div class="hero-bg" aria-hidden="true">${row}${['cursor', 'browser', 'code', 'crop', 'pencil'].map(icon).join('')}${[1, 2, 3].map(plusGroup).join('')}</div>`;
 }
 // Which package a project is closest to, for the project page's "Want something similar?" card.
 function packageFor(project, packages) {
