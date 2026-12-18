@@ -384,7 +384,7 @@ Keep this snapshot true. Update it whenever anything below changes, and add a li
   - Secrets: `GOOGLE_CLIENT_SECRET` and `CF_API_TOKEN`, entered by the owner.
   - KV namespace `studio-panel-drive` (id `66753b5157bf412c81a42dea67ad2971`), bound as `DRIVE_KV` in `panel/wrangler.toml`.
   - Cron triggers `30 0 * * *` (daily health check; it only reads) and `15 * * * *` (hourly indexing tick; does nothing unless the site was just published or it is the 01:15 UTC daily page check). Drive sync has no schedule: the GitHub workflow `drive-copy.yml` calls `/api/drive/hook` on publish.
-  - Secret `GITHUB_TOKEN` (planned, entered by the owner): a fine-grained GitHub token for this repository only, Contents: read and write. Lets the panel upload, edit and trash projects.
+  - Secret `GITHUB_TOKEN` (entered by the owner, 2026-12-18): fine-grained GitHub token "Studio panel (brandsbykasun.com)", this repository only, Contents: read and write (plus the required Metadata: read), ends 2027-12-18. Lets the panel upload, edit and trash projects. Health warns 14 days before it ends; to renew, make a new token the same way and replace the secret.
 - **Configuration Rules:** one, "Don't count the owner's own visits (Web Analytics)": `(http.cookie contains "kr_owner=1")` → Disable Real User Monitoring (RUM). Active.
 - **Set by the repo, not the dashboard:** `_headers` (security headers including HSTS `max-age=31536000; includeSubDomains` since 2026-12-15, a Content-Security-Policy since 2026-12-15, plus `X-Robots-Tag: noindex` on `*.pages.dev`) and `_redirects` (`/services/` and `/approach/` → `/about/`, `/contact/` → `/`), both written by `build.js`.
 
@@ -426,6 +426,8 @@ Newest last. Every dashboard or API change that affects the site, with old value
 - **2026-12-15:** Worker `studio-panel`: cron trigger `30 0 * * *` added for the daily health check (read-only). Old value: none (`crons = []`).
 
 - **2026-12-18:** Worker `studio-panel`: cron trigger `15 * * * *` added (hourly indexing tick), through `panel/wrangler.toml`. Old value: `30 0 * * *` only. Undo: remove it from `wrangler.toml` and deploy.
+- **2026-12-18:** Worker `studio-panel`: secret `GITHUB_TOKEN` added by the owner (new; nothing replaced). Undo: delete it under Settings → Variables and secrets (uploads then stop; nothing else depends on it).
+- **2026-12-18:** Google Cloud (not Cloudflare), project `studio-panel-517807`: Google Search Console API enabled (was off). The owner reconnected Google in the panel and allowed Search Console (scope `webmasters`) next to `drive.file`. Undo: disable the API, or reconnect without the Search Console box.
 
 ## Site map
 
