@@ -1700,7 +1700,11 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     const rest = alt.startsWith(pre) ? alt.slice(pre.length).trim() : '';
     return rest && rest !== it.caption ? { desc: rest, descAuto: true } : { desc: '', descAuto: false };
   }
-  const altText = (d, it, i) => (it.desc ? (it.descAuto ? `${d.title}: ${it.desc}` : it.desc) : altFor(d, it, i));
+  const altText = (d, it, i) => {
+    if (!it.desc) return altFor(d, it, i);
+    const named = d.title && it.desc.toLowerCase().startsWith(d.title.toLowerCase());
+    return it.descAuto && !named ? `${d.title}: ${it.desc}` : it.desc;
+  };
   function altFor(d, it, i) {
     if (it.caption) return `${d.title}: ${it.caption}`;
     const kws = d.keywords.length ? d.keywords : String(d.scope || d.discipline || 'project').split(/\s*·\s*/);
@@ -2491,7 +2495,12 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     const cap = Number(e.target.dataset.cap), dsc = Number(e.target.dataset.desc);
     const it = draft.items.find((x) => x.id === (cap || dsc)); if (!it) return;
     if (cap) it.caption = e.target.value.trim();
-    else { it.desc = e.target.value.replace(/\s+/g, ' ').trim(); if (!it.desc) it.descAuto = false; }
+    else {
+      it.desc = e.target.value.replace(/\s+/g, ' ').trim();
+      // Text that already starts with the project name is yours as written; empty is nothing.
+      const t = String(draft.title || '').trim().toLowerCase();
+      if (!it.desc || (t && it.desc.toLowerCase().startsWith(t))) it.descAuto = false;
+    }
   });
   pgrid.addEventListener('click', (e) => {
     const b = e.target.closest('[data-describe]'); if (!b) return;
