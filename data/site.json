@@ -39,10 +39,11 @@
   "profile": {
     "photo": "/assets/people/kasun-ranawake-640.jpg",
     "role": "Brand identity designer and art director",
+    "intro": "I design brand identities for businesses that want to be recognized. You work with me directly, from the first conversation to the final files, wherever you are.",
     "facts": [
-      { "value": "10+", "label": "years in branding" },
-      { "value": "5", "label": "years at Ogilvy" },
-      { "value": "Worldwide", "label": "remote clients" }
+      { "value": "10+", "label": "years designing brands", "icon": "years" },
+      { "value": "1:1", "label": "you work with me directly", "icon": "direct" },
+      { "value": "Worldwide", "label": "remote, in your time zone", "icon": "globe" }
     ]
   },
   "servicesHeadline": "Brand identity and logo design for businesses anywhere.",

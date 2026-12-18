@@ -214,49 +214,66 @@ main > section + section{border-top:1px solid var(--line-soft)}
 }
 
 /* ===== Meet your designer (homepage, .meet) and the designer card (Studio, Contact, .host-card) ===== */
-/* Owner 2026-12-19 (two references: a centred portrait with floating info cards and thin connector lines). The stage
-   is a faint grid; the portrait sits small in the middle; around it the facts (white cards, one tick per year), the
-   dark "What I do" card and the availability pill. Floating only where the stage is exactly the content width
-   (≥1140px, so the SVG lines meet the cards); below that the cards sit in a grid under the photo. */
+/* Owner 2026-12-19, second pass: a brand-guidelines spec sheet. Desktop (≥1140px, the stage is exactly 1040×480 so
+   the SVG callout lines meet the cards): small portrait in the middle of a faint grid, annotation cards joined to it
+   by elbow lines ending in dots on the photo. Below 1140px a different layout: a compact profile sheet (small photo
+   beside the dark "What I do" card, the availability pill, then the facts as rows with their graphic on the right). */
 .meet-head{text-align:center}
-.meet-head .pill-label{margin-inline:auto}
 .meet-title{font-size:var(--t-40);font-weight:400;letter-spacing:-.03em;line-height:1.15}
 .meet-title .soft{display:block}
-.meet-stage{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-3);margin-top:var(--s-6);padding:var(--s-6) var(--s-4);border:1px solid var(--line-soft);border-radius:28px;background-color:var(--bg);background-image:linear-gradient(var(--line-soft) 1px,transparent 1px),linear-gradient(90deg,var(--line-soft) 1px,transparent 1px);background-size:40px 40px;background-position:-1px -1px}
-.meet-lines{display:none}
-.meet-photo{position:relative;grid-column:1/-1;justify-self:center;width:min(300px,78%);margin-bottom:var(--s-4)}
-.meet-photo img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 25%;border:1px solid var(--line);border-radius:32px;box-shadow:var(--shadow-soft)}
-.meet-open{position:absolute;top:18px;right:-14px;display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--bg);box-shadow:var(--shadow-soft);font-size:var(--t-13);font-weight:500;white-space:nowrap}
-.meet-open span{width:8px;height:8px;border-radius:50%;background:var(--success);box-shadow:0 0 0 3px color-mix(in srgb,var(--success) 22%,transparent)}
-.meet-facts{display:contents}
-.meet-card{display:flex;flex-direction:column;padding:16px 18px;border:1px solid var(--line);border-radius:18px;background:var(--bg);box-shadow:var(--shadow-soft)}
-.meet-card strong{font-size:clamp(26px,6vw,30px);font-weight:500;letter-spacing:-.035em;line-height:1.05}
-.meet-card span{margin-top:4px;font-size:var(--t-13);color:var(--ink-2)}
-.meet-ticks{display:flex;gap:4px;margin-top:14px}
-.meet-ticks i{width:5px;height:16px;border-radius:3px;background:var(--ink)}
-.meet-globe{width:24px;height:24px;margin-top:12px;fill:none;stroke:var(--ink);stroke-width:1.5}
-.meet-card--dark{border-color:var(--btn);background:var(--btn);color:var(--bg)}
-.meet-card--dark p{font-size:var(--t-13);color:color-mix(in srgb,var(--bg) 62%,transparent)}
-.meet-card--dark ul{margin-top:8px}
-.meet-card--dark li{padding:7px 0;border-top:1px solid color-mix(in srgb,var(--bg) 16%,transparent);font-size:var(--t-15);font-weight:500;line-height:1.3}
-.meet-card--dark li:first-child{border-top:0;padding-top:2px}
-.meet-bio{max-width:36em;margin:var(--s-6) auto 0;font-size:var(--t-17);line-height:1.65;color:var(--ink-2);text-align:center}
+.meet-intro{max-width:34em;margin:var(--s-4) auto 0;font-size:var(--t-17);line-height:1.6;color:var(--ink-2)}
 .meet .actions{justify-content:center}
-@media(max-width:359px){
-  .meet-stage{grid-template-columns:minmax(0,1fr)}
+.meet-lines{display:none}
+.meet-photo img{width:100%;object-fit:cover;object-position:50% 25%;border:1px solid var(--line);background:var(--bg-2)}
+.meet-open{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--bg);font-size:var(--t-13);font-weight:500;white-space:nowrap}
+.meet-open span{width:8px;height:8px;border-radius:50%;background:var(--success);box-shadow:0 0 0 3px color-mix(in srgb,var(--success) 22%,transparent)}
+.meet-card strong{font-weight:500;letter-spacing:-.035em;line-height:1.05}
+.meet-card span{font-size:var(--t-13);color:var(--ink-2)}
+.meet-ticks{display:flex;gap:4px}
+.meet-ticks i{width:4px;height:16px;border-radius:2px;background:var(--ink)}
+.meet-icon{width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:1.5}
+.meet-icon--pair{width:34px;height:20px}
+.meet-icon--pair circle:first-child{fill:var(--ink)}
+.meet-card--dark{border:1px solid var(--btn);background:var(--btn);color:var(--bg)}
+.meet-card--dark p{font-size:var(--t-13);color:color-mix(in srgb,var(--bg) 62%,transparent)}
+.meet-card--dark li{padding:7px 0;border-top:1px solid color-mix(in srgb,var(--bg) 16%,transparent);font-size:var(--t-15);font-weight:500;line-height:1.3}
+.meet-card--dark li:first-child{border-top:0}
+
+/* Phones and tablets: the profile sheet */
+@media(max-width:1139px){
+  .meet-stage{display:grid;grid-template-columns:116px minmax(0,1fr);grid-template-areas:"photo what" "open open" "facts facts";gap:var(--s-3);max-width:560px;margin:var(--s-6) auto 0;padding:var(--s-3);border:1px solid var(--line);border-radius:24px;background:var(--bg-2)}
+  .meet-photo{display:contents}
+  .meet-photo img{grid-area:photo;height:100%;min-height:146px;border-radius:16px}
+  .meet-open{grid-area:open;justify-self:start}
+  .meet-card--dark{grid-area:what;padding:14px 16px;border-radius:16px}
+  .meet-card--dark ul{margin-top:4px}
+  .meet-card--dark li{padding:5px 0;font-size:var(--t-13)}
+  .meet-facts{grid-area:facts;border:1px solid var(--line);border-radius:16px;background:var(--bg)}
+  .meet-facts .meet-card{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"value graphic" "label graphic";align-items:center;column-gap:var(--s-3);padding:14px 16px;border-top:1px solid var(--line-soft)}
+  .meet-facts .meet-card:first-child{border-top:0}
+  .meet-card strong{grid-area:value;font-size:var(--t-21)}
+  .meet-card span{grid-area:label;margin-top:2px}
+  .meet-facts .meet-ticks,.meet-facts .meet-icon{grid-area:graphic}
 }
+
+/* Laptops and up: the spec sheet */
 @media(min-width:1140px){
-  .meet-stage{display:block;height:560px;padding:0}
-  .meet-lines{display:block;position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--ink-3);stroke-width:1.2}
-  .meet-lines .meet-dot{stroke:var(--ink);stroke-width:10;stroke-linecap:round}
-  .meet-photo{position:absolute;left:370px;top:92px;width:300px;margin:0}
-  .meet-photo img{aspect-ratio:auto;height:375px}
-  .meet-open{right:-46px}
-  .meet-card{position:absolute;width:210px;grid-column:auto}
+  .meet-stage{position:relative;height:480px;margin-top:var(--s-6);border:1px solid var(--line-soft);border-radius:28px;background-color:var(--bg);background-image:linear-gradient(var(--line-soft) 1px,transparent 1px),linear-gradient(90deg,var(--line-soft) 1px,transparent 1px);background-size:40px 40px;background-position:-1px -1px}
+  .meet-photo{position:absolute;left:400px;top:90px;width:240px}
+  .meet-photo img{height:300px;border-radius:28px;box-shadow:var(--shadow-soft)}
+  .meet-open{position:absolute;top:-16px;right:-56px;box-shadow:var(--shadow-soft)}
+  .meet-lines{display:block;position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--ink-3);stroke-width:1;pointer-events:none}
+  .meet-lines .meet-dot-ring{stroke:var(--bg);stroke-width:13;stroke-linecap:round}
+  .meet-lines .meet-dot{stroke:var(--ink);stroke-width:7;stroke-linecap:round}
+  .meet-card{position:absolute;display:flex;flex-direction:column;width:220px;padding:16px 18px;border:1px solid var(--line);border-radius:18px;background:var(--bg);box-shadow:var(--shadow-soft)}
+  .meet-card strong{font-size:28px}
+  .meet-card span{margin-top:4px}
+  .meet-card .meet-ticks,.meet-card .meet-icon{margin-top:12px}
   .meet-card--1{left:120px;top:70px}
-  .meet-card--2{left:710px;top:110px}
-  .meet-card--3{left:640px;top:350px}
-  .meet-card--dark{left:166px;top:322px;width:230px}
+  .meet-card--2{left:700px;top:110px}
+  .meet-card--3{left:690px;top:300px}
+  .meet-card--dark{left:150px;top:280px;border-color:var(--btn);background:var(--btn)}
+  .meet-card--dark ul{margin-top:6px}
 }
 .host-card{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:var(--s-5);padding:var(--s-5);border:1px solid var(--line-soft);border-radius:var(--r-m);background:var(--bg-2)}
 .host-id{display:flex;flex-direction:column;align-items:center;text-align:center}
@@ -279,26 +296,38 @@ main > section + section{border-top:1px solid var(--line-soft)}
 @media(max-width:480px){
   .host-card{grid-template-columns:minmax(0,1fr)}
 }
-/* ===== Service tiles (Apple tiles on a grey section) ===== */
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,24px)}
-.tile{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;min-height:360px;padding:var(--s-6) var(--s-5) var(--s-5);border:1px solid var(--line-soft);border-radius:var(--r-m);background:var(--bg-2);transition:color .35s var(--ease),transform .35s var(--ease),box-shadow .35s var(--ease)}
-/* On hover a project image fades in behind the card, blurred, and the text turns white (the reference's soft moment). */
-.tile-bg{position:absolute;inset:-24px;z-index:-1;width:calc(100% + 48px);height:calc(100% + 48px);max-width:none;object-fit:cover;filter:blur(18px) saturate(.9) brightness(.62);opacity:0;transform:scale(1.05);transition:opacity .45s var(--ease),transform .6s var(--ease)}
-@media(hover:hover) and (pointer:fine){
-  .tile:hover{color:#FFFFFF;transform:translateY(-2px);box-shadow:var(--shadow)}
-  .tile:hover .tile-bg{opacity:1;transform:scale(1)}
-  .tile:hover .tile-summary,.tile:hover .tile-time,.tile:hover .tile-price span{color:rgba(255,255,255,.78)}
-  .tile:hover .link{color:#FFFFFF}
-  .tile:hover .tag{background:rgba(255,255,255,.18);color:#FFFFFF}
+/* ===== Services on the homepage (rows) ===== */
+/* Owner 2026-12-19 ("generic and boring" tiles): one row per package on the grey section. Thumbnail (a real project
+   still), time tag, name, summary, then the price and a Start button on the right. The featured package is the dark
+   row (slate --btn, light text, light button), like the recommended card on /services/. No hover motion. */
+.svc-list{display:grid;gap:var(--s-3)}
+.svc{display:grid;grid-template-columns:168px minmax(0,1fr) auto;align-items:center;gap:var(--s-6);padding:12px 28px 12px 12px;border:1px solid var(--line);border-radius:22px;background:var(--bg)}
+.svc-thumb{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;background:var(--bg-2)}
+.svc-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.svc-badge{display:inline-flex;align-items:center;min-height:24px;padding:0 10px;border:1px solid color-mix(in srgb,currentColor 28%,transparent);border-radius:var(--r-pill);font-size:var(--t-12);font-weight:600}
+.svc-name{margin-top:10px;font-size:var(--t-24);font-weight:400;letter-spacing:-.03em}
+.svc-name a{display:inline-block;padding:2px 0;text-decoration:none}
+.svc-name a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.svc-summary{max-width:34em;margin-top:4px;font-size:var(--t-15);line-height:1.5;color:var(--ink-2)}
+.svc-side{display:flex;align-items:center;gap:var(--s-5)}
+.svc-price{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
+.svc-price span{font-size:var(--t-13);color:var(--ink-3)}
+.svc-price strong{font-size:32px;font-weight:500;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.svc--featured{border-color:var(--btn);background:var(--btn);color:var(--bg)}
+.svc--featured .svc-summary,.svc--featured .svc-price span{color:color-mix(in srgb,var(--bg) 66%,transparent)}
+.svc-btn--light{background:var(--bg);color:var(--btn)}
+.svc-btn--light:hover{opacity:.88}
+@media(max-width:899px){
+  .svc{grid-template-columns:112px minmax(0,1fr);gap:var(--s-4);padding:12px}
+  .svc-side{grid-column:1/-1;justify-content:space-between;padding:12px 4px 2px;border-top:1px solid var(--line-soft)}
+  .svc--featured .svc-side{border-top-color:color-mix(in srgb,var(--bg) 16%,transparent)}
+  .svc-thumb{aspect-ratio:1/1;align-self:start}
 }
-.tile-name{margin-top:var(--s-4);font-size:var(--t-24);font-weight:400;letter-spacing:-.03em}
-.tile-summary{max-width:22em;margin-top:var(--s-3);font-size:var(--t-15);line-height:1.5;color:var(--ink-2);transition:color .35s var(--ease)}
-.tile-price{margin-top:auto;padding-top:var(--s-6);font-family:var(--font-head);font-size:var(--t-28);font-weight:500;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.tile-price span{font-size:var(--t-15);font-weight:500;color:var(--ink-3);letter-spacing:0}
-.tile-time{margin-top:2px;font-size:var(--t-15);color:var(--ink-3)}
-.tile-links{display:flex;gap:var(--s-5);margin-top:var(--s-3)}
-@media(max-width:960px){
-  .tiles{grid-template-columns:minmax(0,1fr)}
+@media(max-width:479px){
+  .svc{grid-template-columns:76px minmax(0,1fr)}
+  .svc-name{margin-top:8px;font-size:var(--t-19)}
+  .svc-summary{font-size:var(--t-13)}
+  .svc-price strong{font-size:26px}
 }
 
 /* ===== Client quotes ===== */
@@ -497,7 +526,7 @@ html[data-theme="dark"] .plans-section{--plan-section:#0E1514;--plan-card:#17212
 .faq-item p{max-width:40em;padding:0 0 var(--s-5);font-size:var(--t-17);line-height:1.6;color:var(--ink-2)}
 
 /* ===== Studio page ===== */
-.studio-hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(40px,6vw,96px);align-items:center}
+.studio-hero > div{max-width:52em}
 .plain-list{display:grid}
 .plain-list li{padding:var(--s-4) 0;border-bottom:1px solid var(--line-soft);font-size:var(--t-21);font-weight:500;letter-spacing:-.02em}
 .plain-list li:first-child{padding-top:0}
@@ -509,7 +538,6 @@ html[data-theme="dark"] .plans-section{--plan-section:#0E1514;--plan-card:#17212
 .row-side{display:flex;flex-direction:column;align-items:flex-end;font-size:var(--t-15);color:var(--ink-2);text-align:right}
 .row-side span{color:var(--ink-3);font-variant-numeric:tabular-nums}
 @media(max-width:820px){
-  .studio-hero{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:640px){
   .row{grid-template-columns:minmax(0,1fr)}

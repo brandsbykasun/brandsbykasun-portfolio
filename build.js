@@ -442,47 +442,61 @@ function renderHostCard(site, size = 'large') {
             ${facts.length ? `<dl class="host-facts">${facts.map((f) => `<div><dt>${escapeHTML(f.label)}</dt><dd>${escapeHTML(f.value)}</dd></div>`).join('')}</dl>` : ''}
           </div>`;
 }
-// Service tiles (Apple-style) for the homepage: name, one line, price, time, two links.
+// Services on the homepage (owner 2026-12-19: the tiles looked generic): a list of rows, each with a project still as
+// a thumbnail, the time tag, the name (links to its card on /services/), the summary, "From $…" and a Start button.
+// The package marked "featured" in site.json is the dark row with a "Recommended" badge, as on the Services page.
 const renderTiles = (data, projects = []) => data.packages.map((p, i) => {
   const still = projects.length ? projectHeroStill(projects[i % projects.length]) : null;
-  return `<article class="tile">
-            ${still ? `<img class="tile-bg" src="${escapeHTML(publicPath(still.src))}" alt="" loading="lazy" decoding="async" aria-hidden="true">` : ''}
-            <span class="tag">${escapeHTML(p.time)}</span>
-            <h3 class="tile-name">${escapeHTML(p.name)}</h3>
-            <p class="tile-summary">${escapeHTML(p.summary)}</p>
-            <p class="tile-price"><span>From</span> ${escapeHTML(usd(p.price))}</p>
-            <div class="tile-links"><a class="link" href="/services/#${slugOf(p.name)}">Learn more</a><a class="link" href="/contact/?package=${encodeURIComponent(p.name)}">Start</a></div>
+  return `<article class="svc${p.featured ? ' svc--featured' : ''}">
+            ${still ? `<img class="svc-thumb" src="${escapeHTML(publicPath(still.src))}" alt="" width="336" height="252" loading="lazy" decoding="async">` : '<span class="svc-thumb" aria-hidden="true"></span>'}
+            <div class="svc-main">
+              <div class="svc-meta"><span class="tag">${escapeHTML(p.time)}</span>${p.featured ? '<span class="svc-badge">Recommended</span>' : ''}</div>
+              <h3 class="svc-name"><a href="/services/#${slugOf(p.name)}">${escapeHTML(p.name)}</a></h3>
+              <p class="svc-summary">${escapeHTML(p.summary)}</p>
+            </div>
+            <div class="svc-side">
+              <p class="svc-price"><span>From</span><strong>${escapeHTML(usd(p.price))}</strong></p>
+              <a class="btn ${p.featured ? 'svc-btn--light' : 'btn-secondary'}" href="/contact/?package=${encodeURIComponent(p.name)}" aria-label="Start with ${escapeHTML(p.name)}">Start</a>
+            </div>
           </article>`;
 }).join('\n          ');
-// "Meet your designer" (homepage): a large portrait, a two-tone heading, a short bio, three stat cells, two actions.
-function renderDesigner(site) {
+// "Meet your designer" (homepage, and Studio with studio:true). Owner 2026-12-19, second pass ("texts sound like
+// placeholders", no Ogilvy, smaller photo, a different idea on phones): a brand-guidelines spec sheet. The portrait
+// sits small in the middle of a faint grid; the facts are annotation cards joined to the photo by elbow callout lines
+// with dots; "What I do" is the dark card; an availability pill sits on the photo. Copy: profile.intro and
+// profile.facts ({value, label, icon: years|direct|globe}) in site.json. Phones get a compact profile sheet (CSS).
+const MEET_ICON = {
+  globe: '<svg class="meet-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 3.9 5.7 3.9 9s-1.3 6.3-3.9 9c-2.6-2.7-3.9-5.7-3.9-9S9.4 5.7 12 3z"/></svg>',
+  direct: '<svg class="meet-icon meet-icon--pair" viewBox="0 0 30 18" aria-hidden="true"><circle cx="9" cy="9" r="7.5"/><circle cx="21" cy="9" r="7.5"/></svg>'
+};
+function renderDesigner(site, opts = {}) {
   const p = site.profile || {};
   const facts = (Array.isArray(p.facts) ? p.facts : []).filter((f) => f && f.value && f.label).slice(0, 3);
-  const bio = String(site.aboutIntro || '').split(/(?<=\.)\s+/).slice(1, 3).join(' ');
-  // Owner 2026-12-19 (references: a centred portrait with floating cards and thin connector lines): the portrait sits
-  // small in the middle of a faint grid stage; around it, in order of weight, the facts as white cards (a numeric fact
-  // gets one tick per year; a word gets a globe), "What I do" as the dark card (first three capabilities), and an
-  // availability pill on the photo when the experience says the studio is open for new work.
   const what = (Array.isArray(site.capabilities) ? site.capabilities : []).map((c) => String(c || '').trim()).filter(Boolean).slice(0, 3);
   const open = (site.experience || []).some((e) => (e.details || []).some((d) => /open for new/i.test(String(d))));
-  const GLOBE = '<svg class="meet-globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 3.9 5.7 3.9 9s-1.3 6.3-3.9 9c-2.6-2.7-3.9-5.7-3.9-9S9.4 5.7 12 3z"/></svg>';
-  const graphic = (v) => { const n = parseInt(v, 10); return Number.isFinite(n) && n > 0 ? `<span class="meet-ticks" aria-hidden="true">${'<i></i>'.repeat(Math.min(n, 12))}</span>` : GLOBE; };
-  const factCards = facts.map((f, i) => `<li class="meet-card meet-card--${i + 1}"><strong>${escapeHTML(f.value)}</strong><span>${escapeHTML(f.label)}</span>${graphic(f.value)}</li>`).join('');
+  const graphic = (f) => {
+    const n = parseInt(f.value, 10);
+    const kind = f.icon || (Number.isFinite(n) && n > 0 ? 'years' : 'globe');
+    if (kind === 'years') return `<span class="meet-ticks" aria-hidden="true">${'<i></i>'.repeat(Math.min(Math.max(n || 0, 1), 12))}</span>`;
+    return MEET_ICON[kind] || MEET_ICON.globe;
+  };
+  const factCards = facts.map((f, i) => `<li class="meet-card meet-card--${i + 1}"><strong>${escapeHTML(f.value)}</strong><span>${escapeHTML(f.label)}</span>${graphic(f)}</li>`).join('');
   return `<div class="meet">
           <div class="meet-head">
             <p class="pill-label">Meet your designer</p>
             <h2 class="meet-title" id="designer-title">Kasun Ranawake <span class="soft">${escapeHTML(p.role || 'Brand identity designer')}</span></h2>
+            ${!opts.studio && p.intro ? `<p class="meet-intro">${escapeHTML(p.intro)}</p>` : ''}
           </div>
           <div class="meet-stage">
-            <svg class="meet-lines" viewBox="0 0 1040 560" aria-hidden="true"><path d="M0 486C84 486 96 400 156 400"/><path d="M156 400h0" class="meet-dot"/><path d="M1040 96C978 96 968 172 932 172"/><path d="M932 172h0" class="meet-dot"/></svg>
             ${p.photo ? `<figure class="meet-photo"><img src="${escapeHTML(p.photo)}" width="640" height="640" alt="Kasun Ranawake" loading="lazy" decoding="async">${open ? '<p class="meet-open"><span aria-hidden="true"></span>Open for new projects</p>' : ''}</figure>` : ''}
+            <svg class="meet-lines" viewBox="0 0 1040 480" aria-hidden="true"><path d="M340 106H372V150H412"/><path d="M700 146H668V196H628"/><path d="M690 336H628"/><path d="M370 316H412"/><path class="meet-dot-ring" d="M412 150h0M628 196h0M628 336h0M412 316h0"/><path class="meet-dot" d="M412 150h0M628 196h0M628 336h0M412 316h0"/></svg>
             ${factCards ? `<ul class="meet-facts">${factCards}</ul>` : ''}
             ${what.length ? `<div class="meet-card meet-card--dark"><p>What I do</p><ul>${what.map((c) => `<li>${escapeHTML(c)}</li>`).join('')}</ul></div>` : ''}
           </div>
-          <p class="meet-bio">${escapeHTML(bio)}</p>
-          <div class="actions"><a class="btn btn-primary" href="/contact/">Start a project</a><a class="btn btn-secondary" href="/about/">More about the studio</a></div>
+          <div class="actions"><a class="btn btn-primary" href="/contact/">Start a project</a>${opts.studio ? '' : '<a class="btn btn-secondary" href="/about/">More about the studio</a>'}</div>
         </div>`;
-}// Which package a project is closest to, for the project page's "Want something similar?" card.
+}
+// Which package a project is closest to, for the project page's "Want something similar?" card.
 function packageFor(project, packages) {
   if (!packages.length) return null;
   const s = `${project.scope || ''} ${(project.keywords || []).join(' ')} ${project.discipline || ''}`.toLowerCase();
@@ -756,7 +770,7 @@ function main() {
   const aboutPage = shell(read('about-template.html'), site)
     .replace('{{ABOUT_HEADLINE}}', () => esc(site.aboutHeadline || 'Kasun Ranawake is a brand identity designer and art director.'))
     .replace('{{ABOUT_INTRO}}', () => esc(site.aboutIntro || ''))
-    .replace('{{HOST_CARD}}', () => renderHostCard(site))
+    .replace('{{DESIGNER}}', () => renderDesigner(site, { studio: true }))
     .replace('{{ABOUT_APPROACH}}', () => esc(site.aboutApproach || ''))
     .replace('{{CAPABILITIES}}', () => renderCapabilities(site))
     .replace('{{PRINCIPLES_HTML}}', () => {
