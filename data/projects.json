@@ -141,9 +141,9 @@
     "discipline": "Creative studio · Brand identity",
     "client": "Self-initiated",
     "year": "2026",
-    "scope": "Brand identity · Art direction · Motion and digital applications",
-    "cover": "/assets/Studio-06.webp",
-    "coverAlt": "Gudfellas Studio brand identity website layout with selected creative work",
+    "scope": "Brand identity · Art direction · Motion and digital applications · Motion · Social media · Studio identity · Website design · Color palette · Photography direction",
+    "cover": "/assets/gudfellas-brand-identity-01.webp",
+    "coverAlt": "Gudfellas Studio wordmark on a warm neutral background",
     "summary": "Brand identity for an independent creative studio in Amsterdam, including a wordmark, motion, digital layouts and studio communication.",
     "idea": "A studio identity built to move.",
     "overview": "A self-initiated identity for Gudfellas, a concept creative studio in Amsterdam, built to move. A confident wordmark, motion, studio communication and digital layouts, all speaking in one voice.",
@@ -152,7 +152,7 @@
     "gallery": [
       {
         "type": "video",
-        "src": "/assets/Stduio-00.mp4",
+        "src": "/assets/gudfellas-brand-identity-00.mp4",
         "poster": "/assets/posters/Studio-00-poster.webp",
         "alt": "Gudfellas Studio brand identity motion film",
         "caption": "Identity motion",
@@ -160,49 +160,48 @@
       },
       {
         "type": "image",
-        "src": "/assets/Studio-01.webp",
-        "alt": "Gudfellas Studio wordmark on a warm neutral background",
-        "caption": "Studio wordmark",
-        "layout": "wide"
-      },
-      {
-        "type": "image",
-        "src": "/assets/Studio-02.webp",
+        "src": "/assets/gudfellas-brand-identity-02.webp",
         "alt": "Gudfellas Studio founders layout combining portraits and editorial typography",
         "caption": "Founders and studio identity",
         "layout": "wide"
       },
       {
         "type": "image",
-        "src": "/assets/Studio-03.webp",
+        "src": "/assets/gudfellas-brand-identity-03.webp",
         "alt": "Gudfellas branded pencils arranged on a concrete surface",
         "caption": "Identity application",
         "layout": "wide"
       },
       {
         "type": "image",
-        "src": "/assets/Studio-04.webp",
+        "src": "/assets/gudfellas-brand-identity-04.webp",
         "alt": "Gudfellas Studio team gathered around a table reviewing creative work",
         "caption": "Studio culture",
         "layout": "wide"
       },
       {
         "type": "image",
-        "src": "/assets/Studio-05.webp",
+        "src": "/assets/gudfellas-brand-identity-05.webp",
         "alt": "Gudfellas Studio typographic brand layout on a pale background",
         "caption": "Typography and layout",
         "layout": "wide"
       },
       {
         "type": "image",
-        "src": "/assets/Studio-07.webp",
+        "src": "/assets/gudfellas-brand-identity-06.webp",
+        "alt": "Gudfellas Studio brand identity website layout with selected creative work",
+        "layout": "wide"
+      },
+      {
+        "type": "image",
+        "src": "/assets/gudfellas-brand-identity-07.webp",
         "alt": "Gudfellas Studio portrait-led social media identity layout",
         "caption": "Social application",
         "layout": "wide"
       },
       {
         "type": "image",
-        "src": "/assets/Studio-08.webp",
+        "src": "/assets/gudfellas-brand-identity-08.webp",
         "alt": "Gudfellas Studio color palette with neutral, black and orange swatches",
         "caption": "Color palette",
         "layout": "wide"
