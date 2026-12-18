@@ -279,7 +279,9 @@ main{position:relative}
 
 /* Laptops and up: the spec sheet */
 @media(min-width:1140px){
-  .meet-stage{position:relative;height:480px;margin-top:var(--s-6);border:1px solid var(--line-soft);border-radius:28px;background-color:var(--bg);background-image:linear-gradient(var(--line-soft) 1px,transparent 1px),linear-gradient(90deg,var(--line-soft) 1px,transparent 1px);background-size:40px 40px;background-position:-1px -1px}
+  /* No box (owner 2026-12-19): the faint grid sits on the page and fades out to the background at the sides (softly at top and bottom too). */
+  .meet-stage{position:relative;height:480px;margin-top:var(--s-6)}
+  .meet-stage::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:40px 40px;background-position:-1px -1px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent),linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent),linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent);mask-composite:intersect;pointer-events:none}
   .meet-photo{position:absolute;left:400px;top:90px;width:240px}
   .meet-photo img{height:300px;border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow-soft)}
   .meet-open{position:absolute;top:-16px;right:-56px}
@@ -656,7 +658,7 @@ main > .feature{padding:clamp(20px,2.4vw,32px) 0 clamp(32px,4vw,48px)}
 main > .belief{padding:clamp(48px,5vw,72px) 0}
 main > .cta{padding:clamp(48px,5vw,80px) 0}
 @media(min-width:1140px){
-  .meet-stage{border-color:var(--rim);background-color:var(--bg-2);box-shadow:var(--float)}
+  .meet-stage{background:none;box-shadow:none}
 }
 
 /* ===== Motion ===== */
