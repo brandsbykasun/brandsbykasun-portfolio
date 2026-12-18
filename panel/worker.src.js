@@ -52,6 +52,8 @@ async function handle(request, env, ctx) {
   if (url.pathname === '/robots.txt') return new Response('User-agent: *\nDisallow: /\n', { headers: headers('text/plain') });
   // Public: Google asks every published sign-in app for a privacy page on its own domain.
   if (url.pathname === '/privacy') return page(privacyPage(), 200);
+  // Public: the Contact page's enquiry form on brandsbykasun.com (spam-checked, rate-limited, emailed to the owner).
+  if (url.pathname === '/api/enquiry') return enquiry(request, env);
 
   const missing = ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'ALLOWED_EMAIL'].filter((k) => !env[k]);
   if (missing.length) return page(setupPage(missing), 503);
@@ -89,6 +91,53 @@ async function handle(request, env, ctx) {
   if (url.pathname === '/api/work' || url.pathname.startsWith('/api/work/')) return workRoute(request, url, env);
   if (url.pathname === '/' || url.pathname === '/index.html') return withCookies(page(PANEL_HTML, 200), ownerCookies(url));
   return new Response('Not found', { status: 404, headers: headers('text/plain') });
+}
+
+// ---------- Enquiry form (public, from brandsbykasun.com/contact/) ----------
+// The site posts JSON here (cross-site, so CORS allows only the site and its previews). Spam protection
+// without a third party: a hidden "website" field people never fill, a minimum time on the page, and a
+// limit of 5 enquiries per hour per address and 40 a day overall (KV). Each enquiry is emailed to the owner
+// (ALLOWED_EMAIL) with the client as reply-to, so "Reply" in Gmail answers the client directly.
+const ENQUIRY_ORIGIN = /^https:\/\/(brandsbykasun\.com|([a-z0-9-]+\.)?brandsbykasun-portfolio\.pages\.dev)$/;
+const ENQUIRY_FIELDS = { package: 80, budget: 60, timeline: 60, project: 80 };
+function enquiryCors(request) {
+  const origin = request.headers.get('origin') || '';
+  return ENQUIRY_ORIGIN.test(origin) ? { 'access-control-allow-origin': origin, 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400', vary: 'origin' } : null;
+}
+async function enquiry(request, env) {
+  const cors = enquiryCors(request);
+  const reply = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...headers('application/json'), ...(cors || {}) } });
+  if (!cors) return reply({ ok: false, error: 'not allowed' }, 403);
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+  if (request.method !== 'POST') return reply({ ok: false, error: 'not allowed' }, 405);
+  let b;
+  try { b = await request.json(); } catch (e) { return reply({ ok: false, error: 'Something went wrong with the form. Please email instead.' }, 400); }
+  b = b && typeof b === 'object' ? b : {};
+  // Bots: the hidden field is filled, or the form was sent faster than a person can type.
+  if (str(b.website, 200) || Number(b.elapsed) < 3000) return reply({ ok: true });
+  const name = str(b.name, 80), email = str(b.email, 120), message = str(b.message, 3000);
+  const fields = Object.fromEntries(Object.entries(ENQUIRY_FIELDS).map(([k, n]) => [k, str(b[k], n)]));
+  if (!name) return reply({ ok: false, field: 'name', error: 'Add your name.' }, 400);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return reply({ ok: false, field: 'email', error: 'Check your email address.' }, 400);
+  if (message.length < 10) return reply({ ok: false, field: 'message', error: 'Add a line or two about your project.' }, 400);
+  if (!env.ALERT_EMAIL || !env.ALLOWED_EMAIL) return reply({ ok: false, error: 'The form is offline right now. Please email instead.' }, 503);
+  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+  if (env.DRIVE_KV) {
+    const hour = new Date().toISOString().slice(0, 13), day = hour.slice(0, 10);
+    const [mine, all] = await Promise.all([kvGet(env, `enquiry:ip:${hour}:${ip}`), kvGet(env, `enquiry:day:${day}`)]);
+    if ((mine || 0) >= 5 || (all || 0) >= 40) return reply({ ok: false, error: 'Too many messages right now. Please email instead.' }, 429);
+    await Promise.all([env.DRIVE_KV.put(`enquiry:ip:${hour}:${ip}`, JSON.stringify((mine || 0) + 1), { expirationTtl: 7200 }), env.DRIVE_KV.put(`enquiry:day:${day}`, JSON.stringify((all || 0) + 1), { expirationTtl: 172800 })]);
+  }
+  const details = [['Name', name], ['Email', email], ['Package', fields.package], ['Seen on', fields.project], ['Budget', fields.budget], ['Start', fields.timeline]].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`);
+  const lines = [...details, '', message, '', '--', 'Sent from the Contact page on brandsbykasun.com. Reply to this email to answer the client directly.'];
+  try {
+    await env.ALERT_EMAIL.send({ to: env.ALLOWED_EMAIL, from: { email: 'panel@brandsbykasun.com', name: 'brandsbykasun.com' }, replyTo: { email, name }, subject: `New enquiry: ${fields.package || 'Project'} from ${name}`, text: lines.join('\n') });
+  } catch (err) {
+    if (env.DRIVE_KV) await kvPut(env, 'enquiry:error', { at: new Date().toISOString(), error: clip(String(err.message || err), 200) });
+    return reply({ ok: false, error: 'The message couldn\'t be sent. Please email instead.' }, 502);
+  }
+  if (env.DRIVE_KV) await kvPut(env, 'enquiry:last', { at: new Date().toISOString(), package: fields.package || '' });
+  return reply({ ok: true });
 }
 
 // ---------- responses ----------
