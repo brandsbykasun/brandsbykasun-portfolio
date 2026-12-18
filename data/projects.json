@@ -208,5 +208,71 @@
         "layout": "wide"
       }
     ]
+  },
+  {
+    "slug": "test",
+    "title": "Test",
+    "category": "other",
+    "discipline": "Culture and arts · Illustration",
+    "client": "Self-initiated",
+    "year": "2026",
+    "scope": "Color palette · Naming · Studio identity · Motion and digital applications",
+    "keywords": [
+      "culture and arts logo",
+      "culture and arts branding",
+      "naming"
+    ],
+    "cover": "/assets/test-culture-and-arts-logo-01.webp",
+    "coverAlt": "Test culture and arts logo",
+    "summary": "Test",
+    "idea": "Test",
+    "overview": "Test",
+    "seoTitle": "Test Culture And Arts Logo | Kasun Ranawake",
+    "seoDescription": "Test. By Kasun Ranawake.",
+    "seoAuto": true,
+    "gallery": [
+      {
+        "type": "image",
+        "src": "/assets/test-culture-and-arts-logo-02.webp",
+        "alt": "Test culture and arts branding",
+        "layout": "wide"
+      },
+      {
+        "type": "image",
+        "src": "/assets/test-culture-and-arts-logo-03.webp",
+        "alt": "Test naming",
+        "layout": "wide"
+      },
+      {
+        "type": "image",
+        "src": "/assets/test-culture-and-arts-logo-04.webp",
+        "alt": "Test culture and arts logo",
+        "layout": "wide"
+      },
+      {
+        "type": "image",
+        "src": "/assets/test-culture-and-arts-logo-05.webp",
+        "alt": "Test culture and arts branding",
+        "layout": "wide"
+      },
+      {
+        "type": "image",
+        "src": "/assets/test-culture-and-arts-logo-06.webp",
+        "alt": "Test naming",
+        "layout": "wide"
+      },
+      {
+        "type": "image",
+        "src": "/assets/test-culture-and-arts-logo-07.webp",
+        "alt": "Test culture and arts logo",
+        "layout": "wide"
+      },
+      {
+        "type": "image",
+        "src": "/assets/test-culture-and-arts-logo-08.webp",
+        "alt": "Test culture and arts branding",
+        "layout": "wide"
+      }
+    ]
   }
 ]
