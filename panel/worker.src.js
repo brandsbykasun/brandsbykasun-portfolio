@@ -1064,7 +1064,9 @@ async function workRead(env) {
   const blob = (await gh(env, `/git/blobs/${pj.sha}`)).data;
   const files = {};
   (tree.tree || []).forEach((x) => { if (x.type === 'blob' && x.path.startsWith('assets/')) files[x.path] = x.sha; });
-  return { connected: true, commit: ref.object.sha, sha: pj.sha, projects: JSON.parse(b64ToText(blob.content)), files };
+  const sf = (tree.tree || []).find((x) => x.path === SITE_FILE);
+  const site = sf ? JSON.parse(b64ToText((await gh(env, `/git/blobs/${sf.sha}`)).data.content)) : null;
+  return { connected: true, commit: ref.object.sha, sha: pj.sha, projects: JSON.parse(b64ToText(blob.content)), files, site, siteSha: sf ? sf.sha : null };
 }
 
 async function workBlob(request, env) {
@@ -1198,6 +1200,74 @@ async function workCommit(request, env) {
   return json({ ok: true, commit: made.sha, sha: pjBlob.sha, removed: gone.length });
 }
 
+// ---- Site text (data/site.json): what Pages CMS's "Site information" used to edit ----
+// Homepage Google description, contact email, social links and the Studio page. Only these
+// fields are written; anything else in the file is kept as it is. Site rule: no phone numbers.
+const SITE_FILE = 'data/site.json';
+const PHONE = /\+?\d[\d\s().-]{7,}\d/;
+function cleanSite(input, current) {
+  const s = input && typeof input === 'object' ? input : {};
+  const list = (v, max, what) => { const a = Array.isArray(v) ? v : []; if (a.length > max) throw new Error(`At most ${max} ${what}.`); return a; };
+  const out = {};
+  out.metaDescription = str(s.metaDescription, 320);
+  const email = str(s.email, 120);
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('The contact email doesn\'t look like an email address.');
+  out.email = email;
+  out.socials = list(s.socials, 12, 'social links').map((x) => {
+    const label = str(x && x.label, 40), url = str(x && x.url, 300);
+    if (!label || !url) throw new Error('Each social link needs a platform name and a web address.');
+    if (!/^https:\/\/[^\s"'<>]+$/i.test(url)) throw new Error(`${label}: the web address must start with https://`);
+    return { label, url };
+  });
+  out.aboutHeadline = str(s.aboutHeadline, 300);
+  out.aboutIntro = str(s.aboutIntro, 2000);
+  out.aboutApproach = str(s.aboutApproach, 2000);
+  out.principles = list(s.principles, 8, 'principles').map((x) => str(x, 120)).filter(Boolean);
+  out.capabilities = list(s.capabilities, 20, 'disciplines').map((x) => str(x, 80)).filter(Boolean);
+  out.experience = list(s.experience, 20, 'experience entries').map((x) => {
+    const e = x || {};
+    const item = { company: str(e.company, 80), role: str(e.role, 120), period: str(e.period, 40), details: list(e.details, 6, 'lines per experience entry').map((d) => str(d, 400)).filter(Boolean) };
+    if (!item.company && !item.role) throw new Error('Each experience entry needs a company or a role.');
+    return item;
+  });
+  const all = JSON.stringify(out);
+  if (PHONE.test(all.replace(/\d{4}\s*[–-]\s*\d{4}/g, ''))) throw new Error('A phone number can\'t go on the site (site rule). Take it out and save again.');
+  // Keep every other field, in the file's own order.
+  const merged = {};
+  Object.keys(current || {}).forEach((k) => { merged[k] = Object.prototype.hasOwnProperty.call(out, k) ? out[k] : current[k]; });
+  Object.keys(out).forEach((k) => { if (!(k in merged)) merged[k] = out[k]; });
+  return merged;
+}
+async function workSite(request, env) {
+  let body;
+  try { body = await request.json(); } catch (e) { return json({ ok: false, error: 'bad body' }, 400); }
+  const ref = (await gh(env, '/git/ref/heads/main')).data;
+  const head = ref.object.sha;
+  const commit = (await gh(env, `/git/commits/${head}`)).data;
+  const tree = (await gh(env, `/git/trees/${commit.tree.sha}?recursive=1`)).data;
+  const cur = (tree.tree || []).find((x) => x.path === SITE_FILE);
+  if (!cur || cur.sha !== body.base) return json({ ok: false, conflict: true, error: 'The site text changed somewhere else since you opened it. Reload the page and make your change again.' }, 409);
+  const current = JSON.parse(b64ToText((await gh(env, `/git/blobs/${cur.sha}`)).data.content));
+  let site;
+  try { site = cleanSite(body.site, current); } catch (err) { return json({ ok: false, error: err.message }, 400); }
+  const changed = Object.keys(site).filter((k) => JSON.stringify(site[k]) !== JSON.stringify(current[k]));
+  if (!changed.length) return json({ ok: true, unchanged: true, sha: cur.sha });
+  const blob = (await gh(env, '/git/blobs', { method: 'POST', body: { content: `${JSON.stringify(site, null, 2)}\n`, encoding: 'utf-8' } })).data;
+  const newTree = (await gh(env, '/git/trees', { method: 'POST', body: { base_tree: commit.tree.sha, tree: [{ path: SITE_FILE, mode: '100644', type: 'blob', sha: blob.sha }] } })).data;
+  const NAMES = { metaDescription: 'homepage description', email: 'contact email', socials: 'social links', aboutHeadline: 'Studio statement', aboutIntro: 'Studio introduction', aboutApproach: 'Studio approach', principles: 'principles', capabilities: 'disciplines', experience: 'experience' };
+  const message = `Updated site text: ${changed.map((k) => NAMES[k] || k).join(', ')} (from the panel)`;
+  const made = (await gh(env, '/git/commits', { method: 'POST', body: { message, tree: newTree.sha, parents: [head] } })).data;
+  try { await gh(env, '/git/refs/heads/main', { method: 'PATCH', body: { sha: made.sha, force: false } }); } catch (err) {
+    if (err.status === 422 || err.status === 409) return json({ ok: false, conflict: true, error: 'The site changed while saving. Reload the page and try again.' }, 409);
+    throw err;
+  }
+  if (env.DRIVE_KV) {
+    await kvPut(env, 'work:last', { at: new Date().toISOString(), message, commit: made.sha });
+    await kvPut(env, 'index:pending', { at: new Date().toISOString(), commit: made.sha });
+  }
+  return json({ ok: true, commit: made.sha, sha: blob.sha, changed });
+}
+
 // After a publish: has the site finished rebuilding, and does the project page open?
 // Reads the Cloudflare Pages check run of that commit, then asks the site for the page.
 async function workBuild(url, env) {
@@ -1224,6 +1294,7 @@ async function workRoute(request, url, env) {
     if (url.pathname === '/api/work/build' && request.method === 'GET') return await workBuild(url, env);
     if (url.pathname === '/api/work/blob' && request.method === 'POST') return await workBlob(request, env);
     if (url.pathname === '/api/work/commit' && request.method === 'POST') return await workCommit(request, env);
+    if (url.pathname === '/api/work/site' && request.method === 'POST') return await workSite(request, env);
   } catch (err) {
     return json({ ok: false, error: clip(String(err.message || err), 240) }, 502);
   }

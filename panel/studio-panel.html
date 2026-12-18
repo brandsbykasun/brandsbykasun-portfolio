@@ -273,6 +273,21 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .serp .h{color:var(--ink);font-size:17px;margin:3px 0}
 .serp .d{color:var(--ink-2)}
 .serp .f{margin-top:10px;font-size:12px;color:var(--muted)}
+.stlist{display:flex;flex-direction:column;gap:8px}
+.strow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}
+.strow.soc{border:1px solid var(--line);border-radius:12px;padding:8px}
+.strow.soc .socf{display:flex;flex-direction:column;gap:6px;min-width:0}
+.strow input,.strow select,.strow textarea{height:38px;border:1px solid var(--line-2);border-radius:10px;padding:0 12px;font:inherit;font-size:14px;background:var(--surface-2);color:var(--ink);outline:none;width:100%}
+.strow textarea{height:auto;padding:8px 12px;line-height:1.5;resize:vertical}
+.strow input:focus,.strow select:focus,.strow textarea:focus{border-color:var(--ink)}
+.stacts{display:flex;gap:4px}
+.stacts button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--btn);color:var(--ink-2);cursor:pointer;display:grid;place-items:center;padding:0}
+.stacts button:disabled{opacity:.35;cursor:default}
+.stacts button svg{width:13px;height:13px}
+.stexp{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.stexp .row3{display:grid;grid-template-columns:1fr 1fr 140px;gap:8px}
+.stexp .row3 input,.stexp textarea{height:38px;border:1px solid var(--line-2);border-radius:10px;padding:0 12px;font:inherit;font-size:14px;background:var(--surface-2);color:var(--ink);outline:none;width:100%}
+.stexp textarea{height:auto;padding:8px 12px;line-height:1.5;resize:vertical;margin-top:8px}
 .kwsugg-label{font-size:12px;color:var(--muted);margin:12px 0 6px}
 #kwSugg button{height:28px;font-size:12px}
 #projDrop{display:flex;flex-direction:column;align-items:center;gap:6px;border:1.5px dashed var(--line-2);border-radius:14px;padding:34px 20px;text-align:center;cursor:pointer;background:var(--surface-2);transition:border-color .15s}
@@ -443,6 +458,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
       <a href="#dashboard" data-page="dashboard"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Dashboard</a>
       <a href="#analytics" data-page="analytics"><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>Analytics</a>
       <a href="#projects" data-page="projects"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>Projects</a>
+      <a href="#sitetext" data-page="sitetext"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h10"/><path d="M4 18h13"/></svg>Site text</a>
       <a href="#health" data-page="health"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Health<span class="tag" id="healthTag" hidden></span></a>
       <a href="#performance" data-page="performance"><svg class="i" viewBox="0 0 24 24"><path d="M12 14l3.5-3.5"/><path d="M3.3 17a10 10 0 1 1 17.4 0"/></svg>Performance</a>
       <div class="group">Files</div>
@@ -665,6 +681,48 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
           </dl>
           <div class="note" id="driveConn" style="margin-top:16px"></div>
         </div>
+      </div>
+    </section>
+
+    <!-- ============ SITE TEXT (was Pages CMS "Site information") ============ -->
+    <section class="page" data-page="sitetext">
+      <div class="ed-top">
+        <span class="hint" style="max-width:560px">Your homepage description for Google, contact details and the Studio page. Saved changes are live in about a minute.</span>
+        <div class="ed-top-r"><span class="chip" id="stState">Loading…</span><button class="btn primary" id="stSave" type="button" disabled>Save changes</button></div>
+      </div>
+      <div class="note warnbox bad" id="stBlocked" hidden></div>
+      <div class="grid g2" style="margin-bottom:20px">
+        <div>
+          <div class="card" style="margin-bottom:20px">
+            <div class="card-head"><div class="label">Homepage</div></div>
+            <div class="field"><label for="stMeta">Description in Google and link previews</label><textarea id="stMeta" data-k="metaDescription" rows="3" maxlength="320"></textarea><div class="hint"><span id="stMetaCount">0</span> characters. Google shows about 155.</div></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div class="label">Contact</div></div>
+            <div class="field"><label for="stEmail">Contact email</label><input id="stEmail" data-k="email" type="email" maxlength="120" autocomplete="off"></div>
+            <div class="field"><label>Social links <span class="opt">shown in the contact panel, in this order</span></label><div id="stSocials" class="stlist"></div><div class="addrow"><button class="btn" type="button" data-add="socials">+ Add a social link</button></div></div>
+          </div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:20px">
+            <div class="card-head"><div class="label">Studio page</div></div>
+            <div class="field"><label for="stHead">Statement (the large headline)</label><textarea id="stHead" data-k="aboutHeadline" rows="2" maxlength="300"></textarea></div>
+            <div class="field"><label for="stIntro">Introduction</label><textarea id="stIntro" data-k="aboutIntro" rows="5" maxlength="2000"></textarea></div>
+            <div class="field"><label for="stApproach">[Approach]</label><textarea id="stApproach" data-k="aboutApproach" rows="4" maxlength="2000"></textarea></div>
+          </div>
+          <div class="card" style="margin-bottom:20px">
+            <div class="card-head"><div class="label">[Principles]</div><span class="chip">Three or four reads best</span></div>
+            <div id="stPrinciples" class="stlist"></div><div class="addrow"><button class="btn" type="button" data-add="principles">+ Add a principle</button></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div class="label">[Disciplines]</div></div>
+            <div id="stCaps" class="stlist"></div><div class="addrow"><button class="btn" type="button" data-add="capabilities">+ Add a discipline</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="label">[Experience]</div><span class="chip">Newest first</span></div>
+        <div id="stExp" class="stlist"></div><div class="addrow"><button class="btn" type="button" data-add="experience">+ Add a role</button></div>
       </div>
     </section>
 
@@ -1470,10 +1528,10 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   });
 
   // ================= ROUTER & HEADER =================
-  const TITLES = { dashboard: 'Dashboard', analytics: 'Analytics', projects: 'Projects', health: 'Health', files: 'File server', drive: 'Drive sync', editor: 'Upload project', performance: 'Performance', progress: 'Progress' };
+  const TITLES = { dashboard: 'Dashboard', analytics: 'Analytics', projects: 'Projects', health: 'Health', files: 'File server', drive: 'Drive sync', editor: 'Upload project', sitetext: 'Site text', performance: 'Performance', progress: 'Progress' };
   const greeting = () => 'Welcome back, Kasun';
   const drawn = {};
-  const DRAW = { dashboard: drawDashboard, analytics: drawAnalytics, projects: drawProjects, files: drawFiles, drive: drawDrive, health: drawHealth, editor: () => {}, performance: drawPerformance, progress: drawProgress };
+  const DRAW = { dashboard: drawDashboard, analytics: drawAnalytics, projects: drawProjects, files: drawFiles, drive: drawDrive, health: drawHealth, editor: () => {}, sitetext: () => drawSite(), performance: drawPerformance, progress: drawProgress };
   function route() {
     const [page, arg] = (location.hash || '#dashboard').slice(1).split('/');
     const name = document.querySelector(`.page[data-page="${page}"]`) ? page : 'dashboard';
@@ -1489,7 +1547,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     $('crumb').textContent = label;
     document.title = `${label} · Studio`;
     if (name === 'editor') drawEditor(decodeURIComponent(arg || ''));
-    if (DRAW[name] && (!drawn[name] || name === 'progress' || name === 'dashboard' || name === 'drive' || name === 'health')) { DRAW[name](); drawn[name] = true; }
+    if (DRAW[name] && (!drawn[name] || name === 'progress' || name === 'dashboard' || name === 'drive' || name === 'health' || name === 'sitetext')) { DRAW[name](); drawn[name] = true; }
     markLive();
     window.scrollTo(0, 0);
   }
@@ -2204,7 +2262,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
         return d;
       })
       .catch(() => { workError = 'The projects couldn\'t load just now. Check the connection and reload.'; return null; })
-      .finally(() => { const name = document.querySelector('.page.on')?.dataset.page; if (name === 'projects') drawProjects(); if (name === 'editor') renderState(); });
+      .finally(() => { const name = document.querySelector('.page.on')?.dataset.page; if (name === 'projects') drawProjects(); if (name === 'editor') renderState(); if (name === 'sitetext') drawSite(); });
     return workLoading;
   }
   function openEditor(slug) {
@@ -2314,6 +2372,99 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   $('edSave').addEventListener('click', () => publish('save'));
   $('tProjects').addEventListener('click', (e) => { const b = e.target.closest('button[data-trash]'); if (b) trashProject(b.dataset.trash); const h = e.target.closest('button[data-toggle]'); if (h) toggleProject(h.dataset.toggle); });
   window.addEventListener('beforeunload', (e) => { if (busy) { e.preventDefault(); e.returnValue = ''; } });
+
+  // ================= SITE TEXT =================
+  // What Pages CMS's "Site information" used to edit: data/site.json (homepage description,
+  // contact email, social links, the Studio page). Saved as one commit; live in about a minute.
+  const PLATFORMS = ['LinkedIn', 'Instagram', 'Behance', 'Dribbble', 'Upwork', 'X', 'Facebook', 'Pinterest', 'YouTube', 'TikTok', 'Threads', 'Vimeo'];
+  const UP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>';
+  const DOWN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+  let SITE = null, siteDirty = false, siteBusy = false, siteWatch = 0;
+  const clone = (v) => JSON.parse(JSON.stringify(v));
+  const acts = (list, i, n) => `<div class="stacts"><button type="button" data-move="${list}" data-i="${i}" data-d="-1" title="Move up" aria-label="Move up" ${i === 0 ? 'disabled' : ''}>${UP}</button><button type="button" data-move="${list}" data-i="${i}" data-d="1" title="Move down" aria-label="Move down" ${i === n - 1 ? 'disabled' : ''}>${DOWN}</button><button type="button" data-del="${list}" data-i="${i}" title="Remove" aria-label="Remove">${ICON.remove}</button></div>`;
+  function siteState(text) { $('stState').textContent = text; }
+  function siteRender() {
+    if (!SITE) return;
+    document.querySelectorAll('section.page[data-page="sitetext"] [data-k]').forEach((el) => { el.value = SITE[el.dataset.k] || ''; });
+    $('stMetaCount').textContent = String((SITE.metaDescription || '').length);
+    const socials = SITE.socials || [];
+    $('stSocials').innerHTML = socials.map((s, i) => {
+      const known = PLATFORMS.includes(s.label) || !s.label;
+      const opts = [...PLATFORMS, ...(known ? [] : [s.label])].map((p) => `<option${p === s.label ? ' selected' : ''}>${esc(p)}</option>`).join('');
+      return `<div class="strow soc"><div class="socf"><select data-soc="${i}" data-f="label" aria-label="Platform">${s.label ? '' : '<option value="" selected>Choose…</option>'}${opts}</select><input data-soc="${i}" data-f="url" type="url" placeholder="https://" value="${esc(s.url || '')}" aria-label="Profile web address"></div>${acts('socials', i, socials.length)}</div>`;
+    }).join('') || '<span class="hint">No social links yet.</span>';
+    const line = (list, ph) => (SITE[list] || []).map((v, i, a) => `<div class="strow"><input data-li="${list}" data-i="${i}" maxlength="120" placeholder="${ph}" value="${esc(v)}">${acts(list, i, a.length)}</div>`).join('') || '<span class="hint">None yet.</span>';
+    $('stPrinciples').innerHTML = line('principles', 'One short line');
+    $('stCaps').innerHTML = line('capabilities', 'A discipline');
+    const exp = SITE.experience || [];
+    $('stExp').innerHTML = exp.map((e, i) => `<div class="stexp"><div><div class="row3"><input data-exp="${i}" data-f="company" placeholder="Company" maxlength="80" value="${esc(e.company || '')}"><input data-exp="${i}" data-f="role" placeholder="Role" maxlength="120" value="${esc(e.role || '')}"><input data-exp="${i}" data-f="period" placeholder="Period, e.g. 2021 – 2026" maxlength="40" value="${esc(e.period || '')}"></div>
+      <textarea data-exp="${i}" data-f="details" rows="2" placeholder="Short description (optional). One paragraph per line.">${esc((e.details || []).join('\n'))}</textarea></div>${acts('experience', i, exp.length)}</div>`).join('') || '<span class="hint">No roles yet.</span>';
+  }
+  function siteSync() {
+    const ok = ONLINE && WORK && WORK.connected && WORK.site;
+    $('stBlocked').hidden = !!ok || !ONLINE;
+    $('stBlocked').textContent = workError || (WORK && !WORK.connected ? 'Editing the site text needs the panel\'s GitHub key: see the Health page.' : 'Loading the site text…');
+    $('stSave').disabled = !ok || !siteDirty || siteBusy;
+    if (!ONLINE) siteState('Works when the panel is online');
+  }
+  function drawSite() {
+    if (WORK && WORK.site && (!SITE || !siteDirty)) { SITE = clone(WORK.site); siteRender(); siteState('Saved'); }
+    siteSync();
+  }
+  function siteChanged() { siteDirty = true; siteState('Not saved yet'); siteSync(); }
+  const stPage = document.querySelector('section.page[data-page="sitetext"]');
+  stPage.addEventListener('input', (e) => {
+    const el = e.target; if (!SITE) return;
+    if (el.dataset.k) { SITE[el.dataset.k] = el.value; if (el.dataset.k === 'metaDescription') $('stMetaCount').textContent = String(el.value.length); }
+    else if (el.dataset.li) SITE[el.dataset.li][Number(el.dataset.i)] = el.value;
+    else if (el.dataset.soc) SITE.socials[Number(el.dataset.soc)][el.dataset.f] = el.value;
+    else if (el.dataset.exp) { const x = SITE.experience[Number(el.dataset.exp)]; x[el.dataset.f] = el.dataset.f === 'details' ? el.value.split('\n') : el.value; }
+    else return;
+    siteChanged();
+  });
+  stPage.addEventListener('change', (e) => { if (e.target.dataset.soc && e.target.tagName === 'SELECT') { SITE.socials[Number(e.target.dataset.soc)].label = e.target.value; siteChanged(); } });
+  stPage.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b || !SITE) return;
+    if (b.dataset.add) {
+      const k = b.dataset.add; SITE[k] = SITE[k] || [];
+      SITE[k].push(k === 'socials' ? { label: '', url: '' } : k === 'experience' ? { company: '', role: '', period: '', details: [] } : '');
+      if (k === 'experience') SITE[k].unshift(SITE[k].pop()); // newest first
+      siteRender(); siteChanged();
+    } else if (b.dataset.move) {
+      const a = SITE[b.dataset.move], i = Number(b.dataset.i), j = i + Number(b.dataset.d);
+      if (j < 0 || j >= a.length) return;
+      [a[i], a[j]] = [a[j], a[i]]; siteRender(); siteChanged();
+    } else if (b.dataset.del) { SITE[b.dataset.del].splice(Number(b.dataset.i), 1); siteRender(); siteChanged(); }
+  });
+  $('stSave').addEventListener('click', async () => {
+    if (!SITE || siteBusy) return;
+    siteBusy = true; siteSync(); siteState('Saving…');
+    const body = clone(SITE);
+    (body.experience || []).forEach((x) => { x.details = (x.details || []).map((d) => d.trim()).filter(Boolean); });
+    body.socials = (body.socials || []).filter((s) => s.label || s.url);
+    try {
+      const r = await fetch('/api/work/site', { method: 'POST', credentials: 'same-origin', headers: { 'x-panel': '1', 'content-type': 'application/json' }, body: JSON.stringify({ base: WORK.siteSha, site: body }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.ok) throw new Error(d.error || `Saving failed (${r.status}).`);
+      siteDirty = false; siteBusy = false;
+      if (d.unchanged) { siteState('Saved: nothing had changed'); siteSync(); return; }
+      toast('Site text saved. It\'s live on the site in about a minute.');
+      siteState('Saved · going live…');
+      await loadWork(true);
+      const mine = ++siteWatch, t0 = Date.now();
+      while (mine === siteWatch && Date.now() - t0 < 6 * 60 * 1000) {
+        await wait(8000);
+        const s = await fetch(`/api/work/build?commit=${d.commit}`, { credentials: 'same-origin' }).then((x) => x.json()).catch(() => null);
+        if (s && s.state === 'built') { if (mine === siteWatch) { siteState('Live on the site ✓'); toast('Your site text is live.'); } return; }
+        if (s && s.state === 'failed') { if (mine === siteWatch) siteState('Saved, but the site build failed: see Health'); return; }
+      }
+    } catch (err) {
+      siteBusy = false; siteState('Not saved'); toast(err.message);
+      if (/changed somewhere else|changed while saving/i.test(err.message)) { siteDirty = false; await loadWork(true); }
+    }
+    siteSync();
+  });
+  window.addEventListener('beforeunload', (e) => { if (siteDirty) { e.preventDefault(); e.returnValue = ''; } });
 
   // Exposed for testing only.
   window.__panel = { applyLive, setDrive, setHealth, orderCheck, seoFor, fileStem, altFor, withXmp, makeImages, buildProject, draftFrom, addFiles, publish, trashProject, toggleProject, startUpload, openEditor, setWork(w) { WORK = w; }, get draft() { return draft; }, get todos() { return todoState; } };
