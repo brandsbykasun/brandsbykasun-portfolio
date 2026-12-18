@@ -474,13 +474,22 @@ function main() {
   const assetExists = (value) => Boolean(value) && fs.existsSync(path.join(ROOT, cleanPath(value)));
   const slugs = new Set();
   const projects = [];
+  // Images hidden in the Studio panel (a hidden project's, or single hidden images): the homepage reel
+  // also scans assets/, so it is told to leave these out too.
+  const withheld = new Set();
   rawProjects.forEach((project, i) => {
     const name = project && (project.title || project.slug) || `entry ${i + 1}`;
     if (!project || !project.slug || !/^[a-z0-9-]+$/.test(project.slug)) { console.warn(`Skipped project "${name}": missing or invalid URL slug.`); return; }
     if (slugs.has(project.slug)) { console.warn(`Skipped project "${name}": duplicate slug "${project.slug}".`); return; }
+    // Hidden in the Studio panel: kept in the data and in Drive, left off the site (no page, not on Work, not in the sitemap).
+    if (project.hidden === true) {
+      [project.cover, ...(project.gallery || []).flatMap((item) => [item && gallerySource(item), item && item.poster])].filter(Boolean).forEach((src) => withheld.add(publicPath(src)));
+      console.log(`Project "${name}" is hidden: not built.`);
+      return;
+    }
     const gallery = (project.gallery || []).filter((item) => {
       // Hidden in the Studio panel: kept in the project's files, left off the site everywhere.
-      if (item && item.hidden === true) return false;
+      if (item && item.hidden === true) { withheld.add(publicPath(gallerySource(item))); return false; }
       const source = item && gallerySource(item);
       if (!assetExists(source)) { console.warn(`Project "${name}": skipped a gallery item with no uploaded file.`); return false; }
       if (item.poster && !assetExists(item.poster)) { console.warn(`Project "${name}": removed a missing video poster.`); delete item.poster; }
@@ -521,7 +530,7 @@ function main() {
     const numbered = imgs.every((src) => mediaNumber(src) !== null);
     return (numbered ? imgs.slice().sort((a, b) => mediaNumber(a) - mediaNumber(b)) : imgs).map((src) => publicPath(src));
   });
-  const homeReelImages = [...new Set([...projectReel, ...getHomeReelImages()])];
+  const homeReelImages = [...new Set([...projectReel, ...getHomeReelImages().filter((src) => !withheld.has(src))])];
   const home = shell(read('index.html'), site)
     
     .replaceAll('{{HOMEPAGE_DESCRIPTION}}', () => esc(site.metaDescription || 'Selected brand identity, art direction and visual design projects by Kasun Ranawake, an independent designer with over ten years of experience.'))
