@@ -70,7 +70,7 @@ This file is the permanent project memory for Claude on this repository. It hold
 - 2026-12-18: The owner's visits are never counted, with no switch: each sign-in and panel visit renews the kr_owner cookie for 400 days (owner).
 - 2026-12-18 (owner): projects are uploaded, edited and trashed in the Studio panel; Prepare images is gone (preparing is part of uploading). PNG only; the panel names files for SEO and keeps the order from the file numbers. Keywords (up to 10) are for SEO only, not shown on the page. Trash takes only the panel's Website copy out of Drive. Google indexing runs silently and reports on Health. Pages CMS goes once this works live.
 - 2026-12-18 (owner: "Yes, publish it"): site changes for the panel are live: client website link, hidden images left off the site and sitemap, project keywords in the JSON-LD.
-- 2026-12-18 (owner): whole projects can be hidden from the site (Hide / Show in the panel); a project folder can be dropped on the Projects page; project details are picked from lists (industry, discipline, scope, year, client, filter) with keyword suggestions. Site part previewed on `hide-project-preview`.
+- 2026-12-18 (owner): whole projects can be hidden from the site (Hide / Show in the panel); a project folder can be dropped on the Projects page; project details are picked from lists (industry, discipline, scope, year, client, filter) with keyword suggestions. Site part previewed on `hide-project-preview` (site audit 84 loads, no issues), published on "Yes, publish it" (af52f51); the branch was deleted.
 ## Working agreement (from the owner)
 
 - **Start here.** Treat this file as the main reference. Continue the existing work; don't start over after a context reset.
