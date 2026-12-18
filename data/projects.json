@@ -208,5 +208,74 @@
         "layout": "wide"
       }
     ]
+  },
+  {
+    "slug": "test",
+    "title": "Test",
+    "category": "other",
+    "discipline": "Creative studio · Illustration",
+    "client": "Self-initiated",
+    "year": "2026",
+    "scope": "Logo design · Digital and editorial applications · Color palette · Photography direction · Digital applications · Social media",
+    "keywords": [
+      "creative studio logo",
+      "digital and editorial applications",
+      "illustration",
+      "color palette",
+      "creative studio brand",
+      "illustration design"
+    ],
+    "cover": "/assets/test-creative-studio-logo-01.webp",
+    "coverAlt": "Test creative studio logo",
+    "summary": "Test",
+    "idea": "Test",
+    "overview": "Test",
+    "seoTitle": "Test Creative Studio Logo | Kasun Ranawake",
+    "seoDescription": "Test. By Kasun Ranawake.",
+    "seoAuto": true,
+    "gallery": [
+      {
+        "type": "image",
+        "src": "/assets/test-creative-studio-logo-02.webp",
+        "alt": "Test digital and editorial applications",
+        "layout": "wide"
+      },
+      {
+        "type": "image",
+        "src": "/assets/test-creative-studio-logo-03.webp",
+        "alt": "Test illustration",
+        "layout": "wide"
+      },
+      {
+        "type": "image",
+        "src": "/assets/test-creative-studio-logo-04.webp",
+        "alt": "Test color palette",
+        "layout": "wide"
+      },
+      {
+        "type": "image",
+        "src": "/assets/test-creative-studio-logo-05.webp",
+        "alt": "Test creative studio brand",
+        "layout": "wide"
+      },
+      {
+        "type": "image",
+        "src": "/assets/test-creative-studio-logo-06.webp",
+        "alt": "Test illustration design",
+        "layout": "wide"
+      },
+      {
+        "type": "image",
+        "src": "/assets/test-creative-studio-logo-07.webp",
+        "alt": "Test creative studio logo",
+        "layout": "wide"
+      },
+      {
+        "type": "image",
+        "src": "/assets/test-creative-studio-logo-08.webp",
+        "alt": "Test digital and editorial applications",
+        "layout": "wide"
+      }
+    ]
   }
 ]
