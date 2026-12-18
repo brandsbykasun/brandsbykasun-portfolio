@@ -14,6 +14,11 @@ routes = [
 binding = "DRIVE_KV"
 id = "66753b5157bf412c81a42dea67ad2971"
 
+# Email alerts: a new problem on the Health page is emailed to the owner (Cloudflare Email Routing;
+# on the free plan it can only send to verified destination addresses, i.e. the owner's own inbox).
+[[send_email]]
+name = "ALERT_EMAIL"
+
 # Drive sync has no schedule: it runs when the site is published (GitHub Action → /api/drive/hook).
 # One daily health check (06:00 Sri Lanka time) fills the Health page's log grid. It only reads.
 [triggers]

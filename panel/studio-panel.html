@@ -176,6 +176,7 @@ kbd{font:500 11px/1 var(--sans);color:var(--muted);border:1px solid var(--line-2
 .check:checked{background:var(--ink);border-color:var(--ink)}
 .check:checked::after{content:"";width:9px;height:5px;border-left:2px solid var(--bg);border-bottom:2px solid var(--bg);transform:translateY(-1px) rotate(-45deg)}
 .check:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.btn:focus-visible,.nav a:focus-visible,.chip:focus-visible,.icon-btn:focus-visible,.ptools button:focus-visible,.stacts button:focus-visible,.seg button:focus-visible,.chipset button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .list li.done span.t{color:var(--muted);text-decoration:line-through}
 
 table{width:100%;border-collapse:collapse;font-size:13.5px}
@@ -305,6 +306,11 @@ tr.is-hidden td b{color:var(--muted)}
 .ed-top-r{display:flex;align-items:center;gap:10px}
 #edBlocked{margin:0 0 16px}
 #upCard[hidden]{display:none}
+@media (max-width:760px){[data-page="projects"] .opt{display:none}.rowact{flex-wrap:wrap}}
+.gsstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:2px 0 14px}
+.gsstats b{display:block;font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.gsstats span{font-size:12px;color:var(--muted)}
+.gslabel{font-size:12.5px;color:var(--muted);margin:4px 0 6px}
 .nav .tag[hidden]{display:none}
 .upmark{font-size:10.5px;font-weight:700;border-radius:999px;padding:2px 7px;background:var(--primary);color:var(--primary-ink)}
 .trashrow{align-items:center}
@@ -399,6 +405,8 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
 
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:var(--primary);color:var(--primary-ink);padding:11px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:min(560px,90vw);z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+#toast.has-act.on{pointer-events:auto;display:flex;align-items:center;gap:14px}
+.toast-act{border:0;background:transparent;color:inherit;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:2px 0}
 #tip{position:fixed;pointer-events:none;background:var(--primary);color:var(--primary-ink);font-size:12px;padding:6px 10px;border-radius:8px;opacity:0;transition:opacity .1s;z-index:20;white-space:nowrap}
 
 /* ===== Accent (kept tiny: green only for live / on / up) ===== */
@@ -527,10 +535,14 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
         </div>
       </div>
 
-      <div class="grid">
+      <div class="grid g2">
         <div class="card">
           <div class="card-head"><div class="label">Views per project</div><div class="chips"><span class="chip sample" data-src="pages">No data</span><span class="chip">30 days</span></div></div>
           <div class="hbars" id="hbProjects"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="label">Google search</div><div class="chips"><span class="chip sample" id="gsChip">No data</span><span class="chip">Last 28 days</span></div></div>
+          <div id="gsBody"></div>
         </div>
       </div>
 
@@ -592,17 +604,15 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
         <div class="note warnbox" id="workNote" hidden style="margin:0 0 14px"></div>
         <div style="overflow-x:auto">
           <table>
-            <thead><tr><th>#</th><th>Project</th><th>Discipline</th><th class="num">Year</th><th class="num">Media</th><th class="num">Views · 30d</th><th>Share</th><th></th></tr></thead>
+            <thead><tr><th class="opt">#</th><th>Project</th><th class="opt">Discipline</th><th class="num">Year</th><th class="num opt">Media</th><th class="num opt">Views · 30d</th><th class="opt">Share</th><th></th></tr></thead>
             <tbody id="tProjects"></tbody>
           </table>
         </div>
       </div>
       <div class="grid g2">
         <div class="card">
-          <div class="card-head"><div class="label">Coming next</div><span class="chip">Pipeline</span></div>
-          <ul class="list">
-            <li><span class="t" style="color:var(--muted)">No upcoming projects listed.</span></li>
-          </ul>
+          <div class="card-head"><div class="label">Not on the site</div><span class="chip">Drafts and hidden</span></div>
+          <ul class="list" id="draftList"></ul>
         </div>
         <div class="card">
           <div class="card-head"><div class="label">How a project goes live</div></div>
@@ -830,7 +840,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
 
   </main>
 </div>
-<dialog id="confirmDlg"><form method="dialog"><h3 id="cfTitle"></h3><p id="cfText"></p><div class="dlg-actions"><button class="btn" value="no">Cancel</button><button class="btn danger" id="cfYes" value="yes">Delete</button></div></form></dialog>
+<dialog id="confirmDlg"><form method="dialog"><h3 id="cfTitle"></h3><p id="cfText"></p><div class="dlg-actions"><button class="btn" id="cfNo" value="no">Cancel</button><button class="btn danger" id="cfYes" value="yes">Delete</button></div></form></dialog>
 
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="tip" aria-hidden="true"></div>
@@ -1098,6 +1108,31 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   function lcpBar(ms) { return ms == null ? 0 : Math.max(4, Math.min(100, 100 * (1 - (ms / 1000 - 0.5) / 3.5))); }
   const hasTraffic = () => LIVE.traffic && sum(DAYS, (d) => d.views) > 0;
 
+  // ---- Google search (Search Console "Performance"), last 28 days that Google has data for ----
+  let SEARCH = null, searchLoading = false;
+  function loadSearch() {
+    if (searchLoading || document.querySelector('meta[name="panel-online"]').content !== '1') return;
+    searchLoading = true;
+    fetch('/api/search', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((d) => { SEARCH = d || { error: 'The panel didn\'t answer.' }; })
+      .catch(() => { SEARCH = { error: 'No connection.' }; })
+      .finally(() => { searchLoading = false; if (document.querySelector('.page.on')?.dataset.page === 'dashboard') drawSearch(); });
+  }
+  function drawSearch() {
+    const el = $('gsBody'), chip = $('gsChip');
+    const s = SEARCH && (SEARCH.totals ? SEARCH : SEARCH.stale);
+    chip.textContent = s ? 'Live' : 'No data'; chip.classList.toggle('real', !!s); chip.classList.toggle('sample', !s);
+    if (document.querySelector('meta[name="panel-online"]').content !== '1') { emptyNote(el, 'Google figures show when the panel is online.'); return; }
+    if (!SEARCH) { emptyNote(el, 'Asking Google…'); loadSearch(); return; }
+    if (SEARCH.connected === false) { emptyNote(el, 'Connect Search Console on the Drive sync page to see how you show up in Google.'); return; }
+    if (!s) { emptyNote(el, `Google's figures didn't load: ${esc(SEARCH.error || 'no answer')}. They try again next time you open the panel.`); return; }
+    const t = s.totals;
+    if (!t.impressions) { emptyNote(el, 'Google hasn\'t shown your site in search results in these 28 days yet. This fills in as your pages get indexed.'); return; }
+    el.innerHTML = `<div class="gsstats"><div><b>${fmt(t.clicks)}</b><span>visits from Google</span></div><div><b>${fmt(t.impressions)}</b><span>times shown in results</span></div><div><b>${t.position.toFixed(1)}</b><span>average position</span></div></div>`
+      + (s.queries.length ? `<div class="gslabel">What people searched</div><ul class="list">${s.queries.slice(0, 6).map((q) => `<li><span class="t">${esc(q.key)}</span><span class="end">${fmt(q.clicks)} visit${q.clicks === 1 ? '' : 's'}, shown ${fmt(q.impressions)}</span></li>`).join('')}</ul>`
+        : '<div class="gslabel">Google lists search words once enough people have searched them.</div>')
+      + (SEARCH.error ? `<div class="gslabel">The latest update failed (${esc(SEARCH.error)}); these are the last figures.</div>` : '');
+  }
+
   function drawDashboard() {
     const w = weekFigures();
     const t = LIVE.traffic;
@@ -1108,7 +1143,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
         t && w.v7 ? `${(w.p7 / w.v7).toFixed(1)} pages per visit` : t ? 'No visits yet' : 'Waiting for live figures', 'Sample|traffic'],
       ['Loading (LCP)', VITALS.lcp == null ? NONE : (VITALS.lcp / 1000).toFixed(1), VITALS.lcp == null ? '' : 's', lcpBar(VITALS.lcp),
         VITALS.lcp == null ? 'Not enough visits yet' : VITALS.lcp <= 2500 ? 'Good: under 2.5 s' : 'Slow: over 2.5 s', 'Sample|vitals', rateTone(VITALS.lcp, 2500, 4000)],
-      ['Portfolio', String(PROJECTS.length), '/ 8 projects', pct(PROJECTS.length, 8), 'Archive page opens at 8', 'Real'],
+      (() => { const on = PROJECTS.filter((p) => !p.off).length, off = PROJECTS.length - on; return ['Projects', String(on), 'on the site', on ? 100 : 0, off ? `Plus ${off} not on the site (draft or hidden)` : 'Everything is published', 'Real']; })(),
     ]);
     if (hasTraffic()) {
       lineChart($('chWeek'), { labels: w.last.map((d) => dayLabel(d.date)), series: [
@@ -1129,6 +1164,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
       hbars($('hbProjects'), pv.map(([tt, v]) => [tt, v, top, `${fmt(v)}<small>views</small>`])
         .concat([['Work page (all projects)', work, top, `${fmt(work)}<small>views</small>`, true], ['Homepage', home, top, `${fmt(home)}<small>views</small>`, true]]));
     } else emptyNote($('hbProjects'), notYet());
+    drawSearch();
     const live = LIVE.repo ? 'live' : `snapshot ${dateLabel(new Date(Date.UTC(2026, 11, 15, 12)))}`;
     hbars($('hbStorage'), [
       ['GitHub · site files', REPO.bytes, 1000 * MB, `${mbText(REPO.bytes)}<small>${fmt(REPO.files)} files · ${live}</small>`],
@@ -1183,13 +1219,16 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     const total = sum(views);
     const known = LIVE.pages;
     const canEdit = ONLINE && WORK && WORK.connected;
-    $('tProjects').innerHTML = PROJECTS.map((p, i) => `<tr${p.off ? ' class="is-hidden"' : ''}><td class="mono" style="font-size:12px;color:var(--muted)">${String(i + 1).padStart(2, '0')}</td>
+    $('tProjects').innerHTML = !PROJECTS.length ? `<tr><td colspan="8" class="empty">${canEdit ? 'No projects yet. Drop a project folder in the box above to publish your first one.' : 'No projects yet.'}</td></tr>` : PROJECTS.map((p, i) => `<tr${p.off ? ' class="is-hidden"' : ''}><td class="mono opt" style="font-size:12px;color:var(--muted)">${String(i + 1).padStart(2, '0')}</td>
         <td><b style="font-weight:500">${esc(p.title)}</b>${p.off ? ' <span class="chip">Not on the site</span>' : ''}<div class="mono" style="font-size:11px;color:var(--muted)">/projects/${esc(p.slug)}/</div></td>
-        <td>${esc(p.discipline || '')}</td><td class="num">${esc(p.year || '')}</td><td class="num">${p.media}</td>
-        <td class="num">${known ? fmt(views[i]) : NONE}</td>
-        <td>${known && total ? `<div class="bar" style="margin:0;width:90px"><i style="width:${pct(views[i], total)}%"></i></div>` : `<span style="color:var(--faint)">${NONE}</span>`}</td>
+        <td class="opt">${esc(p.discipline || '')}</td><td class="num">${esc(p.year || '')}</td><td class="num opt">${p.media}</td>
+        <td class="num opt">${known ? fmt(views[i]) : NONE}</td>
+        <td class="opt">${known && total ? `<div class="bar" style="margin:0;width:90px"><i style="width:${pct(views[i], total)}%"></i></div>` : `<span style="color:var(--faint)">${NONE}</span>`}</td>
         <td>${canEdit ? `<div class="rowact"><a class="btn small" href="#editor/${encodeURIComponent(p.slug)}">Edit</a><button class="btn small" type="button" data-toggle="${esc(p.slug)}" title="${p.off ? 'Put it back on the website' : 'Take it off the website for now (nothing is deleted)'}"${busy ? ' disabled' : ''}>${p.off ? 'Show' : 'Hide'}</button><button class="btn small danger" type="button" data-trash="${esc(p.slug)}" title="Move to Trash (you can restore it)"${busy ? ' disabled' : ''}>Trash</button></div>` : ''}</td></tr>`).join('');
     $('projDropCard').hidden = !canEdit;
+    const offList = PROJECTS.filter((p) => p.off);
+    $('draftList').innerHTML = offList.length ? offList.map((p) => `<li><span class="t"><b style="font-weight:500">${esc(p.title)}</b></span>${canEdit ? `<a class="btn small" href="#editor/${encodeURIComponent(p.slug)}">Edit</a>` : ''}</li>`).join('')
+      : '<li><span class="t" style="color:var(--muted)">Nothing waiting. A new upload saved with Save draft, or a project you hide, shows here until it goes on the site.</span></li>';
     const why = !ONLINE ? '' : workError || (WORK && !WORK.connected ? 'Uploading needs the panel\'s GitHub key: see the Health page.' : '');
     $('workNote').hidden = !why; $('workNote').textContent = why;
   }
@@ -1499,7 +1538,22 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     markLive();
     window.scrollTo(0, 0);
   }
-  window.addEventListener('hashchange', route);
+  // Leaving a page with unsaved changes asks first (editor and Site text).
+  let currentHash = location.hash, leaving = false;
+  const pageOf = (h) => ((h || '#dashboard').slice(1).split('/')[0] || 'dashboard');
+  window.addEventListener('hashchange', async () => {
+    const from = currentHash, to = location.hash, fromPage = pageOf(from);
+    const unsaved = !leaving && from !== to && ((fromPage === 'editor' && editorUnsaved()) || (fromPage === 'sitetext' && siteDirty));
+    if (unsaved) {
+      history.replaceState(null, '', from || '#dashboard');
+      const what = fromPage === 'editor' ? 'this project' : 'the site text';
+      const ok = await askConfirm('Leave without saving?', `Your changes to ${what} aren't saved yet. Stay to save them, or leave and lose them.`, 'Leave without saving', 'Stay');
+      if (!ok) return;
+      if (fromPage === 'editor') draft = null; else { siteDirty = false; SITE = null; }
+      leaving = true; location.hash = to; return;
+    }
+    leaving = false; currentHash = location.hash; route();
+  });
   // Charts are drawn at their real size, so redraw the visible page when the window changes width.
   let resizeTimer, lastWidth = window.innerWidth;
   window.addEventListener('resize', () => {
@@ -1548,9 +1602,18 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   });
 
   let toastTimer;
-  function toast(text) {
-    const t = $('toast'); t.textContent = text; t.classList.add('on');
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 4200);
+  // A short message at the bottom. With an action (like Undo) it stays longer and can be clicked.
+  function toast(text, action) {
+    const t = $('toast');
+    t.textContent = text;
+    t.classList.toggle('has-act', !!action);
+    if (action) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'toast-act'; b.textContent = action.label;
+      b.addEventListener('click', () => { t.classList.remove('on'); action.run(); });
+      t.appendChild(b);
+    }
+    t.classList.add('on');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), action ? 8000 : 4200);
   }
 
   // ================= UPLOAD & EDIT PROJECTS =================
@@ -2127,9 +2190,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
         }
       }
       upShow(groups, moved, d.isNew, mode === 'save' && d.projectHidden);
-      let gi = 0;
-      for (const g of groups) {
-        btn.textContent = `Uploading ${++gi} of ${groups.length}…`;
+      async function sendGroup(g) {
         g.state = 'up'; upPaint();
         try {
           const blobs = [];
@@ -2143,6 +2204,12 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
           g.state = 'done'; upPaint();
         } catch (err) { g.state = 'fail'; g.error = err.message; up.failed = true; upPaint(); throw err; }
       }
+      // Three images at a time (each image's sizes go one after another).
+      let nextG = 0, doneG = 0, failed = null;
+      const lane = async () => { while (nextG < groups.length && !failed) { const g = groups[nextG++]; try { await sendGroup(g); doneG += 1; btn.textContent = `Uploading ${doneG} of ${groups.length}…`; } catch (err) { failed = failed || err; } } };
+      btn.textContent = `Uploading 0 of ${groups.length}…`;
+      await Promise.all([lane(), lane(), lane()]);
+      if (failed) throw failed;
       btn.textContent = 'Saving…';
       up.save.state = 'up'; up.save.loaded = 0.5; upPaint();
       const projects = WORK.projects.filter((x) => x.slug !== d.slug);
@@ -2176,9 +2243,9 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   }
 
   // ---- trash a project ----
-  function askConfirm(title, text, yes) {
+  function askConfirm(title, text, yes, no = 'Cancel') {
     const dlg = $('confirmDlg');
-    $('cfTitle').textContent = title; $('cfText').textContent = text; $('cfYes').textContent = yes;
+    $('cfTitle').textContent = title; $('cfText').textContent = text; $('cfYes').textContent = yes; $('cfNo').textContent = no;
     return new Promise((res) => { dlg.returnValue = ''; dlg.addEventListener('close', () => res(dlg.returnValue === 'yes'), { once: true }); dlg.showModal(); });
   }
   // Trash: a project moved to the Trash leaves the site (like hidden) but keeps its files and
@@ -2190,12 +2257,13 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     busy = true; drawProjects();
     try {
       await commit({ projects: WORK.projects.map((x) => (x.slug === slug ? { ...x, trashed: new Date().toISOString() } : x)), add: {}, remove: [], message: `Moved to Trash: ${p.title} (from the panel)` });
-      toast(`Moved to Trash: ${p.title}. It's off the site in about a minute; restore it from Trash any time.`);
+      toast(`Moved to Trash: ${p.title}. It goes off the site in about a minute.`, { label: 'Undo', run: () => restoreProject(slug) });
     } catch (e) { toast(e.message); }
     busy = false;
     await loadWork(true);
   }
   async function restoreProject(slug) {
+    if (workLoading) await workLoading; // Undo right after a change: wait for the fresh list first
     const p = WORK && WORK.projects.find((x) => x.slug === slug);
     if (!p || busy) return;
     busy = true; drawTrash();
@@ -2231,6 +2299,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   }
   // ---- hide or show a whole project (nothing is deleted; Drive keeps its copy) ----
   async function toggleProject(slug) {
+    if (workLoading) await workLoading;
     const p = WORK && WORK.projects.find((x) => x.slug === slug);
     if (!p || busy) return;
     const hide = p.hidden !== true;
@@ -2238,7 +2307,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     try {
       const projects = WORK.projects.map((x) => { if (x.slug !== slug) return x; const c = { ...x }; if (hide) c.hidden = true; else delete c.hidden; return c; });
       await commit({ projects, add: {}, remove: [], message: `${hide ? 'Hid' : 'Showed'} project: ${p.title} (from the panel)` });
-      toast(hide ? `Hidden: ${p.title}. It's off the site in about a minute; nothing was deleted.` : `Back on the site: ${p.title}, in about a minute.`);
+      toast(hide ? `Hidden: ${p.title}. It goes off the site in about a minute; nothing was deleted.` : `Back on the site: ${p.title}, in about a minute.`, { label: 'Undo', run: () => toggleProject(slug) });
     } catch (e) { toast(e.message); }
     busy = false;
     await loadWork(true);
@@ -2249,7 +2318,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     const folder = entries.length === 1 && entries[0].isDirectory ? entries[0] : null;
     let found = files || [];
     if (entries.length) { found = []; for (const en of entries) found = found.concat(await readEntry(en)); }
-    draft = null; location.hash = '#editor'; route();
+    draft = null; leaving = true; location.hash = '#editor'; currentHash = '#editor'; route();
     if (folder) { $('fTitle').value = folder.name.replace(/[-_]+/g, ' ').replace(/^\d+\s+/, '').trim(); readForm(); }
     addFiles(found);
   }
@@ -2394,7 +2463,8 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   $('edSave').addEventListener('click', () => publish('save'));
   $('trashList').addEventListener('click', (e) => { const r = e.target.closest('button[data-restore]'); if (r) restoreProject(r.dataset.restore); const f = e.target.closest('button[data-forever]'); if (f) deleteForever(f.dataset.forever); });
   $('tProjects').addEventListener('click', (e) => { const b = e.target.closest('button[data-trash]'); if (b) trashProject(b.dataset.trash); const h = e.target.closest('button[data-toggle]'); if (h) toggleProject(h.dataset.toggle); });
-  window.addEventListener('beforeunload', (e) => { if (busy) { e.preventDefault(); e.returnValue = ''; } });
+  function editorUnsaved() { if (!draft || busy) return false; return draft.isNew ? !!(draft.title || draft.items.length) : changed(); }
+  window.addEventListener('beforeunload', (e) => { if (busy || editorUnsaved()) { e.preventDefault(); e.returnValue = ''; } });
 
   // ================= SITE TEXT =================
   // What Pages CMS's "Site information" used to edit: data/site.json (homepage description,

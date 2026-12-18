@@ -76,6 +76,7 @@ async function handle(request, env, ctx) {
   if (url.pathname === '/api/drive/status') return json(await driveStatus(env));
   if (url.pathname === '/api/drive/files') return json(await driveFiles(env));
   if (url.pathname === '/api/health') return json(await health(env, url, ctx, 'open'));
+  if (url.pathname === '/api/search') return json(await searchStats(env, url.searchParams.get('fresh') === '1'));
   if (url.pathname === '/api/drive/sync' && request.method === 'POST') return json(await driveSync(env, 'manual', {}));
   if (url.pathname === '/api/drive/disconnect' && request.method === 'POST') return json(await driveDisconnect(env));
   if (url.pathname === '/api/work' || url.pathname.startsWith('/api/work/')) return workRoute(request, url, env);
@@ -1386,6 +1387,74 @@ async function indexRun(env, { submit = false, inspect = false } = {}) {
   return state;
 }
 
+// Google search figures for the Dashboard (Search Console "Performance"): the last 28 days that
+// Google has data for (it runs about 2 days behind). Kept 6 hours in KV `index:search`.
+async function searchStats(env, force = false) {
+  if (!env.DRIVE_KV) return { connected: false };
+  const cached = await kvGet(env, 'index:search');
+  if (cached && !force && Date.now() - Date.parse(cached.at) < 6 * 3600000) return cached;
+  const auth = await kvGet(env, 'drive:auth');
+  if (!hasGsc(auth) || auth.broken) return { connected: false };
+  const run = { used: 0, budget: 10 };
+  try {
+    const token = await accessToken(env, auth, run);
+    const g = async (u, body) => {
+      run.used += 1;
+      const r = await fetch(u, { method: body ? 'POST' : 'GET', headers: { authorization: `Bearer ${token}`, ...(body ? { 'content-type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
+      const b = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(gscError(r.status, b));
+      return b;
+    };
+    const state = (await kvGet(env, 'index:state')) || {};
+    let site = state.site;
+    if (!site) {
+      const list = ((await g('https://www.googleapis.com/webmasters/v3/sites')).siteEntry || []).filter((s) => s.permissionLevel !== 'siteUnverifiedUser').map((s) => s.siteUrl);
+      site = list.find((s) => s === `sc-domain:${SITE_HOST}`) || list.find((s) => s === `${SITE}/`);
+      if (!site) throw new Error(`${SITE_HOST} isn't in this Google account's Search Console.`);
+    }
+    const day = (ms) => new Date(ms).toISOString().slice(0, 10);
+    const endDate = day(Date.now() - 2 * 864e5), startDate = day(Date.now() - 29 * 864e5);
+    const url = `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(site)}/searchAnalytics/query`;
+    const [tot, qs, ps] = [await g(url, { startDate, endDate }), await g(url, { startDate, endDate, dimensions: ['query'], rowLimit: 8 }), await g(url, { startDate, endDate, dimensions: ['page'], rowLimit: 5 })];
+    const t = (tot.rows || [])[0] || {};
+    const row = (r) => ({ key: clip((r.keys || [])[0], 160), clicks: Number(r.clicks || 0), impressions: Number(r.impressions || 0), position: Math.round(Number(r.position || 0) * 10) / 10 });
+    const out = {
+      connected: true, at: new Date().toISOString(), from: startDate, to: endDate,
+      totals: { clicks: Number(t.clicks || 0), impressions: Number(t.impressions || 0), ctr: Number(t.ctr || 0), position: Math.round(Number(t.position || 0) * 10) / 10 },
+      queries: (qs.rows || []).map(row), pages: (ps.rows || []).map(row),
+    };
+    await kvPut(env, 'index:search', out);
+    return out;
+  } catch (err) {
+    return { connected: true, error: clip(String(err.message || err), 200), ...(cached ? { stale: cached } : {}) };
+  }
+}
+
+// ---- Email alerts: a real problem on Health is emailed once (through Cloudflare Email Routing) ----
+// Only "problem" checks, only when new: a problem that stays is not sent again; if it clears and
+// comes back, it is. To the panel's own account (ALLOWED_EMAIL, a verified Email Routing address).
+async function sendAlert(env, subject, text) {
+  if (!env.ALERT_EMAIL || !env.ALLOWED_EMAIL) return false;
+  // Email Service's structured send; free plan: only to verified destination addresses (the owner's Gmail).
+  await env.ALERT_EMAIL.send({ to: String(env.ALLOWED_EMAIL).trim(), from: 'panel@brandsbykasun.com', subject, text });
+  return true;
+}
+async function alertNewProblems(env, run) {
+  if (!env.DRIVE_KV) return;
+  const problems = run.checks.filter((c) => c.status === 'error');
+  const prev = (await kvGet(env, 'alert:sent')) || {};
+  const fresh = problems.filter((c) => !prev[c.id]);
+  const next = {};
+  problems.forEach((c) => { next[c.id] = prev[c.id] || run.at; });
+  if (fresh.length && env.ALERT_EMAIL) {
+    const lines = fresh.map((c) => `• ${c.name} (${c.group})\n  ${c.detail}\n  Where: ${c.source}${c.fix ? `\n  Fix: ${c.fix}` : ''}`).join('\n\n');
+    const text = `The Studio panel found ${fresh.length === 1 ? 'a new problem' : `${fresh.length} new problems`}:\n\n${lines}\n\nAll checks: https://admin.brandsbykasun.com/#health\n\nYou get one email per new problem. It isn't sent again while the problem stays.`;
+    try { await sendAlert(env, `Studio panel: ${fresh.length === 1 ? 'a problem needs you' : `${fresh.length} problems need you`}`, text); await env.DRIVE_KV.delete('alert:error'); }
+    catch (err) { await kvPut(env, 'alert:error', { at: run.at, error: clip(String(err.message || err), 200) }); fresh.forEach((c) => { delete next[c.id]; }); }
+  }
+  await kvPut(env, 'alert:sent', next);
+}
+
 // The hourly tick: after a publish (5 minutes on), tell Google; once a day, check every page.
 async function indexTick(env, when = new Date()) {
   if (!env.DRIVE_KV) return null;
@@ -1622,6 +1691,12 @@ async function healthRun(env, trigger) {
   add(C, 'kv', 'Panel storage (KV) reachable', 'Cloudflare → Storage & databases → KV → studio-panel-drive', env.DRIVE_KV ? 'ok' : 'error', env.DRIVE_KV ? 'Bound as DRIVE_KV' : 'Binding missing', env.DRIVE_KV ? '' : 'wrangler.toml must bind DRIVE_KV.');
 
   // ---- Drive sync ----
+  // Email alerts for new problems (Cloudflare Email Routing, binding ALERT_EMAIL).
+  if (env.DRIVE_KV) {
+    const ae = await kvGet(env, 'alert:error');
+    add(C, 'alerts', 'Problems are emailed to you', 'Cloudflare → Email → Email Routing (Worker binding ALERT_EMAIL)', !env.ALERT_EMAIL ? 'info' : ae ? 'warn' : 'ok', !env.ALERT_EMAIL ? 'Not set up: problems only show here.' : ae ? `The last alert couldn't be sent: ${ae.error}` : 'On: a new problem is emailed to you once', ae ? 'Check that Email Routing is on and your Gmail address is a verified destination.' : '');
+  }
+
   const R = 'Drive sync';
   if (env.DRIVE_KV) {
     const [auth, state] = await Promise.all([kvGet(env, 'drive:auth'), kvGet(env, 'drive:state')]);
@@ -1697,6 +1772,7 @@ async function health(env, url, ctx, trigger = 'open') {
   const history = keepLog([{ at: run.at, trigger: run.trigger, groups, issues }, ...(old || [])], marks.health);
   if (history.length > HEALTH_KEEP) history.length = HEALTH_KEEP;
   await Promise.all([kvPut(env, 'health:last', run), kvPut(env, 'health:history', history)]);
+  await alertNewProblems(env, run).catch(() => {});
   return { ...run, history: inWeek(history) };
 }
 
