@@ -464,23 +464,25 @@ const renderTiles = (data, projects = []) => data.packages.map((p, i) => {
 // placeholders", no Ogilvy, smaller photo, a different idea on phones): a brand-guidelines spec sheet. The portrait
 // sits small in the middle of a faint grid; the facts are annotation cards joined to the photo by elbow callout lines
 // with dots; "What I do" is the dark card; an availability pill sits on the photo. Copy: profile.intro and
-// profile.facts ({value, label, icon: years|direct|globe}) in site.json. Phones get a compact profile sheet (CSS).
+// profile.facts ({value, label, icon: years|direct|globe}) in site.json. Phones get a bento grid of colour widgets (CSS).
 const MEET_ICON = {
-  globe: '<svg class="meet-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 3.9 5.7 3.9 9s-1.3 6.3-3.9 9c-2.6-2.7-3.9-5.7-3.9-9S9.4 5.7 12 3z"/></svg>',
-  direct: '<svg class="meet-icon meet-icon--pair" viewBox="0 0 30 18" aria-hidden="true"><circle cx="9" cy="9" r="7.5"/><circle cx="21" cy="9" r="7.5"/></svg>'
+  years: '<svg class="meet-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16l5-5 4 4 7-7"/><path d="M15 8h5v5"/></svg>',
+  globe: '<svg class="meet-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 3.9 5.7 3.9 9s-1.3 6.3-3.9 9c-2.6-2.7-3.9-5.7-3.9-9S9.4 5.7 12 3z"/></svg>'
 };
 function renderDesigner(site, opts = {}) {
   const p = site.profile || {};
   const facts = (Array.isArray(p.facts) ? p.facts : []).filter((f) => f && f.value && f.label).slice(0, 3);
   const what = (Array.isArray(site.capabilities) ? site.capabilities : []).map((c) => String(c || '').trim()).filter(Boolean).slice(0, 3);
   const open = (site.experience || []).some((e) => (e.details || []).some((d) => /open for new/i.test(String(d))));
-  const graphic = (f) => {
-    const n = parseInt(f.value, 10);
-    const kind = f.icon || (Number.isFinite(n) && n > 0 ? 'years' : 'globe');
-    if (kind === 'years') return `<span class="meet-ticks" aria-hidden="true">${'<i></i>'.repeat(Math.min(Math.max(n || 0, 1), 12))}</span>`;
-    return MEET_ICON[kind] || MEET_ICON.globe;
-  };
-  const factCards = facts.map((f, i) => `<li class="meet-card meet-card--${i + 1}"><strong>${escapeHTML(f.value)}</strong><span>${escapeHTML(f.label)}</span>${graphic(f)}</li>`).join('');
+  // Owner 2026-12-19, third pass (widget reference: soft green and blue cards, small round dark icons, no year ticks):
+  // each fact is a widget with a small topic tag and, top right, a round dark icon (years, globe) or, for "direct",
+  // the designer's photo overlapping a "You" circle.
+  const KIND = { years: { tone: 'mint', tag: 'Experience' }, direct: { tone: 'plain', tag: 'Working together' }, globe: { tone: 'sky', tag: 'Clients' } };
+  const kindOf = (f) => { const n = parseInt(f.value, 10); return KIND[f.icon] ? f.icon : (Number.isFinite(n) && n > 0 ? 'years' : 'globe'); };
+  const corner = (kind) => kind === 'direct'
+    ? `<span class="meet-pair" aria-hidden="true">${p.photo ? `<img src="${escapeHTML(p.photo)}" alt="" width="64" height="64" loading="lazy" decoding="async">` : ''}<i>You</i></span>`
+    : `<span class="meet-badge" aria-hidden="true">${MEET_ICON[kind]}</span>`;
+  const factCards = facts.map((f, i) => { const k = kindOf(f); return `<li class="meet-card meet-card--${i + 1} meet-card--${KIND[k].tone}"><span class="meet-top"><span class="meet-tag">${KIND[k].tag}</span>${corner(k)}</span><strong>${escapeHTML(f.value)}</strong><span class="meet-label">${escapeHTML(f.label)}</span></li>`; }).join('');
   return `<div class="meet">
           <div class="meet-head">
             <p class="pill-label">Meet your designer</p>
@@ -491,7 +493,7 @@ function renderDesigner(site, opts = {}) {
             ${p.photo ? `<figure class="meet-photo"><img src="${escapeHTML(p.photo)}" width="640" height="640" alt="Kasun Ranawake" loading="lazy" decoding="async">${open ? '<p class="meet-open"><span aria-hidden="true"></span>Open for new projects</p>' : ''}</figure>` : ''}
             <svg class="meet-lines" viewBox="0 0 1040 480" aria-hidden="true"><path d="M340 106H372V150H412"/><path d="M700 146H668V196H628"/><path d="M690 336H628"/><path d="M370 316H412"/><path class="meet-dot-ring" d="M412 150h0M628 196h0M628 336h0M412 316h0"/><path class="meet-dot" d="M412 150h0M628 196h0M628 336h0M412 316h0"/></svg>
             ${factCards ? `<ul class="meet-facts">${factCards}</ul>` : ''}
-            ${what.length ? `<div class="meet-card meet-card--dark"><p>What I do</p><ul>${what.map((c) => `<li>${escapeHTML(c)}</li>`).join('')}</ul></div>` : ''}
+            ${what.length ? `<div class="meet-card meet-card--dark"><p class="meet-tag">What I do</p><ul class="meet-skills">${what.map((c) => `<li>${escapeHTML(c)}</li>`).join('')}</ul></div>` : ''}
           </div>
           <div class="actions"><a class="btn btn-primary" href="/contact/">Start a project</a>${opts.studio ? '' : '<a class="btn btn-secondary" href="/about/">More about the studio</a>'}</div>
         </div>`;
