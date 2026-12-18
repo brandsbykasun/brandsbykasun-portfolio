@@ -268,7 +268,7 @@ const headerHTML = (site) => {
   return `<a class="skip-link" href="#main">Skip to content</a>
     <div class="scroll-progress" aria-hidden="true"><span></span></div>
     <header class="site-header">
-      <nav class="header-group header-group-left" aria-label="Main navigation"><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu">Menu</button><a href="/work/" data-nav="work">Work</a><a href="/about/" data-nav="about">Studio</a></nav>
+      <nav class="header-group header-group-left" aria-label="Main navigation"><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu">Menu</button><a href="/work/" data-nav="work">Work</a><a href="/services/" data-nav="services">Services</a><a href="/about/" data-nav="about">Studio</a></nav>
       <a class="wordmark" href="/" aria-label="Kasun Ranawake, home">Kasun Ranawake</a>
       <div class="header-group header-group-right"><button class="header-contact" type="button" data-contact-open aria-haspopup="dialog" aria-controls="contact-panel">Contact</button><button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">Switch <span class="theme-toggle-mark" aria-hidden="true">◐</span></button></div>
     </header>
@@ -279,8 +279,9 @@ const headerHTML = (site) => {
       </div>
       <nav class="site-menu-nav" aria-label="Menu links">
         <a href="/work/" data-nav="work"><span class="site-menu-num">[01]</span><span class="site-menu-label">Work</span></a>
-        <a href="/about/" data-nav="about"><span class="site-menu-num">[02]</span><span class="site-menu-label">Studio</span></a>
-        <a href="#contact-panel" class="site-menu-offset" data-contact-open data-menu-contact><span class="site-menu-num">[03]</span><span class="site-menu-label">Contact</span></a>
+        <a href="/services/" data-nav="services"><span class="site-menu-num">[02]</span><span class="site-menu-label">Services</span></a>
+        <a href="/about/" data-nav="about"><span class="site-menu-num">[03]</span><span class="site-menu-label">Studio</span></a>
+        <a href="#contact-panel" class="site-menu-offset" data-contact-open data-menu-contact><span class="site-menu-num">[04]</span><span class="site-menu-label">Contact</span></a>
       </nav>
     </div>
     <section class="contact-panel" id="contact-panel" role="dialog" aria-modal="true" aria-label="Contact Kasun" hidden>
@@ -431,6 +432,71 @@ const renderExperience = (site) => (site.experience || []).map((e, i) => {
   '</div></li>';
 }).join('');
 const renderCapabilities = (site) => (site.capabilities || []).filter(Boolean).map((c) => '<li>' + escapeHTML(c) + '</li>').join('');
+
+// ---------- Services page (/services/, owner 2026-12-18) ----------
+// Packages with "from" prices in US dollars, the process, terms, client words (when there are any) and
+// questions. All text comes from data/site.json (editable on the panel's Site text page). It reuses the
+// Studio page's components (studio-hero, studio-index, studio-label, studio-principles); only the parts
+// the Studio page has no equivalent for have their own classes (services-*), in the Studio page CSS section.
+const usd = (n) => `$${Number(n).toLocaleString('en-US')}`;
+const cleanList = (list) => (Array.isArray(list) ? list : []).map((s) => String(s || '').trim()).filter(Boolean);
+function servicesData(site) {
+  const packages = (Array.isArray(site.packages) ? site.packages : [])
+    .filter((p) => p && String(p.name || '').trim() && Number(p.price) > 0)
+    .map((p) => ({ name: String(p.name).trim(), price: Math.round(Number(p.price)), time: String(p.time || '').trim(), summary: String(p.summary || '').trim(), includes: cleanList(p.includes) }));
+  const faq = (Array.isArray(site.faq) ? site.faq : []).filter((f) => f && String(f.q || '').trim() && String(f.a || '').trim()).map((f) => ({ q: String(f.q).trim(), a: String(f.a).trim() }));
+  const testimonials = (Array.isArray(site.testimonials) ? site.testimonials : []).filter((t) => t && String(t.quote || '').trim() && String(t.name || '').trim())
+    .map((t) => ({ quote: String(t.quote).trim(), name: String(t.name).trim(), detail: String(t.detail || '').trim() }));
+  return { packages, faq, testimonials, process: cleanList(site.process), terms: cleanList(site.terms) };
+}
+function buildServicesPage(site, personLD) {
+  const esc = escapeHTML;
+  const data = servicesData(site);
+  if (!data.packages.length) throw new Error('data/site.json: the Services page needs at least one package with a name and a price.');
+  const pageURL = `${BASE_URL}/services/`;
+  const lowest = Math.min(...data.packages.map((p) => p.price));
+  const title = 'Brand Identity & Logo Design Services | Kasun Ranawake';
+  const description = `Brand identity and logo design packages for businesses worldwide, from ${usd(lowest)}. Clear scope, two rounds of changes, by ex-Ogilvy Art Director Kasun Ranawake.`;
+  const packagesHTML = data.packages.map((p, i) => `<article class="studio-col services-package">
+          <h2 class="studio-label"><span class="services-num">[${String(i + 1).padStart(2, '0')}]</span> ${esc(p.name)}</h2>
+          <p class="services-price">From ${esc(usd(p.price))}</p>
+          ${p.time ? `<p class="services-time">${esc(p.time)}</p>` : ''}
+          ${p.summary ? `<p class="studio-text">${esc(p.summary)}</p>` : ''}
+          ${p.includes.length ? `<ul class="services-list">${p.includes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+        </article>`).join('\n        ');
+  const processHTML = data.process.map((s, i) => `<li><span class="studio-num">${String(i + 1).padStart(2, '0')}</span><span>${esc(s)}</span></li>`).join('');
+  const termsHTML = data.terms.map((s) => `<li>${esc(s)}</li>`).join('');
+  const faqHTML = data.faq.map((f) => `<div class="services-qa-item"><dt>${esc(f.q)}</dt><dd>${esc(f.a)}</dd></div>`).join('');
+  const testimonialsHTML = data.testimonials.length ? `      <section class="studio-index services-quotes" aria-labelledby="quotes-title">
+        <h2 id="quotes-title" class="studio-label">[Client words]</h2>
+        ${data.testimonials.map((t) => `<figure class="services-quote"><blockquote><p>${esc(t.quote)}</p></blockquote><figcaption>${esc(t.name)}${t.detail ? `, ${esc(t.detail)}` : ''}</figcaption></figure>`).join('\n        ')}
+      </section>` : '';
+  const jsonLD = { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'WebPage', '@id': `${pageURL}#page`, url: pageURL, name: title, isPartOf: { '@id': WEBSITE_ID }, about: { '@id': `${pageURL}#service` } },
+    { '@type': 'Service', '@id': `${pageURL}#service`, name: 'Brand identity and logo design', serviceType: 'Brand identity design',
+      provider: { '@id': PERSON_ID }, areaServed: 'Worldwide', url: pageURL,
+      hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Packages', itemListElement: data.packages.map((p) => ({
+        '@type': 'Offer', name: p.name, ...(p.summary ? { description: p.summary } : {}), url: pageURL,
+        priceCurrency: 'USD', price: String(p.price),
+        priceSpecification: { '@type': 'PriceSpecification', priceCurrency: 'USD', minPrice: p.price }
+      })) } },
+    ...(data.faq.length ? [{ '@type': 'FAQPage', '@id': `${pageURL}#faq`, mainEntity: data.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }] : []),
+    ...personLD['@graph'],
+    breadcrumbs([['Home', `${BASE_URL}/`], ['Services', pageURL]])
+  ] };
+  let html = shell(read('services-template.html'), site);
+  const fill = {
+    TITLE: esc(title), DESCRIPTION: esc(description), OG_IMAGE: SHARE_IMAGE, JSON_LD: ldJSON(jsonLD),
+    SERVICES_HEADLINE: esc(site.servicesHeadline || 'Brand identity and logo design.'),
+    SERVICES_INTRO: esc(site.servicesIntro || ''),
+    PACKAGES: packagesHTML, PACKAGES_NOTE: esc(site.packagesNote || ''),
+    PROCESS: processHTML, TERMS: termsHTML, CTA_TEXT: esc(site.servicesCta || ''),
+    TESTIMONIALS: testimonialsHTML, FAQ: faqHTML
+  };
+  for (const [key, value] of Object.entries(fill)) html = html.replaceAll(`{{${key}}}`, () => value);
+  assertNoPlaceholders(html, 'services');
+  write('services/index.html', html);
+}
 
 function assertStylesheetHealthy() {
   const css = read('assets/css/site.css');
@@ -611,6 +677,7 @@ function main() {
       breadcrumbs([['Home', `${BASE_URL}/`], ['Studio', `${BASE_URL}/about/`]])
     ] }));
   out('about/index.html', aboutPage);
+  buildServicesPage(site, personLD);
 
   const layout = shell(read('layout.html'), site);
   out('404.html', layout
@@ -629,7 +696,8 @@ function main() {
   // Old addresses from earlier versions of the site, sent somewhere real (the #services section no longer exists).
   // /approach/ was reported as a 404 by Google Search Console (2026-12-15).
   // /projects/ itself has no page (each project lives under it): send it to the Work page (2026-12-18).
-  write('_redirects', '/services/ /about/ 301\n/approach/ /about/ 301\n/contact/ / 301\n/projects/ /work/ 301\n');
+  // /services/ is a real page since 2026-12-18 (it used to send people to /about/).
+  write('_redirects', '/approach/ /about/ 301\n/contact/ / 301\n/projects/ /work/ 301\n');
   // The Cloudflare *.pages.dev addresses (production and branch previews) serve full copies of the site;
   // tell search engines not to index them, so only brandsbykasun.com is indexed. The real domain is unaffected.
   // HSTS (2026-12-15): browsers always use https for this domain and its subdomains for a year.
@@ -652,7 +720,7 @@ function main() {
     'upgrade-insecure-requests',
   ].join('; ');
   write('_headers', '/*\n  Strict-Transport-Security: max-age=31536000; includeSubDomains\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  Content-Security-Policy: ' + csp + '\n\nhttps://:project.pages.dev/*\n  X-Robots-Tag: noindex\n\nhttps://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex\n');
-  const urls = [`${BASE_URL}/`, `${BASE_URL}/about/`, `${BASE_URL}/work/`, ...projects.map((project) => `${BASE_URL}/projects/${project.slug}/`)];
+  const urls = [`${BASE_URL}/`, `${BASE_URL}/services/`, `${BASE_URL}/about/`, `${BASE_URL}/work/`, ...projects.map((project) => `${BASE_URL}/projects/${project.slug}/`)];
   // Image sitemap: each project page lists its still images (hero first), so the work can be found in Google Images.
   const pageImages = {};
   orderedProjects.forEach((project) => {

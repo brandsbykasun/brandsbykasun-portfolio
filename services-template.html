@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="author" content="Kasun Ranawake">
+  <meta name="robots" content="index, follow">
+  <title>{{TITLE}}</title>
+  <meta name="description" content="{{DESCRIPTION}}">
+  <link rel="canonical" href="https://brandsbykasun.com/services/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Kasun Ranawake">
+  <meta property="og:title" content="{{TITLE}}">
+  <meta property="og:description" content="{{DESCRIPTION}}">
+  <meta property="og:url" content="https://brandsbykasun.com/services/">
+  <meta property="og:image" content="{{OG_IMAGE}}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{TITLE}}">
+  <meta name="twitter:description" content="{{DESCRIPTION}}">
+  <meta name="twitter:image" content="{{OG_IMAGE}}">
+  <script type="application/ld+json">{{JSON_LD}}</script>
+  {{HEAD_ASSETS}}
+</head>
+<body class="page-about page-services">
+  <div class="shell">
+    {{HEADER}}
+    <main id="main" class="about-page about-studio services-page">
+      <section class="studio-hero" aria-labelledby="services-title">
+        <h1 id="services-title" class="studio-statement">{{SERVICES_HEADLINE}}</h1>
+        <p class="studio-intro">{{SERVICES_INTRO}}</p>
+      </section>
+      <section class="studio-index services-packages" aria-label="Packages">
+        {{PACKAGES}}
+        <p class="services-note">{{PACKAGES_NOTE}}</p>
+      </section>
+      <section class="studio-index" aria-label="How it works">
+        <div class="studio-col">
+          <h2 class="studio-label">[Process]</h2>
+          <ol class="studio-principles">{{PROCESS}}</ol>
+        </div>
+        <div class="studio-col">
+          <h2 class="studio-label">[Good to know]</h2>
+          <ul class="services-list">{{TERMS}}</ul>
+        </div>
+        <div class="studio-col">
+          <h2 class="studio-label">[Start a project]</h2>
+          <p class="studio-text">{{CTA_TEXT}}</p>
+          <button class="services-cta" type="button" data-contact-open aria-haspopup="dialog" aria-controls="contact-panel">Start a project</button>
+        </div>
+      </section>
+{{TESTIMONIALS}}
+      <section class="studio-index services-faq" aria-labelledby="faq-title">
+        <h2 id="faq-title" class="studio-label">[Questions]</h2>
+        <dl class="services-qa">{{FAQ}}</dl>
+      </section>
+    </main>
+    {{FOOTER}}
+  </div>
+  <script src="/assets/js/site.js?v={{ASSET_VERSION}}" defer></script>
+</body>
+</html>

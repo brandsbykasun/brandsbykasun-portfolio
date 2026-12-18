@@ -234,9 +234,10 @@
       else link.removeAttribute('aria-current');
     });
   };
-  // Work is current on /work/ and every project page; Studio on /about/; nothing on Home.
+  // Work is current on /work/ and every project page; Services on /services/; Studio on /about/; nothing on Home.
   const path = window.location.pathname.replace(/\/+$/, '') || '/';
   if (path === '/about') setCurrentNav('about');
+  else if (path === '/services') setCurrentNav('services');
   else if (path === '/work' || path.startsWith('/projects/')) setCurrentNav('work');
 
   /* Copy email without replacing the normal mailto link. */

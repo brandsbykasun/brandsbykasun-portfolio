@@ -281,13 +281,14 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .strow input,.strow select,.strow textarea{height:38px;border:1px solid var(--line-2);border-radius:10px;padding:0 12px;font:inherit;font-size:14px;background:var(--surface-2);color:var(--ink);outline:none;width:100%}
 .strow textarea{height:auto;padding:8px 12px;line-height:1.5;resize:vertical}
 .strow input:focus,.strow select:focus,.strow textarea:focus{border-color:var(--ink)}
+.stexp input:focus,.stexp textarea:focus{border-color:var(--ink)}
 .stacts{display:flex;gap:4px}
 .stacts button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--btn);color:var(--ink-2);cursor:pointer;display:grid;place-items:center;padding:0}
 .stacts button:disabled{opacity:.35;cursor:default}
 .stacts button svg{width:13px;height:13px}
 .stexp{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
 .stexp .row3{display:grid;grid-template-columns:1fr 1fr 140px;gap:8px}
-.stexp .row3 input,.stexp textarea{height:38px;border:1px solid var(--line-2);border-radius:10px;padding:0 12px;font:inherit;font-size:14px;background:var(--surface-2);color:var(--ink);outline:none;width:100%}
+.stexp .row3 input,.stexp > div > input,.stexp textarea{height:38px;border:1px solid var(--line-2);border-radius:10px;padding:0 12px;font:inherit;font-size:14px;background:var(--surface-2);color:var(--ink);outline:none;width:100%}
 .stexp textarea{height:auto;padding:8px 12px;line-height:1.5;resize:vertical;margin-top:8px}
 .kwsugg-label{font-size:12px;color:var(--muted);margin:12px 0 6px}
 #kwSugg button{height:28px;font-size:12px}
@@ -306,6 +307,8 @@ tr.is-hidden td b{color:var(--muted)}
 .ed-top-r{display:flex;align-items:center;gap:10px}
 #edBlocked{margin:0 0 16px}
 #upCard[hidden]{display:none}
+.sthead{font-size:15px;font-weight:600;margin:30px 0 14px;color:var(--ink)}
+#stServices[hidden]{display:none}
 @media (max-width:760px){[data-page="projects"] .opt{display:none}.rowact{flex-wrap:wrap}}
 .gsstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:2px 0 14px}
 .gsstats b{display:block;font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
@@ -725,7 +728,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     <!-- ============ SITE TEXT (was Pages CMS "Site information") ============ -->
     <section class="page" data-page="sitetext">
       <div class="ed-top">
-        <span class="hint" style="max-width:560px">Your homepage description for Google, contact details and the Studio page. Saved changes are live in about a minute.</span>
+        <span class="hint" style="max-width:560px">Your homepage description for Google, contact details, the Studio page and the Services page with its prices. Saved changes are live in about a minute.</span>
         <div class="ed-top-r"><span class="chip" id="stState">Loading…</span><button class="btn primary" id="stSave" type="button" disabled>Save changes</button></div>
       </div>
       <div class="note warnbox bad" id="stBlocked" hidden></div>
@@ -761,6 +764,43 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
       <div class="card">
         <div class="card-head"><div class="label">[Experience]</div><span class="chip">Newest first</span></div>
         <div id="stExp" class="stlist"></div><div class="addrow"><button class="btn" type="button" data-add="experience">+ Add a role</button></div>
+      </div>
+      <div id="stServices">
+      <h2 class="sthead">Services page</h2>
+      <div class="grid g2" style="margin-bottom:20px">
+        <div class="card">
+          <div class="card-head"><div class="label">Top of the page</div><a class="chip" href="https://brandsbykasun.com/services/" target="_blank" rel="noopener">Open the page</a></div>
+          <div class="field"><label for="svHead">Statement (the large headline)</label><textarea id="svHead" data-k="servicesHeadline" rows="2" maxlength="200"></textarea></div>
+          <div class="field"><label for="svIntro">Introduction</label><textarea id="svIntro" data-k="servicesIntro" rows="5" maxlength="2000"></textarea></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="label">Under the packages</div></div>
+          <div class="field"><label for="svNote">Note under the prices</label><textarea id="svNote" data-k="packagesNote" rows="3" maxlength="400"></textarea></div>
+          <div class="field"><label for="svCta">[Start a project] text</label><textarea id="svCta" data-k="servicesCta" rows="3" maxlength="400"></textarea><div class="hint">The "Start a project" button below it opens your contact panel.</div></div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-head"><div class="label">[Packages]</div><span class="chip">Prices in US dollars, shown as "From $…"</span></div>
+        <div id="stPkgs" class="stlist"></div><div class="addrow"><button class="btn" type="button" data-add="packages">+ Add a package</button></div>
+      </div>
+      <div class="grid g2" style="margin-bottom:20px">
+        <div class="card">
+          <div class="card-head"><div class="label">[Process]</div><span class="chip">Numbered in this order</span></div>
+          <div id="stProcess" class="stlist"></div><div class="addrow"><button class="btn" type="button" data-add="process">+ Add a step</button></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="label">[Good to know]</div></div>
+          <div id="stTerms" class="stlist"></div><div class="addrow"><button class="btn" type="button" data-add="terms">+ Add a line</button></div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-head"><div class="label">[Client words]</div><span class="chip">Shown only when there's at least one</span></div>
+        <div id="stQuotes" class="stlist"></div><div class="addrow"><button class="btn" type="button" data-add="testimonials">+ Add a client quote</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="label">[Questions]</div><span class="chip">Answers what clients search</span></div>
+        <div id="stFaq" class="stlist"></div><div class="addrow"><button class="btn" type="button" data-add="faq">+ Add a question</button></div>
+      </div>
       </div>
     </section>
 
@@ -2596,7 +2636,23 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
       const opts = [...PLATFORMS, ...(known ? [] : [s.label])].map((p) => `<option${p === s.label ? ' selected' : ''}>${esc(p)}</option>`).join('');
       return `<div class="strow soc"><div class="socf"><select data-soc="${i}" data-f="label" aria-label="Platform">${s.label ? '' : '<option value="" selected>Choose…</option>'}${opts}</select><input data-soc="${i}" data-f="url" type="url" placeholder="https://" value="${esc(s.url || '')}" aria-label="Profile web address"></div>${acts('socials', i, socials.length)}</div>`;
     }).join('') || '<span class="hint">No social links yet.</span>';
-    const line = (list, ph) => (SITE[list] || []).map((v, i, a) => `<div class="strow"><input data-li="${list}" data-i="${i}" maxlength="120" placeholder="${ph}" value="${esc(v)}">${acts(list, i, a.length)}</div>`).join('') || '<span class="hint">None yet.</span>';
+    const line = (list, ph, max = 120) => (SITE[list] || []).map((v, i, a) => `<div class="strow"><input data-li="${list}" data-i="${i}" maxlength="${max}" placeholder="${ph}" value="${esc(v)}">${acts(list, i, a.length)}</div>`).join('') || '<span class="hint">None yet.</span>';
+    // Services page: shown once the site file has it (it always does after the 2026-12-18 publish).
+    $('stServices').hidden = !Array.isArray(SITE.packages);
+    if (Array.isArray(SITE.packages)) {
+      const pk = SITE.packages;
+      $('stPkgs').innerHTML = pk.map((p, i) => `<div class="stexp"><div><div class="row3"><input data-pkg="${i}" data-f="name" placeholder="Package name" maxlength="60" value="${esc(p.name || '')}" aria-label="Package name"><input data-pkg="${i}" data-f="price" type="number" min="1" step="1" placeholder="Price in USD, e.g. 1500" value="${esc(p.price || '')}" aria-label="Starting price in US dollars"><input data-pkg="${i}" data-f="time" placeholder="Time, e.g. 3–4 weeks" maxlength="40" value="${esc(p.time || '')}" aria-label="Typical time"></div>
+        <input data-pkg="${i}" data-f="summary" placeholder="One line about who it's for" maxlength="300" value="${esc(p.summary || '')}" aria-label="Summary" style="margin-top:8px">
+        <textarea data-pkg="${i}" data-f="includes" rows="4" placeholder="What's included. One item per line." style="margin-top:8px">${esc((p.includes || []).join('\n'))}</textarea></div>${acts('packages', i, pk.length)}</div>`).join('') || '<span class="hint">No packages yet. The page needs at least one.</span>';
+      $('stProcess').innerHTML = line('process', 'One step, one sentence', 200);
+      $('stTerms').innerHTML = line('terms', 'One short line', 200);
+      const tq = SITE.testimonials || [];
+      $('stQuotes').innerHTML = tq.map((t, i) => `<div class="stexp"><div><textarea data-tst="${i}" data-f="quote" rows="3" maxlength="800" placeholder="What the client said">${esc(t.quote || '')}</textarea>
+        <div class="row3" style="margin-top:8px;grid-template-columns:1fr 1fr"><input data-tst="${i}" data-f="name" placeholder="Name as they'd like it, e.g. Sarah M." maxlength="80" value="${esc(t.name || '')}" aria-label="Client name"><input data-tst="${i}" data-f="detail" placeholder="Company or country (optional)" maxlength="120" value="${esc(t.detail || '')}" aria-label="Company or country"></div></div>${acts('testimonials', i, tq.length)}</div>`).join('') || '<span class="hint">No client quotes yet.</span>';
+      const fq = SITE.faq || [];
+      $('stFaq').innerHTML = fq.map((f, i) => `<div class="stexp"><div><input data-faq="${i}" data-f="q" placeholder="The question" maxlength="200" value="${esc(f.q || '')}" aria-label="Question">
+        <textarea data-faq="${i}" data-f="a" rows="2" maxlength="1000" placeholder="The answer" style="margin-top:8px">${esc(f.a || '')}</textarea></div>${acts('faq', i, fq.length)}</div>`).join('') || '<span class="hint">No questions yet.</span>';
+    }
     $('stPrinciples').innerHTML = line('principles', 'One short line');
     $('stCaps').innerHTML = line('capabilities', 'A discipline');
     const exp = SITE.experience || [];
@@ -2622,6 +2678,9 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     else if (el.dataset.li) SITE[el.dataset.li][Number(el.dataset.i)] = el.value;
     else if (el.dataset.soc) SITE.socials[Number(el.dataset.soc)][el.dataset.f] = el.value;
     else if (el.dataset.exp) { const x = SITE.experience[Number(el.dataset.exp)]; x[el.dataset.f] = el.dataset.f === 'details' ? el.value.split('\n') : el.value; }
+    else if (el.dataset.pkg) { const x = SITE.packages[Number(el.dataset.pkg)]; const f = el.dataset.f; x[f] = f === 'includes' ? el.value.split('\n') : f === 'price' ? (el.value === '' ? '' : Number(el.value)) : el.value; }
+    else if (el.dataset.tst) SITE.testimonials[Number(el.dataset.tst)][el.dataset.f] = el.value;
+    else if (el.dataset.faq) SITE.faq[Number(el.dataset.faq)][el.dataset.f] = el.value;
     else return;
     siteChanged();
   });
@@ -2630,7 +2689,8 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     const b = e.target.closest('button'); if (!b || !SITE) return;
     if (b.dataset.add) {
       const k = b.dataset.add; SITE[k] = SITE[k] || [];
-      SITE[k].push(k === 'socials' ? { label: '', url: '' } : k === 'experience' ? { company: '', role: '', period: '', details: [] } : '');
+      SITE[k].push(k === 'socials' ? { label: '', url: '' } : k === 'experience' ? { company: '', role: '', period: '', details: [] }
+        : k === 'packages' ? { name: '', price: '', time: '', summary: '', includes: [] } : k === 'testimonials' ? { quote: '', name: '', detail: '' } : k === 'faq' ? { q: '', a: '' } : '');
       if (k === 'experience') SITE[k].unshift(SITE[k].pop()); // newest first
       siteRender(); siteChanged();
     } else if (b.dataset.move) {
@@ -2645,6 +2705,12 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     const body = clone(SITE);
     (body.experience || []).forEach((x) => { x.details = (x.details || []).map((d) => d.trim()).filter(Boolean); });
     body.socials = (body.socials || []).filter((s) => s.label || s.url);
+    if (Array.isArray(body.packages)) {
+      body.packages.forEach((p) => { p.includes = (p.includes || []).map((d) => String(d).trim()).filter(Boolean); });
+      ['process', 'terms'].forEach((k) => { body[k] = (body[k] || []).map((d) => String(d).trim()).filter(Boolean); });
+      body.testimonials = (body.testimonials || []).filter((t) => t.quote || t.name);
+      body.faq = (body.faq || []).filter((f) => f.q || f.a);
+    }
     try {
       const r = await fetch('/api/work/site', { method: 'POST', credentials: 'same-origin', headers: { 'x-panel': '1', 'content-type': 'application/json' }, body: JSON.stringify({ base: WORK.siteSha, site: body }) });
       const d = await r.json().catch(() => ({}));

@@ -1243,6 +1243,35 @@ function cleanSite(input, current) {
     if (!item.company && !item.role) throw new Error('Each experience entry needs a company or a role.');
     return item;
   });
+  // Services page (/services/, 2026-12-18): only checked when the panel sends it (older saves keep the file's own).
+  if ('packages' in s) {
+    out.servicesHeadline = str(s.servicesHeadline, 200);
+    out.servicesIntro = str(s.servicesIntro, 2000);
+    out.packagesNote = str(s.packagesNote, 400);
+    out.servicesCta = str(s.servicesCta, 400);
+    out.packages = list(s.packages, 6, 'packages').map((x) => {
+      const p = x || {};
+      const name = str(p.name, 60), price = Number(p.price);
+      if (!name) throw new Error('Each package needs a name.');
+      if (!Number.isFinite(price) || price < 1 || price > 1000000 || Math.round(price) !== price) throw new Error(`${name}: the price must be a whole number of dollars, like 1500.`);
+      return { name, price, time: str(p.time, 40), summary: str(p.summary, 300), includes: list(p.includes, 12, 'lines per package').map((d) => str(d, 200)).filter(Boolean) };
+    });
+    if (!out.packages.length) throw new Error('The Services page needs at least one package.');
+    out.process = list(s.process, 10, 'process steps').map((x) => str(x, 200)).filter(Boolean);
+    out.terms = list(s.terms, 10, '"Good to know" lines').map((x) => str(x, 200)).filter(Boolean);
+    out.testimonials = list(s.testimonials, 12, 'client quotes').map((x) => {
+      const t = x || {};
+      const item = { quote: str(t.quote, 800), name: str(t.name, 80), detail: str(t.detail, 120) };
+      if (!item.quote || !item.name) throw new Error('Each client quote needs the words and the client\'s name.');
+      return item;
+    });
+    out.faq = list(s.faq, 15, 'questions').map((x) => {
+      const f = x || {};
+      const item = { q: str(f.q, 200), a: str(f.a, 1000) };
+      if (!item.q || !item.a) throw new Error('Each question needs an answer.');
+      return item;
+    });
+  }
   const all = JSON.stringify(out);
   if (PHONE.test(all.replace(/\d{4}\s*[–-]\s*\d{4}/g, ''))) throw new Error('A phone number can\'t go on the site (site rule). Take it out and save again.');
   // Keep every other field, in the file's own order.
@@ -1267,7 +1296,8 @@ async function workSite(request, env) {
   if (!changed.length) return json({ ok: true, unchanged: true, sha: cur.sha });
   const blob = (await gh(env, '/git/blobs', { method: 'POST', body: { content: `${JSON.stringify(site, null, 2)}\n`, encoding: 'utf-8' } })).data;
   const newTree = (await gh(env, '/git/trees', { method: 'POST', body: { base_tree: commit.tree.sha, tree: [{ path: SITE_FILE, mode: '100644', type: 'blob', sha: blob.sha }] } })).data;
-  const NAMES = { metaDescription: 'homepage description', email: 'contact email', socials: 'social links', aboutHeadline: 'Studio statement', aboutIntro: 'Studio introduction', aboutApproach: 'Studio approach', principles: 'principles', capabilities: 'disciplines', experience: 'experience' };
+  const NAMES = { metaDescription: 'homepage description', email: 'contact email', socials: 'social links', aboutHeadline: 'Studio statement', aboutIntro: 'Studio introduction', aboutApproach: 'Studio approach', principles: 'principles', capabilities: 'disciplines', experience: 'experience',
+    servicesHeadline: 'Services headline', servicesIntro: 'Services introduction', packages: 'packages and prices', packagesNote: 'packages note', process: 'process', terms: 'good to know', servicesCta: 'Services contact line', testimonials: 'client quotes', faq: 'questions' };
   const message = `Updated site text: ${changed.map((k) => NAMES[k] || k).join(', ')} (from the panel)`;
   const made = (await gh(env, '/git/commits', { method: 'POST', body: { message, tree: newTree.sha, parents: [head] } })).data;
   try { await gh(env, '/git/refs/heads/main', { method: 'PATCH', body: { sha: made.sha, force: false } }); } catch (err) {

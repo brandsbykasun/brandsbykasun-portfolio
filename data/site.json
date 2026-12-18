@@ -36,6 +36,97 @@
     "Brand motion",
     "Web & digital"
   ],
+  "servicesHeadline": "Brand identity and logo design for businesses anywhere.",
+  "servicesIntro": "Clear packages, honest prices, and one designer from the first call to the final files. I'm Kasun Ranawake, a brand identity designer with over ten years of experience, five of them as an Art Director at Ogilvy. I work remotely with founders and teams worldwide, by email and video call, at times that suit your time zone.",
+  "packages": [
+    {
+      "name": "Logo & wordmark",
+      "price": 650,
+      "time": "1–2 weeks",
+      "summary": "A distinctive logo for a business that needs to look right from day one.",
+      "includes": [
+        "Two logo directions to choose from",
+        "Two rounds of changes",
+        "Final logo and wordmark, in color and one-color versions",
+        "A primary color palette",
+        "A one-page usage sheet",
+        "Files for print and web (SVG, PNG, PDF)"
+      ]
+    },
+    {
+      "name": "Brand identity",
+      "price": 1500,
+      "time": "3–4 weeks",
+      "summary": "A complete identity system, built around one clear idea about your business.",
+      "includes": [
+        "Everything in Logo & wordmark",
+        "A logo system: primary logo, secondary version and symbol",
+        "Typography and a full color palette",
+        "Image and photography direction",
+        "Brand guidelines (PDF)",
+        "Three key applications, such as business cards, social profiles or a presentation"
+      ]
+    },
+    {
+      "name": "Brand identity + digital",
+      "price": 3200,
+      "time": "5–6 weeks",
+      "summary": "The full identity, ready to move and to live online.",
+      "includes": [
+        "Everything in Brand identity",
+        "Brand motion: an animated logo",
+        "Social media templates",
+        "Website design direction, with key page designs",
+        "Extended brand guidelines"
+      ]
+    }
+  ],
+  "packagesNote": "Prices in US dollars. Every project is quoted after a short call; packaging, signage and extra applications are quoted separately.",
+  "process": [
+    "A short call about your business, your goals and your audience.",
+    "One honest idea about the business, agreed before any design.",
+    "The mark, the type, the color and the rules that hold them together.",
+    "Tested in real use, then refined over two rounds of changes.",
+    "Final files and guidelines, ready to use everywhere."
+  ],
+  "terms": [
+    "50% to start, 50% before the final files.",
+    "Two rounds of changes in every package. More can be added at an agreed rate.",
+    "I take on a small number of projects at a time, so start dates are booked in order.",
+    "Everything happens by email and video call, wherever you are."
+  ],
+  "servicesCta": "Tell me about your business and what you need. I'll reply with next steps and a quote.",
+  "testimonials": [],
+  "faq": [
+    {
+      "q": "How much does a brand identity cost?",
+      "a": "A logo and wordmark starts from $650, and a full brand identity from $1,500. The final price depends on the scope, and every project is quoted after a short call."
+    },
+    {
+      "q": "How long does a project take?",
+      "a": "About 1–2 weeks for a logo, 3–4 weeks for a brand identity and 5–6 weeks with digital. The timeline is agreed before work starts."
+    },
+    {
+      "q": "Do you work with clients in other countries?",
+      "a": "Yes. I work remotely with clients worldwide, by email and video call, at times that suit your time zone."
+    },
+    {
+      "q": "How many rounds of changes are included?",
+      "a": "Two rounds in every package. Extra rounds can be added at an agreed rate."
+    },
+    {
+      "q": "How does payment work?",
+      "a": "50% before work starts and 50% before the final files are delivered. Prices are in US dollars."
+    },
+    {
+      "q": "What do I receive at the end?",
+      "a": "Final files for print and web (SVG, PNG and PDF), plus a usage sheet or full brand guidelines, depending on the package."
+    },
+    {
+      "q": "What do you need from me to start?",
+      "a": "A short description of your business and what you need. We then have a call to agree the scope, timeline and price."
+    }
+  ],
   "experience": [
     {
       "company": "Independent",
