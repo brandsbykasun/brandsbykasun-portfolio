@@ -1198,12 +1198,30 @@ async function workCommit(request, env) {
   return json({ ok: true, commit: made.sha, sha: pjBlob.sha, removed: gone.length });
 }
 
+// After a publish: has the site finished rebuilding, and does the project page open?
+// Reads the Cloudflare Pages check run of that commit, then asks the site for the page.
+async function workBuild(url, env) {
+  const sha = String(url.searchParams.get('commit') || '');
+  const slug = String(url.searchParams.get('slug') || '');
+  if (!/^[0-9a-f]{40}$/.test(sha) || (slug && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug))) return json({ error: 'bad request' }, 400);
+  const runs = (await gh(env, `/commits/${sha}/check-runs`)).data.check_runs || [];
+  const run = runs.find((r) => /^Cloudflare Pages/i.test(r.name));
+  let state = !run ? 'waiting' : run.status !== 'completed' ? 'building' : run.conclusion === 'success' ? 'built' : run.conclusion === 'skipped' || run.conclusion === 'cancelled' ? 'waiting' : 'failed';
+  let live = null;
+  if (slug && state !== 'failed') {
+    const r = await fetch(`${SITE}/projects/${slug}/?panel=${Date.now()}`, { headers: { 'user-agent': 'studio-panel' }, cf: { cacheTtl: 0 } });
+    live = r.status === 200;
+  }
+  return json({ state, live });
+}
+
 async function workRoute(request, url, env) {
   if (!env.GITHUB_TOKEN) return json({ connected: false, error: 'The panel has no GitHub key yet.' }, url.pathname === '/api/work' ? 200 : 503);
   // Changes need the panel's own header: another site can't send it (no CORS here).
   if (request.method === 'POST' && request.headers.get('x-panel') !== '1') return json({ ok: false, error: 'not allowed' }, 403);
   try {
     if (url.pathname === '/api/work' && request.method === 'GET') return json(await workRead(env));
+    if (url.pathname === '/api/work/build' && request.method === 'GET') return await workBuild(url, env);
     if (url.pathname === '/api/work/blob' && request.method === 'POST') return await workBlob(request, env);
     if (url.pathname === '/api/work/commit' && request.method === 'POST') return await workCommit(request, env);
   } catch (err) {

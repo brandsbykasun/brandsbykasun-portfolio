@@ -2003,7 +2003,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     upFrame = requestAnimationFrame(() => {
       upFrame = 0;
       if (!up) return;
-      const rows = [...up.groups, up.save];
+      const rows = [...up.groups, up.save, ...(up.live ? [up.live] : [])];
       $('upList').innerHTML = rows.map((g) => {
         const pct = g.state === 'done' ? 100 : g.total ? Math.floor((g.loaded / g.total) * 100) : 0;
         const ico = g.state === 'done' ? `<span class="upico done" title="Done">${CHECK}</span>` : g.state === 'fail' ? `<span class="upico fail" title="Failed">${CROSS}</span>` : g.state === 'up' ? '<span class="upico"><span class="spin"></span></span>' : '<span class="upico"></span>';
@@ -2012,8 +2012,34 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
       const done = up.groups.filter((g) => g.state === 'done').length;
       const bytes = up.groups.reduce((s, g) => s + (g.state === 'done' ? g.total || 1 : g.loaded), 0), all = up.groups.reduce((s, g) => s + (g.total || g.guess), 0) || 1;
       $('upSum').textContent = up.groups.length ? `Images ${done} of ${up.groups.length} · ${up.save.state === 'done' ? 100 : Math.min(99, Math.floor((bytes / all) * 100))}%` : 'No new images';
-      $('upTitle').textContent = up.save.state === 'done' ? (up.draftSave ? 'Saved' : 'Published') : up.failed ? 'Upload stopped' : 'Uploading';
+      $('upTitle').textContent = up.live && up.live.state === 'done' ? 'Live on the site' : up.save.state === 'done' ? (up.draftSave ? 'Saved' : 'Published') : up.failed ? 'Upload stopped' : 'Uploading';
     });
+  }
+  // After a publish the site rebuilds (about a minute). The link is only offered once the page really opens.
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  function liveFoot(slug, ready, note) {
+    const view = ready ? `<a class="btn" href="https://brandsbykasun.com/projects/${encodeURIComponent(slug)}/" target="_blank" rel="noopener">View on the site ↗</a>` : '<span class="btn" aria-disabled="true" style="opacity:.5;cursor:default"><span class="spin"></span>Waiting for the site…</span>';
+    $('upFoot').innerHTML = `${view}<a class="btn primary" href="#projects">Back to projects</a><span>${esc(note)}</span>`;
+  }
+  async function watchLive(commit, slug, u) {
+    const t0 = Date.now();
+    for (let i = 0; up === u && Date.now() - t0 < 6 * 60 * 1000; i++) {
+      await wait(i ? 5000 : 12000);
+      if (up !== u) return;
+      let d = null;
+      try { d = await (await fetch(`/api/work/build?commit=${commit}&slug=${encodeURIComponent(slug)}`, { credentials: 'same-origin' })).json(); } catch (e) { d = null; }
+      if (d && d.state === 'failed') {
+        u.live.state = 'fail'; u.live.error = 'The site build failed, so this change is not live yet. The Health page says where.'; upPaint();
+        liveFoot(slug, false, 'Your project is saved; nothing is lost.'); return;
+      }
+      // Live when the rebuild is done and the page opens (or, if the build can't be seen, when the page opens after 2 minutes).
+      if (d && d.live && (d.state === 'built' || Date.now() - t0 > 120000)) {
+        u.live.state = 'done'; u.live.sub = 'Live now. Drive gets a copy and Google is told, on their own.'; upPaint();
+        liveFoot(slug, true, ''); toast('Your project is live on the site.'); return;
+      }
+      u.live.loaded = Math.min(0.95, (Date.now() - t0) / 90000); upPaint();
+    }
+    if (up === u) { u.live.state = 'done'; u.live.sub = 'Taking longer than usual: the link should work in a minute.'; upPaint(); liveFoot(slug, true, ''); }
   }
   function upShow(groups, moved, isNew, draftSave) {
     up = { draftSave, groups, failed: false, save: { label: draftSave ? 'Save the draft (not on the site)' : isNew ? 'Publish the project on the site' : 'Save the changes on the site', sub: moved ? `Also ${moved} image${moved === 1 ? '' : 's'} already on the site, renamed into place (no upload)` : 'Work page, project page and Google sitemap', thumb: '', state: 'wait', loaded: 0, total: 1, guess: 1 } };
@@ -2084,8 +2110,13 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
       try { res = await commit({ projects, add, remove: [...remove].filter((x) => !(x in add)), message: `${mode === 'save' && d.projectHidden ? 'Saved draft' : wasNew || wasHidden ? 'Published project' : 'Updated project'}: ${d.title} (from the panel)` }); }
       catch (err) { up.save.state = 'fail'; up.save.error = err.message; up.failed = true; upPaint(); throw err; }
       up.save.state = 'done'; up.save.sub = p.hidden ? 'Saved as a draft: not on the site. Keep editing and save again, or Publish.' : 'Saved. It goes live on the site in about a minute.'; upPaint();
-      $('upFoot').innerHTML = p.hidden ? '<span>Your draft is safe. Change anything and press Save again; only new or replaced images are uploaded.</span>' : `<a class="btn" href="https://brandsbykasun.com/projects/${encodeURIComponent(d.slug)}/" target="_blank" rel="noopener">View on the site ↗</a><a class="btn primary" href="#projects">Back to projects</a><span>Drive gets a copy and Google is told, on their own.</span>`;
-      toast(p.hidden ? `Draft saved: ${d.title}. It's not on the site yet.` : `${wasNew || wasHidden ? 'Published' : 'Saved'}: ${d.title}. It's live on the site in about a minute.`);
+      if (p.hidden) $('upFoot').innerHTML = '<span>Your draft is safe. Change anything and press Save again; only new or replaced images are uploaded.</span>';
+      else {
+        up.live = { label: 'Live on the site', sub: 'The site is rebuilding: usually about a minute', thumb: '', state: 'up', loaded: 0.05, total: 1, guess: 1 };
+        upPaint(); liveFoot(d.slug, false, 'You can leave this page; it carries on.');
+        if (res && res.commit) watchLive(res.commit, d.slug, up);
+      }
+      toast(p.hidden ? `Draft saved: ${d.title}. It's not on the site yet.` : `${wasNew || wasHidden ? 'Published' : 'Saved'}: ${d.title}. The site is updating; the link appears when it's live.`);
       // The draft now matches what was saved: images are in place, so the next save only sends what changes.
       named.forEach(({ it, path }) => { it.path = path; it.src = `/${path}`; if (it.out) { it.out = null; it.file = null; it.saved = true; } it.alt = it.alt || ''; });
       Object.assign(d, { isNew: false, removed: [], notes: [], confirm: false, confirmed: false, original: p });
