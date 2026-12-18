@@ -271,6 +271,12 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .serp .h{color:var(--ink);font-size:17px;margin:3px 0}
 .serp .d{color:var(--ink-2)}
 .serp .f{margin-top:10px;font-size:12px;color:var(--muted)}
+.kwsugg-label{font-size:12px;color:var(--muted);margin:12px 0 6px}
+#kwSugg button{height:28px;font-size:12px}
+.drop-hint{font-size:12px;font-weight:400;color:var(--muted);margin-left:8px;text-transform:none;letter-spacing:0}
+#projectsCard.drop-over{outline:2px dashed var(--ink);outline-offset:-6px}
+tr.is-hidden td{color:var(--muted)}
+tr.is-hidden td b{color:var(--muted)}
 .ed-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
 .ed-top-r{display:flex;align-items:center;gap:10px}
 #edBlocked{margin:0 0 16px}
@@ -521,8 +527,8 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
 
     <!-- ============ 03 PROJECTS ============ -->
     <section class="page" data-page="projects">
-      <div class="card" style="margin-bottom:20px">
-        <div class="card-head"><div class="label">All projects</div><div class="chips"><span class="chip sample" data-src="pages" data-live="Views: live">Views: no data</span><a class="btn primary" href="#editor" id="uploadBtn">Upload project</a></div></div>
+      <div class="card" id="projectsCard" style="margin-bottom:20px">
+        <div class="card-head"><div class="label">All projects <span class="drop-hint" id="dropHint">or drop a project folder here</span></div><div class="chips"><span class="chip sample" data-src="pages" data-live="Views: live">Views: no data</span><a class="btn primary" href="#editor" id="uploadBtn">Upload project</a></div></div>
         <div class="note warnbox" id="workNote" hidden style="margin:0 0 14px"></div>
         <div style="overflow-x:auto">
           <table>
@@ -653,8 +659,12 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
             <div class="field"><label for="fTitle">Project name</label><input id="fTitle" type="text" maxlength="120" autocomplete="off" placeholder="Project name"></div>
             <div class="field"><label for="fIdea">The idea</label><textarea id="fIdea" rows="2" maxlength="600" placeholder="One line on the thinking behind it"></textarea></div>
             <div class="field"><label for="fOverview">Project overview</label><textarea id="fOverview" rows="6" maxlength="4000" placeholder="What the project is and what you made"></textarea></div>
-            <div class="field"><label for="fDiscipline">Discipline</label><select id="fDiscipline"></select><input id="fDisciplineNew" type="text" maxlength="160" placeholder="New discipline" hidden></div>
-            <div class="field"><label>Scope</label><div class="chipset" id="fScope"></div><div class="addrow"><input id="fScopeNew" type="text" maxlength="60" placeholder="Add to scope"><button class="btn" id="fScopeAdd" type="button">Add</button></div></div>
+            <div class="row2">
+              <div class="field"><label for="fIndustry">Industry</label><select id="fIndustry"></select><input id="fIndustryNew" type="text" maxlength="60" placeholder="New industry" hidden></div>
+              <div class="field"><label for="fDiscipline">Discipline</label><select id="fDiscipline"></select><input id="fDisciplineNew" type="text" maxlength="80" placeholder="New discipline" hidden></div>
+            </div>
+            <div class="hint" style="margin:-8px 0 16px">On the project page it reads <b id="fDisciplineShow">Industry · Discipline</b>.</div>
+            <div class="field"><label>Scope <span class="opt">pick all that apply</span></label><div class="chipset" id="fScope"></div><div class="addrow"><input id="fScopeNew" type="text" maxlength="60" placeholder="Add to scope"><button class="btn" id="fScopeAdd" type="button">Add</button></div></div>
             <div class="row2">
               <div class="field"><label for="fYear">Year</label><select id="fYear"></select></div>
               <div class="field"><label for="fCategory">Work page filter</label><select id="fCategory"></select></div>
@@ -665,6 +675,8 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
           <div class="card" style="margin-bottom:20px">
             <div class="card-head"><div class="label">Keywords</div><span class="chip" id="kwCount">0 / 10</span></div>
             <div class="tagbox" id="kwBox"><input id="kwInput" type="text" maxlength="40" placeholder="Type a keyword, press Enter" autocomplete="off"></div>
+            <div class="kwsugg-label">Suggestions: click to add</div>
+            <div class="chipset" id="kwSugg"></div>
             <div class="hint" style="margin-top:8px">Up to 10, like hashtags. Google doesn't read hashtags, so the panel works them into what Google does read: the page title, its description, the image file names and the image descriptions.</div>
           </div>
           <div class="card">
@@ -1100,13 +1112,14 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     const total = sum(views);
     const known = LIVE.pages;
     const canEdit = ONLINE && WORK && WORK.connected;
-    $('tProjects').innerHTML = PROJECTS.map((p, i) => `<tr><td class="mono" style="font-size:12px;color:var(--muted)">${String(i + 1).padStart(2, '0')}</td>
-        <td><b style="font-weight:500">${esc(p.title)}</b><div class="mono" style="font-size:11px;color:var(--muted)">/projects/${esc(p.slug)}/</div></td>
+    $('tProjects').innerHTML = PROJECTS.map((p, i) => `<tr${p.off ? ' class="is-hidden"' : ''}><td class="mono" style="font-size:12px;color:var(--muted)">${String(i + 1).padStart(2, '0')}</td>
+        <td><b style="font-weight:500">${esc(p.title)}</b>${p.off ? ' <span class="chip">Hidden from the site</span>' : ''}<div class="mono" style="font-size:11px;color:var(--muted)">/projects/${esc(p.slug)}/</div></td>
         <td>${esc(p.discipline || '')}</td><td class="num">${esc(p.year || '')}</td><td class="num">${p.media}</td>
         <td class="num">${known ? fmt(views[i]) : NONE}</td>
         <td>${known && total ? `<div class="bar" style="margin:0;width:90px"><i style="width:${pct(views[i], total)}%"></i></div>` : `<span style="color:var(--faint)">${NONE}</span>`}</td>
-        <td>${canEdit ? `<div class="rowact"><a class="btn small" href="#editor/${encodeURIComponent(p.slug)}">Edit</a><button class="btn small danger" type="button" data-trash="${esc(p.slug)}" title="Delete this project"${busy ? ' disabled' : ''}>Trash</button></div>` : ''}</td></tr>`).join('');
+        <td>${canEdit ? `<div class="rowact"><a class="btn small" href="#editor/${encodeURIComponent(p.slug)}">Edit</a><button class="btn small" type="button" data-toggle="${esc(p.slug)}" title="${p.off ? 'Put it back on the website' : 'Take it off the website for now (nothing is deleted)'}"${busy ? ' disabled' : ''}>${p.off ? 'Show' : 'Hide'}</button><button class="btn small danger" type="button" data-trash="${esc(p.slug)}" title="Delete this project"${busy ? ' disabled' : ''}>Trash</button></div>` : ''}</td></tr>`).join('');
     $('uploadBtn').hidden = !canEdit;
+    $('dropHint').hidden = !canEdit;
     const why = !ONLINE ? '' : workError || (WORK && !WORK.connected ? 'Uploading needs the panel\'s GitHub key: see the Health page.' : '');
     $('workNote').hidden = !why; $('workNote').textContent = why;
   }
@@ -1506,6 +1519,12 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   const MAX_SIDE = 2000, MAX_BYTES = 1000 * 1000, SMALL_SIDE = 1200, VARIANTS = [1920, 1440, 960, 480];
   const CATEGORIES = { identity: 'Brand identity', architecture: 'Architecture', hospitality: 'Hospitality', furniture: 'Furniture', other: 'Other' };
   const OWNER = 'Kasun Ranawake';
+  // Lists to pick from (plus everything used before, and "Add new…"). Generic terms only.
+  const INDUSTRIES = ['Architecture', 'Beauty', 'Creative studio', 'Culture and arts', 'Education', 'Fashion', 'Finance', 'Food and beverage', 'Furniture', 'Health and wellness', 'Hospitality', 'Interiors', 'Real estate', 'Retail', 'Sport', 'Technology', 'Travel'];
+  const DISCIPLINES = ['Brand identity', 'Visual identity', 'Studio identity', 'Rebrand', 'Packaging design', 'Art direction', 'Editorial design', 'Web design', 'Typography', 'Illustration', 'Signage and wayfinding', 'Motion design', 'Campaign'];
+  const SCOPES = ['Brand strategy', 'Naming', 'Logo design', 'Brand identity', 'Visual identity', 'Typography', 'Color palette', 'Art direction', 'Photography direction', 'Packaging', 'Editorial design', 'Print collateral', 'Signage', 'Website design', 'Digital applications', 'Social media', 'Motion', 'Brand guidelines'];
+  const CATEGORY_FOR = { Architecture: 'architecture', Interiors: 'architecture', 'Real estate': 'architecture', Hospitality: 'hospitality', 'Food and beverage': 'hospitality', Travel: 'hospitality', Furniture: 'furniture' };
+  const splitDiscipline = (s) => { const parts = String(s || '').split(/\s*[·•]\s*/).filter(Boolean); return parts.length > 1 ? [parts[0], parts.slice(1).join(' · ')] : ['', parts[0] || '']; };
   const pgrid = $('pgrid'), drop = $('drop'), picker = $('picker');
   let WORK = null, workError = '', workLoading = null;
   let draft = null, nextId = 1, busy = false;
@@ -1688,7 +1707,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   function draftFrom(p) {
     const d = newDraft();
     Object.assign(d, { slug: p.slug, isNew: false, title: p.title || '', idea: p.idea || '', overview: p.overview || '', discipline: p.discipline || '', scope: String(p.scope || '').split(/\s*[·•]\s*/).filter(Boolean),
-      year: p.year || '', category: p.category || 'other', client: p.client || '', clientUrl: p.clientUrl || '', keywords: (p.keywords || []).slice(0, 10), seoAuto: p.seoAuto === true, original: p });
+      year: p.year || '', category: p.category || 'other', client: p.client || '', clientUrl: p.clientUrl || '', keywords: (p.keywords || []).slice(0, 10), seoAuto: p.seoAuto === true, original: p, projectHidden: p.hidden === true, categoryTouched: true });
     d.items = orderedMedia(p).map((it) => ({ id: nextId++, type: it.type === 'video' ? 'video' : 'image', src: it.src, path: pathOf(it.src), poster: it.poster || '', alt: it.alt || '', caption: it.caption || '', layout: it.layout || 'wide', hidden: !!it.hidden, isCover: !!it.isCover }));
     return d;
   }
@@ -1736,16 +1755,19 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   function fillForm() {
     const all = WORK ? WORK.projects : [];
     $('fTitle').value = draft.title; $('fIdea').value = draft.idea; $('fOverview').value = draft.overview; $('fClientUrl').value = draft.clientUrl;
-    fillChoice($('fDiscipline'), all.map((p) => p.discipline), draft.discipline); $('fDisciplineNew').hidden = true; $('fDisciplineNew').value = '';
+    const [ind, disc] = splitDiscipline(draft.discipline);
+    fillChoice($('fIndustry'), [...INDUSTRIES, ...all.map((p) => splitDiscipline(p.discipline)[0])], ind); $('fIndustryNew').hidden = true; $('fIndustryNew').value = '';
+    fillChoice($('fDiscipline'), [...DISCIPLINES, ...all.map((p) => splitDiscipline(p.discipline)[1])], disc); $('fDisciplineNew').hidden = true; $('fDisciplineNew').value = '';
     fillChoice($('fClient'), all.map((p) => p.client), draft.client, ['Self-initiated']); $('fClientNew').hidden = true; $('fClientNew').value = '';
     const y = new Date().getFullYear(), years = []; for (let i = y + 1; i >= 2015; i--) years.push(String(i));
     if (draft.year && !years.includes(draft.year)) years.push(draft.year);
     $('fYear').innerHTML = years.map((v) => `<option${v === draft.year ? ' selected' : ''}>${v}</option>`).join('');
     const cats = { ...CATEGORIES }; all.forEach((p) => { if (p.category && !cats[p.category]) cats[p.category] = titleCase(p.category); });
     $('fCategory').innerHTML = Object.entries(cats).map(([k, v]) => `<option value="${esc(k)}"${k === draft.category ? ' selected' : ''}>${esc(v)}</option>`).join('');
+    $('fDisciplineShow').textContent = draft.discipline || 'Industry · Discipline';
     renderScope(); renderTags();
   }
-  function scopeOptions() { return uniq([...(WORK ? WORK.projects : []).flatMap((p) => String(p.scope || '').split(/\s*[·•]\s*/)), ...draft.scope]); }
+  function scopeOptions() { return uniq([...SCOPES, ...(WORK ? WORK.projects : []).flatMap((p) => String(p.scope || '').split(/\s*[·•]\s*/)), ...draft.scope]); }
   function renderScope() {
     $('fScope').innerHTML = scopeOptions().map((s) => `<button type="button" aria-pressed="${draft.scope.includes(s)}" data-scope="${esc(s)}">${esc(s)}</button>`).join('');
   }
@@ -1757,8 +1779,26 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
       $('kwBox').insertBefore(s, $('kwInput'));
     });
     $('kwCount').textContent = `${draft.keywords.length} / 10`;
+    renderSugg();
     $('kwInput').disabled = draft.keywords.length >= 10;
     $('kwInput').placeholder = draft.keywords.length >= 10 ? '10 keywords: the most that helps' : 'Type a keyword, press Enter';
+  }
+  // Keyword ideas from what you picked: industry, discipline and scope (click to add).
+  function suggestions() {
+    const [ind, disc] = splitDiscipline(draft.discipline);
+    const i = ind.toLowerCase(), d = disc.toLowerCase(), out = [];
+    if (i && d) out.push(`${i} ${d}`);
+    if (d) out.push(d, `${d} design`.replace(/design design/, 'design'));
+    if (i) out.push(`${i} branding`, `${i} logo`, `${i} brand`);
+    draft.scope.forEach((s) => out.push(s.toLowerCase()));
+    if (draft.client && !/^self[- ]initiated$/i.test(draft.client)) out.push(`${draft.client.toLowerCase()} branding`);
+    out.push('brand designer', 'brand identity designer');
+    const have = new Set(draft.keywords.map((k) => k.toLowerCase()));
+    return [...new Set(out.map((s) => s.replace(/\s+/g, ' ').trim()))].filter((s) => s && s.length <= 40 && !have.has(s)).slice(0, 12);
+  }
+  function renderSugg() {
+    const list = draft.keywords.length >= 10 ? [] : suggestions();
+    $('kwSugg').innerHTML = list.map((s) => `<button type="button" data-sugg="${esc(s)}">+ ${esc(s)}</button>`).join('') || '<span class="hint">Pick an industry, discipline and scope for ideas.</span>';
   }
   function addKeyword(raw) {
     raw.split(/[,#\n]/).map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean).forEach((k) => {
@@ -1769,9 +1809,13 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   function readForm() {
     if (!draft) return;
     draft.title = $('fTitle').value.trim(); draft.idea = $('fIdea').value.trim(); draft.overview = $('fOverview').value.trim();
-    draft.discipline = choiceValue($('fDiscipline'), $('fDisciplineNew')); draft.client = choiceValue($('fClient'), $('fClientNew'));
+    const ind = choiceValue($('fIndustry'), $('fIndustryNew')), disc = choiceValue($('fDiscipline'), $('fDisciplineNew'));
+    draft.discipline = [ind, disc].filter(Boolean).join(' · '); draft.client = choiceValue($('fClient'), $('fClientNew'));
+    $('fDisciplineShow').textContent = draft.discipline || 'Industry · Discipline';
+    // The Work page filter follows the industry until you pick one yourself.
+    if (!draft.categoryTouched && ind) { const c = CATEGORY_FOR[ind] || (/identity|brand/i.test(disc) ? 'identity' : 'other'); $('fCategory').value = c; }
     draft.year = $('fYear').value; draft.category = $('fCategory').value; draft.clientUrl = $('fClientUrl').value.trim();
-    renderSerp(); renderState();
+    renderSugg(); renderSerp(); renderState();
   }
   function renderSerp() {
     const slug = draft.slug || slugify(draft.title) || 'project-name';
@@ -1833,7 +1877,8 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     if (draft.items.some((it) => it.error)) out.push('Delete the images marked "Can\'t use".');
     if (draft.confirm && !draft.confirmed) out.push('Check the image order and tick "The order above is right".');
     if (draft.clientUrl && !/^https?:\/\/\S+\.\S+/i.test(draft.clientUrl)) out.push('The client website must start with https://');
-    if ($('fDiscipline').value === '__new' && !draft.discipline) out.push('Type the new discipline.');
+    if ($('fDiscipline').value === '__new' && !$('fDisciplineNew').value.trim()) out.push('Type the new discipline.');
+    if ($('fIndustry').value === '__new' && !$('fIndustryNew').value.trim()) out.push('Type the new industry.');
     if ($('fClient').value === '__new' && !draft.client) out.push('Type the new client name.');
     return out;
   }
@@ -1861,7 +1906,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     const coverEntry = named.find((x) => !x.it.hidden && x.it.type === 'image');
     const p = {
       slug: d.slug, title: d.title, category: d.category, discipline: d.discipline, client: d.client, ...(d.clientUrl ? { clientUrl: d.clientUrl } : {}),
-      year: d.year, scope: d.scope.join(' · '), keywords: d.keywords,
+      year: d.year, scope: d.scope.join(' · '), keywords: d.keywords, ...(d.projectHidden ? { hidden: true } : {}),
       cover: `/${coverEntry.path}`, coverAlt: coverEntry.it.alt && !d.seoAuto && !coverEntry.it.file ? coverEntry.it.alt : altFor(d, coverEntry.it, 0),
       summary: keep && d.original.summary ? d.original.summary : seo.summary, idea: d.idea, overview: d.overview,
       seoTitle: keep && d.original.seoTitle ? d.original.seoTitle : seo.seoTitle, seoDescription: keep && d.original.seoDescription ? d.original.seoDescription : seo.seoDescription,
@@ -1958,6 +2003,39 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     await loadWork(true);
   }
 
+  // ---- hide or show a whole project (nothing is deleted; Drive keeps its copy) ----
+  async function toggleProject(slug) {
+    const p = WORK && WORK.projects.find((x) => x.slug === slug);
+    if (!p || busy) return;
+    const hide = p.hidden !== true;
+    busy = true; drawProjects();
+    try {
+      const projects = WORK.projects.map((x) => { if (x.slug !== slug) return x; const c = { ...x }; if (hide) c.hidden = true; else delete c.hidden; return c; });
+      await commit({ projects, add: {}, remove: [], message: `${hide ? 'Hid' : 'Showed'} project: ${p.title} (from the panel)` });
+      toast(hide ? `Hidden: ${p.title}. It's off the site in about a minute; nothing was deleted.` : `Back on the site: ${p.title}, in about a minute.`);
+    } catch (e) { toast(e.message); }
+    busy = false;
+    await loadWork(true);
+  }
+  // ---- drop a whole project folder on the Projects page: straight into a new upload ----
+  async function startUpload(entries, files) {
+    if (!(ONLINE && WORK && WORK.connected)) { toast('Uploading works once the panel has its GitHub key.'); return; }
+    const folder = entries.length === 1 && entries[0].isDirectory ? entries[0] : null;
+    let found = files || [];
+    if (entries.length) { found = []; for (const en of entries) found = found.concat(await readEntry(en)); }
+    draft = null; location.hash = '#editor'; route();
+    if (folder) { $('fTitle').value = folder.name.replace(/[-_]+/g, ' ').replace(/^\d+\s+/, '').trim(); readForm(); }
+    addFiles(found);
+  }
+  const pcard = $('projectsCard');
+  ['dragenter', 'dragover'].forEach((ev) => pcard.addEventListener(ev, (e) => { if (!(ONLINE && WORK && WORK.connected)) return; e.preventDefault(); pcard.classList.add('drop-over'); }));
+  pcard.addEventListener('dragleave', (e) => { if (!pcard.contains(e.relatedTarget)) pcard.classList.remove('drop-over'); });
+  pcard.addEventListener('drop', (e) => {
+    pcard.classList.remove('drop-over'); e.preventDefault();
+    const entries = [...e.dataTransfer.items].map((i) => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
+    startUpload(entries, [...e.dataTransfer.files]);
+  });
+
   // ---- loading, opening, events ----
   function loadWork(force) {
     if (!ONLINE) return Promise.resolve(null);
@@ -1968,7 +2046,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
         if (!r.ok && d.connected !== false) { workError = d.error || 'The projects couldn\'t load just now.'; return null; }
         workError = ''; WORK = d;
         if (d.connected && Array.isArray(d.projects)) {
-          PROJECTS = d.projects.slice().reverse().map((p) => ({ slug: p.slug, title: p.title, discipline: p.discipline, year: p.year, media: orderedMedia(p).length, hidden: (p.gallery || []).filter((g) => g.hidden).length }));
+          PROJECTS = d.projects.slice().reverse().map((p) => ({ slug: p.slug, title: p.title, discipline: p.discipline, year: p.year, media: orderedMedia(p).length, hidden: (p.gallery || []).filter((g) => g.hidden).length, off: p.hidden === true }));
         }
         return d;
       })
@@ -2059,11 +2137,12 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   ['fTitle', 'fIdea', 'fOverview', 'fClientUrl'].forEach((idf) => $(idf).addEventListener('input', readForm));
   ['fYear', 'fCategory'].forEach((idf) => $(idf).addEventListener('change', readForm));
   bindChoice($('fDiscipline'), $('fDisciplineNew'));
+  bindChoice($('fIndustry'), $('fIndustryNew'));
   bindChoice($('fClient'), $('fClientNew'));
   $('fScope').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-scope]'); if (!b) return;
     const s = b.dataset.scope; draft.scope = draft.scope.includes(s) ? draft.scope.filter((x) => x !== s) : [...draft.scope, s];
-    renderScope(); renderSerp();
+    renderScope(); renderSugg(); renderSerp();
   });
   const addScope = () => { const v = $('fScopeNew').value.trim(); if (!v) return; if (!draft.scope.includes(v)) draft.scope.push(v.slice(0, 60)); $('fScopeNew').value = ''; renderScope(); };
   $('fScopeAdd').addEventListener('click', addScope);
@@ -2074,14 +2153,16 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   });
   $('kwInput').addEventListener('paste', (e) => { const t = (e.clipboardData || window.clipboardData).getData('text'); if (/[,#\n]/.test(t)) { e.preventDefault(); addKeyword(t); } });
   $('kwInput').addEventListener('blur', () => { if ($('kwInput').value.trim()) { addKeyword($('kwInput').value); $('kwInput').value = ''; } });
+  $('kwSugg').addEventListener('click', (e) => { const b = e.target.closest('button[data-sugg]'); if (b) addKeyword(b.dataset.sugg); });
+  $('fCategory').addEventListener('change', () => { if (draft) draft.categoryTouched = true; });
   $('kwBox').addEventListener('click', (e) => { const b = e.target.closest('button[data-kw]'); if (b) { draft.keywords.splice(Number(b.dataset.kw), 1); renderTags(); renderSerp(); } else $('kwInput').focus(); });
   $('edPublish').addEventListener('click', publish);
-  $('tProjects').addEventListener('click', (e) => { const b = e.target.closest('button[data-trash]'); if (b) trashProject(b.dataset.trash); });
+  $('tProjects').addEventListener('click', (e) => { const b = e.target.closest('button[data-trash]'); if (b) trashProject(b.dataset.trash); const h = e.target.closest('button[data-toggle]'); if (h) toggleProject(h.dataset.toggle); });
   $('uploadBtn').addEventListener('click', () => { draft = null; });
   window.addEventListener('beforeunload', (e) => { if (busy) { e.preventDefault(); e.returnValue = ''; } });
 
   // Exposed for testing only.
-  window.__panel = { applyLive, setDrive, setHealth, orderCheck, seoFor, fileStem, altFor, withXmp, makeImages, buildProject, draftFrom, addFiles, publish, trashProject, openEditor, setWork(w) { WORK = w; }, get draft() { return draft; }, get todos() { return todoState; } };
+  window.__panel = { applyLive, setDrive, setHealth, orderCheck, seoFor, fileStem, altFor, withXmp, makeImages, buildProject, draftFrom, addFiles, publish, trashProject, toggleProject, startUpload, openEditor, setWork(w) { WORK = w; }, get draft() { return draft; }, get todos() { return todoState; } };
   route();
   loadWork();
 

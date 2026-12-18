@@ -1114,7 +1114,8 @@ function cleanProjects(list, exists) {
     out.cover = asset(p.cover, `${title} cover`);
     out.coverAlt = str(p.coverAlt, 300);
     [['summary', 400], ['idea', 600], ['overview', 4000], ['seoTitle', 120], ['seoDescription', 320]].forEach(([k, n]) => { out[k] = str(p[k], n); });
-    if (p.seoAuto === true) out.seoAuto = true; // the panel writes this project's Google text (not hand-written)
+    if (p.seoAuto === true) out.seoAuto = true;
+    if (p.hidden === true) out.hidden = true; // hidden from the site (Work page, its page, sitemap); kept in the files and Drive // the panel writes this project's Google text (not hand-written)
     const gallery = Array.isArray(p.gallery) ? p.gallery : [];
     if (gallery.length > 80) throw new Error(`${title}: at most 80 images.`);
     out.gallery = gallery.map((g) => {
@@ -1265,7 +1266,7 @@ async function indexRun(env, { submit = false, inspect = false } = {}) {
     if (inspect) {
       run.used += 1;
       const pj = await fetch(`https://raw.githubusercontent.com/${REPO}/main/data/projects.json`, { headers: { 'user-agent': 'studio-panel' } });
-      const projects = pj.ok ? (await pj.json()).filter((p) => p && p.slug) : [];
+      const projects = pj.ok ? (await pj.json()).filter((p) => p && p.slug && !p.hidden) : []; // hidden projects have no page
       const urls = [`${SITE}/`, `${SITE}/work/`, ...projects.reverse().slice(0, 10).map((p) => `${SITE}/projects/${p.slug}/`)];
       const pages = {};
       for (const u of urls) {
@@ -1333,7 +1334,7 @@ async function healthRun(env, trigger) {
   try {
     const pr = await fetch(`https://raw.githubusercontent.com/${REPO}/main/data/projects.json`, { headers: { 'user-agent': 'studio-panel' } });
     // Up to 10 projects are checked per run, to stay inside the free plan's 50 requests.
-    projects = pr.ok ? (await pr.json()).filter((p) => p && p.slug).slice(-10) : [];
+    projects = pr.ok ? (await pr.json()).filter((p) => p && p.slug && !p.hidden).slice(-10) : []; // hidden projects have no page to check
   } catch (e) { projects = []; }
   const W = 'Website';
   const home = await timed(`https://${SITE_HOST}/`);
