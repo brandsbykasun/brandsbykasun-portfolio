@@ -375,18 +375,19 @@ const imgTag = (src, alt, sizes, { lazy = true, high = false } = {}) => {
   const srcset = responsiveSrcset(src);
   return `<img src="${escapeHTML(publicPath(src))}"${srcset ? ` srcset="${escapeHTML(srcset)}"` : ''} sizes="${sizes}" width="${dims.w}" height="${dims.h}" alt="${escapeHTML(alt)}"${high ? ' fetchpriority="high"' : lazy ? ' loading="lazy"' : ''} decoding="async">`;
 };
-const lineFor = (project) => [project.discipline || categoryLabel(project.category), /^self[- ]initiated$/i.test(String(project.client || '').trim()) ? 'Self-initiated' : ''].filter(Boolean).join(' · ');
+// "Self-initiated" is shown inside each project only (Details), not on the cards (owner 2026-12-19).
+const lineFor = (project) => project.discipline || categoryLabel(project.category);
 // Project card (Airbnb-style), one component for the homepage grid and "More work": up to five images you can
 // swipe (or step with the arrows on hover), dots showing where you are, then title, year and discipline.
 // If the hero is a film (Name-00.mp4) the first slide plays it muted on a loop (owner rule 2026-12-14).
 // Images keep their colours on hover (owner 2026-12-19, brand audit). The text is the one accessible link; the image links
 // repeat it for mouse and touch, hidden from screen readers.
-// On the Work page (label: true) the card reads like a label: name and field above the image, what was done and whose
-// work it is with the year below it (owner 2026-12-19). "Self-initiated" always stays.
+// On the Work page (label: true) the card reads like a label: name and field above the image, what was done and the
+// year below it, with the client's name when there is a client (owner 2026-12-19).
 const cardLabel = (project) => {
   const [field, ...done] = String(project.discipline || categoryLabel(project.category)).split(/\s*[·•]\s*/).filter(Boolean);
   const client = String(project.client || '').trim();
-  const whose = /^self[- ]initiated$/i.test(client) ? 'Self-initiated' : client && client !== project.title ? client : '';
+  const whose = client && client !== project.title && !/^self[- ]initiated$/i.test(client) ? client : '';
   return { field: done.length ? field : '', done: done.length ? done.join(', ') : field || '', by: [whose, project.year].filter(Boolean).join(', ') };
 };
 function renderProjectCard(project, index, heading = 'h3', { eager = false, label = false } = {}) {
