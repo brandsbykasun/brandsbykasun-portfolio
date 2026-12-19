@@ -435,11 +435,15 @@ function renderChips(projects) {
   if (projects.length <= 6 || counts.size < 2) return '';
   return `<div class="chips" role="group" aria-label="Show projects by type" data-chips><button class="btn btn-secondary" type="button" data-filter="all" aria-pressed="true">All</button>${[...counts].map(([c]) => `<button class="btn btn-secondary" type="button" data-filter="${escapeHTML(c)}" aria-pressed="false">${escapeHTML(categoryLabel(c))}</button>`).join('')}</div>`;
 }
-// Services on the homepage: one plain row per package (name, summary, time, price), linking to its box on /services/.
-const renderTiles = (data) => data.packages.map((p) => `<a class="row" href="/services/#${slugOf(p.name)}">
-            <div><h3>${escapeHTML(p.name)}${p.featured ? ' <span class="small">Recommended</span>' : ''}</h3><p class="note">${escapeHTML(p.summary)}</p></div>
-            <div class="row-side"><span class="row-price">From ${escapeHTML(usd(p.price))}</span><span>${escapeHTML(p.time)}</span></div>
-          </a>`).join('\n          ');
+// Services on the homepage: a compact version of the pricing cards (owner 2026-12-19). Name, summary, price and time
+// only; the whole card opens the full card on /services/, where the list of what's included is.
+const renderTiles = (data) => data.packages.map((p) => `<a class="box plan plan--compact${p.featured ? ' plan--featured' : ''}" href="/services/#${slugOf(p.name)}">
+              ${p.featured ? '<p class="plan-badge">Recommended</p>' : ''}
+              <h3>${escapeHTML(p.name)}</h3>
+              <p class="plan-summary">${escapeHTML(p.summary)}</p>
+              <div class="plan-line"><p class="plan-price"><span class="small">From</span><strong>${escapeHTML(usd(p.price))}</strong></p>${p.time ? `<p class="plan-time">${escapeHTML(p.time)}</p>` : ''}</div>
+              <span class="link">See what's included</span>
+            </a>`).join('\n            ');
 // The designer: photo and words side by side, nothing else (owner 2026-12-19, brand audit: the widget cards were louder
 // than the work). Homepage: name, role, one sentence (profile.intro). Studio: the page headline and intro.
 const designerPhoto = (p) => (p.photo ? `<figure class="designer-photo"><img src="${escapeHTML(p.photo)}" width="640" height="640" alt="Kasun Ranawake" decoding="async"></figure>` : '');
@@ -508,10 +512,12 @@ function servicesData(site) {
   return { packages, faq, testimonials, process: cleanList(site.process), terms: cleanList(site.terms) };
 }
 // Client words: shown on Services (and the homepage) once there is at least one.
-// All the Upwork reviews are 5.0 (owner), so the stars are shown once, beside the title, with the source. A review with
-// another rating would need a rating field first. Three equal boxes: the words, then who said them.
+// All the Upwork reviews are 5.0 (owner), so every card has five stars. A review with another rating would need a
+// rating field first. Equal cards: the stars and "5.0", the words, then who said them. A short review
+// is set larger.
 const STAR = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8l2.4 5 5.4.7-4 3.8 1 5.4L10 14.1l-4.8 2.6 1-5.4-4-3.8 5.4-.7z"/></svg>';
-const renderQuotes = (data) => data.testimonials.map((t) => `<figure class="box quote">
+const renderQuotes = (data) => data.testimonials.map((t) => `<figure class="box quote${t.quote.length <= 90 ? ' quote--short' : ''}">
+            <p class="stars">${STAR.repeat(5)}<span>5.0<span class="visually-hidden"> out of 5</span></span></p>
             <blockquote><p>${escapeHTML(t.quote)}</p></blockquote>
             <figcaption><strong>${escapeHTML(t.name)}</strong>${t.detail ? `<span>${escapeHTML(t.detail)}</span>` : ''}${t.project ? `<span>${escapeHTML(t.project)}</span>` : ''}</figcaption>
           </figure>`).join('\n          ');
@@ -520,7 +526,7 @@ const renderReviews = (site, data, id) => {
   const up = (site.socials || []).find((s) => /upwork/i.test(String(s.label)));
   return `<section aria-labelledby="${id}">
       <div class="wrap">
-        <div class="section-head"><h2 class="section-title" id="${id}">Reviews</h2>${up ? `<p class="note quotes-from"><span class="stars">${STAR.repeat(5)}</span><span class="visually-hidden">Rated 5 out of 5</span> 5.0 on <a class="inline-link" href="${escapeHTML(up.url)}" target="_blank" rel="noopener noreferrer">Upwork</a></p>` : ''}</div>
+        <div class="section-head"><h2 class="section-title" id="${id}">Reviews</h2>${up ? `<p class="note quotes-from">5.0 on <a class="inline-link" href="${escapeHTML(up.url)}" target="_blank" rel="noopener noreferrer">Upwork</a></p>` : ''}</div>
         <div class="quotes">
           ${renderQuotes(data)}
         </div>

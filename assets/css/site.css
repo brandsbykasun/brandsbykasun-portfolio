@@ -5,13 +5,14 @@
 
 /* ===== Tokens ===== */
 :root{
-  /* Colour: 5 neutrals and 1 accent. The accent is for link hover, keyboard focus and review stars, never a background. */
+  /* Colour: 5 neutrals and 1 accent. The accent is for link hover and keyboard focus, never a background. */
   --paper:#FFFFFF;
   --panel:#F4F4F2;        /* quiet boxes and the footer */
   --line:#E2E2DF;         /* every line and border */
   --text-2:#5C5C59;       /* second voice: notes, labels, the soft half of a headline */
   --ink:#161616;          /* text, main button */
   --accent:#7A6342;       /* bronze */
+  --star:#FFC400;         /* review stars only (owner: bright yellow) */
   --error:#B3261E;        /* form errors only */
   --on-photo:#FFFFFF;     /* controls over photos, the same in both modes */
   --photo-dark:#161616;   /* the photo viewer and arrows over photos, the same in both modes */
@@ -50,7 +51,7 @@
 }
 /* Dark mode. The recommended pricing card uses the same light-on-dark colours in both modes. */
 html[data-theme="dark"],.plan--featured{
-  --paper:#111111;--panel:#1B1B1A;--line:#333331;--text-2:#A3A39F;--ink:#F4F4F2;--accent:#C2A878;--error:#FF8A80;
+  --paper:#111111;--panel:#1B1B1A;--line:#333331;--text-2:#A3A39F;--ink:#F4F4F2;--accent:#C2A878;--star:#FFCC00;--error:#FF8A80;
   color-scheme:dark;
 }
 
@@ -234,12 +235,9 @@ main > .facts-section{padding:0}
 /* ===== Rows (homepage services, Studio lists) ===== */
 .rows{border-top:var(--border)}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:var(--space-1) var(--space-4);padding:var(--space-4) 0;border-bottom:var(--border);text-decoration:none}
-.row h3 .small{margin-left:var(--space-2);letter-spacing:var(--track-text)}
 .row .note{margin-top:var(--space-2)}
 .row-side{font-size:var(--size-5);color:var(--text-2);text-align:right}
 .row-side span{display:block}
-.row-price{font-size:var(--size-3);color:var(--ink);letter-spacing:var(--track-large);line-height:var(--lead-large);font-variant-numeric:tabular-nums}
-a.row:hover h3{color:var(--accent)}
 @media(max-width:640px){
   .row{grid-template-columns:minmax(0,1fr)}
   .row-side{margin-top:var(--space-2);text-align:left}
@@ -252,9 +250,15 @@ a.row:hover h3{color:var(--accent)}
 /* ===== Client reviews ===== */
 .quotes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3)}
 .quotes-from{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-1) var(--space-2)}
-.stars{display:inline-flex;gap:2px}
-.stars svg{width:16px;height:16px;fill:var(--accent)}
-.quote figcaption{display:flex;flex-direction:column;margin-top:auto;padding-top:var(--space-5);font-size:var(--size-6);color:var(--text-2)}
+/* Stars with the rating after them, the words, a line, then who said it. */
+.stars{display:flex;align-items:center;gap:2px;font-size:var(--size-5);font-weight:var(--strong);line-height:1}
+.stars svg{width:18px;height:18px;fill:var(--star)}
+.stars > span{margin-left:var(--space-2);font-variant-numeric:tabular-nums}
+.quote{border:var(--border)}
+.quote .stars{margin-left:-2px}
+.quote blockquote{padding:var(--space-3) 0 var(--space-5);text-wrap:pretty}
+.quote--short blockquote{font-size:var(--size-3);line-height:1.25;letter-spacing:var(--track-large)}
+.quote figcaption{display:flex;flex-direction:column;margin-top:auto;padding-top:var(--space-3);border-top:var(--border);font-size:var(--size-6);color:var(--text-2)}
 .quote strong{font-size:var(--size-5);font-weight:var(--strong);color:var(--ink)}
 @media(max-width:960px){
   .quotes{grid-template-columns:minmax(0,1fr)}
@@ -334,6 +338,18 @@ html[data-theme="dark"] .plan--featured{border-color:var(--ink)}
 .plan-time{align-self:flex-start;margin-top:var(--space-3);padding:4px 10px;border:1px solid color-mix(in srgb,var(--text-2) 35%,transparent);border-radius:var(--corner-button);font-size:var(--size-6);line-height:1.4;color:color-mix(in srgb,var(--text-2) 75%,var(--ink))}
 .plan .check-list{gap:12px;margin:var(--space-4) 0 var(--space-5);padding-top:var(--space-4);border-top:1px solid color-mix(in srgb,var(--line) 60%,var(--panel))}
 .plan .btn{width:100%;margin-top:auto}
+/* Homepage: the same cards, compact. The whole card is a link to the full card on the Services page. */
+.plan--compact{padding:var(--space-4);text-decoration:none}
+.plan--compact .plan-badge{left:var(--space-4)}
+.plan-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2);margin:auto 0 var(--space-3);padding:var(--space-4) 0;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,var(--panel))}
+.plan-line > p{margin:0}
+.plan-line .plan-time{align-self:center}
+.plan--compact:hover .link{color:var(--accent)}
+/* Narrow columns: the price and the time do not fit side by side, so all three cards stack them. */
+@media(min-width:981px) and (max-width:1060px){
+  .plan-line{flex-direction:column;align-items:flex-start}
+  .plan-line .plan-time{align-self:flex-start}
+}
 .plans + .note{margin-top:var(--space-4)}
 /* Descriptions can take two lines in narrower columns: keep the prices level. */
 @media(min-width:981px) and (max-width:1320px){

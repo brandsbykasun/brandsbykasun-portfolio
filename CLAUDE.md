@@ -120,6 +120,8 @@ This file is the permanent project memory for Claude on this repository. It hold
 
 - 2026-12-19 (owner's brief): pricing cards redone to the owner's exact spec, and the current page stands out in the navigation. Shown as a local diff first, at the owner's request.
 - 2026-12-19 (owner: "Yes, publish it"): pricing cards get square corners like every other box, and the recommended card is black in both light and dark mode. Previewed on `black-card` (audit 176 loads, no issues); the branch was deleted.
+- 2026-12-19 (owner: "Yes, publish it"): review cards get bright yellow stars with "5.0" on every card, a thin border, a line above the name and larger words for short reviews. Large drawn quote marks were tried and dropped (owner). Previewed on `review-cards` (audit 176 loads, no issues); the branch was deleted.
+- 2026-12-19 (owner: "Yes, publish it"): homepage services are compact versions of the pricing cards instead of rows, so visitors get the price and open the Services page for the list. Previewed on `review-cards` (audit 176 loads, no issues); the branch was deleted.
 
 ## Working agreement (from the owner)
 
@@ -169,9 +171,9 @@ This section is the authority on how the site looks and is built. Change logs be
 - **Project images keep their colours on hover** (replaces the monochrome hover of 2026-12-14).
 
 ### Colour (5 neutrals, 1 accent)
-- Light: `--paper:#FFFFFF`, `--panel:#F4F4F2` (boxes, footer), `--line:#E2E2DF` (every line), `--text-2:#5C5C59` (notes, labels, soft headline half), `--ink:#161616` (text, main button), `--accent:#7A6342` (bronze).
+- Light: `--paper:#FFFFFF`, `--panel:#F4F4F2` (boxes, footer), `--line:#E2E2DF` (every line), `--text-2:#5C5C59` (notes, labels, soft headline half), `--ink:#161616` (text, main button), `--accent:#7A6342` (bronze), `--star:#FFC400` (bright yellow, review stars only; `#FFCC00` in dark mode).
 - Dark: `--paper:#111111`, `--panel:#1B1B1A`, `--line:#333331`, `--text-2:#A3A39F`, `--ink:#F4F4F2`, `--accent:#C2A878`.
-- The accent is only for link hover, keyboard focus and the review stars. Never a background. `--error` is for form errors only. `--on-photo` / `--photo-dark` are for controls over photos and the photo viewer, the same in both modes.
+- The accent is only for link hover and keyboard focus. Never a background. `--error` is for form errors only. `--on-photo` / `--photo-dark` are for controls over photos and the photo viewer, the same in both modes.
 - `meta theme-color` is `#FFFFFF`; `site.js` switches it to `#111111` in dark mode. The theme is saved in `localStorage` `kasun-theme`; an inline script in `<head>` (`headAssets`) applies dark mode before the first paint.
 
 ### Type (1 family, 6 sizes, 2 weights)
@@ -206,16 +208,16 @@ This section is the authority on how the site looks and is built. Change logs be
 - **Closing invitation** (`ctaHTML`): "Tell me what you need. I'll reply with a price." and one button. On every page except Contact and 404.
 - **Section head** `.section-head` (title left, note right) and **split** `.split` (title left, content right two thirds).
 - **Box** `.box`: the one box, `--panel`, square, no border. Used for reviews, pricing, the project price and Contact's steps.
-- **Rows** `.rows` / `.row`: lines between entries. Homepage services (`renderTiles`, each row links to `/services/#package`) and Experience.
+- **Rows** `.rows` / `.row`: lines between entries. Experience only.
 - **Latest work** (`renderFeature`): the newest project's images (up to six stills) as a fast slideshow (1.4s each, 0.3s fade, `[data-slides]`), filling the frame from rail to rail, 16:9 (4:3 ≤820px), with a ruled caption strip: "Latest work: {name}", its line, "View project". Each image fades in over the last.
 - **Project card** (`renderProjectCard`): up to five images to swipe or step through, dots, arrows on hover; a 00 film plays muted in the first slide. Name, year, line.
 - **Type filter** (`renderChips`) and **pager**: only with more than six projects.
 - **Designer** (`renderDesigner`): photo and words side by side, nothing else. The photo is small: 200px wide, 160px up to 820px (owner 2026-12-19: 360px was "way too big"). Homepage: name, role, `profile.intro`, "About me". Studio: the page headline and intro with the photo. In light mode the portrait's white background is multiplied into `--panel` so its box shows. **Facts** (`renderFacts`, `profile.facts`), on Studio only: part of the line frame (owner 2026-12-19, "more prominent"): three cells from rail to rail with a line between them, the figure at `--size-1` over its words; up to 820px one ruled row each, figure left, words right.
-- **Reviews** (`renderReviews`): stars once beside the title ("5.0 on Upwork", link from socials; all three reviews are 5.0, a different rating would need a field first), then equal boxes: words, name, role, project.
+- **Reviews** (`renderReviews`): "5.0 on Upwork" beside the title (link from socials), then equal `.box.quote` cards with a 1px border: five bright yellow stars (`--star`) with "5.0" after them, the words (24px when the review is 90 characters or shorter, `.quote--short`), a line, then name, role, project. All reviews are 5.0; a different rating would need a field first.
 - **Steps** `.steps` (plain numbers), **check list** `.check-list`, **plain list** `.plain-list`, **questions** `.faq` (`<details>`).
 
 ### Pages
-- **Home `/`:** "An independent practice building brands with a point of view." (owner prefers this headline, 2026-12-19; don't shorten it); "Brand identity and art direction"; "See the work" and "Services and prices"; latest work; Selected work (`#work`, three to a row, six at a time); designer; Services rows; Reviews; invitation. JSON-LD: Person, WebSite, ItemList.
+- **Home `/`:** "An independent practice building brands with a point of view." (owner prefers this headline, 2026-12-19; don't shorten it); "Brand identity and art direction"; "See the work" and "Services and prices"; latest work; Selected work (`#work`, three to a row, six at a time); designer; Services (`renderTiles`: compact pricing cards `.plan--compact` with name, summary, price and time, the recommended one black; the whole card opens its full card on `/services/` through "See what's included"); Reviews; invitation. JSON-LD: Person, WebSite, ItemList.
 - **Project `/projects/<slug>/`:** breadcrumb, name, one or two sentences (`overview`), then **the work straight away**, each image once, 4:3, any still opens the full-screen viewer (`<dialog data-lightbox>`, photos in `data-photos`). After the images: Details (client, discipline, year, scope as text; `idea` above them if filled in) beside the price box (`packageFor` picks the closest package; `/contact/?package=…&project=…`; a bottom bar ≤960px). More work, invitation.
 - **Services `/services/`:** headline, intro; three pricing cards (`.plan`, **owner's brief 2026-12-19, the one section with its own rules**: square corners like every box, 1px `--line` border that turns ink on hover in 150ms, 32px padding, 20px apart, equal heights with the buttons level; name, summary, "Best for: …" (`bestFor`, 14px), "From $… per project", time chip written "3 to 4 weeks" (no dashes), list; the `featured: true` card is **black (`#000000`) with light text in both light and dark mode** (it takes the dark-mode tokens; black edge in light mode, light edge in dark mode), has a light "Recommended" pill on its top edge, sits 8px higher with the site's only shadow, and has the only filled button; stacked and not raised up to 980px, because three cards have no room below that); note; How it works; Good to know; Reviews; Questions; invitation. Data from `site.json`, editable on the panel's Site text page. From $650, $1,500 and $3,200. JSON-LD: WebPage, Service + OfferCatalog (USD), FAQPage, breadcrumbs. The build fails on purpose with no package.
 - **Studio `/about/`:** headline, intro and photo; facts; Approach (and `principles`, empty since the audit); What I do; Experience; invitation.
