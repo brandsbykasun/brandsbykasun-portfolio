@@ -11,6 +11,7 @@
 <link rel="icon" href="/app-192.png">
 <link rel="apple-touch-icon" href="/app-192.png">
 <meta name="theme-color" content="#0b0b0c">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" media="(max-width:860px)" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
 <title>Studio · Kasun Ranawake</title>
 <!--
   Studio panel (2026-12-15, v2 "SaaS" design): the private dashboard for brandsbykasun.com,
@@ -277,7 +278,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .msg-body dt{color:var(--muted)}
 .msg-body dd{margin:0;overflow-wrap:anywhere}
 .msg-body .rowact{justify-content:flex-start;flex-wrap:wrap}
-.msgs .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.msgs .sr,.m-only .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .msg-note{display:block;margin-bottom:20px;text-decoration:none;color:var(--ink);font-size:14px}
 .msg-note[hidden]{display:none}
 .chipset button{height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--ink-2);font:inherit;font-size:12.5px;cursor:pointer}
@@ -493,136 +494,204 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
 @media (max-width:1240px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:1100px){.g21,.g12{grid-template-columns:minmax(0,1fr)}}
 .m-only,.page[data-page="more"]{display:none}
-/* ===== The phone app (2026-12-19). Up to 860px the panel is its own layout: one title bar, a bottom menu, full-screen
-   messages, cards instead of tables. The desktop layout above is not touched. ===== */
+/* ===== The phone app (second design, 2026-12-20). Up to 860px the panel is its own app. The idea: one calm photo chosen by the
+   owner carries the app (clients waiting, and the top of each client); controls float above on glass; everything else is
+   black, white and the yellow of the review stars (= "needs you"). Three tabs only: Clients, Insights, Site.
+   Everything that edits the website is on the desktop, whose layout above is not touched. ===== */
 @media (max-width:860px){
-  :root{--tabs:64px;--safe:env(safe-area-inset-bottom,0px)}
+  html[data-theme]{--tabs:62px;--safe:env(safe-area-inset-bottom,0px);--top:env(safe-area-inset-top,0px);--star:#ffcc00;
+    --sans:"Inter",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+    --bg:#000;--side:#000;--surface:#161618;--surface-2:#202023;--raised:#2a2a2e;--line:#262629;--line-2:#333338;--ink:#fff;--ink-2:#dcdce0;--muted:#a0a0a8;--faint:#6d6d75;
+    --glass:rgba(38,38,42,.72);--edge:rgba(255,255,255,.14);--primary:#fff;--primary-ink:#000;--ease:cubic-bezier(.3,.9,.3,1)}
+  html[data-theme="light"]{--star:#ffc400;--bg:#fff;--side:#fff;--surface:#f4f4f5;--surface-2:#eaeaec;--raised:#dedee2;--line:#e6e6e9;--line-2:#d6d6da;--ink:#000;--ink-2:#2f2f34;--muted:#66666e;--faint:#9a9aa2;
+    --glass:rgba(255,255,255,.76);--edge:rgba(0,0,0,.08);--primary:#000;--primary-ink:#fff}
   html{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:contain}
-  body{font-size:15px}
+  body{font-size:16px;letter-spacing:-.011em;overflow-x:hidden}
   .app{display:block}
   .side,.top,.hero{display:none}
-  .main{padding:0 16px calc(var(--tabs) + var(--safe) + 28px)}
+  .main{position:relative;padding:0 20px calc(var(--tabs) + var(--safe) + 56px)}
+  .page.on{animation:none}
+  .m-only{display:block}
+  svg.ph{display:block;width:24px;height:24px;fill:currentColor}
   .g2,.g4,.g21,.g12{grid-template-columns:minmax(0,1fr)}
-  .g4{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
   .card-head{flex-wrap:wrap}
   .score .corner{display:none}
-  .score{padding:14px 16px 16px}.score .v{font-size:26px}
-  .card{padding:16px;border-radius:18px;box-shadow:none}
-  .btn{min-height:44px;border-radius:12px;font-size:15px}
-  .btn.small{min-height:40px;height:auto;padding:0 14px;font-size:14px}
-  .chipset{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:none}
-  .chipset button,.seg button{flex:none;height:38px;padding:0 15px;font-size:14px}
+  .btn{min-height:48px;border-radius:999px;padding:0 20px;font-size:16px;font-weight:600}
+  .btn.small{min-height:44px;height:auto;padding:0 16px;font-size:15px}
+  .btn:active,.mtap:active{transform:scale(.97)}
+  .btn,.mtap{transition:transform .25s var(--ease)}
+  .chipset{flex-wrap:nowrap;overflow-x:auto;margin:0 -20px;padding:0 20px;scrollbar-width:none}
+  .chipset button,.seg button{flex:none;height:40px;padding:0 16px;font-size:14px}
   input,select,textarea{font-size:16px!important}
   .list li{min-height:52px}
-  #toast{bottom:calc(var(--tabs) + var(--safe) + 14px);max-width:calc(100vw - 32px);width:max-content;font-size:14px}
-  .m-only{display:block}
-  /* title bar */
-  .mbar{position:sticky;top:0;z-index:15;display:flex;align-items:center;gap:4px;min-height:60px;margin:0 -16px 10px;padding:env(safe-area-inset-top,0px) 8px 0 16px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px)}
-  .mbar h1{flex:1;min-width:0;margin:0;font-size:24px;font-weight:600;letter-spacing:-.025em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .mbar.sub{padding-left:4px}
-  .mbar.sub h1{font-size:18px;letter-spacing:-.015em}
-  .mbar button{display:grid;place-items:center;width:48px;height:48px;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer}
-  .mbar button:active{background:var(--surface-2)}
-  .mbar button[hidden]{display:none}
-  .mbar svg{width:22px;height:22px}
-  /* bottom menu */
-  .mtabs{position:fixed;inset:auto 0 0;z-index:16;display:grid;grid-template-columns:repeat(5,1fr);height:calc(var(--tabs) + var(--safe));padding-bottom:var(--safe);background:var(--side);border-top:1px solid var(--line)}
-  .mtabs a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);font-size:12px;font-weight:500;text-decoration:none}
-  .mtabs svg{width:22px;height:22px}
-  .mtabs a.active{color:var(--ink)}
-  .mtabs a:active{background:var(--surface-2)}
-  .mtabs .tag{position:absolute;top:7px;left:calc(50% + 5px);min-width:18px;height:18px;margin:0;padding:0 5px;justify-content:center;background:var(--live);color:#08130c;font-size:11px;font-weight:600}
+  #toast{bottom:calc(var(--tabs) + var(--safe) + 28px);max-width:calc(100vw - 40px);width:max-content;border-radius:999px;padding:13px 20px;font-size:15px}
+
+  /* title bar: large and part of the page on the four main screens, small and fixed above the rest */
+  .mbar{position:relative;z-index:15;display:flex;align-items:center;gap:8px;min-height:76px;padding-top:calc(var(--top) + 8px)}
+  .mbar h1{flex:1;min-width:0;margin:0;font-size:36px;font-weight:700;letter-spacing:-.04em;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mbar button,.mbar a{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--surface-2);color:var(--ink);font:600 16px var(--sans);text-decoration:none;cursor:pointer}
+  .mbar [hidden]{display:none}
+  .mbar.sub{position:sticky;top:0;min-height:64px;margin:0 -20px 8px;padding:calc(var(--top) + 8px) 12px 8px;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(20px) saturate(1.8)}
+  .mbar.sub h1{font-size:18px;font-weight:600;letter-spacing:-.02em;text-align:center}
+  .mbar.sub h1+[hidden]{display:block;visibility:hidden}
+  .m-cover .mbar{position:fixed;inset:0 0 auto;margin:0;background:none;backdrop-filter:none;pointer-events:none}
+  .m-cover .mbar button{pointer-events:auto;background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(20px) saturate(1.8)}
+  .m-cover .mbar h1{opacity:0}
+
+  /* floating menu: glass, with one highlight that slides; labels step aside while reading down */
+  .mtabs{position:fixed;left:50%;bottom:calc(var(--safe) + 14px);z-index:16;display:grid;grid-template-columns:repeat(3,1fr);width:min(300px,calc(100vw - 32px));height:var(--tabs);padding:5px;border:1px solid var(--edge);border-radius:999px;background:var(--glass);backdrop-filter:blur(24px) saturate(1.8);box-shadow:0 10px 34px rgba(0,0,0,.22);transform:translateX(-50%);transition:width .4s var(--ease),height .4s var(--ease)}
+  .mtabs::before{content:"";position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/3);border-radius:999px;background:color-mix(in srgb,var(--ink) 11%,transparent);transform:translateX(calc(var(--i,0)*100%));transition:transform .45s var(--ease),opacity .2s}
+  .mtabs.none::before{opacity:0}
+  .mtabs a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;color:var(--ink);font-size:11.5px;font-weight:600;letter-spacing:-.01em;text-decoration:none}
+  .mtabs a>span:not(.tag){max-height:16px;overflow:hidden;transition:max-height .3s var(--ease),opacity .2s}
+  .mtabs a .fl,.mtabs a.active .rg{display:none}
+  .mtabs a.active .fl{display:block}
+  .m-min .mtabs{width:200px;height:52px}
+  .m-min .mtabs a{gap:0}
+  .m-min .mtabs a>span:not(.tag){max-height:0;opacity:0}
+  .mtabs .tag{position:absolute;top:3px;left:calc(50% + 6px);display:grid;place-items:center;min-width:19px;height:19px;margin:0;padding:0 5px;border:0;border-radius:999px;background:var(--star);color:#000;font-size:11.5px;font-weight:700}
   .mtabs .tag[hidden]{display:none}
-  /* home */
-  .page[data-page="dashboard"]>:not(#mHome){display:none}
-  .mcard{display:block;margin-bottom:12px;padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);text-decoration:none}
-  a.mcard:active{background:var(--surface-2)}
-  .mcard.hot{border-color:color-mix(in srgb,var(--live) 55%,var(--line))}
-  .mcard h2{margin:0;font-size:19px;font-weight:600;letter-spacing:-.02em}
-  .mcard p{margin:5px 0 0;color:var(--muted);font-size:14.5px;line-height:1.45;overflow-wrap:anywhere}
-  .mnums{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .mnums b{display:block;font-size:30px;font-weight:600;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
-  .mnums span{color:var(--muted);font-size:14px}
-  .mweek{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:end;gap:6px;height:74px;margin-top:18px}
-  .mweek div{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;height:100%;color:var(--muted);font-size:12px;text-align:center}
-  .mweek i{display:block;min-height:3px;border-radius:4px;background:var(--raised)}
-  .mweek i.on{background:var(--ink)}
-  /* rows that open a page: Home and More */
-  .mrows{margin:0 0 12px;padding:0 16px;border:1px solid var(--line);border-radius:18px;background:var(--surface);list-style:none}
+
+  /* a cover: artwork with words on it */
+  .page:has(>.m-only)>:not(.m-only){display:none}
+  .amb{position:absolute;z-index:-1;inset:0 0 auto;height:640px;overflow:hidden;pointer-events:none;-webkit-mask:linear-gradient(#000 45%,transparent);mask:linear-gradient(#000 45%,transparent)}
+  .main{isolation:isolate}
+  .amb img{width:100%;height:100%;object-fit:cover;filter:blur(56px) saturate(1.5);transform:scale(1.3);opacity:.5}
+  html[data-theme="light"] .amb img{opacity:.34}
+  .deck{display:flex;gap:12px;margin:4px -20px 0;padding:0 20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;scrollbar-width:none}
+  .cov{position:relative;flex:0 0 100%;display:flex;align-items:flex-end;min-height:clamp(380px,58svh,520px);border:0;border-radius:32px;overflow:hidden;background:#161618;color:#fff;text-align:left;text-decoration:none;scroll-snap-align:start;isolation:isolate;-webkit-touch-callout:none}
+  .deck.many .cov{flex-basis:calc(100% - 28px)}
+  .cov>.art{object-position:38% 50%;position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}
+  .cov::after{content:"";position:absolute;inset:25% 0 0;z-index:-1;background:linear-gradient(transparent,rgba(0,0,0,.62) 48%,rgba(0,0,0,.86));backdrop-filter:blur(14px);-webkit-mask:linear-gradient(transparent,#000 55%);mask:linear-gradient(transparent,#000 55%)}
+  .cov.calm{min-height:300px}
+  .cov-t{width:100%;padding:24px}
+  .cov h2{margin:0;font-size:32px;font-weight:700;letter-spacing:-.04em;line-height:1.06;text-wrap:balance;overflow-wrap:anywhere}
+  .cov p{display:-webkit-box;margin:10px 0 0;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;color:rgba(255,255,255,.86);font-size:16px;line-height:1.42;overflow-wrap:anywhere}
+  .cov .go{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:20px;border:0;border-radius:999px;background:#fff;color:#000;font:600 17px var(--sans);letter-spacing:-.015em;text-decoration:none;cursor:pointer}
+  .cov .when{position:absolute;top:18px;left:18px;display:flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:999px;background:rgba(0,0,0,.5);backdrop-filter:blur(18px);font-size:14px;font-weight:600}
+  .cov .when::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--star)}
+
+  .mh{margin:38px 0 8px;font-size:22px;font-weight:700;letter-spacing:-.03em;line-height:1.2}
+  .mnote{margin:0;color:var(--muted);font-size:15px;line-height:1.5}
+
+  /* people */
+  .ppl{margin:0;padding:0;list-style:none}
+  .ppl a{display:grid;grid-template-columns:60px minmax(0,1fr) auto;align-items:center;gap:14px;padding:10px 0;color:var(--ink);text-decoration:none}
+  .ava{position:relative;display:grid;place-items:center;width:60px;height:60px;border-radius:18px;overflow:hidden;background:var(--surface-2);font-size:19px;font-weight:700;letter-spacing:-.03em}
+  .ava .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .ppl b{display:block;font-size:17px;font-weight:600;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ppl small{display:block;margin-top:2px;color:var(--muted);font-size:14.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ppl .dot{width:10px;height:10px;border-radius:50%;background:var(--star)}
+  .ppl time{color:var(--muted);font-size:13.5px}
+
+  /* plain rows that open something */
+  .mrows{margin:0;padding:0;list-style:none}
   .mrows li+li{border-top:1px solid var(--line)}
-  .mrows a,.mrows button{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;padding:8px 0;border:0;background:none;color:var(--ink);font:inherit;font-size:15.5px;font-weight:500;text-align:left;text-decoration:none;cursor:pointer}
-  .mrows a::after{content:"";flex:none;width:8px;height:8px;margin-right:3px;border:solid var(--faint);border-width:1.8px 1.8px 0 0;transform:rotate(45deg)}
-  .mrows svg{flex:none;width:21px;height:21px;color:var(--muted)}
+  .mrows a,.mrows button{display:flex;align-items:center;gap:16px;width:100%;min-height:62px;padding:10px 0;border:0;background:none;color:var(--ink);font:500 16.5px var(--sans);letter-spacing:-.015em;text-align:left;text-decoration:none;cursor:pointer}
+  .mrows svg.ph{flex:none}
+  .mrows svg.ph:last-child{width:16px;height:16px;color:var(--faint)}
   .mrows .r{flex:1;min-width:0}
-  .mrows small{display:block;margin-top:1px;color:var(--muted);font-size:13.5px;font-weight:400}
-  .mrows .tag{margin:0}
+  .mrows small{display:block;margin-top:2px;color:var(--muted);font-size:14.5px;font-weight:400;line-height:1.35}
   .mrows .bad{color:var(--poor)}
-  .mlabel{margin:20px 4px 8px;color:var(--muted);font-size:13.5px;font-weight:500}
+
+  /* one client, one project: the artwork opens to the full width */
+  .dhero{position:relative;display:grid;place-items:center;margin:0 -20px;height:46svh;min-height:300px;max-height:440px;overflow:hidden;border-radius:0 0 36px 36px;background:var(--surface-2);font-size:104px;font-weight:700;letter-spacing:-.06em}
+  .dhero .art{object-position:50% 30%;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .dtitle{margin:26px 0 0;font-size:36px;font-weight:700;letter-spacing:-.04em;line-height:1.06;overflow-wrap:anywhere}
+  .dsub{margin:8px 0 0;color:var(--muted);font-size:16px;line-height:1.45}
+  .steps{display:grid;align-items:start;grid-template-columns:repeat(4,1fr);gap:6px;margin:26px 0 0}
+  .steps button{display:flex;flex-direction:column;min-height:52px;padding:0;border:0;background:none;color:var(--muted);font:600 14px var(--sans);letter-spacing:-.01em;text-align:left;cursor:pointer}
+  .steps button::before{content:"";display:block;height:6px;margin-bottom:10px;border-radius:999px;background:var(--raised);transition:background .35s}
+  .steps .done::before{background:var(--ink)}
+  .steps .now{color:var(--ink)}
+  .steps .now.wait::before{background:var(--star)}
+  .said{margin:28px 0 0;font-size:20px;font-weight:500;letter-spacing:-.02em;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+  .facts{display:grid;gap:0;margin:28px 0 0}
+  .facts div{display:flex;justify-content:space-between;gap:20px;padding:14px 0;border-top:1px solid var(--line);font-size:16px}
+  .facts dt{color:var(--muted)}
+  .facts dd{margin:0;text-align:right;font-weight:500;overflow-wrap:anywhere}
+  .facts a{margin:-14px 0;padding:14px 0;display:inline-block;color:var(--ink);text-underline-offset:3px}
+  .mnotebox{width:100%;min-height:96px;margin-top:20px;padding:16px 18px;border:0;border-radius:22px;background:var(--surface);color:var(--ink);font:400 16px/1.5 var(--sans);resize:none;field-sizing:content}
+  .mnotebox:focus{outline:2px solid var(--ink);outline-offset:0}
+  .dock{position:fixed;inset:auto 0 0;z-index:16;display:flex;gap:10px;padding:34px 20px calc(16px + var(--safe));background:linear-gradient(transparent,var(--bg) 46%);pointer-events:none}
+  .dock>*{pointer-events:auto}
+  .dock .primary{flex:1;min-height:56px;border:0;border-radius:999px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px}
+  .dock .rnd{flex:none;display:grid;place-items:center;width:56px;height:56px;border:1px solid var(--edge);border-radius:50%;background:var(--glass);backdrop-filter:blur(20px) saturate(1.8);color:var(--ink);cursor:pointer}
+  .m-cover .mtabs,.m-edit .mtabs{display:none}
+
+  /* insights */
+  .big{margin:10px 0 0;font-size:72px;font-weight:700;letter-spacing:-.06em;line-height:1;font-variant-numeric:tabular-nums}
+  .lead{margin-top:8px;font-size:17px}
+  .bars{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;height:168px;margin:24px 0 0}
+  .bars button{display:flex;flex-direction:column;justify-content:flex-end;gap:9px;min-width:0;height:100%;padding:0;border:0;background:none;color:var(--muted);font:500 12px var(--sans);text-align:center;cursor:pointer}
+  .bars i{display:block;min-height:5px;border-radius:8px;background:var(--raised);transition:background .2s}
+  .bars [aria-pressed="true"]{color:var(--ink);font-weight:700}
+  .bars [aria-pressed="true"] i{background:var(--ink)}
+  .split{display:grid;gap:14px;margin:14px 0 0;padding:0;list-style:none}
+  .split li{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px;padding:0 16px;border-radius:16px;overflow:hidden;background:var(--surface);font-size:16px;font-weight:500;isolation:isolate}
+  .split li::before{content:"";position:absolute;inset:0 auto 0 0;z-index:-1;width:var(--w);background:var(--raised)}
+  .split{gap:6px}
+  .split span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* site: four lines, four simple pages */
+  .mrows.tall a{min-height:78px;font-size:18px;font-weight:600}
+  .mrows.tall small{font-size:15.5px}
+  .mrows .dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--star)}
+  .sub+* .dtitle,.page[data-page="health"] .dtitle,.page[data-page="performance"] .dtitle,.page[data-page="search"] .dtitle{margin-top:12px}
+  .wide{width:100%;min-height:56px;margin-top:22px;border:0;background:var(--surface-2);font-size:17px}
+  .issues{margin:30px 0 0;padding:0;list-style:none}
+  .issues li{padding:18px 0;border-top:1px solid var(--line)}
+  .issues b{font-size:18px;font-weight:600;letter-spacing:-.02em}
+  .issues .bad{color:var(--bad)}
+  .issues p{margin:4px 0 0;color:var(--muted);font-size:16px;line-height:1.45;overflow-wrap:anywhere}
+  .issues .fix{color:var(--ink)}
+  .m-only .list .btn{display:none}
+  .m-only .list{font-size:16px}
   .page[data-page="more"].on{display:block}
-  /* messages: a list, then one message on the whole screen */
-  .page[data-page="messages"] .card{padding:0;border:0;background:none;overflow:visible}
-  .page[data-page="messages"] .card-head,.page[data-page="messages"] .hint{display:none}
-  .msgs{margin-top:8px}
-  .msg-top{padding:15px 0;font-size:16px}
-  .msg-top small{margin-top:4px;font-size:14px}
-  .msg-top time{font-size:13px}
-  .msg-body{padding:0 0 24px}
-  .msg-body p{font-size:16.5px;line-height:1.6}
-  .msg-body dl{padding-top:16px;border-top:1px solid var(--line);font-size:15px;gap:8px 18px}
-  .m-msg .mtabs,.m-msg .chipset,.m-msg .msg-top,.m-msg .msgs>li:not(.is-open){display:none}
-  .m-msg .msgs>li{border:0}
-  .m-msg .msg-body .rowact{position:fixed;inset:auto 0 0;z-index:16;flex-wrap:nowrap;gap:10px;padding:10px 16px calc(10px + var(--safe));background:var(--side);border-top:1px solid var(--line)}
-  .m-msg .rowact .primary{flex:1;min-height:50px;font-size:16px}
-  .m-msg .rowact [data-msgact]{display:none}
-  .m-msg .rowact .m-only{display:inline-flex;min-height:50px;font-size:16px}
-  .msg-when{margin-bottom:14px;color:var(--muted);font-size:14px}
-  /* projects: picture cards */
-  .page[data-page="projects"]>:not(#mProjects){display:none}
-  .mproj{margin:0;padding:0;list-style:none}
-  .mproj li{display:grid;grid-template-columns:minmax(0,1fr) 48px;align-items:center;border-top:1px solid var(--line)}
-  .mproj li:first-child{border-top:0}
-  .mproj a{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:14px;padding:12px 0;color:var(--ink);text-decoration:none}
-  .mproj img,.mproj .ph{display:block;width:92px;height:69px;border-radius:10px;object-fit:cover;background:var(--raised)}
-  .mproj b{display:block;font-size:16px;font-weight:600;letter-spacing:-.01em}
-  .mproj small{display:block;margin-top:3px;color:var(--muted);font-size:13.5px;line-height:1.4}
-  .mproj .off img{opacity:.45}
-  .mproj button{display:grid;place-items:center;width:48px;height:60px;border:0;background:none;color:var(--muted);cursor:pointer}
-  /* editing: one image at a time, controls big enough for a thumb */
+  .choose{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:14px 0 0;padding:4px;border-radius:999px;background:var(--surface)}
+  .choose button{min-height:44px;border:0;border-radius:999px;background:none;color:var(--ink);font:600 15px var(--sans);cursor:pointer}
+  .choose [aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+
+  /* editing: one image at a time, controls big enough for a thumb, Save always in reach */
   #pgrid{grid-template-columns:minmax(0,1fr)}
-  .ptools button{max-width:none;height:44px}
-  .pai{width:44px;height:44px}
+  .pcard{border:0;border-radius:24px}
+  .ptools button{max-width:none;height:46px;border:0;border-radius:999px}
+  .pai{width:44px;height:44px;border:0;border-radius:50%}
   .strow{grid-template-columns:minmax(0,1fr)}
-  .strow input,.strow select{height:44px}
+  .strow input,.strow select{height:48px}
   .stacts{justify-content:flex-end;gap:8px}
-  .stacts button{width:44px;height:40px}
-  /* Save and Publish stay under the thumb */
-  .m-edit .mtabs{display:none}
-  .page[data-page="editor"] .ed-top,.page[data-page="sitetext"] .ed-top{position:fixed;inset:auto 0 0;z-index:16;flex-wrap:nowrap;margin:0;padding:10px 16px calc(10px + var(--safe));background:var(--side);border-top:1px solid var(--line)}
+  .stacts button{width:44px;height:44px;border-radius:50%}
+  .page[data-page="editor"] .ed-top,.page[data-page="sitetext"] .ed-top{position:fixed;inset:auto 16px calc(14px + var(--safe));z-index:16;flex-wrap:nowrap;margin:0;padding:7px 7px 7px 20px;border:1px solid var(--edge);border-radius:999px;background:var(--glass);backdrop-filter:blur(24px) saturate(1.8);box-shadow:0 10px 34px rgba(0,0,0,.22)}
   .page[data-page="editor"] .ed-top>a,.page[data-page="sitetext"] .ed-top>:not(.ed-top-r){display:none}
   .ed-top-r{width:100%}
-  .ed-top-r .chip{flex:1;min-width:0;border:0;padding:0;background:none;font-size:13px;white-space:normal}
-  /* Health tables become short notes */
-  .page[data-page="health"] thead,.page[data-page="health"] td:nth-child(3):not([colspan]){display:none}
-  .page[data-page="health"] table,.page[data-page="health"] tbody,.page[data-page="health"] tr,.page[data-page="health"] td{display:block;width:auto}
-  .page[data-page="health"] tr{padding:12px 0;border-bottom:1px solid var(--line)}
-  .page[data-page="health"] td{padding:2px 0;border:0;overflow-wrap:anywhere}
-  .page[data-page="health"] .scrollbox{max-height:none;overflow:visible}
-  .scrollbox .hrow-group td{position:static}
-  /* the sheet that slides up */
-  .msheet{width:100%;max-width:none;margin:auto 0 0;padding:10px 16px calc(14px + var(--safe));border:0;border-radius:22px 22px 0 0;background:var(--surface);color:var(--ink)}
-  .msheet[open]{animation:sheet .22s cubic-bezier(.2,.8,.3,1)}
-  .msheet::backdrop{background:rgba(0,0,0,.55)}
-  .msheet h2{margin:8px 4px 6px;font-size:15px;font-weight:600;color:var(--muted)}
-  .msheet button,.msheet a{display:flex;align-items:center;width:100%;min-height:54px;padding:0 4px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:16.5px;font-weight:500;text-decoration:none;cursor:pointer}
+  .ed-top-r .chip{flex:1;min-width:0;border:0;padding:0;background:none;font-size:14px;white-space:normal}
+
+  /* the sheet: a card that floats up from the bottom */
+  .msheet{width:calc(100% - 16px);max-width:520px;margin:auto auto calc(8px + var(--safe));padding:10px 10px 12px;border:1px solid var(--edge);border-radius:36px;background:var(--surface);color:var(--ink)}
+  html[data-theme="light"] .msheet,html[data-theme="light"] #confirmDlg{background:#fff}
+  .msheet::before{content:"";display:block;width:38px;height:5px;margin:0 auto 10px;border-radius:999px;background:var(--line-2)}
+  .msheet[open]{animation:sheet .42s var(--ease)}
+  .msheet::backdrop,#confirmDlg::backdrop{background:rgba(0,0,0,.45);backdrop-filter:blur(3px)}
+  .msheet h2{margin:8px 14px 8px;font-size:24px;font-weight:700;letter-spacing:-.035em;line-height:1.15}
+  .msheet button,.msheet a{display:block;width:100%;min-height:56px;padding:12px 14px;border:0;border-radius:20px;background:none;color:var(--ink);font:500 17px/1.35 var(--sans);letter-spacing:-.015em;text-align:left;text-decoration:none;cursor:pointer}
+  .msheet small{display:block;margin-top:1px;color:var(--muted);font-size:14.5px;font-weight:400}
+  .msheet button:active,.msheet a:active{background:var(--surface-2)}
   .msheet .danger{color:var(--bad)}
-  #confirmDlg{width:calc(100vw - 32px)}
+  .msheet [data-si="-1"]{margin-top:6px;background:var(--surface-2);border-radius:999px;font-weight:600;text-align:center}
+  #confirmDlg{width:calc(100vw - 40px);border-radius:32px}
+  :is(.main,.mtabs,.msheet) :is(a,button):focus-visible{outline:2px solid var(--ink);outline-offset:3px}
   @keyframes sheet{from{transform:translateY(100%)}}
+  /* the tapped picture grows into the page it opens */
+  ::view-transition-group(art){animation-duration:.46s;animation-timing-function:cubic-bezier(.3,.9,.3,1)}
+  ::view-transition-old(art),::view-transition-new(art){width:100%;height:100%;object-fit:cover;overflow:hidden}
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:.2s}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <script>
   // Dark by default; the theme button saves a choice of light.
-  try { if (localStorage.getItem('panel-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}
+  try { const t = localStorage.getItem('panel-theme'); if (t === 'light' || (t !== 'dark' && window.matchMedia('(max-width:860px) and (prefers-color-scheme: light)').matches)) document.documentElement.dataset.theme = 'light'; } catch (e) {}
 </script>
 </head>
 <body>
@@ -672,7 +741,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   </aside>
 
   <main class="main">
-    <div class="mbar m-only" id="mBar"><button type="button" id="mBack" aria-label="Back" hidden><svg class="i" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></button><h1 id="mTitle">Studio</h1><button type="button" id="mAct" hidden></button></div>
+    <div class="mbar m-only" id="mBar"><button type="button" id="mBack" aria-label="Back" hidden></button><h1 id="mTitle">Studio</h1><span hidden></span></div>
     <header class="top">
       <div class="crumb"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span id="crumb">Dashboard</span></div>
       <div class="head-actions">
@@ -684,7 +753,6 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
 
     <!-- ============ 01 DASHBOARD ============ -->
     <section class="page" data-page="dashboard">
-      <div class="m-only" id="mHome"></div>
       <a class="card msg-note" id="msgNote" href="#messages" hidden></a>
       <div class="grid g4" id="dashScores"></div>
 
@@ -726,6 +794,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
 
     <!-- ============ MESSAGES (enquiries from the Contact page) ============ -->
     <section class="page" data-page="messages">
+      <div class="m-only" id="mClients"></div>
       <div class="card">
         <div class="card-head"><div class="label">Enquiries from your Contact page</div><div class="chips"><button class="btn small" type="button" id="msgRefresh">Refresh</button><button class="btn small" type="button" id="msgCsv">Download list</button></div></div>
         <div class="chipset" id="msgFilter" role="group" aria-label="Which messages to show"></div>
@@ -735,6 +804,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     </section>
     <!-- ============ 02 ANALYTICS ============ -->
     <section class="page" data-page="analytics">
+      <div class="m-only" id="mStats"></div>
       <div class="grid g4" id="anaScores"></div>
       <div class="card" style="margin-bottom:20px">
         <div class="card-head"><div class="label">Traffic</div><div class="chips"><span class="chip sample" data-src="traffic">No data</span><span class="chip">Last 30 days</span></div></div>
@@ -781,6 +851,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
 
     <!-- ============ GOOGLE SEARCH (SEO opportunities) ============ -->
     <section class="page" data-page="search">
+      <div class="m-only" id="mSearch"></div>
       <div class="card" style="margin-bottom:20px">
         <div class="card-head"><div class="label">What to improve next</div><div class="chips"><span class="chip sample" id="seoChip">No data</span><span class="chip" id="seoRange">Last 28 days</span></div></div>
         <div id="seoStats"></div>
@@ -804,7 +875,6 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
 
     <!-- ============ 03 PROJECTS ============ -->
     <section class="page" data-page="projects">
-      <div class="m-only" id="mProjects"></div>
       <div class="card" id="projDropCard" style="margin-bottom:20px">
         <div id="projDrop" tabindex="0" role="button" aria-label="Upload a project: drop its folder or images, or press Enter to choose files">
           <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/></svg>
@@ -838,6 +908,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
 
     <!-- ============ 04 FILE SERVER ============ -->
     <section class="page" data-page="files">
+      <div class="m-only" id="mFiles"></div>
       <div class="grid g4" id="fileScores"></div>
       <div class="grid g12">
         <div class="card">
@@ -868,6 +939,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
 
     <!-- ============ HEALTH ============ -->
     <section class="page" data-page="health">
+      <div class="m-only" id="mHealth"></div>
       <div class="grid g4" id="healthScores"></div>
       <div class="card" style="margin-bottom:20px">
         <div class="card-head"><div class="label">Health log</div><div class="drive-actions"><span class="chip" id="healthRange">—</span><button class="btn primary" id="healthCheckBtn" type="button">Check now</button></div></div>
@@ -1069,6 +1141,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     </section>
     <!-- ============ 07 PERFORMANCE ============ -->
     <section class="page" data-page="performance">
+      <div class="m-only" id="mSpeed"></div>
       <div class="grid g4" id="perfScores"></div>
       <div class="grid g21">
         <div class="card">
@@ -1371,7 +1444,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     searchLoading = true;
     fetch('/api/search', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((d) => { SEARCH = d || { error: 'The panel didn\'t answer.' }; })
       .catch(() => { SEARCH = { error: 'No connection.' }; })
-      .finally(() => { searchLoading = false; if (document.querySelector('.page.on')?.dataset.page === 'dashboard') { drawSearch(); drawHome(); } if (document.querySelector('.page.on')?.dataset.page === 'search') drawSeo(); });
+      .finally(() => { searchLoading = false; if (document.querySelector('.page.on')?.dataset.page === 'dashboard') { drawSearch(); } if (document.querySelector('.page.on')?.dataset.page === 'search') drawSeo(); phoneRedraw(); });
   }
   function drawSearch() {
     const el = $('gsBody'), chip = $('gsChip');
@@ -1570,7 +1643,6 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
         <td class="num opt">${known ? fmt(views[i]) : NONE}</td>
         <td class="opt">${known && total ? `<div class="bar" style="margin:0;width:90px"><i style="width:${pct(views[i], total)}%"></i></div>` : `<span style="color:var(--faint)">${NONE}</span>`}</td>
         <td>${canEdit ? `<div class="rowact"><a class="btn small" href="#editor/${encodeURIComponent(p.slug)}">Edit</a><button class="btn small" type="button" data-toggle="${esc(p.slug)}" title="${p.off ? 'Put it back on the website' : 'Take it off the website for now (nothing is deleted)'}"${busy ? ' disabled' : ''}>${p.off ? 'Show' : 'Hide'}</button><button class="btn small danger" type="button" data-trash="${esc(p.slug)}" title="Move to Trash (you can restore it)"${busy ? ' disabled' : ''}>Trash</button></div>` : ''}</td></tr>`).join('');
-    drawPhoneProjects(views, canEdit, !ONLINE ? '' : workError || (WORK && !WORK.connected ? 'Uploading needs the panel\'s GitHub key: see Health.' : ''));
     $('projDropCard').hidden = !canEdit;
     const offList = PROJECTS.filter((p) => p.off);
     $('draftList').innerHTML = offList.length ? offList.map((p) => `<li><span class="t"><b style="font-weight:500">${esc(p.title)}</b></span>${canEdit ? `<a class="btn small" href="#editor/${encodeURIComponent(p.slug)}">Edit</a>` : ''}</li>`).join('')
@@ -1689,7 +1761,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     if (document.querySelector('.page.on')?.dataset.page === 'health') drawHealth();
     return fetch(`/api/health${fresh ? '?fresh=1' : ''}`, { credentials: 'same-origin' })
       .then((r) => (r.status === 401 ? location.reload() : r.ok ? r.json() : null))
-      .then((d) => { healthBusy = false; if (d && d.checks) { setHealth(d); drawHome(); if (fresh) toast(d.totals.error + d.totals.warn ? `Checked: ${d.totals.error} problem${d.totals.error === 1 ? '' : 's'}, ${d.totals.warn} to look at.` : 'Checked: everything is fine.'); } else if (fresh) { drawHealth(); toast("Couldn't run the checks just now."); } })
+      .then((d) => { healthBusy = false; if (d && d.checks) { setHealth(d); phoneRedraw(); if (fresh) toast(d.totals.error + d.totals.warn ? `Checked: ${d.totals.error} problem${d.totals.error === 1 ? '' : 's'}, ${d.totals.warn} to look at.` : 'Checked: everything is fine.'); } else if (fresh) { drawHealth(); toast("Couldn't run the checks just now."); } })
       .catch(() => { healthBusy = false; drawHealth(); });
   }
   document.addEventListener('click', (e) => {
@@ -1865,81 +1937,292 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   setInterval(() => { if (document.querySelector('.page.on')?.dataset.page === 'dashboard') $('title').innerHTML = greetingHTML(); }, 5 * 60 * 1000);
   const drawn = {};
   const DRAW = { messages: () => drawMessages(), dashboard: drawDashboard, analytics: drawAnalytics, search: () => drawSeo(), projects: drawProjects, files: drawFiles, drive: drawDrive, health: drawHealth, editor: () => {}, sitetext: () => drawSite(), trash: () => drawTrash(), performance: drawPerformance };
-  // ---------- The phone app: title bar, bottom menu, Home, More and the sheet (styles: "The phone app") ----------
+  // ---------- The phone app (styles: "The phone app"). Three tabs: Clients, Insights, Site. Editing is on the desktop ----------
   const PHONE = window.matchMedia('(max-width:860px)');
+  // Icons: Phosphor (MIT), https://phosphoricons.com
+  const PH = { 'arrow-left': '<path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/>', 'arrow-up-right': '<path d="M200,64V168a8,8,0,0,1-16,0V83.31L69.66,197.66a8,8,0,0,1-11.32-11.32L172.69,72H88a8,8,0,0,1,0-16H192A8,8,0,0,1,200,64Z"/>', 'caret-right': '<path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/>', 'chart-bar': '<path d="M224,200h-8V40a8,8,0,0,0-8-8H152a8,8,0,0,0-8,8V80H96a8,8,0,0,0-8,8v40H48a8,8,0,0,0-8,8v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16ZM160,48h40V200H160ZM104,96h40V200H104ZM56,144H88v56H56Z"/>', 'chart-bar-fill': '<path d="M232,208a8,8,0,0,1-8,8H32a8,8,0,0,1,0-16h8V136a8,8,0,0,1,8-8H72a8,8,0,0,1,8,8v64H96V88a8,8,0,0,1,8-8h32a8,8,0,0,1,8,8V200h16V40a8,8,0,0,1,8-8h40a8,8,0,0,1,8,8V200h8A8,8,0,0,1,232,208Z"/>', 'check': '<path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/>', 'dots-three': '<path d="M140,128a12,12,0,1,1-12-12A12,12,0,0,1,140,128Zm56-12a12,12,0,1,0,12,12A12,12,0,0,0,196,116ZM60,116a12,12,0,1,0,12,12A12,12,0,0,0,60,116Z"/>', 'gauge': '<path d="M207.06,72.67A111.24,111.24,0,0,0,128,40h-.4C66.07,40.21,16,91,16,153.13V176a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V152A111.25,111.25,0,0,0,207.06,72.67ZM224,176H119.71l54.76-75.3a8,8,0,0,0-12.94-9.42L99.92,176H32V153.13c0-3.08.15-6.12.43-9.13H56a8,8,0,0,0,0-16H35.27c10.32-38.86,44-68.24,84.73-71.66V80a8,8,0,0,0,16,0V56.33A96.14,96.14,0,0,1,221,128H200a8,8,0,0,0,0,16h23.67c.21,2.65.33,5.31.33,8Z"/>', 'globe-simple': '<path d="M128,24h0A104,104,0,1,0,232,128,104.12,104.12,0,0,0,128,24Zm87.62,96H175.79C174,83.49,159.94,57.67,148.41,42.4A88.19,88.19,0,0,1,215.63,120ZM96.23,136h63.54c-2.31,41.61-22.23,67.11-31.77,77C118.45,203.1,98.54,177.6,96.23,136Zm0-16C98.54,78.39,118.46,52.89,128,43c9.55,9.93,29.46,35.43,31.77,77Zm11.36-77.6C96.06,57.67,82,83.49,80.21,120H40.37A88.19,88.19,0,0,1,107.59,42.4ZM40.37,136H80.21c1.82,36.51,15.85,62.33,27.38,77.6A88.19,88.19,0,0,1,40.37,136Zm108,77.6c11.53-15.27,25.56-41.09,27.38-77.6h39.84A88.19,88.19,0,0,1,148.41,213.6Z"/>', 'globe-simple-fill': '<path d="M128,24h0A104,104,0,1,0,232,128,104.12,104.12,0,0,0,128,24Zm87.62,96H175.79C174,83.49,159.94,57.67,148.41,42.4A88.19,88.19,0,0,1,215.63,120ZM96.23,136h63.54c-2.31,41.61-22.23,67.11-31.77,77C118.45,203.1,98.54,177.6,96.23,136Zm0-16C98.54,78.39,118.46,52.89,128,43c9.55,9.93,29.46,35.43,31.77,77Zm52.18,93.6c11.53-15.27,25.56-41.09,27.38-77.6h39.84A88.19,88.19,0,0,1,148.41,213.6Z"/>', 'hard-drives': '<path d="M208,136H48a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V152A16,16,0,0,0,208,136Zm0,64H48V152H208v48Zm0-160H48A16,16,0,0,0,32,56v48a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V56A16,16,0,0,0,208,40Zm0,64H48V56H208v48ZM192,80a12,12,0,1,1-12-12A12,12,0,0,1,192,80Zm0,96a12,12,0,1,1-12-12A12,12,0,0,1,192,176Z"/>', 'magnifying-glass': '<path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/>', 'note-pencil': '<path d="M229.66,58.34l-32-32a8,8,0,0,0-11.32,0l-96,96A8,8,0,0,0,88,128v32a8,8,0,0,0,8,8h32a8,8,0,0,0,5.66-2.34l96-96A8,8,0,0,0,229.66,58.34ZM124.69,152H104V131.31l64-64L188.69,88ZM200,76.69,179.31,56,192,43.31,212.69,64ZM224,128v80a16,16,0,0,1-16,16H48a16,16,0,0,1-16-16V48A16,16,0,0,1,48,32h80a8,8,0,0,1,0,16H48V208H208V128a8,8,0,0,1,16,0Z"/>', 'paper-plane-tilt': '<path d="M227.32,28.68a16,16,0,0,0-15.66-4.08l-.15,0L19.57,82.84a16,16,0,0,0-2.49,29.8L102,154l41.3,84.87A15.86,15.86,0,0,0,157.74,248q.69,0,1.38-.06a15.88,15.88,0,0,0,14-11.51l58.2-191.94c0-.05,0-.1,0-.15A16,16,0,0,0,227.32,28.68ZM157.83,231.85l-.05.14,0-.07-40.06-82.3,48-48a8,8,0,0,0-11.31-11.31l-48,48L24.08,98.25l-.07,0,.14,0L216,40Z"/>', 'shield-check': '<path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/>', 'sign-out': '<path d="M120,216a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V40a8,8,0,0,1,8-8h64a8,8,0,0,1,0,16H56V208h56A8,8,0,0,1,120,216Zm109.66-93.66-40-40a8,8,0,0,0-11.32,11.32L204.69,120H112a8,8,0,0,0,0,16h92.69l-26.35,26.34a8,8,0,0,0,11.32,11.32l40-40A8,8,0,0,0,229.66,122.34Z"/>', 'users': '<path d="M117.25,157.92a60,60,0,1,0-66.5,0A95.83,95.83,0,0,0,3.53,195.63a8,8,0,1,0,13.4,8.74,80,80,0,0,1,134.14,0,8,8,0,0,0,13.4-8.74A95.83,95.83,0,0,0,117.25,157.92ZM40,108a44,44,0,1,1,44,44A44.05,44.05,0,0,1,40,108Zm210.14,98.7a8,8,0,0,1-11.07-2.33A79.83,79.83,0,0,0,172,168a8,8,0,0,1,0-16,44,44,0,1,0-16.34-84.87,8,8,0,1,1-5.94-14.85,60,60,0,0,1,55.53,105.64,95.83,95.83,0,0,1,47.22,37.71A8,8,0,0,1,250.14,206.7Z"/>', 'users-fill': '<path d="M164.47,195.63a8,8,0,0,1-6.7,12.37H10.23a8,8,0,0,1-6.7-12.37,95.83,95.83,0,0,1,47.22-37.71,60,60,0,1,1,66.5,0A95.83,95.83,0,0,1,164.47,195.63Zm87.91-.15a95.87,95.87,0,0,0-47.13-37.56A60,60,0,0,0,144.7,54.59a4,4,0,0,0-1.33,6A75.83,75.83,0,0,1,147,150.53a4,4,0,0,0,1.07,5.53,112.32,112.32,0,0,1,29.85,30.83,23.92,23.92,0,0,1,3.65,16.47,4,4,0,0,0,3.95,4.64h60.3a8,8,0,0,0,7.73-5.93A8.22,8.22,0,0,0,252.38,195.48Z"/>' };
+  const ic = (n, cls = '') => `<svg class="ph${cls ? ` ${cls}` : ''}" viewBox="0 0 256 256" aria-hidden="true">${PH[n]}</svg>`;
   const scrollAt = {};
-  let mFrom = '', mBackTo = false;
-  window.addEventListener('scroll', () => { scrollAt[location.hash] = window.scrollY; }, { passive: true });
-  PHONE.addEventListener('change', () => route());
-  const mIcon = (page) => document.querySelector(`.nav a[data-page="${page}"] svg`)?.outerHTML || '';
-  const DOTS = '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>';
-  const M_TABS = [['dashboard', 'Home'], ['messages', 'Messages'], ['projects', 'Projects'], ['analytics', 'Stats'], ['more', 'More']];
-  const M_MORE = [['search', 'Google search', 'How people find you'], ['sitetext', 'Site text', 'Prices, reviews, your words'], ['health', 'Health', 'Is everything working'], ['performance', 'Loading speed', 'How fast the site opens'], ['drive', 'Drive sync', 'Copies of your projects'], ['files', 'File server', 'Space used'], ['trash', 'Trash', 'Projects you removed']];
-  $('mTabs').innerHTML = M_TABS.map(([p, label]) => `<a href="#${p}" data-tab="${p}">${p === 'more' ? '<svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>' : mIcon(p)}<span>${label}</span>${p === 'messages' ? '<span class="tag" id="mMsgTag" hidden></span>' : ''}</a>`).join('');
-  const mParent = (name, arg) => (name === 'editor' ? '#projects' : name === 'messages' && arg ? '#messages' : M_MORE.some(([p]) => p === name) ? '#more' : '');
+  let mFrom = '', mBackTo = false, lastY = 0;
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY; scrollAt[location.hash] = y;
+    if (Math.abs(y - lastY) > 6) { document.body.classList.toggle('m-min', y > lastY && y > 90); lastY = y; }
+  }, { passive: true });
+  PHONE.addEventListener('change', () => { route(); if (MSG) drawMessages(); });
+  const M_TABS = [['messages', 'Clients', 'users'], ['analytics', 'Insights', 'chart-bar'], ['more', 'Site', 'globe-simple']];
+  const PHONE_PAGES = ['messages', 'analytics', 'more', 'health', 'performance', 'search', 'files'];
+  $('mTabs').innerHTML = M_TABS.map(([p, label, icon]) => `<a href="#${p}" data-tab="${p}">${ic(icon, 'rg')}${ic(`${icon}-fill`, 'fl')}<span>${label}</span>${p === 'messages' ? '<span class="tag" id="mMsgTag" hidden></span>' : ''}</a>`).join('');
+  $('mBack').innerHTML = ic('arrow-left');
+  const mParent = (name, arg) => (name === 'messages' && arg ? '#messages' : ['health', 'performance', 'search', 'files'].includes(name) ? '#more' : '');
+  // The phone has three tabs; the rest is desktop work. A page with unsaved changes stays (a computer window made narrow).
+  function phonePage(name) {
+    if (PHONE_PAGES.includes(name) || (name === 'editor' && editorUnsaved()) || (name === 'sitetext' && siteDirty)) return name;
+    if (name !== 'dashboard') setTimeout(() => toast('That page is in the desktop panel.'), 300);
+    history.replaceState(null, '', '#messages'); currentHash = '#messages';
+    return 'messages';
+  }
   function mGoBack() {
-    const [name, arg] = (location.hash || '#dashboard').slice(1).split('/'), up = mParent(name, arg) || '#dashboard';
+    const [name, arg] = (location.hash || '#messages').slice(1).split('/'), up = mParent(name, arg) || '#messages';
     mBackTo = true;
     if ((mFrom || '') === up) history.back(); else location.hash = up;
   }
   $('mBack').addEventListener('click', mGoBack);
   function phoneRoute(name, arg) {
-    const up = mParent(name, arg), msg = name === 'messages' && arg && MSG && MSG.messages.find((m) => m.id === Number(arg));
-    const tab = name === 'editor' ? 'projects' : M_TABS.some(([p]) => p === name) ? name : 'more';
+    const up = mParent(name, arg), msg = name === 'messages' && Number(arg) && MSG && MSG.messages.find((m) => m.id === Number(arg));
+    const tab = up === '#more' ? 'more' : name, at = M_TABS.findIndex(([p]) => p === tab), site = M_SITE.find(([p]) => p === name), root = M_TABS.find(([p]) => p === name);
+    $('mTabs').classList.toggle('none', at < 0); if (at >= 0) $('mTabs').style.setProperty('--i', at);
     document.querySelectorAll('#mTabs a').forEach((a) => { const on = a.dataset.tab === tab; a.classList.toggle('active', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    document.body.classList.toggle('m-msg', PHONE.matches && !!msg);
+    document.body.classList.toggle('m-cover', PHONE.matches && !!msg);
     document.body.classList.toggle('m-edit', PHONE.matches && (name === 'editor' || name === 'sitetext'));
     $('mBack').hidden = !up; $('mBar').classList.toggle('sub', !!up);
-    $('mTitle').textContent = name === 'dashboard' ? `Good ${partOfDay()}, Kasun` : msg ? msg.name : name === 'editor' ? (arg ? 'Edit project' : 'New project') : name === 'analytics' ? 'Stats' : name === 'performance' ? 'Loading speed' : TITLES[name];
-    const act = { messages: msg ? null : ['Refresh', '<svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>', () => loadMessages().then(() => toast('Up to date.'))], projects: ['Upload a project', '<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>', () => $('projPicker').click()] }[name];
-    $('mAct').hidden = !act; if (act) { $('mAct').setAttribute('aria-label', act[0]); $('mAct').innerHTML = act[1]; $('mAct').onclick = act[2]; }
-    if (name === 'more') drawMore();
-    if (name === 'dashboard') drawHome();
-  }
-  function drawMore() {
-    const tag = (id) => { const e = $(id); return e && !e.hidden && e.textContent ? `<span class="tag">${esc(e.textContent)}</span>` : ''; };
-    const light = document.documentElement.dataset.theme === 'light';
-    $('mMore').innerHTML = `<ul class="mrows">${M_MORE.map(([p, label, note]) => `<li><a href="#${p}">${mIcon(p)}<span class="r">${label}<small>${note}</small></span>${{ health: tag('healthTag'), drive: tag('driveTag'), trash: tag('trashTag') }[p] || ''}</a></li>`).join('')}</ul>
-      <ul class="mrows"><li><a href="https://brandsbykasun.com/" target="_blank" rel="noopener"><span class="r">Open my website</span></a></li><li><button type="button" id="mTheme"><span class="r">${light ? 'Dark mode' : 'Light mode'}</span></button></li><li><a href="/logout"><span class="r">Sign out</span></a></li></ul>`;
-    $('mTheme').onclick = () => { $('theme').click(); drawMore(); };
-  }
-  // Home answers one question at a glance: is there anything I should do?
-  function drawHome() {
+    $('mTitle').textContent = msg ? msg.name : arg && name === 'messages' ? { archived: 'Archived', spam: 'Possible spam' }[arg] || 'Clients' : site ? site[1] : root ? root[1] : TITLES[name];
     if (!PHONE.matches) return;
-    const list = MSG ? MSG.messages : [], fresh = list.filter((m) => m.status === 'new'), last = fresh[0];
-    const mail = fresh.length ? `<a class="mcard hot" href="${fresh.length === 1 ? `#messages/${last.id}` : '#messages'}"><h2>${fresh.length} new ${fresh.length === 1 ? 'message' : 'messages'}</h2><p><b>${esc(last.name)}</b>: ${esc(last.message.replace(/\s+/g, ' ').slice(0, 110))}</p></a>`
-      : `<a class="mcard" href="#messages"><h2>${MSG && MSG.error ? 'Messages didn\'t load' : MSG ? 'No new messages' : 'Checking messages…'}</h2><p>${MSG && MSG.error ? esc(MSG.error) : 'New enquiries from your site show here.'}</p></a>`;
-    const w = weekFigures(), top = Math.max(1, ...w.last.map((d) => d.visits));
-    const week = `<a class="mcard" href="#analytics"><div class="mnums"><div><b>${LIVE.traffic ? fmt(w.v7) : NONE}</b><span>visitors this week</span></div><div><b>${LIVE.traffic ? fmt(w.p7) : NONE}</b><span>pages opened</span></div></div>${LIVE.traffic && w.last.length ? `<div class="mweek" aria-hidden="true">${w.last.map((d) => `<div><i class="${d.visits ? 'on' : ''}" style="height:${Math.round(100 * d.visits / top)}%"></i>${d.date.toLocaleDateString('en-US', { weekday: 'narrow' })}</div>`).join('')}</div>` : ''}</a>`;
-    if (ONLINE && !SEARCH) loadSearch();
-    const g = SEARCH && (SEARCH.totals || (SEARCH.stale || {}).totals), h = HEALTH && HEALTH.totals, bad = h ? h.error + h.warn : 0;
-    const rows = [['search', 'Google', g ? `Shown ${fmt(g.impressions)} times, opened ${fmt(g.clicks)} times in 28 days` : 'Asking Google…'], ['health', 'Site health', !h ? 'Checking…' : h.error ? `<span class="bad">${h.error} ${h.error === 1 ? 'problem' : 'problems'} to fix</span>` : bad ? `${bad} to look at` : 'Everything works']];
-    $('mHome').innerHTML = `${mail}${week}<ul class="mrows">${rows.map(([p, label, note]) => `<li><a href="#${p}">${mIcon(p)}<span class="r">${label}<small>${note}</small></span></a></li>`).join('')}</ul>`;
+    if (name === 'more') drawMore();
+    if (name === 'analytics') drawStats();
+    if (site) drawSitePage(name);
   }
-  // A sheet of actions from the bottom of the screen. Items: { label, run, href, danger }.
-  function openSheet(title, items) {
+  // The tapped picture grows into the page it opens, and shrinks back. Browsers without this just switch.
+  const heroKey = (h) => { const [n, a] = (h || '').slice(1).split('/'); return n === 'messages' && Number(a) ? `m${a}` : ''; };
+  function navigate(from, to) {
+    document.body.classList.remove('m-min');
+    const key = heroKey(to) || heroKey(from);
+    if (!PHONE.matches || !document.startViewTransition || document.hidden || window.matchMedia('(prefers-reduced-motion:reduce)').matches) { route(); return; }
+    const find = () => { const d = document.querySelector('.page.on .dhero'); if (d) return d; const e = key && document.querySelector(`.page.on [data-hero="${CSS.escape(key)}"]`), r = e && e.getBoundingClientRect(); return r && r.bottom > 0 && r.top < innerHeight ? e : null; };
+    let el = key && find(); if (el) el.style.viewTransitionName = 'art';
+    document.startViewTransition(() => { if (el) el.style.viewTransitionName = ''; route(); el = key && find(); if (el) el.style.viewTransitionName = 'art'; }).finished.finally(() => { if (el) el.style.viewTransitionName = ''; });
+  }
+
+  // ---- The photo behind the app: chosen by the owner, 2026-12-20. To change it, put a new file in worker.src.js (APP_PHOTO) under a new name. ----
+  const PHOTO = '<img class="art" src="/app-photo-1.jpg" alt="" decoding="async">';
+  const slugSeen = (m) => { const p = m.project && WORK && (WORK.projects || []).find((x) => (x.title || '').toLowerCase() === m.project.toLowerCase()); return p ? p.slug : ''; };
+  const initialsOf = (n) => n.trim().split(/\s+/).slice(0, 2).map((x) => [...x][0] || '').join('').toUpperCase();
+  const firstName = (n) => n.trim().split(/\s+/)[0] || n;
+  const n1 = (n, one, many = `${one}s`) => `${fmt(n)} ${n === 1 ? one : many}`;
+  function since(t) {
+    const min = Math.floor((Date.now() - t) / 6e4), h = Math.floor(min / 60), d = Math.floor(h / 24);
+    return min < 2 ? 'just now' : min < 60 ? `${min} minutes ago` : h < 24 ? `${n1(h, 'hour')} ago` : d === 1 ? 'yesterday' : d < 14 ? `${n1(d, 'day')} ago` : `on ${new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}`;
+  }
+
+  // ---- Where each client stands. '' = to reply, then replied, quoted, won, or lost. Quiet for three days = follow up. ----
+  const FOLLOW_AFTER = 3 * 864e5;
+  const STAGES = [['', 'To reply'], ['replied', 'Replied'], ['quoted', 'Price sent'], ['won', 'Won']];
+  function leadState(m) {
+    if (m.status !== 'new' && m.status !== 'read') return m.status;
+    if (m.stage === 'won' || m.stage === 'lost') return m.stage;
+    if (!m.stage) return 'reply';
+    return Date.now() - (m.stage_at || m.at) > FOLLOW_AFTER ? 'follow' : 'talk';
+  }
+  const leads = (...k) => (MSG ? MSG.messages : []).filter((m) => k.includes(leadState(m)));
+  // Who comes first: people waiting longest for a first answer, then those who went quiet.
+  const needsYou = () => [...leads('reply').sort((a, b) => a.at - b.at), ...leads('follow').sort((a, b) => a.stage_at - b.stage_at)];
+  function leadLine(m) {
+    const s = leadState(m), t = since(m.stage_at || m.at);
+    return { reply: `Wrote ${since(m.at)}`, follow: `No answer for ${n1(Math.floor((Date.now() - (m.stage_at || m.at)) / 864e5), 'day')}`, talk: `${m.stage === 'quoted' ? 'Price sent' : 'You replied'} ${t}`, won: 'Client', lost: 'Not going ahead', archived: `Wrote ${since(m.at)}`, spam: m.why || 'You marked it as spam' }[s] || '';
+  }
+  async function setStage(id, stage) {
+    const m = MSG.messages.find((x) => x.id === id); if (!m) return;
+    const r = await postMessage({ id, action: 'stage', stage }); if (!r) return;
+    Object.assign(m, { stage, stage_at: Date.now(), status: m.status === 'new' ? 'read' : m.status });
+    if (navigator.vibrate) navigator.vibrate(10);
+    drawMessages();
+    toast({ '': 'Back to "To reply".', replied: `I'll remind you if ${firstName(m.name)} goes quiet.`, quoted: `I'll remind you if ${firstName(m.name)} goes quiet.`, won: `${firstName(m.name)} is now your client.`, lost: 'Moved out of your way.' }[stage]);
+  }
+  async function postMessage(body) {
+    const r = await fetch('/api/messages', { method: 'POST', credentials: 'same-origin', headers: { 'x-panel': '1', 'content-type': 'application/json' }, body: JSON.stringify(body) }).then((x) => x.json()).catch(() => null);
+    if (r && r.ok) return r;
+    toast((r && r.error) || 'That didn\'t save. Check your connection and try again.'); return null;
+  }
+
+  // ---- Answers: a started email opens in the phone's mail app; the owner finishes and sends it. ----
+  function draftMail(m, kind) {
+    const pack = ((WORK && WORK.site && WORK.site.packages) || []).find((p) => p.name === m.package);
+    const body = {
+      ask: `Thank you for writing. I'd like to hear more about your project.\n\nCould you tell me:\n- What does your business do, and who is it for?\n- Do you have a logo today, or is this a fresh start?\n- When would you like it ready?\n\nThen I can suggest what fits you best.`,
+      price: pack ? `Thank you for writing.\n\n${pack.name} is $${fmt(pack.price)} and takes ${pack.time}. It includes:\n${pack.includes.map((x) => `- ${x}`).join('\n')}\n\nIf that sounds right, reply to this email and I'll send the next steps.` : 'Thank you for writing.\n\nMy packages and prices are here: https://brandsbykasun.com/services/\n\nTell me which one looks closest, and I\'ll confirm the price for your project.',
+      call: 'Thank you for writing. A short call could be the easiest way to start.\n\nCould you send me two or three times that suit you, with your time zone? I\'ll pick one that works.',
+      follow: m.stage === 'quoted' ? 'I wanted to check that the price I sent reached you. Do you have any questions about it?\n\nIf the timing has changed, that\'s fine. Just let me know.' : 'I wanted to check that my last email reached you. Are you still planning your project?\n\nIf the timing has changed, that\'s fine. Just let me know.',
+      review: 'Thank you again for working with me.\n\nWould you write two or three sentences about how it went? With your permission I\'d like to show them on my website, with your name and company.',
+      own: '',
+    }[kind];
+    const text = `Hi ${firstName(m.name)},\n\n${body}\n\nKasun Ranawake\nhttps://brandsbykasun.com`;
+    const subject = kind === 'review' ? 'A few words about our project' : `Re: ${m.package || 'Your project'}`;
+    return `mailto:${encodeURIComponent(m.email).replace(/%40/g, '@')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text.replace(/\n/g, '\r\n'))}`;
+  }
+  function openReply(m) {
+    const go = (label, note, kind, stage) => ({ label, note, href: draftMail(m, kind), run: () => askLater(m.id, stage) });
+    const s = leadState(m), who = firstName(m.name);
+    openSheet(s === 'follow' || s === 'talk' ? `Write to ${who}` : s === 'won' ? `Write to ${who}` : `Reply to ${who}`, [
+      s === 'follow' && go('Check in', 'A short, friendly reminder', 'follow', m.stage),
+      s === 'won' && go('Ask for a review', 'For your website', 'review', ''),
+      s !== 'won' && m.stage !== 'quoted' && go('Ask a few questions', 'Their business, their logo, their date', 'ask', 'replied'),
+      s !== 'won' && go('Send the price', ((WORK && WORK.site && WORK.site.packages) || []).some((p) => p.name === m.package) ? `${m.package}, with what's included` : 'A link to your packages', 'price', 'quoted'),
+      s !== 'won' && go('Suggest a call', 'Ask for times that suit them', 'call', m.stage === 'quoted' ? 'quoted' : 'replied'),
+      go('Write my own', 'Starts with a greeting only', 'own', s === 'won' ? '' : m.stage || 'replied'),
+    ].filter(Boolean));
+  }
+  // The app can't see Gmail, so it asks once when the owner comes back.
+  function askLater(id, stage) { if (stage) try { localStorage.setItem('asked-mail', JSON.stringify({ id, stage, at: Date.now() })); } catch (e) {} }
+  function askSent() {
+    let w = null; try { w = JSON.parse(localStorage.getItem('asked-mail') || 'null'); } catch (e) {}
+    if (!w || !PHONE.matches || document.hidden || $('mSheet').open || Date.now() - w.at < 1500 || !MSG) return;
+    localStorage.removeItem('asked-mail');
+    const m = MSG.messages.find((x) => x.id === w.id); if (!m || Date.now() - w.at > 864e5) return;
+    openSheet(`Did you email ${firstName(m.name)}?`, [{ label: 'Yes, it\'s sent', run: () => setStage(w.id, w.stage) }], 'Not yet');
+  }
+  let lastLook = Date.now();
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { lastLook = Date.now(); return; }
+    askSent();
+    if (PHONE.matches && Date.now() - lastLook > 6e4) loadMessages();   // coming back to the app: look for new clients
+  });
+
+  // ---- Clients: the people waiting for an answer come first, on the photo. Then everyone else. ----
+ function people(list) { return `<ul class="ppl">${list.map((m) => `<li><a class="mtap" href="#messages/${m.id}"><span class="ava" data-hero="m${m.id}">${esc(initialsOf(m.name))}</span><span style="min-width:0"><b>${esc(m.name)}</b><small>${esc(leadLine(m))}</small></span>${['reply', 'follow'].includes(leadState(m)) ? '<span class="dot" role="img" aria-label="Needs you"></span>' : ''}</a></li>`).join('')}</ul>`; }
+  function coverFor(m) {
+    const f = leadState(m) === 'follow', who = esc(firstName(m.name));
+    return `<a class="cov mtap" href="#messages/${m.id}" data-hero="m${m.id}">${PHOTO}<span class="when">${esc(f ? leadLine(m) : since(m.at))}</span><div class="cov-t"><h2>${f ? `Check in with ${who}` : `${who} is waiting for your reply`}</h2><p>${f ? 'A short, friendly reminder often gets an answer.' : esc(m.message.replace(/\s+/g, ' ').slice(0, 170))}</p><span class="go">${f ? 'Open' : 'Read and reply'}</span></div></a>`;
+  }
+  const quietCover = (title, text, button = '') => `<div class="cov calm">${PHOTO}<div class="cov-t"><h2>${title}</h2><p>${text}</p>${button}</div></div>`;
+  // Countries with one time zone only, so the local time is never a guess.
+  const ZONES = { GB: 'Europe/London', IE: 'Europe/Dublin', FR: 'Europe/Paris', DE: 'Europe/Berlin', NL: 'Europe/Amsterdam', BE: 'Europe/Brussels', CH: 'Europe/Zurich', AT: 'Europe/Vienna', IT: 'Europe/Rome', SE: 'Europe/Stockholm', NO: 'Europe/Oslo', DK: 'Europe/Copenhagen', FI: 'Europe/Helsinki', PL: 'Europe/Warsaw', AE: 'Asia/Dubai', SA: 'Asia/Riyadh', QA: 'Asia/Qatar', IN: 'Asia/Kolkata', LK: 'Asia/Colombo', SG: 'Asia/Singapore', MY: 'Asia/Kuala_Lumpur', HK: 'Asia/Hong_Kong', JP: 'Asia/Tokyo', ZA: 'Africa/Johannesburg' };
+  function drawClients() {
+    const box = $('mClients'), arg = (location.hash.slice(1).split('/')[1] || ''), all = MSG ? MSG.messages : [];
+    if (!ONLINE) { box.innerHTML = '<p class="mnote">Clients show when the app is online.</p>'; return; }
+    if (!MSG) { box.innerHTML = '<p class="mnote">Looking for new clients…</p>'; loadMessages(); return; }
+    const one = Number(arg) ? all.find((m) => m.id === Number(arg)) : null;
+    if (one) { drawClient(one); return; }
+    if (arg === 'archived' || arg === 'spam') { const l = all.filter((m) => m.status === arg); box.innerHTML = l.length ? people(l) : '<p class="mnote">Nothing here.</p>'; return; }
+    const todo = needsYou(), top = todo.slice(0, 5);
+    const cover = MSG.error ? quietCover('Messages didn\'t load', esc(MSG.error), '<button class="go mtap" type="button" data-reload>Try again</button>') : '';
+    const deck = cover || (top.length ? top.map(coverFor).join('') : quietCover('Nobody is waiting for you', 'New enquiries from your website appear here.'));
+    const names = (((WORK && WORK.site) || {}).testimonials || []).map((t) => String(t.name || '').toLowerCase());
+    const thank = leads('won').filter((m) => Date.now() - (m.stage_at || 0) > 14 * 864e5 && !names.includes(m.name.toLowerCase())).slice(0, 2);
+    const groups = [['Also waiting', todo.slice(5)], ['In conversation', leads('talk')], ['Your clients', leads('won')], ['Not going ahead', leads('lost')]].filter(([, l]) => l.length);
+    const arch = all.filter((m) => m.status === 'archived').length, spam = all.filter((m) => m.status === 'spam').length;
+    box.innerHTML = `<div class="amb" aria-hidden="true">${PHOTO}</div><div class="deck${top.length > 1 && !cover ? ' many' : ''}">${deck}</div>`
+      + (thank.length ? `<ul class="mrows" style="margin-top:18px">${thank.map((m) => `<li><a href="#messages/${m.id}">${ic('note-pencil')}<span class="r">Ask ${esc(firstName(m.name))} for a review<small>It isn't on your website yet</small></span>${ic('caret-right')}</a></li>`).join('')}</ul>` : '')
+      + groups.map(([t, l]) => `<h2 class="mh">${t}</h2>${people(l)}`).join('')
+      + (arch || spam ? `<ul class="mrows" style="margin-top:34px">${[['archived', 'Archived', arch], ['spam', 'Possible spam', spam]].filter(([, , n]) => n).map(([k, t, n]) => `<li><a href="#messages/${k}"><span class="r">${t}</span><small>${n}</small>${ic('caret-right')}</a></li>`).join('')}</ul>` : '');
+  }
+  function drawClient(m) {
+    const box = $('mClients'), slug = slugSeen(m), s = leadState(m), at = STAGES.findIndex(([k]) => k === (m.stage || '')), live = !['archived', 'spam', 'lost'].includes(s);
+    if (document.activeElement && document.activeElement.id === 'mNote') return;   // writing a note: leave the page alone
+    const zone = ZONES[m.country], time = zone && new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: zone });
+    const facts = [['Budget', esc(m.budget)], ['Start', esc(m.timeline)], ['Came from', m.project ? (slug ? `<a href="https://brandsbykasun.com/projects/${esc(slug)}/" target="_blank" rel="noopener">${esc(m.project)}</a>` : esc(m.project)) : ''], ['Country', m.country ? esc(countryName(m.country)) : ''], ['Their time now', time || ''], ['Email', `<a href="mailto:${esc(m.email)}">${esc(m.email)}</a>`], ['Email to you', m.status !== 'spam' && !m.emailed ? 'Not sent. This is the only copy.' : ''], ['Why it\'s here', s === 'spam' ? esc(m.why || 'You marked it as spam') : '']].filter(([, v]) => v);
+    box.innerHTML = `<div class="dhero" data-hero="m${m.id}">${PHOTO}</div><h2 class="dtitle">${esc(m.name)}</h2><p class="dsub">${esc(`${m.package ? `Wants ${m.package}. ` : ''}${s === 'spam' ? 'This may be spam' : leadLine(m)}.`)}</p>
+      ${live ? `<div class="steps" role="group" aria-label="Where you are with ${esc(firstName(m.name))}">${STAGES.map(([k, label], i) => `<button type="button" data-stage="${k}" class="${i <= at ? 'done' : ''}${i === at ? ' now' : ''}${i === at && (s === 'reply' || s === 'follow') ? ' wait' : ''}" aria-pressed="${i === at}">${label}</button>`).join('')}</div>` : ''}
+      <p class="said">${esc(m.message)}</p><dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+      <label class="sr" for="mNote">Your private note</label><textarea class="mnotebox" id="mNote" maxlength="2000" placeholder="Private note: price agreed, dates, anything to remember">${esc(m.note || '')}</textarea>
+      <div class="dock"><button class="btn primary" type="button" data-reply="${m.id}">${ic('paper-plane-tilt')}${s === 'reply' ? 'Reply' : s === 'follow' ? 'Check in' : 'Write'}</button><button class="rnd" type="button" data-cmore="${m.id}" aria-label="More">${ic('dots-three')}</button></div>`;
+    $('mNote').onblur = async (e) => { const note = e.target.value.trim(); if (note === (m.note || '')) return; if (await postMessage({ id: m.id, action: 'note', note })) { const now = MSG.messages.find((x) => x.id === m.id); if (now) now.note = note; m.note = note; toast('Note saved.'); } };
+  }
+  $('mClients').addEventListener('click', (e) => {
+    if (e.target.closest('[data-reload]')) { loadMessages(); return; }
+    const b = e.target.closest('[data-stage],[data-reply],[data-cmore]'); if (!b) return;
+    const id = Number((location.hash.split('/')[1])), m = MSG.messages.find((x) => x.id === id); if (!m) return;
+    if ('stage' in b.dataset) { if (b.dataset.stage !== (m.stage || '')) setStage(id, b.dataset.stage); return; }
+    if (b.dataset.reply) { openReply(m); return; }
+    const item = (label, action, danger) => ({ label, danger, run: () => doMessage(id, action) }), s = leadState(m);
+    openSheet(m.name, [...(s === 'spam' ? [item('Not spam', 'read')] : s === 'archived' ? [item('Move back to Clients', 'read')] : [s === 'lost' ? { label: 'Open again', run: () => setStage(id, 'replied') } : { label: 'Not going ahead', run: () => setStage(id, 'lost') }, item('Archive', 'archive'), item('This is spam', 'spam')]), item('Delete forever', 'delete', true)]);
+  });
+
+  // ---- Insights: one big number you can touch, then what it means ----
+  let statDay = -1;
+  const factsHTML = (list) => `<dl class="facts">${list.filter(([, v]) => v !== '' && v != null).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+  const shareHTML = (list) => { const top = Math.max(1, ...list.map((x) => x.n)); return `<ul class="split">${list.map((x) => `<li style="--w:${Math.round(100 * x.n / top)}%"><span>${esc(x.label)}</span><span>${esc(x.text || fmt(x.n))}</span></li>`).join('')}</ul>`; };
+  const barsHTML = (days, on) => { const top = Math.max(1, ...days.map((d) => d.visits)); return `<div class="bars">${days.map((d, i) => `<button type="button" data-day="${i}" aria-pressed="${on === i}" aria-label="${esc(d.date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }))}: ${d.visits} visitors"><i style="height:${Math.round(100 * d.visits / top)}%"></i>${d.date.toLocaleDateString('en-US', { weekday: 'narrow', timeZone: 'UTC' })}</button>`).join('')}</div>`; };
+  function drawStats() {
+    if (!PHONE.matches) return;
+    const box = $('mStats'), days = DAYS.slice(-14);
+    if (!LIVE.traffic || !days.length) { box.innerHTML = `<p class="mnote">${ONLINE ? 'Getting your figures…' : 'Figures show when the app is online.'}</p>`; return; }
+    const d = days[statDay], w = weekFigures(), diff = w.v7 - w.vPrev;
+    const top = LIVE.pages ? [...PAGES].sort((a, b) => b.views - a.views).slice(0, 5).map((p) => ({ label: pageTitle(p.path), n: p.views })) : [], src = LIVE.sources ? SOURCES.slice(0, 4).map((x) => ({ label: x.name, n: x.visits })) : [], land = LIVE.countries ? COUNTRIES.slice(0, 5).map((x) => ({ label: x.name, n: x.visits })) : [];
+    const said = d ? `${d.visits === 1 ? 'visitor' : 'visitors'} on ${d.date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })}` : `visitors in ${n1(days.length, 'day')}${w.change == null ? '' : diff === 0 ? '. This week is the same as last week' : `. This week: ${fmt(Math.abs(diff))} ${diff > 0 ? 'more' : 'fewer'} than last week`}.`;
+    box.innerHTML = `<p class="big">${fmt(d ? d.visits : sum(days, (x) => x.visits))}</p><p class="mnote lead">${said}</p>${barsHTML(days, statDay)}
+      ${top.length ? `<h2 class="mh">What they looked at</h2>${shareHTML(top)}` : ''}${src.length ? `<h2 class="mh">How they found you</h2>${shareHTML(src)}` : ''}${land.length ? `<h2 class="mh">Where they are</h2>${shareHTML(land)}` : ''}`;
+  }
+  $('mStats').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-day]'); if (!b) return;
+    const n = Number(b.dataset.day); statDay = statDay === n ? -1 : n; drawStats(); document.querySelector(`#mStats [data-day="${n}"]`)?.focus({ preventScroll: true });
+  });
+
+  // ---- Site: health, speed, Google and files. One line each, one simple page each. The full detail is on the desktop. ----
+  const healthSays = () => { const h = HEALTH && HEALTH.totals; return !h ? 'Checking your website…' : h.error ? `${n1(h.error, 'problem')} to fix` : h.warn ? `${n1(h.warn, 'thing')} to look at` : 'Everything works'; };
+  const speedSays = () => (!LIVE.vitals ? 'Getting the figures…' : VITALS.lcp == null ? 'Not enough visits yet to measure' : `Opens in ${(VITALS.lcp / 1000).toFixed(1)} seconds, ${VITALS.lcp <= 2500 ? 'which is fast' : VITALS.lcp <= 4000 ? 'a little slow' : 'too slow'}`);
+  const searchNow = () => SEARCH && (SEARCH.totals ? SEARCH : SEARCH.stale);
+  const googleSays = () => { const s = searchNow(); return s ? `Shown ${n1(s.totals.impressions, 'time')}, opened ${n1(s.totals.clicks, 'time')}` : !SEARCH ? 'Asking Google…' : SEARCH.connected === false ? 'Connect it on your computer' : 'The figures didn\'t load'; };
+  const filesSay = () => `${fmt(REPO.files)} files, ${mbText(REPO.bytes)}`;
+  const M_SITE = [['health', 'Health', 'shield-check', healthSays], ['performance', 'Speed', 'gauge', speedSays], ['search', 'Google search', 'magnifying-glass', googleSays], ['files', 'File server', 'hard-drives', filesSay]];
+  function syncBar() { if (PHONE.matches) document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(); }
+  const phoneTheme = () => { let t = null; try { t = localStorage.getItem('panel-theme'); } catch (e) {} return t === 'light' || t === 'dark' ? t : 'auto'; };
+  function setTheme(t) {
+    try { if (t === 'auto') localStorage.removeItem('panel-theme'); else localStorage.setItem('panel-theme', t); } catch (e) {}
+    document.documentElement.dataset.theme = t === 'auto' ? (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : t;
+    syncBar();
+  }
+  window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (PHONE.matches && phoneTheme() === 'auto') setTheme('auto'); });
+  function drawMore() {
+    if (ONLINE && !SEARCH) loadSearch();
+    const h = HEALTH && HEALTH.totals, look = { health: h && (h.error || h.warn), performance: VITALS.lcp > 2500 };
+    $('mMore').innerHTML = `<ul class="mrows tall">${M_SITE.map(([p, label, icon, says]) => `<li><a href="#${p}">${ic(icon)}<span class="r">${label}<small>${says()}</small></span>${look[p] ? '<span class="dot" role="img" aria-label="Needs a look"></span>' : ''}${ic('caret-right')}</a></li>`).join('')}</ul>
+      <h2 class="mh">Appearance</h2><div class="choose" role="group" aria-label="Appearance">${[['auto', 'Automatic'], ['light', 'Light'], ['dark', 'Dark']].map(([k, t]) => `<button type="button" data-look="${k}" aria-pressed="${phoneTheme() === k}">${t}</button>`).join('')}</div>
+      <ul class="mrows" style="margin-top:26px"><li><a href="https://brandsbykasun.com/" target="_blank" rel="noopener">${ic('globe-simple')}<span class="r">Open my website</span>${ic('arrow-up-right')}</a></li><li><a href="/logout">${ic('sign-out')}<span class="r">Sign out</span></a></li></ul>
+      <p class="mnote" style="margin-top:22px">Projects, website text, prices and Google Drive are on your computer, at admin.brandsbykasun.com.</p>`;
+  }
+  $('mMore').addEventListener('click', (e) => { const b = e.target.closest('[data-look]'); if (b) { setTheme(b.dataset.look); drawMore(); } });
+  const SITE_PAGES = {
+    health() {
+      const h = HEALTH;
+      if (!h || !h.totals) return '<p class="mnote">Checking your website…</p>';
+      const bad = [...h.checks.filter((c) => c.status === 'error'), ...h.checks.filter((c) => c.status === 'warn')], groups = [...new Set(h.checks.map((c) => c.group))];
+      return `<h2 class="dtitle">${healthSays()}</h2><p class="dsub">${healthBusy ? 'Checking again now…' : `${n1(h.checks.length, 'check')}, last run ${since(new Date(h.at).getTime())}.`}</p><button class="btn mtap wide" type="button" id="mCheck"${healthBusy ? ' disabled' : ''}>${healthBusy ? 'Checking…' : 'Check again'}</button>
+        ${bad.length ? `<ul class="issues">${bad.map((c) => `<li><b${c.status === 'error' ? ' class="bad"' : ''}>${esc(c.name)}</b><p>${esc(c.detail)}</p>${c.fix ? `<p class="fix">${esc(c.fix)}</p>` : ''}</li>`).join('')}</ul>` : ''}
+        <h2 class="mh">All checks</h2>${factsHTML(groups.map((g) => { const l = h.checks.filter((c) => c.group === g), n = l.filter((c) => c.status === 'ok').length; return [esc(g), n === l.length ? 'All fine' : `${n} of ${l.length} fine`]; }))}`;
+    },
+    performance() {
+      if (!LIVE.vitals) return '<p class="mnote">Getting the figures…</p>';
+      if (VITALS.lcp == null) return '<h2 class="dtitle">Not enough visits yet</h2><p class="dsub">Speed is measured on real visitors\' phones and computers. It shows here once enough people have visited.</p>';
+      const pages = VPAGES.filter((p) => p.lcp != null).slice(0, 6).map((p) => ({ label: pageTitle(p.path), n: p.lcp, text: secText(p.lcp) }));
+      return `<p class="big">${(VITALS.lcp / 1000).toFixed(1)}</p><p class="mnote lead">seconds until a page shows its main picture or text. Under 2.5 is fast.</p>
+        ${factsHTML([['Answers a tap in', VITALS.inp == null ? '' : `${Math.round(VITALS.inp)} ms, ${VITALS.inp <= 200 ? 'fast' : 'slow'}`], ['Page stays still', VITALS.cls == null ? '' : VITALS.cls <= 0.1 ? 'Yes' : 'It jumps while loading'], ['Page loads measured', VITALS.samples ? fmt(VITALS.samples) : '']])}${pages.length ? `<h2 class="mh">Page by page</h2>${shareHTML(pages)}` : ''}`;
+    },
+    search() {
+      if (ONLINE && !SEARCH) loadSearch();
+      const s = searchNow(), o = s && s.seo;
+      if (!s) return `<h2 class="dtitle">${googleSays()}</h2>${SEARCH && SEARCH.error ? `<p class="dsub">${esc(SEARCH.error)}</p>` : ''}`;
+      const day = (x) => dateLabel(new Date(`${x}T12:00:00Z`)), q = ((o && o.queries) || []).slice(0, 8).map((x) => ({ label: x.query, n: x.impressions })), tips = (o && o.advice) || [];
+      return `<p class="big">${fmt(s.totals.impressions)}</p><p class="mnote lead">${s.totals.impressions === 1 ? 'time' : 'times'} your site was shown in Google, ${day(s.from)} to ${day(s.to)}.</p>${factsHTML([['People who opened it', fmt(s.totals.clicks)], ['Average place in the results', s.totals.impressions ? s.totals.position.toFixed(0) : '']])}
+        ${tips.length ? `<h2 class="mh">What to improve next</h2><ul class="list">${tips.map(adviceHTML).join('')}</ul>` : ''}<h2 class="mh">What people searched</h2>${q.length ? shareHTML(q) : '<p class="mnote">Google lists the words once enough people have searched them.</p>'}`;
+    },
+    files() {
+      const big = REPO.largest.slice(0, 5).map((f) => ({ label: f.path.split('/').pop(), n: f.bytes, text: `${(f.bytes / MB).toFixed(2)} MB` }));
+      return `<p class="big">${(REPO.bytes / MB).toFixed(1)}</p><p class="mnote lead">MB used by your website.</p>${factsHTML([['Files', `${fmt(REPO.files)} of 20,000`], ['Pictures and films', `${fmt(REPO.media)}, ${mbText(REPO.mediaBytes)}`], ['Backup with full history', `${(REPO.historyKB / 1024).toFixed(0)} MB`]])}${big.length ? `<h2 class="mh">Largest files</h2>${shareHTML(big)}` : ''}`;
+    },
+  };
+  const SITE_BOX = { health: 'mHealth', performance: 'mSpeed', search: 'mSearch', files: 'mFiles' };
+  const drawSitePage = (name) => { $(SITE_BOX[name]).innerHTML = SITE_PAGES[name](); };
+  $('mHealth').addEventListener('click', (e) => { if (e.target.closest('#mCheck')) { loadHealth(true).finally(phoneRedraw); phoneRedraw(); } });
+
+  // A sheet of choices from the bottom of the screen. Items: { label, note, run, href, danger }.
+  function openSheet(title, items, no = 'Cancel') {
     const dlg = $('mSheet');
     $('mSheetTitle').textContent = title;
-    $('mSheetList').innerHTML = items.map((it, i) => (it.href ? `<a href="${esc(it.href)}"${/^https/.test(it.href) ? ' target="_blank" rel="noopener"' : ''} data-si="${i}">${esc(it.label)}</a>` : `<button type="button" data-si="${i}"${it.danger ? ' class="danger"' : ''}>${esc(it.label)}</button>`)).join('') + '<button type="button" data-si="-1">Cancel</button>';
+    $('mSheetList').innerHTML = items.map((it, i) => { const t = esc(it.label) + (it.note ? `<small>${esc(it.note)}</small>` : ''); return it.href ? `<a href="${esc(it.href)}"${/^https/.test(it.href) ? ' target="_blank" rel="noopener"' : ''} data-si="${i}">${t}</a>` : `<button type="button" data-si="${i}"${it.danger ? ' class="danger"' : ''}>${t}</button>`; }).join('') + `<button type="button" data-si="-1">${esc(no)}</button>`;
     $('mSheetList').onclick = (e) => { const b = e.target.closest('[data-si]'); if (!b) return; dlg.close(); const it = items[Number(b.dataset.si)]; if (it && it.run) it.run(); };
-    dlg.showModal();
+    if (!dlg.open) dlg.showModal();
   }
   $('mSheet').addEventListener('click', (e) => { if (e.target === $('mSheet')) $('mSheet').close(); });
-  function drawPhoneProjects(views, canEdit, why) {
-    const src = (slug) => { const p = WORK && (WORK.projects || []).find((x) => x.slug === slug), m = p && orderedMedia(p).find((it) => it.type !== 'video'); return m && m.src ? `https://brandsbykasun.com${m.src.replace(/^\/assets\/([^/]+)\.webp$/, '/assets/responsive/$1-480.webp')}` : ''; };
-    $('mProjects').innerHTML = (why ? `<div class="note warnbox" style="margin:0 0 14px">${esc(why)}</div>` : '') + (PROJECTS.length ? `<ul class="mproj">${PROJECTS.map((p, i) => { const img = src(p.slug), sub = [p.off ? 'Not on the site' : '', p.discipline, p.year].filter(Boolean).join(' · '); return `<li${p.off ? ' class="off"' : ''}><a href="${canEdit ? `#editor/${encodeURIComponent(p.slug)}` : `https://brandsbykasun.com/projects/${esc(p.slug)}/`}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : '<span class="ph"></span>'}<span><b>${esc(p.title)}</b><small>${esc(sub)}${LIVE.pages ? `<br>${fmt(views[i])} ${views[i] === 1 ? 'view' : 'views'} in 30 days` : ''}</small></span></a><button type="button" data-pmore="${esc(p.slug)}" aria-label="More for ${esc(p.title)}">${DOTS}</button></li>`; }).join('')}</ul>` : '<div class="empty">No projects yet. Tap + to upload one.</div>');
+  // New figures arrived: redraw the phone screen that is open.
+  function phoneRedraw() {
+    if (!PHONE.matches) return;
+    const name = document.querySelector('.page.on')?.dataset.page;
+    if (name === 'messages') drawClients(); else if (name === 'analytics') drawStats(); else if (name === 'more') drawMore(); else if (SITE_BOX[name]) drawSitePage(name);
   }
-  // No small copy of this image: use the full one.
-  $('mProjects').addEventListener('error', (e) => { const i = e.target, full = i.src.replace(/\/responsive\/(.+)-480\.webp$/, '/$1.webp'); if (i.src !== full) i.src = full; }, true);
-  $('mProjects').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-pmore]'); if (!b) return;
-    const p = PROJECTS.find((x) => x.slug === b.dataset.pmore), canEdit = ONLINE && WORK && WORK.connected; if (!p) return;
-    openSheet(p.title, [canEdit && { label: 'Edit', href: `#editor/${encodeURIComponent(p.slug)}` }, !p.off && { label: 'See it on the website', href: `https://brandsbykasun.com/projects/${p.slug}/` }, canEdit && { label: p.off ? 'Show on the website' : 'Hide from the website', run: () => toggleProject(p.slug) }, canEdit && { label: 'Move to Trash', danger: true, run: () => trashProject(p.slug) }].filter(Boolean));
-  });
   function route() {
-    const [page, arg] = (location.hash || '#dashboard').slice(1).split('/');
-    const name = document.querySelector(`.page[data-page="${page}"]`) && (page !== 'more' || PHONE.matches) ? page : 'dashboard';
-    if (name === 'messages' && PHONE.matches) msgOpen = Number(arg) || 0;
+    let [page, arg] = (location.hash || '#dashboard').slice(1).split('/');
+    let name = document.querySelector(`.page[data-page="${page}"]`) && (page !== 'more' || PHONE.matches) ? page : 'dashboard';
+    if (PHONE.matches) { const want = name; name = phonePage(name); if (name !== want) arg = ''; }
+    if (name === 'messages' && PHONE.matches) { msgOpen = Number(arg) || 0; if (document.activeElement && document.activeElement.id === 'mNote') document.activeElement.blur(); }
     document.querySelectorAll('.page').forEach((p) => p.classList.toggle('on', p.dataset.page === name));
     document.querySelectorAll('.nav a[data-page]').forEach((a) => {
       const on = a.dataset.page === name;
@@ -1972,7 +2255,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
       if (fromPage === 'editor') draft = null; else { siteDirty = false; SITE = null; }
       leaving = true; location.hash = to; return;
     }
-    leaving = false; mFrom = from; currentHash = location.hash; route();
+    leaving = false; mFrom = from; currentHash = location.hash; navigate(from, to);
   });
   // Charts are drawn at their real size, so redraw the visible page when the window changes width.
   let resizeTimer, lastWidth = window.innerWidth;
@@ -2854,7 +3137,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
         return d;
       })
       .catch(() => { workError = 'The projects couldn\'t load just now. Check the connection and reload.'; return null; })
-      .finally(() => { const name = document.querySelector('.page.on')?.dataset.page; if (name === 'projects') drawProjects(); if (name === 'editor') renderState(); if (name === 'sitetext') drawSite(); drawTrash(); });
+      .finally(() => { const name = document.querySelector('.page.on')?.dataset.page; if (name === 'projects') drawProjects(); if (name === 'editor') renderState(); if (name === 'sitetext') drawSite(); drawTrash(); phoneRedraw(); });
     return workLoading;
   }
   function openEditor(slug) {
@@ -3136,7 +3419,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
       MSG = r.ok && d.connected ? d : { error: d.error || 'The messages didn\'t load.', messages: MSG ? MSG.messages : [] };
     } catch (e) { MSG = { error: 'No connection. Your messages are safe; try Refresh.', messages: MSG ? MSG.messages : [] }; }
     msgLoading = false;
-    drawMessages();
+    drawMessages(); askSent();
   }
   function replyLink(m) {
     const first = m.name.trim().split(/\s+/)[0] || '';
@@ -3145,24 +3428,27 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(m.email)}&su=${encodeURIComponent(`Re: ${m.package || 'Your project'}`)}&body=${encodeURIComponent(body)}`;
   }
   function drawMessages() {
+    if (PHONE.matches) {
+      const due = needsYou().length, open = msgOpen && MSG && MSG.messages.find((m) => m.id === msgOpen);
+      $('mMsgTag').hidden = !due; $('mMsgTag').textContent = String(due);
+      if (document.querySelector('.page.on')?.dataset.page === 'messages') { phoneRoute('messages', location.hash.split('/')[1] || ''); drawClients(); if (open && open.status === 'new') messageAct(open.id, 'read'); } else phoneRedraw();
+      if (!MSG) loadMessages();
+      return;
+    }
     const list = MSG ? MSG.messages : [], count = (k) => list.filter(MSG_VIEWS[k][1]).length, fresh = list.filter((m) => m.status === 'new').length;
-    $('msgTag').hidden = !fresh; $('msgTag').textContent = String(fresh); $('mMsgTag').hidden = !fresh; $('mMsgTag').textContent = String(fresh);
-    if (document.querySelector('.page.on')?.dataset.page === 'dashboard') drawHome();
+    $('msgTag').hidden = !fresh; $('msgTag').textContent = String(fresh);
     $('msgNote').hidden = !fresh; $('msgNote').textContent = fresh ? `You have ${fresh} new ${fresh === 1 ? 'message' : 'messages'} from your website. Open ${fresh === 1 ? 'it' : 'them'}` : '';
     $('msgFilter').innerHTML = Object.entries(MSG_VIEWS).map(([k, [label]]) => `<button type="button" data-msgview="${k}" aria-pressed="${msgFilter === k}">${label} ${count(k)}</button>`).join('');
     const none = (t) => `<li><div class="empty">${t}</div></li>`;
     if (!ONLINE) { $('msgList').innerHTML = none('Messages show when the panel is online.'); return; }
     if (!MSG) { $('msgList').innerHTML = none('Loading…'); loadMessages(); return; }
-    // On a phone an open message has the whole screen, whichever list it is in.
-    const one = PHONE.matches && msgOpen ? list.find((m) => m.id === msgOpen) : null;
-    if (PHONE.matches && document.querySelector('.page.on')?.dataset.page === 'messages') { phoneRoute('messages', one ? String(one.id) : ''); if (one && one.status === 'new') { messageAct(one.id, 'read'); return; } }
-    const shown = one ? [one] : list.filter(MSG_VIEWS[msgFilter][1]);
+    const shown = list.filter(MSG_VIEWS[msgFilter][1]);
     const focused = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.msg : '';
     $('msgList').innerHTML = (MSG.error ? none(esc(MSG.error)) : '') + (shown.length ? shown.map((m) => {
       const open = m.id === msgOpen;
       const facts = [['Email', m.email], ['Package', m.package], ['Seen on', m.project], ['Budget', m.budget], ['Start', m.timeline], ['Country', m.country], ['Why here', m.status === 'spam' ? m.why || 'You marked it as spam' : ''], ['Email to you', m.status !== 'spam' && !m.emailed ? 'Not sent. This page has the only copy.' : '']].filter(([, v]) => v);
       const act = (a, label, cls = '') => `<button class="btn small${cls}" type="button" data-msgact="${a}" data-id="${m.id}">${label}</button>`;
-      return `<li${open ? ' class="is-open"' : ''}><button class="msg-top${m.status === 'new' ? ' new' : ''}" type="button" data-msg="${m.id}" aria-expanded="${open}"><i></i><span style="min-width:0"><b>${esc(m.name)}</b>${m.status === 'new' ? '<span class="sr"> (new)</span>' : ''}<small>${esc([m.package, m.message.replace(/\s+/g, ' ')].filter(Boolean).join(': ').slice(0, 160))}</small></span><time>${esc(whenText(m.at))}</time></button>${open ? `<div class="msg-body"><div class="msg-when m-only">${esc(whenText(m.at))}</div><p>${esc(m.message)}</p><dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl><div class="rowact"><a class="btn small primary" href="${esc(replyLink(m))}" target="_blank" rel="noopener noreferrer">Reply in Gmail</a>${m.status === 'spam' ? act('read', 'Not spam') : m.status === 'archived' ? act('read', 'Move to inbox') : act('unread', 'Mark as new') + act('archive', 'Archive') + act('spam', 'Spam')}${act('delete', 'Delete forever', ' danger')}<button class="btn m-only" type="button" data-msgmore="${m.id}">More</button></div></div>` : ''}</li>`;
+      return `<li${open ? ' class="is-open"' : ''}><button class="msg-top${m.status === 'new' ? ' new' : ''}" type="button" data-msg="${m.id}" aria-expanded="${open}"><i></i><span style="min-width:0"><b>${esc(m.name)}</b>${m.status === 'new' ? '<span class="sr"> (new)</span>' : ''}<small>${esc([m.package, m.message.replace(/\s+/g, ' ')].filter(Boolean).join(': ').slice(0, 160))}</small></span><time>${esc(whenText(m.at))}</time></button>${open ? `<div class="msg-body"><p>${esc(m.message)}</p><dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl><div class="rowact"><a class="btn small primary" href="${esc(replyLink(m))}" target="_blank" rel="noopener noreferrer">Reply in Gmail</a>${m.status === 'spam' ? act('read', 'Not spam') : m.status === 'archived' ? act('read', 'Move to inbox') : act('unread', 'Mark as new') + act('archive', 'Archive') + act('spam', 'Spam')}${act('delete', 'Delete forever', ' danger')}</div></div>` : ''}</li>`;
     }).join('') : MSG.error ? '' : none(msgFilter === 'inbox' ? 'No messages yet. New enquiries appear here as soon as someone sends the form.' : 'Nothing here.'));
     if (focused) document.querySelector(`[data-msg="${focused}"]`)?.focus();
   }
@@ -3183,16 +3469,9 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     if (await messageAct(id, action)) toast({ read: 'Moved to the inbox.', unread: 'Marked as new.', archive: 'Archived.', spam: 'Moved to possible spam.', delete: 'Deleted.' }[action]);
   }
   $('msgList').addEventListener('click', async (e) => {
-    const more = e.target.closest('[data-msgmore]');
-    if (more) {
-      const id = Number(more.dataset.msgmore), m = MSG.messages.find((x) => x.id === id), item = (label, action, danger) => ({ label, danger, run: () => doMessage(id, action) });
-      openSheet(m.name, [...(m.status === 'spam' ? [item('Not spam', 'read')] : m.status === 'archived' ? [item('Move to inbox', 'read')] : [item('Mark as new', 'unread'), item('Archive', 'archive'), item('Spam', 'spam')]), item('Delete forever', 'delete', true)]);
-      return;
-    }
     const top = e.target.closest('[data-msg]'), act = e.target.closest('[data-msgact]');
     if (top) {
       const id = Number(top.dataset.msg), m = MSG.messages.find((x) => x.id === id);
-      if (PHONE.matches) { location.hash = `#messages/${id}`; return; }
       msgOpen = msgOpen === id ? 0 : id;
       drawMessages();
       document.querySelector(`[data-msg="${id}"]`)?.focus();
@@ -3221,7 +3500,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     $('signout').hidden = false;
     fetch('/api/summary', { credentials: 'same-origin' })
       .then((r) => (r.status === 401 ? location.reload() : r.ok ? r.json() : Promise.reject(r.status)))
-      .then((d) => { if (d) applyLive(d); })
+      .then((d) => { if (d) { applyLive(d); phoneRedraw(); } })
       .catch(() => { $('sideFoot').textContent = "Live figures couldn't load just now. Showing the last snapshot."; });
 
     loadHealth(false);
