@@ -1431,9 +1431,9 @@ function cleanSite(input, current) {
       const name = str(p.name, 60), price = Number(p.price);
       if (!name) throw new Error('Each package needs a name.');
       if (!Number.isFinite(price) || price < 1 || price > 1000000 || Math.round(price) !== price) throw new Error(`${name}: the price must be a whole number of dollars, like 1500.`);
-      return { name, price, time: str(p.time, 40), summary: str(p.summary, 300), includes: list(p.includes, 12, 'lines per package').map((d) => str(d, 200)).filter(Boolean), ...(p.featured === true ? { featured: true } : {}) };
+      return { name, price, time: str(p.time, 40), summary: str(p.summary, 300), ...(str(p.bestFor, 120) ? { bestFor: str(p.bestFor, 120) } : {}), includes: list(p.includes, 12, 'lines per package').map((d) => str(d, 200)).filter(Boolean), ...(p.featured === true ? { featured: true } : {}) };
     });
-    // One recommended package at most (the dark card on /services/, 2026-12-19): the first ticked one wins.
+    // One recommended package at most (the raised card on /services/, 2026-12-19): the first ticked one wins.
     let seenFeatured = false;
     out.packages.forEach((p) => { if (p.featured) { if (seenFeatured) delete p.featured; seenFeatured = true; } });
     if (!out.packages.length) throw new Error('The Services page needs at least one package.');

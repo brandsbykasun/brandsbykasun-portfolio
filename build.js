@@ -501,7 +501,7 @@ const slugOf = (s) => String(s).toLowerCase().replace(/&/g, 'and').replace(/[^a-
 function servicesData(site) {
   const packages = (Array.isArray(site.packages) ? site.packages : [])
     .filter((p) => p && String(p.name || '').trim() && Number(p.price) > 0)
-    .map((p) => ({ name: String(p.name).trim(), price: Math.round(Number(p.price)), time: String(p.time || '').trim(), summary: String(p.summary || '').trim(), includes: cleanList(p.includes), featured: p.featured === true }));
+    .map((p) => ({ name: String(p.name).trim(), price: Math.round(Number(p.price)), time: String(p.time || '').trim(), summary: String(p.summary || '').trim(), bestFor: String(p.bestFor || '').trim(), includes: cleanList(p.includes), featured: p.featured === true }));
   const faq = (Array.isArray(site.faq) ? site.faq : []).filter((f) => f && String(f.q || '').trim() && String(f.a || '').trim()).map((f) => ({ q: String(f.q).trim(), a: String(f.a).trim() }));
   const testimonials = (Array.isArray(site.testimonials) ? site.testimonials : []).filter((t) => t && String(t.quote || '').trim() && String(t.name || '').trim())
     .map((t) => ({ quote: String(t.quote).trim(), name: String(t.name).trim(), detail: String(t.detail || '').trim(), project: String(t.project || '').trim() }));
@@ -535,17 +535,19 @@ function buildServicesPage(site, personLD) {
   const lowest = Math.min(...data.packages.map((p) => p.price));
   const title = 'Brand Identity & Logo Design Services | Kasun Ranawake';
   const description = `Brand identity and logo design packages for businesses worldwide, from ${usd(lowest)}. Clear scope, two rounds of changes, by ex-Ogilvy Art Director Kasun Ranawake.`;
-  // Each package is a box (equal heights; the summary keeps two lines so prices and lists start level). The package
-  // marked "featured" in site.json is the recommended one and has the main button. An "Everything in" line leads the
-  // list. The button takes the package name to the Contact page.
+  // Pricing cards (owner's brief, 2026-12-19): name, summary, best for, price, time chip, list, button at the bottom.
+  // The package marked "featured" in site.json is raised, has the "Recommended" pill and the only filled button. An
+  // "Everything in" line leads the list. The button takes the package name to the Contact page.
   const packagesHTML = data.packages.map((p) => {
     const base = p.includes.find((x) => /^everything in\b/i.test(x));
     const items = p.includes.filter((x) => x !== base);
-    return `<article class="box plan" id="${slugOf(p.name)}" aria-labelledby="plan-${slugOf(p.name)}">
-            <p class="small">${[p.time, p.featured ? 'recommended' : ''].filter(Boolean).map(esc).join(', ')}</p>
+    return `<article class="box plan${p.featured ? ' plan--featured' : ''}" id="${slugOf(p.name)}" aria-labelledby="plan-${slugOf(p.name)}">
+            ${p.featured ? '<p class="plan-badge">Recommended</p>' : ''}
             <h2 id="plan-${slugOf(p.name)}">${esc(p.name)}</h2>
             <p class="plan-summary">${esc(p.summary)}</p>
-            <p class="plan-price"><span class="small">From</span><strong>${esc(usd(p.price))}</strong></p>
+            ${p.bestFor ? `<p class="plan-best">Best for: ${esc(p.bestFor)}</p>` : ''}
+            <p class="plan-price"><span class="small">From</span><strong>${esc(usd(p.price))}</strong><span class="plan-unit">per project</span></p>
+            ${p.time ? `<p class="plan-time">${esc(p.time)}</p>` : ''}
             <ul class="check-list" aria-label="Included">${base ? `<li class="is-base">${esc(base)}</li>` : ''}${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
             <a class="btn ${p.featured ? 'btn-primary' : 'btn-secondary'}" href="/contact/?package=${encodeURIComponent(p.name)}" aria-label="Start a project: ${esc(p.name)}">Start a project</a>
           </article>`;

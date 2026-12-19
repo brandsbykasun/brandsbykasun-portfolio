@@ -118,6 +118,8 @@ This file is the permanent project memory for Claude on this repository. It hold
 
 - 2026-12-19 (owner: "Yes, publish it"): site motion halved, both distance and time. Previewed on `half-motion`.
 
+- 2026-12-19 (owner's brief): pricing cards redone to the owner's exact spec, and the current page stands out in the navigation. Shown as a local diff first, at the owner's request.
+
 ## Working agreement (from the owner)
 
 - **Start here.** Treat this file as the main reference. Continue the existing work; don't start over after a context reset.
@@ -185,6 +187,7 @@ This section is the authority on how the site looks and is built. Change logs be
 - Breakpoints: phone ≤640px, header menu and two-column layouts ≤820px, boxes, forms and project details ≤960px, project grid ≤1024px.
 
 ### Feedback
+- **Current page** in the navigation: near-black with a 2px line under it; the others are `--text-2` (owner 2026-12-19). Same in the phone menu.
 - Hover: links and names turn bronze; the main button gets slightly lighter; outlined things get an ink border. Press: every button scales to 0.99. Keyboard focus: 2px bronze outline.
 
 ### Motion (owner 2026-12-19: "can we try apple's smoothness")
@@ -213,7 +216,7 @@ This section is the authority on how the site looks and is built. Change logs be
 ### Pages
 - **Home `/`:** "An independent practice building brands with a point of view." (owner prefers this headline, 2026-12-19; don't shorten it); "Brand identity and art direction"; "See the work" and "Services and prices"; latest work; Selected work (`#work`, three to a row, six at a time); designer; Services rows; Reviews; invitation. JSON-LD: Person, WebSite, ItemList.
 - **Project `/projects/<slug>/`:** breadcrumb, name, one or two sentences (`overview`), then **the work straight away**, each image once, 4:3, any still opens the full-screen viewer (`<dialog data-lightbox>`, photos in `data-photos`). After the images: Details (client, discipline, year, scope as text; `idea` above them if filled in) beside the price box (`packageFor` picks the closest package; `/contact/?package=…&project=…`; a bottom bar ≤960px). More work, invitation.
-- **Services `/services/`:** headline, intro; three pricing boxes (`.plan`; "recommended" beside the time and the main button on the package with `featured: true`); note; How it works; Good to know; Reviews; Questions; invitation. Data from `site.json`, editable on the panel's Site text page. From $650, $1,500 and $3,200. JSON-LD: WebPage, Service + OfferCatalog (USD), FAQPage, breadcrumbs. The build fails on purpose with no package.
+- **Services `/services/`:** headline, intro; three pricing cards (`.plan`, **owner's brief 2026-12-19, the one section with its own rules**: 16px corners, 1px `--line` border that turns ink on hover in 150ms, 32px padding, 20px apart, equal heights with the buttons level; name, summary, "Best for: …" (`bestFor`, 14px), "From $… per project", time chip written "3 to 4 weeks" (no dashes), list; the `featured: true` card has an ink border, a "Recommended" pill on its top edge, sits 8px higher with the site's only shadow, and has the only filled button; stacked and not raised up to 980px, because three cards have no room below that); note; How it works; Good to know; Reviews; Questions; invitation. Data from `site.json`, editable on the panel's Site text page. From $650, $1,500 and $3,200. JSON-LD: WebPage, Service + OfferCatalog (USD), FAQPage, breadcrumbs. The build fails on purpose with no package.
 - **Studio `/about/`:** headline, intro and photo; facts; Approach (and `principles`, empty since the audit); What I do; Experience; invitation.
 - **Contact `/contact/`:** "Start a project", the `servicesCta` line and the enquiry form (name, email, package, budget, start, message; `?package=` and `?project=` prefill it), posted by `site.js` to `https://admin.brandsbykasun.com/api/enquiry`; errors next to the field; email link as fallback. Aside: What happens next, location and time, "See prices". JSON-LD: ContactPage.
 - **404:** "This page doesn't exist." and one button home. `noindex`, no canonical.

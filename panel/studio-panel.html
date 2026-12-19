@@ -2781,10 +2781,11 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     $('stServices').hidden = !Array.isArray(SITE.packages);
     if (Array.isArray(SITE.packages)) {
       const pk = SITE.packages;
-      $('stPkgs').innerHTML = pk.map((p, i) => `<div class="stexp"><div><div class="row3"><input data-pkg="${i}" data-f="name" placeholder="Package name" maxlength="60" value="${esc(p.name || '')}" aria-label="Package name"><input data-pkg="${i}" data-f="price" type="number" min="1" step="1" placeholder="Price in USD, e.g. 1500" value="${esc(p.price || '')}" aria-label="Starting price in US dollars"><input data-pkg="${i}" data-f="time" placeholder="Time, e.g. 3–4 weeks" maxlength="40" value="${esc(p.time || '')}" aria-label="Typical time"></div>
-        <input data-pkg="${i}" data-f="summary" placeholder="One line about who it's for" maxlength="300" value="${esc(p.summary || '')}" aria-label="Summary" style="margin-top:8px">
+      $('stPkgs').innerHTML = pk.map((p, i) => `<div class="stexp"><div><div class="row3"><input data-pkg="${i}" data-f="name" placeholder="Package name" maxlength="60" value="${esc(p.name || '')}" aria-label="Package name"><input data-pkg="${i}" data-f="price" type="number" min="1" step="1" placeholder="Price in USD, e.g. 1500" value="${esc(p.price || '')}" aria-label="Starting price in US dollars"><input data-pkg="${i}" data-f="time" placeholder="Time, e.g. 3 to 4 weeks" maxlength="40" value="${esc(p.time || '')}" aria-label="Typical time"></div>
+        <input data-pkg="${i}" data-f="summary" placeholder="One line about what it is" maxlength="300" value="${esc(p.summary || '')}" aria-label="Summary" style="margin-top:8px">
+        <input data-pkg="${i}" data-f="bestFor" placeholder="Best for: who should pick this one" maxlength="120" value="${esc(p.bestFor || '')}" aria-label="Best for" style="margin-top:8px">
         <textarea data-pkg="${i}" data-f="includes" rows="4" placeholder="What's included. One item per line." style="margin-top:8px">${esc((p.includes || []).join('\n'))}</textarea>
-        <label class="hint" style="display:flex;align-items:center;gap:8px;margin-top:8px"><input type="checkbox" data-pkg="${i}" data-f="featured"${p.featured ? ' checked' : ''}> Recommended (gets the black button; one package only)</label></div>${acts('packages', i, pk.length)}</div>`).join('') || '<span class="hint">No packages yet. The page needs at least one.</span>';
+        <label class="hint" style="display:flex;align-items:center;gap:8px;margin-top:8px"><input type="checkbox" data-pkg="${i}" data-f="featured"${p.featured ? ' checked' : ''}> Recommended (raised, with the black button; one package only)</label></div>${acts('packages', i, pk.length)}</div>`).join('') || '<span class="hint">No packages yet. The page needs at least one.</span>';
       $('stProcess').innerHTML = line('process', 'One step, one sentence', 200);
       $('stTerms').innerHTML = line('terms', 'One short line', 200);
       const tq = SITE.testimonials || [];
@@ -2837,7 +2838,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     if (b.dataset.add) {
       const k = b.dataset.add; SITE[k] = SITE[k] || [];
       SITE[k].push(k === 'socials' ? { label: '', url: '' } : k === 'experience' ? { company: '', role: '', period: '', details: [] }
-        : k === 'packages' ? { name: '', price: '', time: '', summary: '', includes: [] } : k === 'testimonials' ? { quote: '', name: '', detail: '', project: '' } : k === 'faq' ? { q: '', a: '' } : '');
+        : k === 'packages' ? { name: '', price: '', time: '', summary: '', bestFor: '', includes: [] } : k === 'testimonials' ? { quote: '', name: '', detail: '', project: '' } : k === 'faq' ? { q: '', a: '' } : '');
       if (k === 'experience') SITE[k].unshift(SITE[k].pop()); // newest first
       siteRender(); siteChanged();
     } else if (b.dataset.move) {
@@ -2851,7 +2852,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   function stalePrices(s) {
     if (!Array.isArray(s.packages)) return [];
     const real = new Set(s.packages.map((p) => Number(p.price)).filter((n) => n > 0));
-    const text = [s.servicesIntro, s.packagesNote, s.servicesCta, ...(s.terms || []), ...(s.process || []), ...(s.faq || []).flatMap((f) => [f.q, f.a]), ...(s.packages || []).flatMap((p) => [p.summary, ...(p.includes || [])])].join(' ');
+    const text = [s.servicesIntro, s.packagesNote, s.servicesCta, ...(s.terms || []), ...(s.process || []), ...(s.faq || []).flatMap((f) => [f.q, f.a]), ...(s.packages || []).flatMap((p) => [p.summary, p.bestFor || '', ...(p.includes || [])])].join(' ');
     return [...new Set((text.match(/\$\s?\d+(?:,\d{3})*/g) || []).filter((m) => !real.has(Number(m.replace(/[^\d]/g, '')))))];
   }
   $('stSave').addEventListener('click', async () => {
