@@ -280,8 +280,6 @@ const headAssets = () => `<script>try{if(localStorage.getItem('kasun-theme')==='
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/site.css?v=${ASSET_VERSION}">`;
 const ICONS = {
-  moon: '<svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>',
-  sun: '<svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
   menu: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>',
   close: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'
 };
@@ -293,7 +291,7 @@ const headerHTML = () => `<a class="skip-link" href="#main">Skip to content</a>
         <a class="site-logo" href="/" aria-label="Kasun Ranawake, home">Kasun Ranawake</a>
         <nav class="site-nav" aria-label="Main navigation">${NAV.slice(0, 3).map(([href, key, label]) => `<a href="${href}" data-nav="${key}">${label}</a>`).join('')}</nav>
         <div class="header-actions">
-          <button class="icon-btn theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">${ICONS.moon}${ICONS.sun}</button>
+          <button class="icon-btn theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false"><span class="icon-moon">${pixelIcon('moon')}</span><span class="icon-sun">${pixelIcon('sun')}</span></button>
           <a class="btn btn-primary header-cta" href="/contact/">Start a project</a>
           <button class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu">${ICONS.menu}</button>
         </div>
@@ -456,13 +454,17 @@ const renderTiles = (data) => data.packages.map((p) => `<a class="box plan plan-
               <span class="link">See what's included</span>
             </a>`).join('\n            ');
 // Pixel icons from Pixelarticons (pixelarticons.com, MIT, (c) 2019 Gerrit Halfmann; licence in tools/pixelarticons-LICENSE.txt).
-// Names there: coffee, window-frame, folder, file (folderopen is our own, made from folder). All three have the same line thickness and height (owner): the cup has steam, and the
+// Names there: coffee, window-frame, moon, sun, mail, compass, check (in site.css), folder, file (folderopen is our own, made from folder). All three have the same line thickness and height (owner): the cup has steam, and the
 // pencil is our own, upright, because the set's diagonal one has thinner, dotted lines. The letter A text box is our own too. Drawn on 12 x 12 pixels. Decoration only.
 const PIXELS = {
   pencil: 'M8 2h6v2H8zM6 4h2v14H6zm8 0h2v14h-2zM8 6h6v2H8zM8 18h2v2H8zm4 0h2v2h-2zM8 20h6v2H8zM10 22h2v2h-2z',
   cup: 'M10 0h2v2h-2zm6 0h2v2h-2zM8 2h2v2H8zm6 0h2v2h-2zM4 6h16v2H4zm0 2h2v8H4zm2 8h10v2H6zm14-8h2v4h-2zm-2 4h2v2h-2zm-2-4h2v8h-2zM2 20h18v2H2z',
   browser: 'M4 2h16v2H4zm0 6h16v2H4zm0 12h16v2H4zM2 4h2v16H2zm18 0h2v16h-2zM5 5h2v2H5zm3 0h2v2H8z',
   letter: 'M0 0h2v2h-2zM4 0h14v2h-14zM20 0h2v2h-2zM0 4h2v2h-2zM8 4h6v2h-6zM20 4h2v2h-2zM0 6h2v2h-2zM6 6h2v2h-2zM14 6h2v2h-2zM20 6h2v2h-2zM0 8h2v2h-2zM6 8h2v2h-2zM14 8h2v2h-2zM20 8h2v2h-2zM0 10h2v2h-2zM6 10h10v2h-10zM20 10h2v2h-2zM0 12h2v2h-2zM6 12h2v2h-2zM14 12h2v2h-2zM20 12h2v2h-2zM0 14h2v2h-2zM6 14h2v2h-2zM14 14h2v2h-2zM20 14h2v2h-2zM0 16h2v2h-2zM20 16h2v2h-2zM0 20h2v2h-2zM4 20h14v2h-14zM20 20h2v2h-2z',
+  moon: 'M18 22H8v-2h10v2ZM8 20H6v-2h2v2Zm12 0h-2v-2h2v2ZM6 18H4v-2h2v2Zm16 0h-2v-4h-2v-2h2v-2h2v8ZM4 16H2V6h2v10Zm14 0h-6v-2h6v2Zm-6-2h-2v-2h2v2Zm-2-2H8V6h2v6ZM6 6H4V4h2v2Zm8-2h-2v2h-2V4H6V2h8v2Z',
+  sun: 'M13 22h-2v-3h2v3Zm-6-3H5v-2h2v2Zm12 0h-2v-2h2v2Zm-4-2H9v-2h6v2Zm-6-2H7V9h2v6Zm8 0h-2V9h2v6ZM5 13H2v-2h3v2Zm17 0h-3v-2h3v2Zm-7-4H9V7h6v2ZM7 7H5V5h2v2Zm12 0h-2V5h2v2Zm-6-2h-2V2h2v3Z',
+  mail: 'M6 8h2v2H6zm2 2h2v2H8zm10-2h-2v2h2zm-2 2h-2v2h2zm-6 2h4v2h-4zM2 6h2v12H2zm18 0h2v12h-2zM4 4h16v2H4zm0 14h16v2H4z',
+  compass: 'M18 22H6V20H18V22ZM6 20H4V18H6V20ZM20 20H18V18H20V20ZM10 16H12V18H10V19H8V10H10V16ZM4 18H2V6H4V18ZM22 18H20V6H22V18ZM14 16H12V14H14V16ZM16 14H14V8H12V6H14V5H16V14ZM13 13H11V11H13V13ZM12 10H10V8H12V10ZM6 6H4V4H6V6ZM20 6H18V4H20V6ZM18 4H6V2H18V4Z',
   folder: 'M4 4h6v2H4zm0 14h16v2H4zM20 8h2v10h-2zM2 6h2v12H2zm8 0h10v2H10z',
   folderopen: 'M4 4h6v2h-6zM2 6h2v2h-2zM10 6h8v2h-8zM2 8h2v2h-2zM18 8h2v2h-2zM2 10h2v2h-2zM8 10h16v2h-16zM2 12h2v2h-2zM6 12h2v2h-2zM22 12h2v2h-2zM2 14h2v2h-2zM6 14h2v2h-2zM20 14h2v2h-2zM2 16h4v2h-4zM20 16h2v2h-2zM2 18h18v2h-18z',
   file: 'M6 4H4v16h2zm10-2H6v2h10zm4 4h-2v14h2zm-2 14H6v2h12zM16 4h2v2h-2zm-4 0h2v6h-2zM12 8h6v2h-6z'
@@ -673,6 +675,7 @@ function buildContactPage(site, personLD) {
   const fill = {
     TITLE: esc(title), DESCRIPTION: esc(description), OG_IMAGE: SHARE_IMAGE, JSON_LD: ldJSON(jsonLD),
     EMAIL: esc(email), EMAIL_USER: esc(user || ''), EMAIL_DOMAIN: esc(domain || ''),
+    PIXEL_MAIL: pixelIcon('mail'),
     CONTACT_LEAD: esc(site.servicesCta || 'Tell me what you need. I\'ll reply with a price.'),
     PACKAGE_OPTIONS: data.packages.map((p) => `<option>${esc(p.name)}</option>`).join('')
   };
@@ -864,6 +867,7 @@ function main() {
     .replace(/\n\s*<script type="application\/ld\+json">\{\{JSON_LD\}\}<\/script>/, '')
     .replace('{{MAIN}}', `<section class="page-top is-centred" aria-labelledby="nf-title">
         <div class="wrap">
+          ${pixelIcon('compass')}
           <h1 id="nf-title">This page doesn't exist.</h1>
           <p class="lead">The address may have changed.</p>
           <div class="actions"><a class="btn btn-primary" href="/">Go to the homepage</a></div>
