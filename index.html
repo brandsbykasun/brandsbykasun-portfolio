@@ -25,10 +25,10 @@
 <body class="page-home">
   {{HEADER}}
   <main id="main">
-    <section class="hero hero--center" aria-labelledby="home-title">
+    <section class="page-top" aria-labelledby="home-title">
       <div class="wrap">
-        <p class="pill-label">Brand identity &amp; art direction</p>
-        <h1 id="home-title">An independent practice <span class="soft">building brands with a point of view.</span></h1>
+        <h1 id="home-title">I design <span class="soft">brand identities.</span></h1>
+        <p class="lead">I'm Kasun Ranawake, a brand identity designer and art director.</p>
         <div class="actions"><a class="btn btn-primary" href="#work">See the work</a><a class="btn btn-secondary" href="/services/">Services and prices</a></div>
       </div>
     </section>
@@ -37,9 +37,9 @@
         {{FEATURE}}
       </div>
     </section>
-    <section class="section surface" id="work" aria-labelledby="work-title">
+    <section id="work" aria-labelledby="work-title">
       <div class="wrap">
-        <div class="section-head section-head--center"><h2 class="section-title" id="work-title">Selected work</h2><p class="section-note">{{WORK_COUNT}}</p></div>
+        <div class="section-head"><h2 class="section-title" id="work-title">Selected work</h2></div>
         {{CHIPS}}
         <div class="work-grid" data-work-grid data-per-page="6">
         {{PROJECT_GRID}}
@@ -51,25 +51,20 @@
         </div>
       </div>
     </section>
-    <section class="section" aria-labelledby="designer-title">
+    <section aria-labelledby="designer-title">
       <div class="wrap">
         {{DESIGNER}}
       </div>
     </section>
-    <section class="section surface" aria-labelledby="services-title">
+    <section aria-labelledby="services-title">
       <div class="wrap">
-        <div class="section-head section-head--center"><h2 class="section-title" id="services-title">Services</h2><p class="section-note">Clear packages in US dollars. Every project is quoted after a short call.</p></div>
-        <div class="svc-list">
+        <div class="section-head"><h2 class="section-title" id="services-title">Services</h2><p class="note">Prices in US dollars.</p></div>
+        <div class="rows">
           {{TILES}}
         </div>
       </div>
     </section>
 {{QUOTES}}
-    <section class="belief" aria-label="Belief">
-      <div class="wrap">
-        <h2 data-typing-once>Curiosity starts the work. Clarity shapes it. Consistency makes it last.</h2>
-      </div>
-    </section>
     {{CTA}}
   </main>
   {{FOOTER}}

@@ -19,15 +19,10 @@
       "url": "https://www.upwork.com/freelancers/~01ab696ff3befb77c8?mp_source=share"
     }
   ],
-  "aboutHeadline": "An independent practice for brand identity and art direction. Working worldwide.",
-  "aboutIntro": "I'm Kasun Ranawake. For over ten years I've built brands from the first sketch to the final file, five of them as an Art Director at Ogilvy, leading campaign work. Today I run an independent practice. I take on a small number of projects at a time and stay close to each one, from the core idea to every place the brand shows up. The goal is simple: a brand that knows what it is, and looks like it everywhere.",
-  "aboutApproach": "Every project starts with one honest idea about the business. Everything else is built to serve it: the mark, the type, the color and the rules that hold them together. Then it gets tested in the real world before anything is final.",
-  "principles": [
-    "One idea, carried everywhere.",
-    "Fewer elements. More conviction.",
-    "Built to last, not to trend.",
-    "Every detail is the brand."
-  ],
+  "aboutHeadline": "I'm Kasun Ranawake, a brand identity designer.",
+  "aboutIntro": "I was an Art Director at Ogilvy for five years. Now I work on my own and take a few projects at a time.",
+  "aboutApproach": "I start with one idea about the business. The design follows from it. I test it before it's final.",
+  "principles": [],
   "capabilities": [
     "Brand identity systems",
     "Logos & wordmarks",
@@ -39,21 +34,21 @@
   "profile": {
     "photo": "/assets/people/kasun-ranawake-640.jpg",
     "role": "Brand identity designer and art director",
-    "intro": "I design brand identities for businesses that want to be recognized. You work with me directly, from the first conversation to the final files, wherever you are.",
+    "intro": "You work with me, start to finish.",
     "facts": [
       { "value": "10+", "label": "years designing brands", "icon": "years" },
       { "value": "1:1", "label": "you work with me directly", "icon": "direct" },
-      { "value": "Worldwide", "label": "remote, in your time zone", "icon": "globe" }
+      { "value": "Remote", "label": "with clients worldwide", "icon": "globe" }
     ]
   },
-  "servicesHeadline": "Brand identity and logo design for businesses anywhere.",
-  "servicesIntro": "Clear packages, honest prices, and one designer from the first call to the final files. I'm Kasun Ranawake, a brand identity designer with over ten years of experience, five of them as an Art Director at Ogilvy. I work remotely with founders and teams worldwide, by email and video call, at times that suit your time zone.",
+  "servicesHeadline": "Brand identity and logo design.",
+  "servicesIntro": "Three packages with set starting prices. I do the work myself and I work remotely.",
   "packages": [
     {
       "name": "Logo & wordmark",
       "price": 650,
       "time": "1–2 weeks",
-      "summary": "A distinctive logo for a business that needs to look right from day one.",
+      "summary": "A logo and the files to use it.",
       "includes": [
         "Two logo directions to choose from",
         "Two rounds of changes",
@@ -67,7 +62,7 @@
       "name": "Brand identity",
       "price": 1500,
       "time": "3–4 weeks",
-      "summary": "A complete identity system, built around one clear idea about your business.",
+      "summary": "Logo, type, color and guidelines.",
       "includes": [
         "Everything in Logo & wordmark",
         "A logo system: primary logo, secondary version and symbol",
@@ -82,7 +77,7 @@
       "name": "Brand identity + digital",
       "price": 3200,
       "time": "5–6 weeks",
-      "summary": "The full identity, ready to move and to live online.",
+      "summary": "The full identity, plus motion and web design.",
       "includes": [
         "Everything in Brand identity",
         "Brand motion: an animated logo",
@@ -92,21 +87,21 @@
       ]
     }
   ],
-  "packagesNote": "Prices in US dollars. Every project is quoted after a short call; packaging, signage and extra applications are quoted separately.",
+  "packagesNote": "Prices in US dollars. You get a fixed quote after a short call. Packaging, signage and extra items are quoted separately.",
   "process": [
-    "A short call about your business, your goals and your audience.",
-    "One honest idea about the business, agreed before any design.",
-    "The mark, the type, the color and the rules that hold them together.",
-    "Tested in real use, then refined over two rounds of changes.",
-    "Final files and guidelines, ready to use everywhere."
+    "We have a short call about your business.",
+    "We agree on one idea before I design.",
+    "I design the logo, type, color and rules.",
+    "I test it on real items. You get two rounds of changes.",
+    "You get the final files and guidelines."
   ],
   "terms": [
     "50% to start, 50% before the final files.",
-    "Two rounds of changes in every package. More can be added at an agreed rate.",
-    "I take on a small number of projects at a time, so start dates are booked in order.",
-    "Everything happens by email and video call, wherever you are."
+    "Extra rounds of changes can be added at an agreed rate.",
+    "I take a few projects at a time, so start dates are booked in order.",
+    "We work by email and video call."
   ],
-  "servicesCta": "Tell me about your business and what you need. I'll reply with next steps and a quote.",
+  "servicesCta": "Tell me what you need. I'll reply with a price.",
   "testimonials": [
     {
       "quote": "Fantastic experience with Kasun. He was incredibly responsive, worked efficiently and expertly, and it was good client experience from start to finish. Happy to recommend him to others to do logo/brand design work and I personally would like to work with him again in the future.",

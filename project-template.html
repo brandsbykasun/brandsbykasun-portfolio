@@ -23,44 +23,33 @@
 <body class="page-project">
   {{HEADER}}
   <main id="main">
-    <section class="listing-head" aria-labelledby="project-title">
+    <section class="page-top project-top" aria-labelledby="project-title">
       <div class="wrap">
         <nav class="crumbs" aria-label="Breadcrumb"><a href="/#work">Work</a><span aria-hidden="true">/</span><span aria-current="page">{{PROJECT_TITLE}}</span></nav>
         <h1 id="project-title">{{PROJECT_TITLE}}</h1>
-        <p class="listing-sub">{{SUBLINE}}</p>
+        <p class="lead">{{OVERVIEW}}</p>
       </div>
     </section>
-    <section class="mosaic-section" aria-label="Photos">
-      <div class="wrap mosaic-wrap" data-photos="{{PHOTOS_JSON}}">
-        {{MOSAIC}}
-      </div>
-    </section>
-    <section class="listing" aria-label="About the project">
-      <div class="wrap listing-grid">
-        <div class="listing-main doc">
-          {{IDEA_HTML}}
-          <h2>Overview</h2>
-          <p>{{OVERVIEW}}</p>
-          <h2>Project details</h2>
-          <dl class="callout facts">{{METADATA}}</dl>
-          {{HOST_ROW}}
-        </div>
-        <aside class="listing-aside" aria-label="Start a similar project">
-          <div class="book-card">
-            {{BOOK_CARD}}
-          </div>
-        </aside>
-      </div>
-    </section>
-    <section class="gallery-section" aria-labelledby="work-images">
+    <section class="gallery-section" aria-label="The work">
       <div class="wrap">
-        <h2 class="section-title" id="work-images">The work</h2>
-        <div class="gallery">
+        <div class="gallery" data-photos="{{PHOTOS_JSON}}">
 {{GALLERY}}
         </div>
       </div>
     </section>
-    <section class="section surface" aria-labelledby="more-title">
+    <section aria-labelledby="details-title">
+      <div class="wrap details">
+        <div>
+          <div class="section-head"><h2 class="section-title" id="details-title">Details</h2></div>
+          {{IDEA_HTML}}
+          <dl class="fact-rows">{{METADATA}}</dl>
+        </div>
+        <aside class="box book" aria-label="Start a similar project">
+          {{BOOK_CARD}}
+        </aside>
+      </div>
+    </section>
+    <section aria-labelledby="more-title">
       <div class="wrap">
         <div class="section-head"><h2 class="section-title" id="more-title">More work</h2><a class="link" href="/#work">All work</a></div>
         <div class="work-grid work-grid--pair">

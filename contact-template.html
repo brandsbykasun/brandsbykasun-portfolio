@@ -25,10 +25,10 @@
 <body class="page-contact">
   {{HEADER}}
   <main id="main">
-    <section class="page-hero" aria-labelledby="contact-title">
+    <section class="page-top" aria-labelledby="contact-title">
       <div class="wrap contact-grid">
         <div>
-          <h1 id="contact-title">Have a project in mind?</h1>
+          <h1 id="contact-title">Start a project</h1>
           <p class="lead">{{CONTACT_LEAD}}</p>
           <form class="form" data-enquiry action="https://admin.brandsbykasun.com/api/enquiry" method="post" novalidate>
             <p class="form-note" data-package-note hidden></p>
@@ -45,27 +45,22 @@
             <div class="visually-hidden" aria-hidden="true"><label>Leave this empty <input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
             <input type="hidden" name="project">
             <div class="form-actions">
-              <button class="btn btn-primary" type="submit">Send enquiry</button>
+              <button class="btn btn-primary" type="submit">Send</button>
               <p class="form-status" data-form-status role="status" aria-live="polite"></p>
             </div>
           </form>
-          <p class="form-alt">Prefer email? <a class="email-inline" href="mailto:{{EMAIL}}" data-mail data-user="{{EMAIL_USER}}" data-domain="{{EMAIL_DOMAIN}}">{{EMAIL}}</a></p>
+          <p class="form-alt note">Prefer email? <a class="inline-link" href="mailto:{{EMAIL}}" data-mail data-user="{{EMAIL_USER}}" data-domain="{{EMAIL_DOMAIN}}">{{EMAIL}}</a></p>
         </div>
-        <aside class="contact-aside" aria-label="About working together">
-          {{HOST_CARD}}
-          <div class="callout">
+        <aside class="contact-aside" aria-label="What happens next">
+          <div class="box">
             <h2>What happens next</h2>
-            <ol class="steps steps--small">
-              <li><span class="step-num">1</span><p>I read your message and reply with a few questions or a first idea of the price.</p></li>
-              <li><span class="step-num">2</span><p>A short call to agree the scope, timeline and price.</p></li>
-              <li><span class="step-num">3</span><p>50% to start, then the work begins.</p></li>
+            <ol class="steps">
+              <li><span>1</span><p>I read your message and reply with questions or a first price.</p></li>
+              <li><span>2</span><p>We have a short call and agree on the work, the dates and the price.</p></li>
+              <li><span>3</span><p>You pay 50% and I start.</p></li>
             </ol>
           </div>
-          <div class="callout">
-            <h2>Packages</h2>
-            <ul class="price-list price-list--compact">{{PRICE_LIST}}</ul>
-          </div>
-          <p class="card-note">Based in Colombo, Sri Lanka, working with clients worldwide. Local time <time data-local-time>GMT+5:30</time>. Also on {{SOCIALS_INLINE}}.</p>
+          <p class="note">Based in Colombo, Sri Lanka. Local time <time data-local-time>GMT+5:30</time>. <a class="inline-link" href="/services/">See prices</a></p>
         </aside>
       </div>
     </section>

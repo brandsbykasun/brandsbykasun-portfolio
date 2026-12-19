@@ -1,6 +1,6 @@
 /* Kasun Ranawake: site script (2026-12-18). No dependencies.
    Theme switch, phone menu, swipeable project cards, type chips with six-at-a-time paging, the photo viewer,
-   the enquiry form, the visit counter, the typing belief line, current-page links, year and Colombo clock, calm videos for reduced motion. */
+   the enquiry form, the visit counter, current-page links, year and Colombo clock, calm videos for reduced motion. */
 (() => {
   const root = document.documentElement;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -10,7 +10,7 @@
   const applyTheme = (theme) => {
     const dark = theme === 'dark';
     root.dataset.theme = dark ? 'dark' : 'light';
-    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', dark ? '#000000' : '#FFFFFF'));
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', dark ? '#111111' : '#FFFFFF'));
     if (themeToggle) {
       themeToggle.setAttribute('aria-pressed', String(dark));
       themeToggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
@@ -156,7 +156,7 @@
     render(false);
   }
 
-  /* Project page: the full-screen photo viewer, opened from the mosaic (arrows, swipe, Escape). */
+  /* Project page: the full-screen photo viewer, opened from any image (arrows, swipe, Escape). */
   const viewer = document.querySelector('[data-lightbox]');
   const photoBox = document.querySelector('[data-photos]');
   if (viewer && photoBox && typeof viewer.showModal === 'function') {
@@ -257,43 +257,6 @@
         button.disabled = false;
       }
     });
-  }
-
-  /* The belief line types itself once, when it comes into view (no reflow). */
-  const typing = document.querySelector('[data-typing-once]');
-  if (typing && !reduceMotion) {
-    const text = typing.textContent.trim();
-    const reserve = document.createElement('span');
-    reserve.className = 'typing-reserve';
-    reserve.setAttribute('aria-hidden', 'true');
-    reserve.textContent = text;
-    const live = document.createElement('span');
-    live.className = 'typing-live';
-    live.setAttribute('aria-label', text);
-    const chars = Array.from(text).map((ch) => { const s = document.createElement('span'); s.className = 'typing-character'; s.setAttribute('aria-hidden', 'true'); s.textContent = ch; live.appendChild(s); return s; });
-    const cursor = document.createElement('span');
-    cursor.className = 'typing-cursor';
-    cursor.setAttribute('aria-hidden', 'true');
-    live.insertBefore(cursor, chars[0] || null);
-    typing.replaceChildren(reserve, live);
-    let i = 0;
-    const type = () => {
-      const ch = text[i];
-      chars[i].classList.add('is-visible');
-      i += 1;
-      live.insertBefore(cursor, chars[i] || null);
-      if (i >= chars.length) return;
-      let delay = 38 + ((i * 7) % 5) * 7;
-      if (ch === ' ') delay = 105;
-      if (/[,:;]/.test(ch)) delay = 220;
-      if (/[.!?]/.test(ch)) delay = 390;
-      window.setTimeout(type, delay);
-    };
-    const begin = () => window.setTimeout(type, 260);
-    if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) { io.disconnect(); begin(); } }, { threshold: 0.4 });
-      io.observe(typing);
-    } else begin();
   }
 
   /* Current page in the menus: Work on project pages, Services, Studio and Contact on their pages. */
