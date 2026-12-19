@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <!-- build-worker.ps1 switches this to 1 in the copy the Worker serves; opened as a file it stays 0. -->
 <meta name="panel-online" content="0">
@@ -492,17 +492,132 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
 /* ===== Smaller screens ===== */
 @media (max-width:1240px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:1100px){.g21,.g12{grid-template-columns:minmax(0,1fr)}}
+.m-only,.page[data-page="more"]{display:none}
+/* ===== The phone app (2026-12-19). Up to 860px the panel is its own layout: one title bar, a bottom menu, full-screen
+   messages, cards instead of tables. The desktop layout above is not touched. ===== */
 @media (max-width:860px){
-  .app{grid-template-columns:1fr}
-  .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:10px 12px}
-  .search,.promo,.nav .group,.nav .sep,.nav .product,.side-status,.me{display:none}
-  .nav{flex-direction:row;overflow-x:auto;flex:none}
-  .nav a{flex:none}
-  .main{padding:0 16px 60px}
-  .top{margin:0 -16px 22px;padding:0 16px}
-  .g2{grid-template-columns:minmax(0,1fr)}
+  :root{--tabs:64px;--safe:env(safe-area-inset-bottom,0px)}
+  html{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:contain}
+  body{font-size:15px}
+  .app{display:block}
+  .side,.top,.hero{display:none}
+  .main{padding:0 16px calc(var(--tabs) + var(--safe) + 28px)}
+  .g2,.g4,.g21,.g12{grid-template-columns:minmax(0,1fr)}
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .card-head{flex-wrap:wrap}
+  .score .corner{display:none}
+  .score{padding:14px 16px 16px}.score .v{font-size:26px}
+  .card{padding:16px;border-radius:18px;box-shadow:none}
+  .btn{min-height:44px;border-radius:12px;font-size:15px}
+  .btn.small{min-height:40px;height:auto;padding:0 14px;font-size:14px}
+  .chipset{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:none}
+  .chipset button,.seg button{flex:none;height:38px;padding:0 15px;font-size:14px}
+  input,select,textarea{font-size:16px!important}
+  .list li{min-height:52px}
+  #toast{bottom:calc(var(--tabs) + var(--safe) + 14px);max-width:calc(100vw - 32px);width:max-content;font-size:14px}
+  .m-only{display:block}
+  /* title bar */
+  .mbar{position:sticky;top:0;z-index:15;display:flex;align-items:center;gap:4px;min-height:60px;margin:0 -16px 10px;padding:env(safe-area-inset-top,0px) 8px 0 16px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px)}
+  .mbar h1{flex:1;min-width:0;margin:0;font-size:24px;font-weight:600;letter-spacing:-.025em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mbar.sub{padding-left:4px}
+  .mbar.sub h1{font-size:18px;letter-spacing:-.015em}
+  .mbar button{display:grid;place-items:center;width:48px;height:48px;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer}
+  .mbar button:active{background:var(--surface-2)}
+  .mbar button[hidden]{display:none}
+  .mbar svg{width:22px;height:22px}
+  /* bottom menu */
+  .mtabs{position:fixed;inset:auto 0 0;z-index:16;display:grid;grid-template-columns:repeat(5,1fr);height:calc(var(--tabs) + var(--safe));padding-bottom:var(--safe);background:var(--side);border-top:1px solid var(--line)}
+  .mtabs a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);font-size:12px;font-weight:500;text-decoration:none}
+  .mtabs svg{width:22px;height:22px}
+  .mtabs a.active{color:var(--ink)}
+  .mtabs a:active{background:var(--surface-2)}
+  .mtabs .tag{position:absolute;top:7px;left:calc(50% + 5px);min-width:18px;height:18px;margin:0;padding:0 5px;justify-content:center;background:var(--live);color:#08130c;font-size:11px;font-weight:600}
+  .mtabs .tag[hidden]{display:none}
+  /* home */
+  .page[data-page="dashboard"]>:not(#mHome){display:none}
+  .mcard{display:block;margin-bottom:12px;padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);text-decoration:none}
+  a.mcard:active{background:var(--surface-2)}
+  .mcard.hot{border-color:color-mix(in srgb,var(--live) 55%,var(--line))}
+  .mcard h2{margin:0;font-size:19px;font-weight:600;letter-spacing:-.02em}
+  .mcard p{margin:5px 0 0;color:var(--muted);font-size:14.5px;line-height:1.45;overflow-wrap:anywhere}
+  .mnums{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .mnums b{display:block;font-size:30px;font-weight:600;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+  .mnums span{color:var(--muted);font-size:14px}
+  .mweek{display:grid;grid-template-columns:repeat(7,1fr);align-items:end;gap:6px;height:74px;margin-top:18px}
+  .mweek div{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;height:100%;color:var(--muted);font-size:12px;text-align:center}
+  .mweek i{display:block;min-height:3px;border-radius:4px;background:var(--raised)}
+  .mweek i.on{background:var(--ink)}
+  /* rows that open a page: Home and More */
+  .mrows{margin:0 0 12px;padding:0 16px;border:1px solid var(--line);border-radius:18px;background:var(--surface);list-style:none}
+  .mrows li+li{border-top:1px solid var(--line)}
+  .mrows a,.mrows button{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;padding:8px 0;border:0;background:none;color:var(--ink);font:inherit;font-size:15.5px;font-weight:500;text-align:left;text-decoration:none;cursor:pointer}
+  .mrows a::after{content:"";flex:none;width:8px;height:8px;margin-right:3px;border:solid var(--faint);border-width:1.8px 1.8px 0 0;transform:rotate(45deg)}
+  .mrows svg{flex:none;width:21px;height:21px;color:var(--muted)}
+  .mrows .r{flex:1;min-width:0}
+  .mrows small{display:block;margin-top:1px;color:var(--muted);font-size:13.5px;font-weight:400}
+  .mrows .tag{margin:0}
+  .mrows .bad{color:var(--poor)}
+  .mlabel{margin:20px 4px 8px;color:var(--muted);font-size:13.5px;font-weight:500}
+  .page[data-page="more"].on{display:block}
+  /* messages: a list, then one message on the whole screen */
+  .page[data-page="messages"] .card{padding:0;border:0;background:none;overflow:visible}
+  .page[data-page="messages"] .card-head,.page[data-page="messages"] .hint{display:none}
+  .msgs{margin-top:8px}
+  .msg-top{padding:15px 0;font-size:16px}
+  .msg-top small{margin-top:4px;font-size:14px}
+  .msg-top time{font-size:13px}
+  .msg-body{padding:0 0 24px}
+  .msg-body p{font-size:16.5px;line-height:1.6}
+  .msg-body dl{padding-top:16px;border-top:1px solid var(--line);font-size:15px;gap:8px 18px}
+  .m-msg .mtabs,.m-msg .chipset,.m-msg .msg-top,.m-msg .msgs>li:not(.is-open){display:none}
+  .m-msg .msgs>li{border:0}
+  .m-msg .msg-body .rowact{position:fixed;inset:auto 0 0;z-index:16;flex-wrap:nowrap;gap:10px;padding:10px 16px calc(10px + var(--safe));background:var(--side);border-top:1px solid var(--line)}
+  .m-msg .rowact .primary{flex:1;min-height:50px;font-size:16px}
+  .m-msg .rowact [data-msgact]{display:none}
+  .m-msg .rowact .m-only{display:inline-flex;min-height:50px;font-size:16px}
+  .msg-when{margin-bottom:14px;color:var(--muted);font-size:14px}
+  /* projects: picture cards */
+  .page[data-page="projects"]>:not(#mProjects){display:none}
+  .mproj{margin:0;padding:0;list-style:none}
+  .mproj li{display:grid;grid-template-columns:minmax(0,1fr) 48px;align-items:center;border-top:1px solid var(--line)}
+  .mproj li:first-child{border-top:0}
+  .mproj a{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:14px;padding:12px 0;color:var(--ink);text-decoration:none}
+  .mproj img,.mproj .ph{display:block;width:92px;height:69px;border-radius:10px;object-fit:cover;background:var(--raised)}
+  .mproj b{display:block;font-size:16px;font-weight:600;letter-spacing:-.01em}
+  .mproj small{display:block;margin-top:3px;color:var(--muted);font-size:13.5px;line-height:1.4}
+  .mproj .off img{opacity:.45}
+  .mproj button{display:grid;place-items:center;width:48px;height:60px;border:0;background:none;color:var(--muted);cursor:pointer}
+  /* editing: one image at a time, controls big enough for a thumb */
+  #pgrid{grid-template-columns:minmax(0,1fr)}
+  .ptools button{max-width:none;height:44px}
+  .pai{width:44px;height:44px}
+  .strow{grid-template-columns:minmax(0,1fr)}
+  .strow input,.strow select{height:44px}
+  .stacts{justify-content:flex-end;gap:8px}
+  .stacts button{width:44px;height:40px}
+  /* Save and Publish stay under the thumb */
+  .m-edit .mtabs{display:none}
+  .page[data-page="editor"] .ed-top,.page[data-page="sitetext"] .ed-top{position:fixed;inset:auto 0 0;z-index:16;flex-wrap:nowrap;margin:0;padding:10px 16px calc(10px + var(--safe));background:var(--side);border-top:1px solid var(--line)}
+  .page[data-page="editor"] .ed-top>a,.page[data-page="sitetext"] .ed-top>:not(.ed-top-r){display:none}
+  .ed-top-r{width:100%}
+  .ed-top-r .chip{flex:1;min-width:0;border:0;padding:0;background:none;font-size:13px;white-space:normal}
+  /* Health tables become short notes */
+  .page[data-page="health"] thead,.page[data-page="health"] td:nth-child(3):not([colspan]){display:none}
+  .page[data-page="health"] table,.page[data-page="health"] tbody,.page[data-page="health"] tr,.page[data-page="health"] td{display:block;width:auto}
+  .page[data-page="health"] tr{padding:12px 0;border-bottom:1px solid var(--line)}
+  .page[data-page="health"] td{padding:2px 0;border:0;overflow-wrap:anywhere}
+  .page[data-page="health"] .scrollbox{max-height:none;overflow:visible}
+  .scrollbox .hrow-group td{position:static}
+  /* the sheet that slides up */
+  .msheet{width:100%;max-width:none;margin:auto 0 0;padding:10px 16px calc(14px + var(--safe));border:0;border-radius:22px 22px 0 0;background:var(--surface);color:var(--ink)}
+  .msheet[open]{animation:sheet .22s cubic-bezier(.2,.8,.3,1)}
+  .msheet::backdrop{background:rgba(0,0,0,.55)}
+  .msheet h2{margin:8px 4px 6px;font-size:15px;font-weight:600;color:var(--muted)}
+  .msheet button,.msheet a{display:flex;align-items:center;width:100%;min-height:54px;padding:0 4px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:16.5px;font-weight:500;text-decoration:none;cursor:pointer}
+  .msheet .danger{color:var(--bad)}
+  #confirmDlg{width:calc(100vw - 32px)}
+  @keyframes sheet{from{transform:translateY(100%)}}
 }
-@media (max-width:520px){.g4{grid-template-columns:minmax(0,1fr)}.hero h1{font-size:25px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <script>
@@ -557,6 +672,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   </aside>
 
   <main class="main">
+    <div class="mbar m-only" id="mBar"><button type="button" id="mBack" aria-label="Back" hidden><svg class="i" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></button><h1 id="mTitle">Studio</h1><button type="button" id="mAct" hidden></button></div>
     <header class="top">
       <div class="crumb"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span id="crumb">Dashboard</span></div>
       <div class="head-actions">
@@ -568,6 +684,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
 
     <!-- ============ 01 DASHBOARD ============ -->
     <section class="page" data-page="dashboard">
+      <div class="m-only" id="mHome"></div>
       <a class="card msg-note" id="msgNote" href="#messages" hidden></a>
       <div class="grid g4" id="dashScores"></div>
 
@@ -687,6 +804,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
 
     <!-- ============ 03 PROJECTS ============ -->
     <section class="page" data-page="projects">
+      <div class="m-only" id="mProjects"></div>
       <div class="card" id="projDropCard" style="margin-bottom:20px">
         <div id="projDrop" tabindex="0" role="button" aria-label="Upload a project: drop its folder or images, or press Enter to choose files">
           <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/></svg>
@@ -802,6 +920,8 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     </section>
 
     <!-- ============ TRASH ============ -->
+    <section class="page" data-page="more"><div id="mMore"></div></section>
+
     <section class="page" data-page="trash">
       <div class="card">
         <div class="card-head"><div class="label">Trash</div><span class="chip">Restore or delete forever</span></div>
@@ -974,6 +1094,8 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
 
   </main>
 </div>
+<nav class="mtabs m-only" id="mTabs" aria-label="Main"></nav>
+<dialog class="msheet" id="mSheet" aria-labelledby="mSheetTitle"><h2 id="mSheetTitle"></h2><div id="mSheetList"></div></dialog>
 <dialog id="confirmDlg"><form method="dialog"><h3 id="cfTitle"></h3><p id="cfText"></p><div class="dlg-actions"><button class="btn" id="cfNo" value="no">Cancel</button><button class="btn danger" id="cfYes" value="yes">Delete</button></div></form></dialog>
 
 <div id="toast" role="status" aria-live="polite"></div>
@@ -1249,7 +1371,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     searchLoading = true;
     fetch('/api/search', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((d) => { SEARCH = d || { error: 'The panel didn\'t answer.' }; })
       .catch(() => { SEARCH = { error: 'No connection.' }; })
-      .finally(() => { searchLoading = false; if (document.querySelector('.page.on')?.dataset.page === 'dashboard') drawSearch(); if (document.querySelector('.page.on')?.dataset.page === 'search') drawSeo(); });
+      .finally(() => { searchLoading = false; if (document.querySelector('.page.on')?.dataset.page === 'dashboard') { drawSearch(); drawHome(); } if (document.querySelector('.page.on')?.dataset.page === 'search') drawSeo(); });
   }
   function drawSearch() {
     const el = $('gsBody'), chip = $('gsChip');
@@ -1448,6 +1570,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
         <td class="num opt">${known ? fmt(views[i]) : NONE}</td>
         <td class="opt">${known && total ? `<div class="bar" style="margin:0;width:90px"><i style="width:${pct(views[i], total)}%"></i></div>` : `<span style="color:var(--faint)">${NONE}</span>`}</td>
         <td>${canEdit ? `<div class="rowact"><a class="btn small" href="#editor/${encodeURIComponent(p.slug)}">Edit</a><button class="btn small" type="button" data-toggle="${esc(p.slug)}" title="${p.off ? 'Put it back on the website' : 'Take it off the website for now (nothing is deleted)'}"${busy ? ' disabled' : ''}>${p.off ? 'Show' : 'Hide'}</button><button class="btn small danger" type="button" data-trash="${esc(p.slug)}" title="Move to Trash (you can restore it)"${busy ? ' disabled' : ''}>Trash</button></div>` : ''}</td></tr>`).join('');
+    drawPhoneProjects(views, canEdit, !ONLINE ? '' : workError || (WORK && !WORK.connected ? 'Uploading needs the panel\'s GitHub key: see Health.' : ''));
     $('projDropCard').hidden = !canEdit;
     const offList = PROJECTS.filter((p) => p.off);
     $('draftList').innerHTML = offList.length ? offList.map((p) => `<li><span class="t"><b style="font-weight:500">${esc(p.title)}</b></span>${canEdit ? `<a class="btn small" href="#editor/${encodeURIComponent(p.slug)}">Edit</a>` : ''}</li>`).join('')
@@ -1566,7 +1689,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     if (document.querySelector('.page.on')?.dataset.page === 'health') drawHealth();
     return fetch(`/api/health${fresh ? '?fresh=1' : ''}`, { credentials: 'same-origin' })
       .then((r) => (r.status === 401 ? location.reload() : r.ok ? r.json() : null))
-      .then((d) => { healthBusy = false; if (d && d.checks) { setHealth(d); if (fresh) toast(d.totals.error + d.totals.warn ? `Checked: ${d.totals.error} problem${d.totals.error === 1 ? '' : 's'}, ${d.totals.warn} to look at.` : 'Checked: everything is fine.'); } else if (fresh) { drawHealth(); toast("Couldn't run the checks just now."); } })
+      .then((d) => { healthBusy = false; if (d && d.checks) { setHealth(d); drawHome(); if (fresh) toast(d.totals.error + d.totals.warn ? `Checked: ${d.totals.error} problem${d.totals.error === 1 ? '' : 's'}, ${d.totals.warn} to look at.` : 'Checked: everything is fine.'); } else if (fresh) { drawHealth(); toast("Couldn't run the checks just now."); } })
       .catch(() => { healthBusy = false; drawHealth(); });
   }
   document.addEventListener('click', (e) => {
@@ -1729,7 +1852,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   });
 
   // ================= ROUTER & HEADER =================
-  const TITLES = { messages: 'Messages', dashboard: 'Dashboard', analytics: 'Analytics', search: 'Google search', projects: 'Projects', health: 'Health', files: 'File server', drive: 'Drive sync', editor: 'Upload project', sitetext: 'Site text', trash: 'Trash', performance: 'Performance' };
+  const TITLES = { more: 'More', messages: 'Messages', dashboard: 'Dashboard', analytics: 'Analytics', search: 'Google search', projects: 'Projects', health: 'Health', files: 'File server', drive: 'Drive sync', editor: 'Upload project', sitetext: 'Site text', trash: 'Trash', performance: 'Performance' };
   // Greeting by the time of day, with a small colourful picture for each part of the day.
   const GREET_ICONS = {
     morning: '<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="gm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd36b"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient></defs><g stroke="#ffb547" stroke-width="2.6" stroke-linecap="round"><path d="M24 8v5M10.5 14.5l3.5 3.5M37.5 14.5 34 18M5 28h5M38 28h5"/></g><path d="M12 32a12 12 0 0 1 24 0z" fill="url(#gm)"/><path d="M6 35h36" stroke="#7aa7ff" stroke-width="2.6" stroke-linecap="round"/><path d="M12 40h24" stroke="#7aa7ff" stroke-width="2.6" stroke-linecap="round" opacity=".6"/></svg>',
@@ -1742,9 +1865,81 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   setInterval(() => { if (document.querySelector('.page.on')?.dataset.page === 'dashboard') $('title').innerHTML = greetingHTML(); }, 5 * 60 * 1000);
   const drawn = {};
   const DRAW = { messages: () => drawMessages(), dashboard: drawDashboard, analytics: drawAnalytics, search: () => drawSeo(), projects: drawProjects, files: drawFiles, drive: drawDrive, health: drawHealth, editor: () => {}, sitetext: () => drawSite(), trash: () => drawTrash(), performance: drawPerformance };
+  // ---------- The phone app: title bar, bottom menu, Home, More and the sheet (styles: "The phone app") ----------
+  const PHONE = window.matchMedia('(max-width:860px)');
+  const scrollAt = {};
+  let mFrom = '', mBackTo = false;
+  window.addEventListener('scroll', () => { scrollAt[location.hash] = window.scrollY; }, { passive: true });
+  PHONE.addEventListener('change', () => route());
+  const mIcon = (page) => document.querySelector(`.nav a[data-page="${page}"] svg`)?.outerHTML || '';
+  const DOTS = '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>';
+  const M_TABS = [['dashboard', 'Home'], ['messages', 'Messages'], ['projects', 'Projects'], ['analytics', 'Stats'], ['more', 'More']];
+  const M_MORE = [['search', 'Google search', 'How people find you'], ['sitetext', 'Site text', 'Prices, reviews, your words'], ['health', 'Health', 'Is everything working'], ['performance', 'Loading speed', 'How fast the site opens'], ['drive', 'Drive sync', 'Copies of your projects'], ['files', 'File server', 'Space used'], ['trash', 'Trash', 'Projects you removed']];
+  $('mTabs').innerHTML = M_TABS.map(([p, label]) => `<a href="#${p}" data-tab="${p}">${p === 'more' ? '<svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>' : mIcon(p)}<span>${label}</span>${p === 'messages' ? '<span class="tag" id="mMsgTag" hidden></span>' : ''}</a>`).join('');
+  const mParent = (name, arg) => (name === 'editor' ? '#projects' : name === 'messages' && arg ? '#messages' : M_MORE.some(([p]) => p === name) ? '#more' : '');
+  function mGoBack() {
+    const [name, arg] = (location.hash || '#dashboard').slice(1).split('/'), up = mParent(name, arg) || '#dashboard';
+    mBackTo = true;
+    if ((mFrom || '') === up) history.back(); else location.hash = up;
+  }
+  $('mBack').addEventListener('click', mGoBack);
+  function phoneRoute(name, arg) {
+    const up = mParent(name, arg), msg = name === 'messages' && arg && MSG && MSG.messages.find((m) => m.id === Number(arg));
+    const tab = name === 'editor' ? 'projects' : M_TABS.some(([p]) => p === name) ? name : 'more';
+    document.querySelectorAll('#mTabs a').forEach((a) => { const on = a.dataset.tab === tab; a.classList.toggle('active', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    document.body.classList.toggle('m-msg', PHONE.matches && !!msg);
+    document.body.classList.toggle('m-edit', PHONE.matches && (name === 'editor' || name === 'sitetext'));
+    $('mBack').hidden = !up; $('mBar').classList.toggle('sub', !!up);
+    $('mTitle').textContent = name === 'dashboard' ? `Good ${partOfDay()}, Kasun` : msg ? msg.name : name === 'editor' ? (arg ? 'Edit project' : 'New project') : name === 'analytics' ? 'Stats' : name === 'performance' ? 'Loading speed' : TITLES[name];
+    const act = { messages: msg ? null : ['Refresh', '<svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>', () => loadMessages().then(() => toast('Up to date.'))], projects: ['Upload a project', '<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>', () => $('projPicker').click()] }[name];
+    $('mAct').hidden = !act; if (act) { $('mAct').setAttribute('aria-label', act[0]); $('mAct').innerHTML = act[1]; $('mAct').onclick = act[2]; }
+    if (name === 'more') drawMore();
+    if (name === 'dashboard') drawHome();
+  }
+  function drawMore() {
+    const tag = (id) => { const e = $(id); return e && !e.hidden && e.textContent ? `<span class="tag">${esc(e.textContent)}</span>` : ''; };
+    const light = document.documentElement.dataset.theme === 'light';
+    $('mMore').innerHTML = `<ul class="mrows">${M_MORE.map(([p, label, note]) => `<li><a href="#${p}">${mIcon(p)}<span class="r">${label}<small>${note}</small></span>${{ health: tag('healthTag'), drive: tag('driveTag'), trash: tag('trashTag') }[p] || ''}</a></li>`).join('')}</ul>
+      <ul class="mrows"><li><a href="https://brandsbykasun.com/" target="_blank" rel="noopener"><span class="r">Open my website</span></a></li><li><button type="button" id="mTheme"><span class="r">${light ? 'Dark mode' : 'Light mode'}</span></button></li><li><a href="/logout"><span class="r">Sign out</span></a></li></ul>`;
+    $('mTheme').onclick = () => { $('theme').click(); drawMore(); };
+  }
+  // Home answers one question at a glance: is there anything I should do?
+  function drawHome() {
+    if (!PHONE.matches) return;
+    const list = MSG ? MSG.messages : [], fresh = list.filter((m) => m.status === 'new'), last = fresh[0];
+    const mail = fresh.length ? `<a class="mcard hot" href="${fresh.length === 1 ? `#messages/${last.id}` : '#messages'}"><h2>${fresh.length} new ${fresh.length === 1 ? 'message' : 'messages'}</h2><p><b>${esc(last.name)}</b>: ${esc(last.message.replace(/\s+/g, ' ').slice(0, 110))}</p></a>`
+      : `<a class="mcard" href="#messages"><h2>${MSG && MSG.error ? 'Messages didn\'t load' : MSG ? 'No new messages' : 'Checking messages…'}</h2><p>${MSG && MSG.error ? esc(MSG.error) : 'New enquiries from your site show here.'}</p></a>`;
+    const w = weekFigures(), top = Math.max(1, ...w.last.map((d) => d.visits));
+    const week = `<a class="mcard" href="#analytics"><div class="mnums"><div><b>${LIVE.traffic ? fmt(w.v7) : NONE}</b><span>visitors this week</span></div><div><b>${LIVE.traffic ? fmt(w.p7) : NONE}</b><span>pages opened</span></div></div>${LIVE.traffic && w.last.length ? `<div class="mweek" aria-hidden="true">${w.last.map((d) => `<div><i class="${d.visits ? 'on' : ''}" style="height:${Math.round(100 * d.visits / top)}%"></i>${d.date.toLocaleDateString('en-US', { weekday: 'narrow' })}</div>`).join('')}</div>` : ''}</a>`;
+    if (ONLINE && !SEARCH) loadSearch();
+    const g = SEARCH && (SEARCH.totals || (SEARCH.stale || {}).totals), h = HEALTH && HEALTH.totals, bad = h ? h.error + h.warn : 0;
+    const rows = [['search', 'Google', g ? `Shown ${fmt(g.impressions)} times, opened ${fmt(g.clicks)} times in 28 days` : 'Asking Google…'], ['health', 'Site health', !h ? 'Checking…' : h.error ? `<span class="bad">${h.error} ${h.error === 1 ? 'problem' : 'problems'} to fix</span>` : bad ? `${bad} to look at` : 'Everything works']];
+    $('mHome').innerHTML = `${mail}${week}<ul class="mrows">${rows.map(([p, label, note]) => `<li><a href="#${p}">${mIcon(p)}<span class="r">${label}<small>${note}</small></span></a></li>`).join('')}</ul>`;
+  }
+  // A sheet of actions from the bottom of the screen. Items: { label, run, href, danger }.
+  function openSheet(title, items) {
+    const dlg = $('mSheet');
+    $('mSheetTitle').textContent = title;
+    $('mSheetList').innerHTML = items.map((it, i) => (it.href ? `<a href="${esc(it.href)}"${/^https/.test(it.href) ? ' target="_blank" rel="noopener"' : ''} data-si="${i}">${esc(it.label)}</a>` : `<button type="button" data-si="${i}"${it.danger ? ' class="danger"' : ''}>${esc(it.label)}</button>`)).join('') + '<button type="button" data-si="-1">Cancel</button>';
+    $('mSheetList').onclick = (e) => { const b = e.target.closest('[data-si]'); if (!b) return; dlg.close(); const it = items[Number(b.dataset.si)]; if (it && it.run) it.run(); };
+    dlg.showModal();
+  }
+  $('mSheet').addEventListener('click', (e) => { if (e.target === $('mSheet')) $('mSheet').close(); });
+  function drawPhoneProjects(views, canEdit, why) {
+    const src = (slug) => { const p = WORK && (WORK.projects || []).find((x) => x.slug === slug), m = p && orderedMedia(p).find((it) => it.type !== 'video'); return m && m.src ? `https://brandsbykasun.com${m.src.replace(/^\/assets\/([^/]+)\.webp$/, '/assets/responsive/$1-480.webp')}` : ''; };
+    $('mProjects').innerHTML = (why ? `<div class="note warnbox" style="margin:0 0 14px">${esc(why)}</div>` : '') + (PROJECTS.length ? `<ul class="mproj">${PROJECTS.map((p, i) => { const img = src(p.slug), sub = [p.off ? 'Not on the site' : '', p.discipline, p.year].filter(Boolean).join(' · '); return `<li${p.off ? ' class="off"' : ''}><a href="${canEdit ? `#editor/${encodeURIComponent(p.slug)}` : `https://brandsbykasun.com/projects/${esc(p.slug)}/`}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : '<span class="ph"></span>'}<span><b>${esc(p.title)}</b><small>${esc(sub)}${LIVE.pages ? `<br>${fmt(views[i])} views in 30 days` : ''}</small></span></a><button type="button" data-pmore="${esc(p.slug)}" aria-label="More for ${esc(p.title)}">${DOTS}</button></li>`; }).join('')}</ul>` : '<div class="empty">No projects yet. Tap + to upload one.</div>');
+  }
+  // No small copy of this image: use the full one.
+  $('mProjects').addEventListener('error', (e) => { const i = e.target, full = i.src.replace(/\/responsive\/(.+)-480\.webp$/, '/$1.webp'); if (i.src !== full) i.src = full; }, true);
+  $('mProjects').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-pmore]'); if (!b) return;
+    const p = PROJECTS.find((x) => x.slug === b.dataset.pmore), canEdit = ONLINE && WORK && WORK.connected; if (!p) return;
+    openSheet(p.title, [canEdit && { label: 'Edit', href: `#editor/${encodeURIComponent(p.slug)}` }, !p.off && { label: 'See it on the website', href: `https://brandsbykasun.com/projects/${p.slug}/` }, canEdit && { label: p.off ? 'Show on the website' : 'Hide from the website', run: () => toggleProject(p.slug) }, canEdit && { label: 'Move to Trash', danger: true, run: () => trashProject(p.slug) }].filter(Boolean));
+  });
   function route() {
     const [page, arg] = (location.hash || '#dashboard').slice(1).split('/');
-    const name = document.querySelector(`.page[data-page="${page}"]`) ? page : 'dashboard';
+    const name = document.querySelector(`.page[data-page="${page}"]`) && (page !== 'more' || PHONE.matches) ? page : 'dashboard';
+    if (name === 'messages' && PHONE.matches) msgOpen = Number(arg) || 0;
     document.querySelectorAll('.page').forEach((p) => p.classList.toggle('on', p.dataset.page === name));
     document.querySelectorAll('.nav a[data-page]').forEach((a) => {
       const on = a.dataset.page === name;
@@ -1757,9 +1952,11 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     $('crumb').textContent = label;
     document.title = `${label} · Studio`;
     if (name === 'editor') drawEditor(decodeURIComponent(arg || ''));
-    if (DRAW[name] && (!drawn[name] || name === 'dashboard' || name === 'search' || name === 'analytics' || name === 'drive' || name === 'health' || name === 'sitetext' || name === 'trash')) { DRAW[name](); drawn[name] = true; }
+    if (DRAW[name] && (!drawn[name] || name === 'dashboard' || name === 'search' || name === 'analytics' || name === 'drive' || name === 'health' || name === 'sitetext' || name === 'trash' || name === 'messages')) { DRAW[name](); drawn[name] = true; }
     markLive();
-    window.scrollTo(0, 0);
+    phoneRoute(name, arg);
+    window.scrollTo(0, PHONE.matches && scrollAt[location.hash] && mBackTo ? scrollAt[location.hash] : 0);
+    mBackTo = false;
   }
   // Leaving a page with unsaved changes asks first (editor and Site text).
   let currentHash = location.hash, leaving = false;
@@ -1775,7 +1972,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
       if (fromPage === 'editor') draft = null; else { siteDirty = false; SITE = null; }
       leaving = true; location.hash = to; return;
     }
-    leaving = false; currentHash = location.hash; route();
+    leaving = false; mFrom = from; currentHash = location.hash; route();
   });
   // Charts are drawn at their real size, so redraw the visible page when the window changes width.
   let resizeTimer, lastWidth = window.innerWidth;
@@ -1797,6 +1994,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     const light = document.documentElement.dataset.theme === 'light';
     $('theme').innerHTML = light ? MOON : SUN;
     $('theme').setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());
   }
   $('theme').addEventListener('click', () => {
     const light = document.documentElement.dataset.theme !== 'light';
@@ -2311,8 +2509,8 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     note.hidden = !draft.notes.length;
     note.innerHTML = draft.notes.length ? `<b>Check the order</b><ul>${draft.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>${draft.confirm ? `<label><input type="checkbox" id="orderOk"${draft.confirmed ? ' checked' : ''}> The order above is right</label>` : ''}` : '';
     renderPending();
-    $('dropTitle').textContent = draft.isNew ? 'Drop your images here' : 'Drop images to add or replace';
-    $('dropHint').textContent = draft.isNew ? 'Or click to choose. PNG or JPG. Number them 01, 02, 03… and the panel keeps that order. The first image is the hero and the Work thumbnail.' : 'Or click to choose. PNG or JPG. A file numbered like an image here replaces it (03 replaces image 03); other files are added at the end.';
+    $('dropTitle').textContent = PHONE.matches ? (draft.isNew ? 'Tap to choose your images' : 'Tap to add or replace images') : draft.isNew ? 'Drop your images here' : 'Drop images to add or replace';
+    $('dropHint').textContent = PHONE.matches ? 'PNG or JPG. Numbered names (01, 02, 03) set the order; the same number replaces that image.' : draft.isNew ? 'Or click to choose. PNG or JPG. Number them 01, 02, 03… and the panel keeps that order. The first image is the hero and the Work thumbnail.' : 'Or click to choose. PNG or JPG. A file numbered like an image here replaces it (03 replaces image 03); other files are added at the end.';
     const busyN = items.filter((it) => it.busy).length, p = $('progress');
     p.classList.toggle('on', busyN > 0);
     p.querySelector('i').style.width = items.length ? ((items.length - busyN) / items.length) * 100 + '%' : '0';
@@ -2948,19 +3146,23 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   }
   function drawMessages() {
     const list = MSG ? MSG.messages : [], count = (k) => list.filter(MSG_VIEWS[k][1]).length, fresh = list.filter((m) => m.status === 'new').length;
-    $('msgTag').hidden = !fresh; $('msgTag').textContent = String(fresh);
+    $('msgTag').hidden = !fresh; $('msgTag').textContent = String(fresh); $('mMsgTag').hidden = !fresh; $('mMsgTag').textContent = String(fresh);
+    if (document.querySelector('.page.on')?.dataset.page === 'dashboard') drawHome();
     $('msgNote').hidden = !fresh; $('msgNote').textContent = fresh ? `You have ${fresh} new ${fresh === 1 ? 'message' : 'messages'} from your website. Open ${fresh === 1 ? 'it' : 'them'}` : '';
     $('msgFilter').innerHTML = Object.entries(MSG_VIEWS).map(([k, [label]]) => `<button type="button" data-msgview="${k}" aria-pressed="${msgFilter === k}">${label} ${count(k)}</button>`).join('');
     const none = (t) => `<li><div class="empty">${t}</div></li>`;
     if (!ONLINE) { $('msgList').innerHTML = none('Messages show when the panel is online.'); return; }
     if (!MSG) { $('msgList').innerHTML = none('Loading…'); loadMessages(); return; }
-    const shown = list.filter(MSG_VIEWS[msgFilter][1]);
+    // On a phone an open message has the whole screen, whichever list it is in.
+    const one = PHONE.matches && msgOpen ? list.find((m) => m.id === msgOpen) : null;
+    if (PHONE.matches && document.querySelector('.page.on')?.dataset.page === 'messages') { phoneRoute('messages', one ? String(one.id) : ''); if (one && one.status === 'new') { messageAct(one.id, 'read'); return; } }
+    const shown = one ? [one] : list.filter(MSG_VIEWS[msgFilter][1]);
     const focused = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.msg : '';
     $('msgList').innerHTML = (MSG.error ? none(esc(MSG.error)) : '') + (shown.length ? shown.map((m) => {
       const open = m.id === msgOpen;
       const facts = [['Email', m.email], ['Package', m.package], ['Seen on', m.project], ['Budget', m.budget], ['Start', m.timeline], ['Country', m.country], ['Why here', m.status === 'spam' ? m.why || 'You marked it as spam' : ''], ['Email to you', m.status !== 'spam' && !m.emailed ? 'Not sent. This page has the only copy.' : '']].filter(([, v]) => v);
       const act = (a, label, cls = '') => `<button class="btn small${cls}" type="button" data-msgact="${a}" data-id="${m.id}">${label}</button>`;
-      return `<li><button class="msg-top${m.status === 'new' ? ' new' : ''}" type="button" data-msg="${m.id}" aria-expanded="${open}"><i></i><span style="min-width:0"><b>${esc(m.name)}</b>${m.status === 'new' ? '<span class="sr"> (new)</span>' : ''}<small>${esc([m.package, m.message.replace(/\s+/g, ' ')].filter(Boolean).join(': ').slice(0, 160))}</small></span><time>${esc(whenText(m.at))}</time></button>${open ? `<div class="msg-body"><p>${esc(m.message)}</p><dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl><div class="rowact"><a class="btn small primary" href="${esc(replyLink(m))}" target="_blank" rel="noopener noreferrer">Reply in Gmail</a>${m.status === 'spam' ? act('read', 'Not spam') : m.status === 'archived' ? act('read', 'Move to inbox') : act('unread', 'Mark as new') + act('archive', 'Archive') + act('spam', 'Spam')}${act('delete', 'Delete forever', ' danger')}</div></div>` : ''}</li>`;
+      return `<li${open ? ' class="is-open"' : ''}><button class="msg-top${m.status === 'new' ? ' new' : ''}" type="button" data-msg="${m.id}" aria-expanded="${open}"><i></i><span style="min-width:0"><b>${esc(m.name)}</b>${m.status === 'new' ? '<span class="sr"> (new)</span>' : ''}<small>${esc([m.package, m.message.replace(/\s+/g, ' ')].filter(Boolean).join(': ').slice(0, 160))}</small></span><time>${esc(whenText(m.at))}</time></button>${open ? `<div class="msg-body"><div class="msg-when m-only">${esc(whenText(m.at))}</div><p>${esc(m.message)}</p><dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl><div class="rowact"><a class="btn small primary" href="${esc(replyLink(m))}" target="_blank" rel="noopener noreferrer">Reply in Gmail</a>${m.status === 'spam' ? act('read', 'Not spam') : m.status === 'archived' ? act('read', 'Move to inbox') : act('unread', 'Mark as new') + act('archive', 'Archive') + act('spam', 'Spam')}${act('delete', 'Delete forever', ' danger')}<button class="btn m-only" type="button" data-msgmore="${m.id}">More</button></div></div>` : ''}</li>`;
     }).join('') : MSG.error ? '' : none(msgFilter === 'inbox' ? 'No messages yet. New enquiries appear here as soon as someone sends the form.' : 'Nothing here.'));
     if (focused) document.querySelector(`[data-msg="${focused}"]`)?.focus();
   }
@@ -2974,20 +3176,28 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   }
   $('msgFilter').addEventListener('click', (e) => { const b = e.target.closest('[data-msgview]'); if (b) { msgFilter = b.dataset.msgview; msgOpen = 0; drawMessages(); } });
   $('msgRefresh').addEventListener('click', loadMessages);
+  async function doMessage(id, action) {
+    const m = MSG.messages.find((x) => x.id === id);
+    if (action === 'delete' && !(await askConfirm('Delete this message forever?', `The message from ${m.name} will be gone from the panel. This can't be undone. The email in your Gmail stays.`, 'Delete forever'))) return;
+    if (PHONE.matches) { msgOpen = 0; mGoBack(); } else if (action !== 'read') msgOpen = 0;
+    if (await messageAct(id, action)) toast({ read: 'Moved to the inbox.', unread: 'Marked as new.', archive: 'Archived.', spam: 'Moved to possible spam.', delete: 'Deleted.' }[action]);
+  }
   $('msgList').addEventListener('click', async (e) => {
+    const more = e.target.closest('[data-msgmore]');
+    if (more) {
+      const id = Number(more.dataset.msgmore), m = MSG.messages.find((x) => x.id === id), item = (label, action, danger) => ({ label, danger, run: () => doMessage(id, action) });
+      openSheet(m.name, [...(m.status === 'spam' ? [item('Not spam', 'read')] : m.status === 'archived' ? [item('Move to inbox', 'read')] : [item('Mark as new', 'unread'), item('Archive', 'archive'), item('Spam', 'spam')]), item('Delete forever', 'delete', true)]);
+      return;
+    }
     const top = e.target.closest('[data-msg]'), act = e.target.closest('[data-msgact]');
     if (top) {
       const id = Number(top.dataset.msg), m = MSG.messages.find((x) => x.id === id);
+      if (PHONE.matches) { location.hash = `#messages/${id}`; return; }
       msgOpen = msgOpen === id ? 0 : id;
       drawMessages();
       document.querySelector(`[data-msg="${id}"]`)?.focus();
       if (msgOpen && m && m.status === 'new') messageAct(id, 'read');
-    } else if (act) {
-      const id = Number(act.dataset.id), action = act.dataset.msgact, m = MSG.messages.find((x) => x.id === id);
-      if (action === 'delete' && !(await askConfirm('Delete this message forever?', `The message from ${m.name} will be gone from the panel. This can't be undone. The email in your Gmail stays.`, 'Delete forever'))) return;
-      if (action !== 'read') msgOpen = 0;
-      if (await messageAct(id, action)) toast({ read: 'Moved to the inbox.', unread: 'Marked as new.', archive: 'Archived.', spam: 'Moved to possible spam.', delete: 'Deleted.' }[action]);
-    }
+    } else if (act) await doMessage(Number(act.dataset.id), act.dataset.msgact);
   });
   // A spreadsheet of everything kept here. Cells that start like a formula get a leading quote mark, so nothing can run.
   $('msgCsv').addEventListener('click', () => {
