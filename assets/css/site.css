@@ -144,18 +144,19 @@ main > section + section{border-top:var(--border)}
 .lead{max-width:34em;margin-top:var(--space-4);color:var(--text-2);text-wrap:pretty}
 .page-top h1{max-width:13em}
 /* Homepage headline: centred, a step larger than other pages, with pixel icons between the words (owner 2026-12-19).
-   Icons are 16 pixels wide and shown at whole multiples, so every pixel stays sharp. */
+   Icons are 12 pixels wide and shown at multiples of 12, so every pixel stays sharp. */
 .hero{text-align:center}
-.hero h1{max-width:15em;margin-inline:auto;font-size:clamp(40px,5.6vw,76px)}
+.hero h1{max-width:16em;margin-inline:auto;font-size:clamp(40px,5.6vw,76px)}
 .hero .lead{margin-inline:auto}
 .hero .actions{justify-content:center}
 .keep{white-space:nowrap}
-.pixel{display:inline-block;max-width:none;width:32px;height:32px;shape-rendering:crispEdges}
-.px-k{fill:var(--ink)}
-.px-w{fill:var(--paper)}
+.pixel{display:inline-block;max-width:none;width:36px;height:36px;fill:var(--ink);shape-rendering:crispEdges}
 .hero .pixel{margin-right:.14em;vertical-align:-.06em}
 @media(min-width:821px){
   .hero .pixel{width:48px;height:48px}
+}
+@media(min-width:1200px){
+  .hero .pixel{width:60px;height:60px}
 }
 /* Title on the left, content on the right. */
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:var(--space-4) var(--space-6);align-items:start}
@@ -229,10 +230,10 @@ main > .feature{padding:0}
 .portrait{position:relative;padding:56px}
 .portrait::before,.portrait::after{content:"";position:absolute;inset:0;border:var(--border);border-radius:50%;pointer-events:none}
 .portrait::after{inset:28px}
-.portrait-icon{position:absolute;z-index:1;width:48px;padding:var(--space-2);background:var(--paper);transform:translate(-50%,-50%)}
+.portrait-icon{position:absolute;z-index:1;width:52px;padding:var(--space-2);background:var(--paper);transform:translate(-50%,-50%)}
 .portrait-icon .pixel{display:block}
 /* On the outer ring: upper right, left, lower right. */
-.portrait-icon--cursor{left:85.4%;top:14.6%}
+.portrait-icon--vector{left:85.4%;top:14.6%}
 .portrait-icon--type{left:3%;top:67.1%}
 .portrait-icon--swatches{left:93.3%;top:75%}
 .designer-photo{isolation:isolate;overflow:hidden;width:200px;aspect-ratio:1;border-radius:50%;background:var(--panel)}
