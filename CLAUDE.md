@@ -154,6 +154,8 @@ This file is the permanent project memory for Claude on this repository. It hold
   - **Site:** Health, Speed, Google search and File server, one sentence and one simple page each (`SITE_PAGES`).
   - Tests: 287 of 287, plus 42 tap checks; desktop pictures at 1280px compared with the version before.
 
+- 2026-12-20 (owner: "Yes, add them"): **phone notifications for new enquiries** (Web Push, free). `worker.src.js`: "Phone notifications"; app: Site, Notifications, and one offer on Clients. Shows "New enquiry: <package>" only; **never put the client's name, email or words in a notification** (lock screen). Possible spam sends nothing. Emails still go out; a notification problem never stops an enquiry and shows on Health as "New enquiries show on your phone". The signing key is made by the Worker and stored encrypted with a key taken from the Google client secret: if that secret changes, drop `push_keys` and `push_devices` and turn notifications on again. `/sw.js` only shows notifications; it keeps nothing offline. Signing out in the app turns notifications off for that phone; for a lost phone, empty `push_devices`. Tests: 313 of 313, plus 43 and 15 tap checks.
+
 ## Working agreement (from the owner)
 
 - **Start here.** Treat this file as the main reference. Continue the existing work; don't start over after a context reset.
@@ -480,7 +482,7 @@ Keep this snapshot true. Update it whenever anything below changes, and add a li
   - Text variables: `GOOGLE_CLIENT_ID`, `ALLOWED_EMAIL`, `ACCOUNT_ID`, `SITE_TAG`.
   - Secrets: `GOOGLE_CLIENT_SECRET` and `CF_API_TOKEN`, entered by the owner.
   - KV namespace `studio-panel-drive` (id `66753b5157bf412c81a42dea67ad2971`), bound as `DRIVE_KV` in `panel/wrangler.toml`.
-  - D1 database `studio-panel-visits` (id `aae70791-864b-4785-a2b5-123ea3c6395b`), bound as `VISITS` in `panel/wrangler.toml` (visitor quality, 90 days). Table `messages`: every enquiry, with the owner's `stage`, `stage_at` and `note`.
+  - D1 database `studio-panel-visits` (id `aae70791-864b-4785-a2b5-123ea3c6395b`), bound as `VISITS` in `panel/wrangler.toml` (visitor quality, 90 days). Table `messages`: every enquiry, with the owner's `stage`, `stage_at` and `note`. Tables `push_keys` and `push_devices`: phone notifications.
   - Cron triggers `30 0 * * *` (daily health check; it only reads) and `15 * * * *` (hourly indexing tick; does nothing unless the site was just published or it is the 01:15 UTC daily page check). Drive sync has no schedule: the GitHub workflow `drive-copy.yml` calls `/api/drive/hook` on publish.
   - Secret `GITHUB_TOKEN` (entered by the owner): fine-grained GitHub token "Studio panel (permanent)", this repository only, Contents: read and write (plus the required Metadata: read), **no expiration** (since 2026-12-18; it replaced a key that ended 2027-12-18). Lets the panel upload, edit, hide and trash projects and save site text. Health checks it daily (it would warn 14 days before an end date, if a future key has one).
 - **Configuration Rules:** one, "Don't count the owner's own visits (Web Analytics)": `(http.cookie contains "kr_owner=1")` → Disable Real User Monitoring (RUM). Active.
@@ -532,6 +534,7 @@ Newest last. Every dashboard or API change that affects the site, with old value
 - **2026-12-19:** D1 database `studio-panel-visits` created (new; nothing replaced) with tables `events` and `daily`, and bound to the Worker `studio-panel` as `VISITS` through `panel/wrangler.toml`. Free plan. Undo: remove the `[[d1_databases]]` block and deploy, then delete the database (Storage & databases → D1).
 - **2026-12-19:** D1 database `studio-panel-visits`: table `messages` added (the Worker makes it on first use). New; nothing replaced. Undo: `DROP TABLE messages` (deletes the saved enquiries).
 - **2026-12-20:** D1 database `studio-panel-visits`: table `messages` got three columns, `stage` (text, default empty), `stage_at` (integer) and `note` (text). The Worker adds them the first time Messages loads (`messagesReady`). Old value: the table without them; no data changed. Undo: `ALTER TABLE messages DROP COLUMN` for each (loses stages and notes).
+- **2026-12-20:** D1 database `studio-panel-visits`: tables `push_keys` (one signing key, encrypted) and `push_devices` (phones with notifications on) added; the Worker makes them on first use. New; nothing replaced. No new secret or setting in Cloudflare. Undo: `DROP TABLE push_devices; DROP TABLE push_keys` (every phone must then turn notifications on again).
 
 ## Site map
 
