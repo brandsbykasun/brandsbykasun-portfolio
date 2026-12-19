@@ -1,5 +1,5 @@
 {
-  "metaDescription": "Logo and brand identity design by Kasun Ranawake, an independent designer and former Ogilvy Art Director. See the work, prices and client reviews.",
+  "metaDescription": "Logo and brand identity design by Kasun Ranawake. 12 years in design, 5 as an Art Director at Ogilvy. See the work, prices and client reviews.",
   "email": "hello@brandsbykasun.com",
   "socials": [
     {
@@ -20,23 +20,31 @@
     }
   ],
   "aboutHeadline": "I'm Kasun Ranawake, a brand identity designer.",
-  "aboutIntro": "I was an Art Director at Ogilvy for five years. Now I work on my own and take a few projects at a time.",
+  "aboutIntro": "I design logos, type, color and the rules that hold them together. 12 years in design, 5 of them as an Art Director at Ogilvy. Now I take a few projects at a time and do all the design myself.",
   "aboutApproach": "I start with one idea about the business. The design follows from it. I test it before it's final.",
-  "principles": [],
+  "principles": [
+    "One idea, used everywhere. If a brand needs a paragraph to explain itself, the idea isn't clear yet.",
+    "Test it on real things. A logo can look great alone and fall apart on a sign or a website header.",
+    "Make it to last. I'd rather you still like it in five years."
+  ],
+  "goodFit": [
+    "Owners who make the decisions themselves.",
+    "Businesses that are launching, or ready to refresh their brand.",
+    "People who want to be part of the process."
+  ],
   "capabilities": [
-    "Brand identity systems",
-    "Logos & wordmarks",
-    "Typography & guidelines",
-    "Art direction",
-    "Brand motion",
-    "Web & digital"
+    "Logos and wordmarks",
+    "Brand identity and guidelines",
+    "Art direction for brand imagery",
+    "Animated logos and brand motion",
+    "Website design direction"
   ],
   "profile": {
     "photo": "/assets/people/kasun-ranawake-640.jpg",
     "role": "Brand identity designer and art director",
-    "intro": "You work with me, start to finish.",
+    "intro": "It's just me, so you talk to the person doing the design. No account managers, no handoffs.",
     "facts": [
-      { "value": "10+", "label": "years designing brands", "icon": "years" },
+      { "value": "12", "label": "years designing brands", "icon": "years" },
       { "value": "1:1", "label": "you work with me directly", "icon": "direct" },
       { "value": "Remote", "label": "with clients worldwide", "icon": "globe" }
     ]
@@ -89,9 +97,9 @@
       ]
     }
   ],
-  "packagesNote": "Prices in US dollars. You get a fixed quote after a short call. Packaging, signage and extra items are quoted separately.",
+  "packagesNote": "Prices in US dollars. You get a fixed quote before we start. Anything outside these packages is quoted separately.",
   "process": [
-    "We have a short call about your business.",
+    "You tell me about your business, by email or on a short call.",
     "We agree on one idea before I design.",
     "I design the logo, type, color and rules.",
     "I test it on real items. You get two rounds of changes.",
@@ -101,16 +109,13 @@
     "50% to start, 50% before the final files.",
     "Extra rounds of changes can be added at an agreed rate.",
     "I take a few projects at a time, so start dates are booked in order.",
-    "We work by email and video call."
+    "We work by email. If you'd like to talk, we set up a call.",
+    "You own the final logo and files once the final payment is made.",
+    "The timeline starts once I have your brief and the first 50%."
   ],
   "servicesCta": "Tell me what you need. I'll reply with a price.",
+  "replyTime": "I usually reply within a day.",
   "testimonials": [
-    {
-      "quote": "Always a pleasure to work with Kasun for all my logo needs. I always come to him for help with design, as well as for designing from scratch!",
-      "name": "Ashley Southard",
-      "detail": "COO, Operations Director, Healer Collective",
-      "project": "Logo design"
-    },
     {
       "quote": "Fantastic experience with Kasun. He was incredibly responsive, worked efficiently and expertly, and it was good client experience from start to finish. Happy to recommend him to others to do logo/brand design work and I personally would like to work with him again in the future.",
       "name": "Cassandra John",
@@ -133,7 +138,7 @@
   "faq": [
     {
       "q": "How much does a brand identity cost?",
-      "a": "A logo and wordmark starts from $650, and a full brand identity from $1,500. The final price depends on the scope, and every project is quoted after a short call."
+      "a": "A logo and wordmark starts from $650, and a full brand identity from $1,500. The final price depends on the scope, and every project is quoted before we start."
     },
     {
       "q": "How long does a project take?",
@@ -141,7 +146,7 @@
     },
     {
       "q": "Do you work with clients in other countries?",
-      "a": "Yes. I work remotely with clients worldwide, by email and video call, at times that suit your time zone."
+      "a": "Yes. I work remotely with clients worldwide, by email, with a call if you want one, at a time that suits you."
     },
     {
       "q": "How many rounds of changes are included?",
@@ -157,7 +162,7 @@
     },
     {
       "q": "What do you need from me to start?",
-      "a": "A short description of your business and what you need. We then have a call to agree the scope, timeline and price."
+      "a": "A short description of your business and what you need. I reply with questions and a price, and we agree the scope and the dates before any work starts."
     }
   ],
   "experience": [
@@ -166,29 +171,23 @@
       "role": "Brand identity & art direction",
       "period": "Now",
       "details": [
-        "Building a body of self-initiated identity work. Open for new commissions."
+        "Working with business owners worldwide, a few projects at a time. Open for new projects."
       ]
     },
     {
       "company": "Ogilvy Sri Lanka",
       "role": "Art Director",
-      "period": "2021 – 2026",
+      "period": "2021 to 2026",
       "details": [
-        "Led art direction across campaign, digital and social work, from first concept through client approval, and reviewed junior designers' work."
+        "Art direction across campaign, digital and social work, from first concept to client approval. Reviewed junior designers' work."
       ]
     },
     {
-      "company": "Woodalls Lanka",
-      "role": "Creative Consultant",
-      "period": "2020 – 2021",
-      "details": []
-    },
-    {
       "company": "Earlier roles",
-      "role": "Senior Creative Designer",
-      "period": "2017 – 2020",
+      "role": "Creative Consultant and Senior Creative Designer",
+      "period": "2017 to 2021",
       "details": [
-        "SAS Sport, Codeways Digital and Crystald Digital."
+        "Woodalls Lanka, SAS Sport, Codeways Digital and Crystald Digital."
       ]
     }
   ],

@@ -470,6 +470,7 @@ html[data-theme="dark"] .plan--featured{border-color:var(--ink)}
 .check-list .is-base{font-weight:var(--strong)}
 /* Numbered steps and plain lists on the right of a split. */
 .steps{display:grid;gap:var(--space-3)}
+.split p + .steps{margin-top:var(--space-4)}
 .steps li{display:grid;grid-template-columns:var(--space-4) minmax(0,1fr);gap:var(--space-2)}
 .steps span{color:var(--text-2);font-variant-numeric:tabular-nums}
 .plain-list{display:grid;gap:var(--space-3)}

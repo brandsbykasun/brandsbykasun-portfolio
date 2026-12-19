@@ -290,7 +290,7 @@ const ICONS = {
   close: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'
 };
 // The site's main links, in one place: header, phone menu and footer all use this list.
-const NAV = [['/work/', 'work', 'Work'], ['/services/', 'services', 'Services'], ['/about/', 'about', 'Studio'], ['/contact/', 'contact', 'Contact']];
+const NAV = [['/work/', 'work', 'Work'], ['/services/', 'services', 'Services'], ['/about/', 'about', 'About'], ['/contact/', 'contact', 'Contact']];
 const headerHTML = () => `<a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="site-header-in">
@@ -318,7 +318,7 @@ const footerHTML = (site) => `<footer class="site-footer" aria-label="Practice i
           </div>
           <div class="footer-col"><p class="footer-title">Site</p><ul>${NAV.map(([href, , label]) => `<li><a href="${href}">${label}</a></li>`).join('')}</ul></div>
           <div class="footer-col"><p class="footer-title">Follow</p><ul>${(site.socials || []).map((s) => `<li><a href="${escapeHTML(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(s.label)}</a></li>`).join('')}</ul></div>
-          <div class="footer-col"><p class="footer-title">Studio</p><ul><li>Colombo, Sri Lanka</li><li><time class="footer-clock" data-local-time>GMT+5:30</time></li></ul></div>
+          <div class="footer-col"><p class="footer-title">Based in</p><ul><li>Colombo, Sri Lanka</li><li><time class="footer-clock" data-local-time>GMT+5:30</time></li></ul></div>
         </div>
         <div class="footer-bottom"><span>© <span data-year>${new Date().getFullYear()}</span> Kasun Ranawake</span></div>
       </div>
@@ -527,9 +527,9 @@ function renderHandover(site) {
     </section>`;
 }
 // Three facts (profile.facts in site.json), on Studio only, each shown by circles that echo the rings round the photo:
-// ten growth rings for the years, you and me side by side, and two live clocks (site.js sets the hands and the times).
+// twelve growth rings for the years, you and me side by side, and two live clocks (site.js sets the hands and the times).
 const FACT_ART = {
-  years: () => `<svg viewBox="0 0 96 96">${Array.from({ length: 10 }, (x, i) => `<circle cx="48" cy="48" r="${(i + 1) * 4.7}"/>`).join('')}</svg>`,
+  years: () => `<svg viewBox="0 0 96 96">${Array.from({ length: 12 }, (x, i) => `<circle cx="48" cy="48" r="${((i + 1) * 3.917).toFixed(2)}"/>`).join('')}</svg>`,
   direct: () => '<span class="fact-you">You</span><span class="fact-you fact-me">Me</span>',
   globe: () => ['you', 'me'].map((who) => `<svg viewBox="0 0 96 96" data-clock="${who}"><circle cx="48" cy="48" r="47"/><path d="M48 48V28" data-hand="hour"/><path d="M48 48V14" data-hand="minute"/></svg>`).join('')
 };
@@ -682,7 +682,7 @@ function buildContactPage(site, personLD) {
     TITLE: esc(title), DESCRIPTION: esc(description), OG_IMAGE: SHARE_IMAGE, JSON_LD: ldJSON(jsonLD),
     EMAIL: esc(email), EMAIL_USER: esc(user || ''), EMAIL_DOMAIN: esc(domain || ''),
     PIXEL_MAIL: pixelIcon('mail'),
-    CONTACT_LEAD: esc(site.servicesCta || 'Tell me what you need. I\'ll reply with a price.'),
+    CONTACT_LEAD: esc([site.servicesCta || 'Tell me what you need. I\'ll reply with a price.', site.replyTime].filter(Boolean).join(' ')),
     PACKAGE_OPTIONS: data.packages.map((p) => `<option>${esc(p.name)}</option>`).join('')
   };
   for (const [key, value] of Object.entries(fill)) html = html.replaceAll(`{{${key}}}`, () => value);
@@ -829,12 +829,13 @@ function main() {
   const homeLD = { '@context': 'https://schema.org', '@graph': [personNode(site), websiteNode(),
     projectList(orderedProjects.slice(0, HOME_PROJECTS), `${BASE_URL}/#work`, 'Selected work')] };
   const home = shell(read('index.html'), site)
-    .replaceAll('{{HOMEPAGE_DESCRIPTION}}', () => esc(site.metaDescription || 'Selected brand identity, art direction and visual design projects by Kasun Ranawake, an independent designer with over ten years of experience.'))
+    .replaceAll('{{HOMEPAGE_DESCRIPTION}}', () => esc(site.metaDescription || 'Selected brand identity, art direction and visual design projects by Kasun Ranawake, a brand identity designer with 12 years in design.'))
     .replaceAll('{{HOMEPAGE_IMAGE}}', SHARE_IMAGE)
     .replace('{{PERSON_SCHEMA}}', () => ldJSON(homeLD))
     .replace('{{PROJECT_GRID}}', () => orderedProjects.slice(0, HOME_PROJECTS).map((p, i) => renderProjectCard(p, i, 'h3')).join('\n        '))
     .replace('{{FEATURE}}', () => renderFeature(orderedProjects[0]))
     .replace('{{ALL_WORK}}', () => (orderedProjects.length > HOME_PROJECTS ? '<p class="work-all"><a class="link" href="/work/">See all projects</a></p>' : ''))
+    .replace('{{FROM_PRICE}}', () => usd(Math.min(...services.packages.map((p) => p.price))))
     .replace('{{TILES}}', () => renderTiles(services))
     .replace('{{DESIGNER}}', () => renderDesigner(site))
     .replace('{{QUOTES}}', () => renderReviews(site, services, 'home-quotes'));
@@ -846,6 +847,16 @@ function main() {
     .replace('{{HANDOVER}}', () => renderHandover(site))
     .replace('{{ABOUT_APPROACH}}', () => esc(site.aboutApproach || ''))
     .replace('{{CAPABILITIES}}', () => renderCapabilities(site))
+    // Who this suits (goodFit in site.json). Only the welcoming half: the owner's "not a fit" list was left out on purpose.
+    .replace('{{GOOD_FIT}}', () => {
+      const items = (site.goodFit || []).map((p) => String(p || '').trim()).filter(Boolean);
+      return items.length ? `<section aria-labelledby="fit-title">
+      <div class="wrap split">
+        <h2 class="section-title" id="fit-title">Who I work with</h2>
+        <ul class="plain-list">${items.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
+      </div>
+    </section>` : '';
+    })
     .replace('{{PRINCIPLES_HTML}}', () => {
       const items = (site.principles || []).map((p) => String(p || '').trim()).filter(Boolean);
       return items.length ? `<ol class="steps">${items.map((p, i) => `<li><span>${i + 1}</span><p>${escapeHTML(p)}</p></li>`).join('')}</ol>` : '';
@@ -853,10 +864,10 @@ function main() {
     .replace('{{EXPERIENCE_LIST}}', () => renderExperience(site))
     .replaceAll('{{OG_IMAGE}}', SHARE_IMAGE)
     .replace('{{JSON_LD}}', () => ldJSON({ '@context': 'https://schema.org', '@graph': [
-      { '@type': 'ProfilePage', '@id': `${BASE_URL}/about/#page`, url: `${BASE_URL}/about/`, name: 'Studio | Kasun Ranawake, Brand Identity & Art Direction',
+      { '@type': 'ProfilePage', '@id': `${BASE_URL}/about/#page`, url: `${BASE_URL}/about/`, name: 'About Kasun Ranawake',
         isPartOf: { '@id': WEBSITE_ID }, mainEntity: { '@id': PERSON_ID } },
       personNode(site), websiteNode(),
-      breadcrumbs([['Home', `${BASE_URL}/`], ['Studio', `${BASE_URL}/about/`]])
+      breadcrumbs([['Home', `${BASE_URL}/`], ['About', `${BASE_URL}/about/`]])
     ] }));
   out('about/index.html', aboutPage);
   buildWorkPage(site, personLD, orderedProjects);
