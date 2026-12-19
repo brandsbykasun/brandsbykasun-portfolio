@@ -13,7 +13,7 @@
 //   ACCOUNT_ID            text    Cloudflare account ID
 //   SITE_TAG              text    Web Analytics site tag for brandsbykasun.com
 //   DRIVE_KV              KV      (binding in wrangler.toml) Drive connection + sync progress, health history
-//   VISITS                D1      (binding in wrangler.toml) visits for the Visitor quality cards, 90 days
+//   VISITS                D1      (binding in wrangler.toml) visits for the Visitor quality cards, 90 days; enquiries (table messages)
 //   GITHUB_TOKEN          secret  fine-grained GitHub token, this repository only, Contents: read and write
 //                                 (lets the panel upload, edit and trash Work page projects)
 //
@@ -83,6 +83,7 @@ async function handle(request, env, ctx) {
   if (url.pathname === '/api/health') return json(await health(env, url, ctx, 'open'));
   if (url.pathname === '/api/search') return json(await searchStats(env, url.searchParams.get('fresh') === '1'));
   if (url.pathname === '/api/visitors') return json(await visitorStats(env));
+  if (url.pathname === '/api/messages') return messagesRoute(request, env);
   // A test of the email alerts (signed-in, the panel's own header only).
   if (url.pathname === '/api/alert/test' && request.method === 'POST') {
     if (request.headers.get('x-panel') !== '1') return json({ ok: false, error: 'not allowed' }, 403);
@@ -102,6 +103,8 @@ async function handle(request, env, ctx) {
 // without a third party: a hidden "website" field people never fill, a minimum time on the page, and a
 // limit of 5 enquiries per hour per address and 40 a day overall (KV). Each enquiry is emailed to the owner
 // (ALLOWED_EMAIL) with the client as reply-to, so "Reply" in Gmail answers the client directly.
+// Since 2026-12-19 every enquiry is saved first (D1, table messages; the panel's Messages page), then emailed, so a lost
+// email is never a lost client. What looks like spam is saved as "spam" and not emailed, instead of being dropped.
 const ENQUIRY_ORIGIN = /^https:\/\/(brandsbykasun\.com|([a-z0-9-]+\.)?brandsbykasun-portfolio\.pages\.dev)$/;
 const ENQUIRY_FIELDS = { package: 80, budget: 60, timeline: 60, project: 80 };
 function enquiryCors(request) {
@@ -118,13 +121,15 @@ async function enquiry(request, env) {
   try { b = await request.json(); } catch (e) { return reply({ ok: false, error: 'Something went wrong with the form. Please email instead.' }, 400); }
   b = b && typeof b === 'object' ? b : {};
   // Bots: the hidden field is filled, or the form was sent faster than a person can type.
-  if (str(b.website, 200) || Number(b.elapsed) < 3000) return reply({ ok: true });
+  const why = str(b.website, 200) || str(b.leave_blank, 200) ? 'The hidden field was filled in' : Number(b.elapsed) < 3000 ? 'Sent within 3 seconds' : '';
   const name = str(b.name, 80), email = str(b.email, 120), message = str(b.message, 3000);
   const fields = Object.fromEntries(Object.entries(ENQUIRY_FIELDS).map(([k, n]) => [k, str(b[k], n)]));
+  if (why && (message.length < 10 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))) return reply({ ok: true }); // nothing worth keeping
   if (!name) return reply({ ok: false, field: 'name', error: 'Add your name.' }, 400);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return reply({ ok: false, field: 'email', error: 'Check your email address.' }, 400);
   if (message.length < 10) return reply({ ok: false, field: 'message', error: 'Add a line or two about your project.' }, 400);
-  if (!env.ALERT_EMAIL || !env.ALLOWED_EMAIL) return reply({ ok: false, error: 'The form is offline right now. Please email instead.' }, 503);
+  const canEmail = !!(env.ALERT_EMAIL && env.ALLOWED_EMAIL);
+  if (!canEmail && !env.VISITS) return reply({ ok: false, error: 'The form is offline right now. Please email instead.' }, 503);
   const ip = request.headers.get('cf-connecting-ip') || 'unknown';
   if (env.DRIVE_KV) {
     const hour = new Date().toISOString().slice(0, 13), day = hour.slice(0, 10);
@@ -132,16 +137,57 @@ async function enquiry(request, env) {
     if ((mine || 0) >= 5 || (all || 0) >= 40) return reply({ ok: false, error: 'Too many messages right now. Please email instead.' }, 429);
     await Promise.all([env.DRIVE_KV.put(`enquiry:ip:${hour}:${ip}`, JSON.stringify((mine || 0) + 1), { expirationTtl: 7200 }), env.DRIVE_KV.put(`enquiry:day:${day}`, JSON.stringify((all || 0) + 1), { expirationTtl: 172800 })]);
   }
+  const id = await saveMessage(env, { status: why ? 'spam' : 'new', why, name, email, message, ...fields, country: str((request.cf || {}).country, 2) });
+  if (why) return reply({ ok: true });
   const details = [['Name', name], ['Email', email], ['Package', fields.package], ['Seen on', fields.project], ['Budget', fields.budget], ['Start', fields.timeline]].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`);
   const lines = [...details, '', message, '', '--', 'Sent from the Contact page on brandsbykasun.com. Reply to this email to answer the client directly.'];
   try {
+    if (!canEmail) throw new Error('Email is not set up');
     await env.ALERT_EMAIL.send({ to: env.ALLOWED_EMAIL, from: { email: 'panel@brandsbykasun.com', name: 'brandsbykasun.com' }, replyTo: { email, name }, subject: `New enquiry: ${fields.package || 'Project'} from ${name}`, text: lines.join('\n') });
   } catch (err) {
     if (env.DRIVE_KV) await kvPut(env, 'enquiry:error', { at: new Date().toISOString(), error: clip(String(err.message || err), 200) });
-    return reply({ ok: false, error: 'The message couldn\'t be sent. Please email instead.' }, 502);
+    // Saved in the panel: the client's message has arrived, even though the email has not.
+    return id ? reply({ ok: true }) : reply({ ok: false, error: 'The message couldn\'t be sent. Please email instead.' }, 502);
   }
+  if (id) { try { await env.VISITS.prepare('UPDATE messages SET emailed = 1 WHERE id = ?').bind(id).run(); } catch (err) { /* only the note in the panel */ } }
   if (env.DRIVE_KV) await kvPut(env, 'enquiry:last', { at: new Date().toISOString(), package: fields.package || '' });
   return reply({ ok: true });
+}
+
+// ---------- Messages (the panel's record of enquiries) ----------
+// Table messages in the D1 database VISITS, made on first use. Kept until the owner deletes a message. Never written to
+// the log archive: the repository is public. Answers are sent from the owner's Gmail, not from here.
+const MESSAGES_TABLE = "CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'new', emailed INTEGER NOT NULL DEFAULT 0, why TEXT, name TEXT, email TEXT, message TEXT, package TEXT, project TEXT, budget TEXT, timeline TEXT, country TEXT)";
+async function saveMessage(env, m) {
+  if (!env.VISITS) return 0;
+  try {
+    await env.VISITS.prepare(MESSAGES_TABLE).run();
+    const r = await env.VISITS.prepare('INSERT INTO messages (at, status, why, name, email, message, package, project, budget, timeline, country) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id')
+      .bind(Date.now(), m.status, m.why || '', m.name, m.email, m.message, m.package || '', m.project || '', m.budget || '', m.timeline || '', m.country || '').first();
+    return (r && r.id) || 0;
+  } catch (err) {
+    if (env.DRIVE_KV) await kvPut(env, 'message:error', { at: new Date().toISOString(), error: clip(String(err.message || err), 200) });
+    return 0;
+  }
+}
+const MESSAGE_STATUS = { read: 'read', unread: 'new', archive: 'archived', spam: 'spam' };
+async function messagesRoute(request, env) {
+  if (!env.VISITS) return json({ connected: false, messages: [] });
+  try {
+    await env.VISITS.prepare(MESSAGES_TABLE).run();
+    if (request.method === 'GET') {
+      const r = await env.VISITS.prepare('SELECT id, at, status, emailed, why, name, email, message, package, project, budget, timeline, country FROM messages ORDER BY at DESC, id DESC LIMIT 1000').all();
+      return json({ connected: true, messages: r.results || [] });
+    }
+    if (request.method !== 'POST' || request.headers.get('x-panel') !== '1') return json({ ok: false, error: 'not allowed' }, 403);
+    const b = (await request.json().catch(() => null)) || {};
+    const id = Number(b.id);
+    if (!Number.isInteger(id) || id < 1) return json({ ok: false, error: 'Which message?' }, 400);
+    if (b.action === 'delete') await env.VISITS.prepare('DELETE FROM messages WHERE id = ?').bind(id).run();
+    else if (Object.hasOwn(MESSAGE_STATUS, b.action)) await env.VISITS.prepare('UPDATE messages SET status = ? WHERE id = ?').bind(MESSAGE_STATUS[b.action], id).run();
+    else return json({ ok: false, error: 'Unknown action' }, 400);
+    return json({ ok: true });
+  } catch (err) { return json({ connected: false, ok: false, error: clip(String(err.message || err), 200), messages: [] }, 500); }
 }
 
 // ---------- Visitor quality (public beacon from brandsbykasun.com, 2026-12-19) ----------
@@ -2044,6 +2090,14 @@ async function healthRun(env, trigger) {
   if (env.VISITS) {
     try { await env.VISITS.prepare('SELECT 1 AS ok FROM events LIMIT 1').first(); add(C, 'visits', 'Visitor records reachable', 'Cloudflare → Storage & databases → D1 → studio-panel-visits', 'ok', 'Bound as VISITS'); }
     catch (err) { add(C, 'visits', 'Visitor records reachable', 'Cloudflare → Storage & databases → D1 → studio-panel-visits', 'error', clip(String(err.message || err), 160), 'Open the database in Cloudflare and check that its tables are there.'); }
+  }
+  // The contact form: saved in the panel, then emailed. A later success clears an older error.
+  if (env.DRIVE_KV) {
+    const [ee, el, me] = await Promise.all([kvGet(env, 'enquiry:error'), kvGet(env, 'enquiry:last'), kvGet(env, 'message:error')]);
+    const mailBad = ee && (!el || ee.at > el.at), saveBad = me && (!el || me.at > el.at);
+    add(C, 'enquiries', 'Enquiries are saved and emailed to you', 'Panel → Messages, and Cloudflare → Email → Email Routing', saveBad || mailBad ? 'error' : 'ok',
+      saveBad ? `The last enquiry couldn't be saved here: ${me.error}` : mailBad ? `The last enquiry couldn't be emailed (it is on the Messages page): ${ee.error}` : el ? `Last one ${String(el.at).slice(0, 10)}` : 'None sent yet',
+      saveBad ? 'Check the studio-panel-visits database in Cloudflare.' : mailBad ? 'Read it on the Messages page, then check that Email Routing is on and your Gmail address is a verified destination.' : '');
   }
 
   // ---- Drive sync ----
