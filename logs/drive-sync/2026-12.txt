@@ -22,3 +22,109 @@ Oldest first. Times are Sri Lanka time. The panel shows the last 7 days; this fi
 
 2026-12-15 21:53 · After publish · commit ed7fd4e · nothing changed
 
+2026-12-18 11:22 · After publish · commit 06220a8 · nothing changed
+
+2026-12-18 11:33 · Sync now · commit 424a490 · nothing changed
+
+2026-12-18 12:18 · After publish · commit 2ed38d5 · 4 folders made · 8 files added
+  • Added to the Work page: "Test"
+  • Copied test-creative-studio-logo-01.webp
+  • Copied test-creative-studio-logo-02.webp
+  • Copied test-creative-studio-logo-03.webp
+  • Copied test-creative-studio-logo-04.webp
+  • Copied test-creative-studio-logo-05.webp
+  • Copied test-creative-studio-logo-06.webp
+  • Copied test-creative-studio-logo-07.webp
+  • Copied test-creative-studio-logo-08.webp
+
+2026-12-18 12:27 · After publish · commit f42f042 · 1 taken out
+  • test: deleted from the site, so its Website copy went to Drive's trash
+
+2026-12-18 12:58 · After publish · commit 09b31a5 · 1 folder made · 8 files added
+  • Added test-culture-and-arts-logo-01.webp
+  • Added test-culture-and-arts-logo-02.webp
+  • Added test-culture-and-arts-logo-03.webp
+  • Added test-culture-and-arts-logo-04.webp
+  • Added test-culture-and-arts-logo-05.webp
+  • Added test-culture-and-arts-logo-06.webp
+  • Added test-culture-and-arts-logo-07.webp
+  • Added test-culture-and-arts-logo-08.webp
+
+2026-12-18 13:00 · After publish · commit 7d9f309 · nothing changed
+
+2026-12-18 13:00 · After publish · commit d71a9dd · nothing changed
+
+2026-12-18 13:01 · After publish · commit 2e4221f · 1 taken out
+  • test: deleted from the site, so its Website copy went to Drive's trash
+
+2026-12-18 13:11 · After publish · commit 0351448 · 1 folder made · 7 files added
+  • Added test-illustration-01.webp
+  • Added test-illustration-02.webp
+  • Added test-illustration-03.webp
+  • Added test-illustration-04.webp
+  • Added test-illustration-05.webp
+  • Added test-illustration-06.webp
+  • Added test-illustration-07.webp
+
+2026-12-18 13:21 · After publish · commit 235e606 · 1 taken out
+  • test: deleted from the site, so its Website copy went to Drive's trash
+
+2026-12-18 16:40 · After publish · commit 8cc38c1 · nothing changed
+
+2026-12-18 16:40 · After publish · commit 283367f · nothing changed
+
+2026-12-18 17:11 · After publish · commit 578c0d3 · 9 files added · 9 taken out
+  • Added gudfellas-brand-identity-01.webp
+  • Added gudfellas-brand-identity-00.mp4
+  • Added gudfellas-brand-identity-02.webp
+  • Added gudfellas-brand-identity-03.webp
+  • Added gudfellas-brand-identity-04.webp
+  • Added gudfellas-brand-identity-05.webp
+  • Added gudfellas-brand-identity-06.webp
+  • Added gudfellas-brand-identity-07.webp
+  • Added gudfellas-brand-identity-08.webp
+  • Removed Studio-08.webp (no longer in the project)
+  • Removed Studio-07.webp (no longer in the project)
+  • Removed Studio-05.webp (no longer in the project)
+  • Removed Studio-04.webp (no longer in the project)
+  • Removed Studio-03.webp (no longer in the project)
+  • Removed Studio-02.webp (no longer in the project)
+  • Removed Studio-01.webp (no longer in the project)
+  • Removed Stduio-00.mp4 (no longer in the project)
+  • Removed Studio-06.webp (no longer in the project)
+  • Project details updated (text, captions or order)
+
+2026-12-18 21:37 · After publish · commit 5093269 · nothing changed
+
+2026-12-18 21:48 · After publish · commit 1478aa0 · nothing changed
+
+2026-12-18 22:15 · After publish · commit 1d0b365 · nothing changed
+
+2026-12-18 22:41 · After publish · commit db8fe5c · nothing changed
+
+2026-12-18 22:49 · After publish · commit a624c64 · nothing changed
+
+2026-12-19 02:01 · After publish · commit a8b9c9d · nothing changed
+
+2026-12-19 02:18 · After publish · commit 3d40db6 · nothing changed
+
+2026-12-19 02:29 · After publish · commit d50f0fc · nothing changed
+
+2026-12-19 02:39 · After publish · commit 4072105 · nothing changed
+
+2026-12-19 03:00 · After publish · commit 5028146 · nothing changed
+
+2026-12-19 03:14 · After publish · commit c35ca70 · nothing changed
+
+2026-12-19 03:29 · After publish · commit b48ad7d · nothing changed
+
+2026-12-19 03:38 · After publish · commit ae1d293 · nothing changed
+
+2026-12-19 03:45 · After publish · commit d3ac268 · nothing changed
+
+2026-12-19 03:56 · After publish · commit 7480e60 · nothing changed
+
+2026-12-19 04:02 · After publish · commit 0a173f2 · nothing changed
+
+2026-12-19 04:10 · After publish · commit db75773 · nothing changed
+
