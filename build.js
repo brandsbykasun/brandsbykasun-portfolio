@@ -503,34 +503,6 @@ function renderDesigner(site, opts = {}) {
           <div class="actions"><a class="btn btn-primary" href="/contact/">Start a project</a>${opts.studio ? '' : '<a class="btn btn-secondary" href="/about/">More about the studio</a>'}</div>
         </div>`;
 }
-// Homepage top background (owner 2026-12-19, moving into web design): a faint grid of 120px cells, twinkling plus
-// signs, a top row of design things and pixel-art web-design icons (cursor, browser window, code, crop corners, pencil)
-// drawn from the maps below. Decorative only (aria-hidden); positions and motion live in site.css (.hb-*).
-const PIXEL = {
-  cursor: ['X.........', 'XX........', 'XXX.......', 'XXXX......', 'XXXXX.....', 'XXXXXX....', 'XXXXXXX...', 'XXXXXXXX..', 'XXXXXXXXX.', 'XXXXXX....', 'XXX.XXX...', 'XX..XXX...', 'X....XXX..', '.....XXX..', '......XX..'],
-  browser: ['XXXXXXXXXXXXXXXX', 'X..............X', 'X.X.X.X........X', 'X..............X', 'XXXXXXXXXXXXXXXX', 'X..............X', 'X.XXXXX........X', 'X..............X', 'X.XXXXXXXXX....X', 'X.XXXXXXX......X', 'X..............X', 'XXXXXXXXXXXXXXXX'],
-  code: ['...X......X.X...', '..X......X...X..', '.X.......X....X.', 'X.......X......X', '.X.....X......X.', '..X....X.....X..', '...X..X.....X...'],
-  crop: ['XXXX........', 'X...........', 'X...........', 'X...........', '............', '............', '............', '............', '...........X', '...........X', '...........X', '........XXXX'],
-  pencil: ['..........XX.', '.........X..X', '........X..X.', '.......X..X..', '......X..X...', '.....X..X....', '....X..X.....', '...X..X......', '..X..X.......', '.X.XX........', '.XX..........', 'X............'],
-  plus: ['..X..', '..X..', 'XXXXX', '..X..', '..X..'],
-  toggleOn: ['.XXXXXXXXXXXX.', 'X............X', 'X.......XXXX.X', 'X.......XXXX.X', 'X.......XXXX.X', 'X.......XXXX.X', 'X............X', '.XXXXXXXXXXXX.'],
-  toggleOff: ['.XXXXXXXXXXXX.', 'X............X', 'X.XXXX.......X', 'X.XXXX.......X', 'X.XXXX.......X', 'X.XXXX.......X', 'X............X', '.XXXXXXXXXXXX.'],
-  swatch: ['XXXX.XXXX.XXXX', 'XXXX.X.XX.X..X', 'XXXX.XX.X.X..X', 'XXXX.XXXX.XXXX'],
-  bezier: ['........XXXXX........', 'XXX.....X...X.....XXX', 'XXXXXXXXX...XXXXXXXXX', 'XXX.....X...X.....XXX', '........XXXXX........']
-};
-const pixelSVG = (rows, scale) => {
-  const w = rows[0].length, h = rows.length;
-  const rects = rows.flatMap((row, y) => [...row.matchAll(/X+/g)].map((m) => `<rect x="${m.index}" y="${y}" width="${m[0].length}" height="1"/>`)).join('');
-  return `<svg viewBox="0 0 ${w} ${h}" width="${w * scale}" height="${h * scale}" shape-rendering="crispEdges">${rects}</svg>`;
-};
-function renderHeroBg() {
-  const icon = (name) => `<span class="hb-item hb-icon hb-${name}">${pixelSVG(PIXEL[name], 2.5)}</span>`;
-  const plusGroup = (n) => `<span class="hb-item hb-plus hb-plus--${n}">${[0, 1, 2, 3].map(() => pixelSVG(PIXEL.plus, 2.5)).join('')}</span>`;
-  // Top-right row (owner 2026-12-19 replaced the year): a type specimen, a toggle switch that flips, colour swatches and
-  // a Bezier node.
-  const row = `<span class="hb-item hb-type">Aa</span><span class="hb-item hb-toggle">${pixelSVG(PIXEL.toggleOn, 2.5).replace('<svg ', '<svg class="hb-on" ')}${pixelSVG(PIXEL.toggleOff, 2.5).replace('<svg ', '<svg class="hb-off" ')}</span>${icon('swatch')}${icon('bezier')}`;
-  return `<div class="hero-bg" aria-hidden="true">${row}${['cursor', 'browser', 'code', 'crop', 'pencil'].map(icon).join('')}${[1, 2, 3].map(plusGroup).join('')}</div>`;
-}
 // Which package a project is closest to, for the project page's "Want something similar?" card.
 function packageFor(project, packages) {
   if (!packages.length) return null;
@@ -799,7 +771,6 @@ function main() {
     .replace('{{CHIPS}}', () => renderChips(orderedProjects))
     .replace('{{TILES}}', () => renderTiles(services, orderedProjects))
     .replace('{{DESIGNER}}', () => renderDesigner(site))
-    .replace('{{HERO_BG}}', () => renderHeroBg())
     .replace('{{QUOTES}}', () => (services.testimonials.length ? `<section class="section" aria-labelledby="home-quotes"><div class="wrap"><div class="section-head section-head--center"><h2 class="section-title" id="home-quotes">Client words</h2>${quotesSource(site)}</div><div class="quotes">${renderQuotes(services)}</div></div></section>` : ''));
   out('index.html', home);
 
