@@ -110,6 +110,8 @@ This file is the permanent project memory for Claude on this repository. It hold
 
 - 2026-12-19 (owner: "Yes, publish it"): the Studio facts became large figures in three cells of the line frame. Previewed on `facts`.
 
+- 2026-12-19 (owner: "Yes, publish it"): every image and box is square, because a square slideshow beside rounded cards looked inconsistent (owner). Previewed on `square`.
+
 ## Working agreement (from the owner)
 
 - **Start here.** Treat this file as the main reference. Continue the existing work; don't start over after a context reset.
@@ -171,7 +173,7 @@ This section is the authority on how the site looks and is built. Change logs be
 
 ### Space, corners, lines
 - Space: `--space-1…7` = 4, 8, 16, 24, 40, 64, 96. Every section has `--section` (56–96px) above and below. Content width `--page:1200px` (owner: an ideal width, never full width), side margin `--edge` 20–48px.
-- Corners: **square** where something touches the line frame; `--corner-box` 16px for every box and image inside it; `--corner-small` 8px for form fields and images under 100px; `--corner-button` for every button.
+- Corners (owner 2026-12-19): **every image and box is square**, like the line frame. Only what you press or type in is round: `--corner-button` for every button, `--corner-small` 8px for form fields.
 - One line style, `--border` (1px `--line`). **No shadows, no gradients.**
 - **The line frame:** two rails at the content edges (`main::before`) and a full-width line between sections (`main > section + section`).
 - Breakpoints: phone ≤640px, header menu and two-column layouts ≤820px, boxes, forms and project details ≤960px, project grid ≤1024px.
@@ -188,7 +190,7 @@ This section is the authority on how the site looks and is built. Change logs be
 - **Footer** (`footerHTML`): name and "Brand identity and art direction"; Site, Follow, Studio (Colombo, Sri Lanka and the local time); © year.
 - **Closing invitation** (`ctaHTML`): "Tell me what you need. I'll reply with a price." and one button. On every page except Contact and 404.
 - **Section head** `.section-head` (title left, note right) and **split** `.split` (title left, content right two thirds).
-- **Box** `.box`: the one box, `--panel`, 16px corners, no border. Used for reviews, pricing, the project price and Contact's steps.
+- **Box** `.box`: the one box, `--panel`, square, no border. Used for reviews, pricing, the project price and Contact's steps.
 - **Rows** `.rows` / `.row`: lines between entries. Homepage services (`renderTiles`, each row links to `/services/#package`) and Experience.
 - **Latest work** (`renderFeature`): the newest project's images (up to six stills) as a fast slideshow (1.4s each, 0.3s fade, `[data-slides]`), filling the frame from rail to rail, 16:9 (4:3 ≤820px), with a ruled caption strip: "Latest work: {name}", its line, "View project". Each image fades in over the last.
 - **Project card** (`renderProjectCard`): up to five images to swipe or step through, dots, arrows on hover; a 00 film plays muted in the first slide. Name, year, line.
