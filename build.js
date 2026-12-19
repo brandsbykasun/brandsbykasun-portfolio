@@ -204,8 +204,12 @@ function buildProjectPage(project, index, projects, site, template) {
   // Share image = the project's hero still (same rule as the Work thumbnail), not the CMS cover.
   const heroStill = projectHeroStill(project);
   const heroImage = absoluteURL(heroStill.src || project.cover);
-  const heroSize = imageSize(heroStill.src || project.cover);
-  SHARE_DETAILS.set(heroImage, { w: heroSize.w, h: heroSize.h, alt: heroStill.alt || project.title });
+  // Share picture: a 1200 x 630 JPG in assets/og when there is one, because some apps don't show WebP. Else the hero.
+  const shareFile = `assets/og/${project.slug}.jpg`;
+  const hasShare = fs.existsSync(path.join(ROOT, shareFile));
+  const shareImage = hasShare ? absoluteURL(`/${shareFile}`) : heroImage;
+  const heroSize = hasShare ? { w: 1200, h: 630 } : imageSize(heroStill.src || project.cover);
+  SHARE_DETAILS.set(shareImage, { w: heroSize.w, h: heroSize.h, alt: heroStill.alt || project.title });
   const scope = String(project.scope || '').split(/\s*[·•]\s*/).map((s) => s.trim()).filter(Boolean);
   const selfInitiated = /^self[- ]initiated$/i.test(String(project.client || '').trim());
   const jsonLD = { '@context': 'https://schema.org', '@graph': [
@@ -224,7 +228,7 @@ function buildProjectPage(project, index, projects, site, template) {
     SEO_TITLE: escapeHTML(title),
     SEO_DESCRIPTION: escapeHTML(description),
     CANONICAL: pageURL,
-    ABSOLUTE_COVER: heroImage,
+    ABSOLUTE_COVER: shareImage,
     JSON_LD: ldJSON(jsonLD),
     COVER: publicPath(project.cover),
     COVER_SRCSET: escapeHTML(responsiveSrcset(project.cover)),
@@ -234,7 +238,9 @@ function buildProjectPage(project, index, projects, site, template) {
     PROJECT_NUMBER: String(index + 1).padStart(2, '0'),
     PROJECT_TITLE: escapeHTML(project.title),
     OVERVIEW: escapeHTML(overview).replace(/\n/g, '<br>'),
-    IDEA_HTML: project.idea && String(project.idea).trim() ? `<p class="note">${escapeHTML(String(project.idea).trim())}</p>` : '',
+    DETAILS_TITLE: String(project.idea || '').trim() ? 'The idea' : 'Details',
+    // The thinking behind the project: one paragraph per blank line.
+    IDEA_HTML: String(project.idea || '').trim() ? `<div class="idea">${String(project.idea).trim().split(/\n\s*\n/).map((p) => `<p>${escapeHTML(p.trim())}</p>`).join('')}</div>` : '',
     METADATA: renderMetadata(project),
     GALLERY: renderProjectMedia(project),
     PROJECT_NAVIGATION: renderProjectNavigation(projects, index),
@@ -691,7 +697,7 @@ const projectList = (projects, id, name) => ({ '@type': 'ItemList', '@id': id, n
 function buildWorkPage(site, personLD, projects) {
   const esc = escapeHTML;
   const pageURL = `${BASE_URL}/work/`;
-  const title = 'Work | Kasun Ranawake, Brand Identity & Art Direction';
+  const title = 'Brand Identity Projects | Kasun Ranawake';
   const description = 'All brand identity and art direction projects by Kasun Ranawake, newest first. See the logo, type, color and applications for each one.';
   const jsonLD = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'CollectionPage', '@id': `${pageURL}#page`, url: pageURL, name: title, description, isPartOf: { '@id': WEBSITE_ID }, about: { '@id': PERSON_ID }, mainEntity: { '@id': `${pageURL}#projects` } },

@@ -384,6 +384,8 @@ button.gallery-media{cursor:zoom-in}
 .gallery-media img,.gallery-media video{width:100%}
 .caption{margin-top:var(--space-2);font-size:var(--size-5);color:var(--text-2)}
 .details{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:var(--space-5) var(--space-6);align-items:baseline}
+/* The idea behind a project, above its facts. */
+.idea{display:grid;gap:var(--space-3);max-width:38em;margin-bottom:var(--space-5);text-wrap:pretty}
 .fact-rows > div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:var(--space-3);padding:var(--space-3) 0;border-bottom:var(--border)}
 .fact-rows > div:first-child{border-top:var(--border)}
 .fact-rows dt{color:var(--text-2)}

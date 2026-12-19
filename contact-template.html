@@ -42,14 +42,14 @@
             </div>
             <label class="field"><span>When would you like to start?</span><select name="timeline"><option value="">Choose</option><option>As soon as possible</option><option>Within a month</option><option>In 1 to 3 months</option><option>Just exploring</option></select></label>
             <label class="field"><span>About your project</span><textarea name="message" rows="6" maxlength="3000" required placeholder="Your business, what you need, and anything that helps."></textarea></label>
-            <div class="visually-hidden" aria-hidden="true"><label>Leave this empty <input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+            <div class="visually-hidden" aria-hidden="true"><label>Leave this empty <input name="leave_blank" type="text" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true"></label></div>
             <input type="hidden" name="project">
             <div class="form-actions">
               <button class="btn btn-primary" type="submit">Send</button>
               <div class="form-end"><p class="form-status" data-form-status role="status" aria-live="polite"></p><span class="form-mail">{{PIXEL_MAIL}}</span></div>
             </div>
           </form>
-          <p class="form-alt note">Prefer email? <a class="inline-link" href="mailto:{{EMAIL}}" data-mail data-user="{{EMAIL_USER}}" data-domain="{{EMAIL_DOMAIN}}">{{EMAIL}}</a></p>
+          <p class="form-alt note">Prefer email? <a class="inline-link" href="mailto:{{EMAIL}}" data-mail data-user="{{EMAIL_USER}}" data-domain="{{EMAIL_DOMAIN}}">{{EMAIL}}</a><br>I only use your details to reply to you.</p>
         </div>
         <aside class="contact-aside" aria-label="What happens next">
           <div class="box">
