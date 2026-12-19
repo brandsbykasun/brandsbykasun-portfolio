@@ -513,10 +513,9 @@ function servicesData(site) {
 }
 // Client words: shown on Services (and the homepage) once there is at least one.
 // All the Upwork reviews are 5.0 (owner), so every card has five stars. A review with another rating would need a
-// rating field first. Equal cards: the stars and "5.0", the words, then who said them. A short review
-// is set larger.
+// rating field first. Open rows: the stars and "5.0", the words, then who said them.
 const STAR = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8l2.4 5 5.4.7-4 3.8 1 5.4L10 14.1l-4.8 2.6 1-5.4-4-3.8 5.4-.7z"/></svg>';
-const renderQuotes = (data) => data.testimonials.map((t) => `<figure class="box quote${t.quote.length <= 90 ? ' quote--short' : ''}">
+const renderQuotes = (data) => data.testimonials.map((t) => `<figure class="quote">
             <p class="stars">${STAR.repeat(5)}<span>5.0<span class="visually-hidden"> out of 5</span></span></p>
             <blockquote><p>${escapeHTML(t.quote)}</p></blockquote>
             <figcaption><strong>${escapeHTML(t.name)}</strong>${t.detail ? `<span>${escapeHTML(t.detail)}</span>` : ''}${t.project ? `<span>${escapeHTML(t.project)}</span>` : ''}</figcaption>

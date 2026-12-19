@@ -122,6 +122,7 @@ This file is the permanent project memory for Claude on this repository. It hold
 - 2026-12-19 (owner: "Yes, publish it"): pricing cards get square corners like every other box, and the recommended card is black in both light and dark mode. Previewed on `black-card` (audit 176 loads, no issues); the branch was deleted.
 - 2026-12-19 (owner: "Yes, publish it"): review cards get bright yellow stars with "5.0" on every card, a thin border, a line above the name and larger words for short reviews. Large drawn quote marks were tried and dropped (owner). Previewed on `review-cards` (audit 176 loads, no issues); the branch was deleted.
 - 2026-12-19 (owner: "Yes, publish it"): homepage services are compact versions of the pricing cards instead of rows, so visitors get the price and open the Services page for the list. Previewed on `review-cards` (audit 176 loads, no issues); the branch was deleted.
+- 2026-12-19 (owner: services and reviews "looks same"): reviews became open rows with large words and no boxes; boxes are for things you compare and press. Previewed on `open-reviews` (audit 176 loads, no issues). Published on "Yes, publish it"; the branch was deleted.
 
 ## Working agreement (from the owner)
 
@@ -207,13 +208,13 @@ This section is the authority on how the site looks and is built. Change logs be
 - **Footer** (`footerHTML`): name and "Brand identity and art direction"; Site, Follow, Studio (Colombo, Sri Lanka and the local time); © year.
 - **Closing invitation** (`ctaHTML`): "Tell me what you need. I'll reply with a price." and one button. On every page except Contact and 404.
 - **Section head** `.section-head` (title left, note right) and **split** `.split` (title left, content right two thirds).
-- **Box** `.box`: the one box, `--panel`, square, no border. Used for reviews, pricing, the project price and Contact's steps.
+- **Box** `.box`: the one box, `--panel`, square, no border. Used for pricing, the project price and Contact's steps.
 - **Rows** `.rows` / `.row`: lines between entries. Experience only.
 - **Latest work** (`renderFeature`): the newest project's images (up to six stills) as a fast slideshow (1.4s each, 0.3s fade, `[data-slides]`), filling the frame from rail to rail, 16:9 (4:3 ≤820px), with a ruled caption strip: "Latest work: {name}", its line, "View project". Each image fades in over the last.
 - **Project card** (`renderProjectCard`): up to five images to swipe or step through, dots, arrows on hover; a 00 film plays muted in the first slide. Name, year, line.
 - **Type filter** (`renderChips`) and **pager**: only with more than six projects.
 - **Designer** (`renderDesigner`): photo and words side by side, nothing else. The photo is small: 200px wide, 160px up to 820px (owner 2026-12-19: 360px was "way too big"). Homepage: name, role, `profile.intro`, "About me". Studio: the page headline and intro with the photo. In light mode the portrait's white background is multiplied into `--panel` so its box shows. **Facts** (`renderFacts`, `profile.facts`), on Studio only: part of the line frame (owner 2026-12-19, "more prominent"): three cells from rail to rail with a line between them, the figure at `--size-1` over its words; up to 820px one ruled row each, figure left, words right.
-- **Reviews** (`renderReviews`): "5.0 on Upwork" beside the title (link from socials), then equal `.box.quote` cards with a 1px border: five bright yellow stars (`--star`) with "5.0" after them, the words (24px when the review is 90 characters or shorter, `.quote--short`), a line, then name, role, project. All reviews are 5.0; a different rating would need a field first.
+- **Reviews** (`renderReviews`): "5.0 on Upwork" beside the title (link from socials), then open rows `.quote` between thin lines, **no boxes, so they never look like the pricing cards** (owner): five bright yellow stars (`--star`) with "5.0", name, role and project on the left third, the words at 24px on the right; up to 820px stacked as stars, words (17px), person. All reviews are 5.0; a different rating would need a field first.
 - **Steps** `.steps` (plain numbers), **check list** `.check-list`, **plain list** `.plain-list`, **questions** `.faq` (`<details>`).
 
 ### Pages

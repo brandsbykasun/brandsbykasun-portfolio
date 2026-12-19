@@ -248,20 +248,23 @@ main > .facts-section{padding:0}
 .box{display:flex;flex-direction:column;padding:var(--space-4);background:var(--panel)}
 
 /* ===== Client reviews ===== */
-.quotes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3)}
+/* Open rows, no boxes, so reviews never look like the pricing cards (owner 2026-12-19): stars and the person on the
+   left, the words large on the right. On phones: stars, words, person. */
+.quotes{border-top:var(--border)}
 .quotes-from{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-1) var(--space-2)}
 /* Stars with the rating after them, the words, a line, then who said it. */
 .stars{display:flex;align-items:center;gap:2px;font-size:var(--size-5);font-weight:var(--strong);line-height:1}
 .stars svg{width:18px;height:18px;fill:var(--star)}
 .stars > span{margin-left:var(--space-2);font-variant-numeric:tabular-nums}
-.quote{border:var(--border)}
-.quote .stars{margin-left:-2px}
-.quote blockquote{padding:var(--space-3) 0 var(--space-5);text-wrap:pretty}
-.quote--short blockquote{font-size:var(--size-3);line-height:1.25;letter-spacing:var(--track-large)}
-.quote figcaption{display:flex;flex-direction:column;margin-top:auto;padding-top:var(--space-3);border-top:var(--border);font-size:var(--size-6);color:var(--text-2)}
+.quote{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);grid-template-rows:auto 1fr;gap:var(--space-2) var(--space-6);padding:var(--space-5) 0;border-bottom:var(--border)}
+.quote .stars{min-height:32px;margin-left:-2px}   /* as tall as the first line of the words beside it */
+.quote blockquote{grid-area:1/2/span 2/3;font-size:var(--size-3);line-height:1.35;letter-spacing:-.02em;text-wrap:pretty}
+.quote figcaption{display:flex;flex-direction:column;font-size:var(--size-6);color:var(--text-2)}
 .quote strong{font-size:var(--size-5);font-weight:var(--strong);color:var(--ink)}
-@media(max-width:960px){
-  .quotes{grid-template-columns:minmax(0,1fr)}
+@media(max-width:820px){
+  .quote{display:flex;flex-direction:column;gap:var(--space-3);padding:var(--space-4) 0}
+  .quote .stars{min-height:0}
+  .quote blockquote{font-size:var(--size-4);line-height:var(--lead-text);letter-spacing:var(--track-text)}
 }
 
 /* ===== Closing invitation (every page but Contact and 404) ===== */
