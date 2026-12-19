@@ -155,7 +155,7 @@ const VISIT_TYPES = ['view', 'email', 'instagram', 'dribbble', 'upwork', 'linked
 const VISIT_LIMITS = { visitor: 120, day: 5000 };
 const VISIT_KEEP_DAYS = 90;
 const VISIT_GAP_MS = 30 * 60000; // 30 quiet minutes end a visit
-const BOT_UA = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|scrap|monitor|uptime|python|curl|wget|axios|okhttp|java\/|go-http|node-fetch|phantom|selenium|puppeteer|playwright|facebookexternalhit|whatsapp|gptbot|claude|perplexity|bytespider/i;
+const BOT_UA = /(?<!cu)bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|scrap|monitor|uptime|python|curl|wget|axios|okhttp|java\/|go-http|node-fetch|phantom|selenium|puppeteer|playwright|facebookexternalhit|whatsapp|gptbot|claude|perplexity|bytespider/i;
 const BOT_NETWORK = /amazon|google cloud|microsoft|digitalocean|hetzner|ovh|contabo|vultr|alibaba|tencent|leaseweb|scaleway/i;
 function visitKind(request, b) {
   const ua = request.headers.get('user-agent') || '';
