@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="author" content="Kasun Ranawake">
+  <meta name="robots" content="index, follow">
+  <title>{{TITLE}}</title>
+  <meta name="description" content="{{DESCRIPTION}}">
+  <link rel="canonical" href="https://brandsbykasun.com/work/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Kasun Ranawake">
+  <meta property="og:title" content="{{TITLE}}">
+  <meta property="og:description" content="{{DESCRIPTION}}">
+  <meta property="og:url" content="https://brandsbykasun.com/work/">
+  <meta property="og:image" content="{{OG_IMAGE}}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{TITLE}}">
+  <meta name="twitter:description" content="{{DESCRIPTION}}">
+  <meta name="twitter:image" content="{{OG_IMAGE}}">
+  <script type="application/ld+json">{{JSON_LD}}</script>
+  {{HEAD_ASSETS}}
+</head>
+<body class="page-work">
+  {{HEADER}}
+  <main id="main">
+    <section class="page-top" aria-labelledby="work-title">
+      <div class="wrap">
+        <h1 id="work-title">Work</h1>
+        <p class="lead">{{WORK_LEAD}}</p>
+      </div>
+    </section>
+    <section aria-label="All projects">
+      <div class="wrap">
+        {{CHIPS}}
+        <div class="work-grid" data-work-grid>
+        {{PROJECT_GRID}}
+        </div>
+      </div>
+    </section>
+    {{CTA}}
+  </main>
+  {{FOOTER}}
+  <script src="/assets/js/site.js?v={{ASSET_VERSION}}" defer></script>
+</body>
+</html>

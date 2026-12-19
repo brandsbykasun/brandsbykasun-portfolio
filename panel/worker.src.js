@@ -1641,7 +1641,7 @@ async function indexRun(env, { submit = false, inspect = false } = {}) {
       run.used += 1;
       const pj = await fetch(`https://raw.githubusercontent.com/${REPO}/main/data/projects.json`, { headers: { 'user-agent': 'studio-panel' } });
       const projects = pj.ok ? (await pj.json()).filter((p) => p && p.slug && !p.hidden && !p.trashed) : []; // hidden or trashed projects have no page
-      const urls = [`${SITE}/`, `${SITE}/services/`, `${SITE}/about/`, `${SITE}/contact/`, ...projects.reverse().slice(0, 10).map((p) => `${SITE}/projects/${p.slug}/`)];
+      const urls = [`${SITE}/`, `${SITE}/work/`, `${SITE}/services/`, `${SITE}/about/`, `${SITE}/contact/`, ...projects.reverse().slice(0, 10).map((p) => `${SITE}/projects/${p.slug}/`)];
       const pages = {};
       for (const u of urls) {
         const before = state.pages[u] || {};
@@ -1875,7 +1875,7 @@ async function healthRun(env, trigger) {
     add(S, 'csp', 'Content Security Policy (limits which scripts can run)', 'GitHub → build.js → _headers', csp ? 'ok' : 'warn', csp ? clip(csp, 160) : 'Not set. The site works, but this is the strongest protection against injected scripts.',
       csp ? '' : 'Ask Claude to add a Content-Security-Policy to build.js (_headers). It needs testing on a preview branch first, so nothing on the site breaks.');
   }
-  const pages = [['/services/', 'Services page'], ['/about/', 'Studio page'], ['/contact/', 'Contact page']].concat(projects.map((p) => [`/projects/${p.slug}/`, `Project: ${p.title}`]));
+  const pages = [['/work/', 'Work page'], ['/services/', 'Services page'], ['/about/', 'Studio page'], ['/contact/', 'Contact page']].concat(projects.map((p) => [`/projects/${p.slug}/`, `Project: ${p.title}`]));
   const pageResults = await Promise.all(pages.map(([path]) => timed(`https://${SITE_HOST}${path}`, { method: 'HEAD' })));
   pages.forEach(([path, name], i) => {
     const { r, err, ms } = pageResults[i];

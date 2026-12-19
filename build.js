@@ -217,7 +217,7 @@ function buildProjectPage(project, index, projects, site, template) {
       ...(project.year ? { dateCreated: String(project.year) } : {}),
       ...(project.client && !selfInitiated ? { sourceOrganization: { '@type': 'Organization', name: String(project.client), ...(clientURL(project) ? { url: clientURL(project) } : {}) } } : {})
     },
-    breadcrumbs([['Home', `${BASE_URL}/`], [project.title, pageURL]])
+    breadcrumbs([['Home', `${BASE_URL}/`], ['Work', `${BASE_URL}/work/`], [project.title, pageURL]])
   ] };
   let html = template;
   const replacements = {
@@ -286,7 +286,7 @@ const ICONS = {
   close: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'
 };
 // The site's main links, in one place: header, phone menu and footer all use this list.
-const NAV = [['/#work', 'work', 'Work'], ['/services/', 'services', 'Services'], ['/about/', 'about', 'Studio'], ['/contact/', 'contact', 'Contact']];
+const NAV = [['/work/', 'work', 'Work'], ['/services/', 'services', 'Services'], ['/about/', 'about', 'Studio'], ['/contact/', 'contact', 'Contact']];
 const headerHTML = () => `<a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="site-header-in">
@@ -381,7 +381,7 @@ const lineFor = (project) => [project.discipline || categoryLabel(project.catego
 // If the hero is a film (Name-00.mp4) the first slide plays it muted on a loop (owner rule 2026-12-14).
 // Images keep their colours on hover (owner 2026-12-19, brand audit). The text is the one accessible link; the image links
 // repeat it for mouse and touch, hidden from screen readers.
-function renderProjectCard(project, index, heading = 'h3') {
+function renderProjectCard(project, index, heading = 'h3', eager = false) {
   const esc = escapeHTML;
   const href = `/projects/${esc(project.slug)}/`;
   const heroItem = orderedProjectMedia(project)[0];
@@ -389,7 +389,7 @@ function renderProjectCard(project, index, heading = 'h3') {
   const sizes = '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 420px';
   const slides = stills.map((s, i) => (i === 0 && heroItem && heroItem.type === 'video'
     ? `<video src="${esc(publicPath(gallerySource(heroItem)))}" poster="${esc(publicPath(s.src))}" autoplay muted loop playsinline preload="metadata"></video>`
-    : imgTag(s.src, s.alt, sizes)));
+    : imgTag(s.src, s.alt, sizes, eager && i === 0 ? { lazy: false, high: index === 0 } : undefined)));
   const many = slides.length > 1;
   return `<article class="work-card" data-category="${esc(project.category || 'other')}">
           <div class="card-media"${many ? ' data-carousel' : ''}>
@@ -427,7 +427,7 @@ function renderFeature(project) {
           <a class="link" href="${href}">View project</a>
         </div>`;
 }
-// Type filter above the work grid: only with more than six projects of two or more types (a filter for a few
+// Type filter on the Work page: only with more than six projects of two or more types (a filter for a few
 // projects is noise; owner 2026-12-19, brand audit).
 function renderChips(projects) {
   const counts = new Map();
@@ -459,15 +459,20 @@ const pixelIcon = (name) => {
   return `<svg class="pixel" viewBox="0 0 24 24" aria-hidden="true"><path d="${PIXELS[name]}"/></svg>`;
 };
 // The designer. Homepage: round photo in the middle of two thin rings with three pixel icons, then name, role, one
-// sentence (profile.intro). Studio: the page headline and intro, no photo: it is shown once on the whole site (owner).
+// sentence (profile.intro). Studio: the page headline and intro with the same photo graphic beside them (owner).
 const designerPhoto = (p) => (p.photo ? `<figure class="designer-photo"><img src="${escapeHTML(p.photo)}" width="640" height="640" alt="Kasun Ranawake" decoding="async"></figure>` : '');
-// The photo inside two rings with the three pixel icons. Homepage only.
+// The photo inside two rings with the three pixel icons: the homepage and the top of Studio, nowhere else.
 const portrait = (p) => (p.photo ? `<div class="portrait">${designerPhoto(p)}${['pencil', 'cup', 'browser'].map((n) => `<span class="portrait-icon portrait-icon--${n}">${pixelIcon(n)}</span>`).join('')}</div>` : '');
 function renderDesigner(site, opts = {}) {
   const p = site.profile || {};
   if (opts.studio) {
-    return `<h1 id="about-title">${escapeHTML(site.aboutHeadline || 'Kasun Ranawake is a brand identity designer and art director.')}</h1>
-        <p class="lead">${escapeHTML(site.aboutIntro || '')}</p>`;
+    return `<div class="studio-top">
+          <div>
+            <h1 id="about-title">${escapeHTML(site.aboutHeadline || 'Kasun Ranawake is a brand identity designer and art director.')}</h1>
+            <p class="lead">${escapeHTML(site.aboutIntro || '')}</p>
+          </div>
+          ${portrait(p)}
+        </div>`;
   }
   return `<div class="designer">
           ${portrait(p)}
@@ -662,6 +667,33 @@ function buildContactPage(site, personLD) {
   write('contact/index.html', html);
 }
 
+// ---------- Work page (/work/, owner 2026-12-19) ----------
+// Every project, newest first. The homepage shows the latest HOME_PROJECTS and links here once there are more.
+const HOME_PROJECTS = 6;
+const projectList = (projects, id, name) => ({ '@type': 'ItemList', '@id': id, name, itemListElement: projects.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${BASE_URL}/projects/${p.slug}/`, name: p.title })) });
+function buildWorkPage(site, personLD, projects) {
+  const esc = escapeHTML;
+  const pageURL = `${BASE_URL}/work/`;
+  const title = 'Work | Kasun Ranawake, Brand Identity & Art Direction';
+  const description = 'All brand identity and art direction projects by Kasun Ranawake, newest first. See the logo, type, color and applications for each one.';
+  const jsonLD = { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'CollectionPage', '@id': `${pageURL}#page`, url: pageURL, name: title, description, isPartOf: { '@id': WEBSITE_ID }, about: { '@id': PERSON_ID }, mainEntity: { '@id': `${pageURL}#projects` } },
+    projectList(projects, `${pageURL}#projects`, 'All projects'),
+    ...personLD['@graph'],
+    breadcrumbs([['Home', `${BASE_URL}/`], ['Work', pageURL]])
+  ] };
+  let html = shell(read('work-template.html'), site);
+  const fill = {
+    TITLE: esc(title), DESCRIPTION: esc(description), OG_IMAGE: SHARE_IMAGE, JSON_LD: ldJSON(jsonLD),
+    WORK_LEAD: 'Brand identity and art direction projects, newest first.',
+    CHIPS: renderChips(projects),
+    PROJECT_GRID: projects.map((p, i) => renderProjectCard(p, i, 'h2', i < 3)).join('\n        ')
+  };
+  for (const [key, value] of Object.entries(fill)) html = html.replaceAll(`{{${key}}}`, () => value);
+  assertNoPlaceholders(html, 'work');
+  write('work/index.html', html);
+}
+
 function assertStylesheetHealthy() {
   const css = read('assets/css/site.css');
   let depth = 0;
@@ -769,17 +801,17 @@ function main() {
   const services = servicesData(site);
 
   // Homepage (owner 2026-12-18; Apple, Airbnb and Notion direction): centred headline; the newest project large (Apple);
-  // the work as swipeable cards with type chips, three to a row, six at a time (Airbnb); the designer card; service tiles;
+  // the latest six projects as swipeable cards, three to a row, then a link to /work/ once there are more; the designer card; service tiles;
   // client words (only when there are any); the belief line; the invitation.
   const homeLD = { '@context': 'https://schema.org', '@graph': [personNode(site), websiteNode(),
-    { '@type': 'ItemList', '@id': `${BASE_URL}/#work`, name: 'Selected work', itemListElement: orderedProjects.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${BASE_URL}/projects/${p.slug}/`, name: p.title })) }] };
+    projectList(orderedProjects.slice(0, HOME_PROJECTS), `${BASE_URL}/#work`, 'Selected work')] };
   const home = shell(read('index.html'), site)
     .replaceAll('{{HOMEPAGE_DESCRIPTION}}', () => esc(site.metaDescription || 'Selected brand identity, art direction and visual design projects by Kasun Ranawake, an independent designer with over ten years of experience.'))
     .replaceAll('{{HOMEPAGE_IMAGE}}', SHARE_IMAGE)
     .replace('{{PERSON_SCHEMA}}', () => ldJSON(homeLD))
-    .replace('{{PROJECT_GRID}}', () => orderedProjects.map((p, i) => renderProjectCard(p, i, 'h3')).join('\n        '))
+    .replace('{{PROJECT_GRID}}', () => orderedProjects.slice(0, HOME_PROJECTS).map((p, i) => renderProjectCard(p, i, 'h3')).join('\n        '))
     .replace('{{FEATURE}}', () => renderFeature(orderedProjects[0]))
-    .replace('{{CHIPS}}', () => renderChips(orderedProjects))
+    .replace('{{ALL_WORK}}', () => (orderedProjects.length > HOME_PROJECTS ? '<p class="work-all"><a class="link" href="/work/">See all projects</a></p>' : ''))
     .replace('{{TILES}}', () => renderTiles(services))
     .replace('{{DESIGNER}}', () => renderDesigner(site))
     .replace('{{QUOTES}}', () => renderReviews(site, services, 'home-quotes'));
@@ -804,6 +836,7 @@ function main() {
       breadcrumbs([['Home', `${BASE_URL}/`], ['Studio', `${BASE_URL}/about/`]])
     ] }));
   out('about/index.html', aboutPage);
+  buildWorkPage(site, personLD, orderedProjects);
   buildServicesPage(site, personLD);
   buildContactPage(site, personLD);
 
@@ -831,8 +864,8 @@ function main() {
   // /approach/ was reported as a 404 by Google Search Console (2026-12-15).
   // /projects/ itself has no page (each project lives under it): send it to the Work page (2026-12-18).
   // /services/ is a real page since 2026-12-18 (it used to send people to /about/).
-  // /work/ moved onto the homepage (2026-12-18); /contact/ is a real page again (2026-12-18).
-  write('_redirects', '/work/ / 301\n/approach/ /about/ 301\n/projects/ / 301\n');
+  // /work/ is a real page again (2026-12-19; it sent people to the homepage for a day); /contact/ too (2026-12-18).
+  write('_redirects', '/approach/ /about/ 301\n/projects/ /work/ 301\n');
   // The Cloudflare *.pages.dev addresses (production and branch previews) serve full copies of the site;
   // tell search engines not to index them, so only brandsbykasun.com is indexed. The real domain is unaffected.
   // HSTS (2026-12-15): browsers always use https for this domain and its subdomains for a year.
@@ -855,7 +888,7 @@ function main() {
     'upgrade-insecure-requests',
   ].join('; ');
   write('_headers', '/*\n  Strict-Transport-Security: max-age=31536000; includeSubDomains\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  Content-Security-Policy: ' + csp + '\n\nhttps://:project.pages.dev/*\n  X-Robots-Tag: noindex\n\nhttps://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex\n');
-  const urls = [`${BASE_URL}/`, `${BASE_URL}/services/`, `${BASE_URL}/about/`, `${BASE_URL}/contact/`, ...projects.map((project) => `${BASE_URL}/projects/${project.slug}/`)];
+  const urls = [`${BASE_URL}/`, `${BASE_URL}/work/`, `${BASE_URL}/services/`, `${BASE_URL}/about/`, `${BASE_URL}/contact/`, ...projects.map((project) => `${BASE_URL}/projects/${project.slug}/`)];
   // Image sitemap: each project page lists its still images (hero first), so the work can be found in Google Images.
   const pageImages = {};
   orderedProjects.forEach((project) => {

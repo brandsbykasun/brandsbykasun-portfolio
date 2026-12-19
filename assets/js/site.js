@@ -1,5 +1,5 @@
 /* Kasun Ranawake: site script (2026-12-18). No dependencies.
-   Theme switch, phone menu, swipeable project cards, type chips with six-at-a-time paging, the photo viewer,
+   Theme switch, phone menu, swipeable project cards, type chips on the Work page, the photo viewer,
    the enquiry form, the visit counter, current-page links, year and Colombo clock, calm videos for reduced motion. */
 (() => {
   const root = document.documentElement;
@@ -155,43 +155,14 @@
     paint();
   });
 
-  /* Homepage work: type chips and six projects at a time with Previous/Next. Every card is in the page (for
-     Google and without JavaScript); this only hides cards outside the chosen type or page. */
-  const grid = document.querySelector('[data-work-grid]');
-  if (grid) {
-    const cards = [...grid.querySelectorAll('.work-card')];
-    const per = Number(grid.dataset.perPage) || 6;
-    const pager = document.querySelector('[data-pager]');
-    const prev = pager?.querySelector('[data-pager-prev]');
-    const next = pager?.querySelector('[data-pager-next]');
-    const label = pager?.querySelector('[data-pager-count]');
-    const chips = [...document.querySelectorAll('[data-chips] [data-filter]')];
-    let filter = 'all';
-    let page = 0;
-    const render = (scroll) => {
-      const shown = cards.filter((c) => filter === 'all' || c.dataset.category === filter);
-      const pages = Math.max(1, Math.ceil(shown.length / per));
-      page = Math.max(0, Math.min(pages - 1, page));
-      cards.forEach((c) => { c.hidden = true; });
-      shown.forEach((c, i) => { c.hidden = Math.floor(i / per) !== page; });
-      if (pager) {
-        pager.hidden = pages < 2;
-        prev.disabled = page === 0;
-        next.disabled = page === pages - 1;
-        label.textContent = `${page + 1} / ${pages}`;
-      }
-      if (scroll) document.getElementById('work')?.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
-    };
-    chips.forEach((chip) => chip.addEventListener('click', () => {
-      filter = chip.dataset.filter;
-      page = 0;
-      chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
-      render(false);
-    }));
-    prev?.addEventListener('click', () => { page -= 1; render(true); });
-    next?.addEventListener('click', () => { page += 1; render(true); });
-    render(false);
-  }
+  /* Work page: the type chips show one kind of project at a time. Every card is in the page without JavaScript. */
+  const chips = [...document.querySelectorAll('[data-chips] [data-filter]')];
+  const cards = [...document.querySelectorAll('[data-work-grid] .work-card')];
+  chips.forEach((chip) => chip.addEventListener('click', () => {
+    const type = chip.dataset.filter;
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+    cards.forEach((c) => { c.hidden = type !== 'all' && c.dataset.category !== type; });
+  }));
 
   /* Project page: the full-screen photo viewer, opened from any image (arrows, swipe, Escape). */
   const viewer = document.querySelector('[data-lightbox]');
@@ -298,7 +269,7 @@
 
   /* Current page in the menus: Work on project pages, Services, Studio and Contact on their pages. */
   const path = window.location.pathname.replace(/\/+$/, '') || '/';
-  const current = path === '/about' ? 'about' : path === '/services' ? 'services' : path === '/contact' ? 'contact' : path.startsWith('/projects/') ? 'work' : '';
+  const current = path === '/about' ? 'about' : path === '/services' ? 'services' : path === '/contact' ? 'contact' : path === '/work' || path.startsWith('/projects/') ? 'work' : '';
   if (current) document.querySelectorAll(`[data-nav="${current}"]`).forEach((a) => a.setAttribute('aria-current', 'page'));
 
   /* Copyright year and the live time in Colombo. */

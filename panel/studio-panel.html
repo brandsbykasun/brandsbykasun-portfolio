@@ -993,7 +993,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   // Friendly names for paths
   function pageTitle(path) {
     const clean = path.replace(/\/index\.html$/, '/').replace(/([^/])$/, '$1/');
-    const fixed = { '/': 'Home', '/work/': 'Work (old address)', '/services/': 'Services', '/about/': 'Studio', '/contact/': 'Contact', '/404.html/': 'Page not found' };
+    const fixed = { '/': 'Home', '/work/': 'Work', '/services/': 'Services', '/about/': 'Studio', '/contact/': 'Contact', '/404.html/': 'Page not found' };
     if (fixed[clean]) return fixed[clean];
     const m = clean.match(/^\/projects\/([^/]+)\/$/);
     if (m) { const p = PROJECTS.find((x) => x.slug === m[1]); return p ? p.title : m[1]; }
