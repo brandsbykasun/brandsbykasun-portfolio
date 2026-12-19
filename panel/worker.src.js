@@ -2442,14 +2442,20 @@ function signInPage(error, why) {
   let text = messages[error] || '';
   if (error === 'google' && code) text = `${reasons[code] || messages.google} <span style="opacity:.7">(${code})</span>`;
   const err = text ? `<div class="err">${text}</div>` : '';
+  // 2026-12-20: Google Safe Browsing marked the new domain as "deceptive pages" (no address given). This page used to carry
+  // Google's logo and "Protected by Google", which looks like a fake Google login. Keep it plain: say whose page this is,
+  // that it is not for visitors, where the button goes, and that no password is asked for here. No Google logo.
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">${APP_HEAD}<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="dark"><title>Sign in · Studio</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"><style>${SHELL_CSS}</style></head>
-<body><main class="box"><div class="logo">K</div><h1>Sign in to Studio</h1><div class="s">Kasun Ranawake · private workspace</div>${err}
-<a class="btn" href="/login"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 38.4 44 33 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Sign in with Google</a>
-<div class="note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Only the studio's own Google account can open this panel. Protected by Google's 2-Step Verification.</div></main></body></html>`;
+<meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="dark"><title>Private admin page of brandsbykasun.com</title>
+<meta name="description" content="Private admin page for the owner of brandsbykasun.com, Kasun Ranawake. Visitors don't need to sign in anywhere.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"><style>${SHELL_CSS}
+.plain{margin:0 0 22px;font-size:15px;line-height:1.6;color:var(--muted)}.plain b,.links a{color:var(--ink)}.links{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:13.5px}.links a{padding:6px 0;text-underline-offset:3px}.small{margin:14px 0 0;font-size:13px;line-height:1.55;color:var(--muted)}</style></head>
+<body><main class="box"><div class="logo">K</div><h1>Private admin page</h1><div class="s">brandsbykasun.com, by Kasun Ranawake</div>${err}
+<p class="plain">Only the owner of this website uses this page. <b>If you're a visitor, you don't need to sign in.</b> My work, prices and contact form are on <a href="https://brandsbykasun.com/" style="color:var(--ink)">brandsbykasun.com</a>.</p>
+<a class="btn" href="/login">Owner sign-in</a>
+<p class="small">The button opens accounts.google.com. This page never asks for a password or any personal details.</p>
+<div class="links"><a href="https://brandsbykasun.com/">Go to the website</a><a href="/privacy">Privacy</a><a href="mailto:hello@brandsbykasun.com">hello@brandsbykasun.com</a></div></main></body></html>`;
 }
-
 function privacyPage() {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">${APP_HEAD}<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="dark"><title>Privacy · Studio panel</title><style>${SHELL_CSS}
