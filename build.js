@@ -415,15 +415,16 @@ function renderFeature(project) {
   // first image). With a single image it falls back to the hero (a 00 film plays as before).
   const stills = projectStills(project).slice(0, 6);
   const media = stills.length > 1
-    ? `<span class="feature-slides" data-slides>${stills.map((s, i) => imgTag(s.src, s.alt, '(max-width: 1160px) 100vw, 1160px', { lazy: false, high: i === 0 }).replace('<img ', `<img class="${i === 0 ? 'is-on' : ''}" `)).join('')}</span>`
+    ? `<span class="feature-slides" data-slides>${stills.map((s, i) => imgTag(s.src, s.alt, '(max-width: 1296px) 100vw, 1296px', { lazy: false, high: i === 0 }).replace('<img ', `<img class="${i === 0 ? 'is-on' : ''}" `)).join('')}</span>`
     : heroItem && heroItem.type === 'video'
       ? `<video src="${esc(publicPath(gallerySource(heroItem)))}" poster="${esc(publicPath(still.src))}" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>`
       : imgTag(still.src, still.alt, '(max-width: 1440px) 100vw, 1440px', { lazy: false, high: true });
   return `<a class="feature-media" href="${href}" tabindex="-1" aria-hidden="true">${media}</a>
         <div class="feature-caption">
-          <p class="kicker">Latest work</p>
-          <h2 class="feature-title">${esc(project.title)}</h2>
-          <p class="feature-line">${esc(lineFor(project))}</p>
+          <div>
+            <h2 class="feature-title"><span class="soft">Latest work:</span> ${esc(project.title)}</h2>
+            <p class="feature-line">${esc(lineFor(project))}</p>
+          </div>
           <a class="link" href="${href}">View the case study</a>
         </div>`;
 }
