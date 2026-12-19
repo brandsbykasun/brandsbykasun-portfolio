@@ -445,33 +445,31 @@ const renderTiles = (data) => data.packages.map((p) => `<a class="box plan plan-
               <span class="link">See what's included</span>
             </a>`).join('\n            ');
 // Pixel icons from Pixelarticons (pixelarticons.com, MIT, (c) 2019 Gerrit Halfmann; licence in tools/pixelarticons-LICENSE.txt).
-// Names there: coffee, window-frame. All three have the same line thickness and height (owner): the cup has steam, and the
+// Names there: coffee, window-frame, folder. All three have the same line thickness and height (owner): the cup has steam, and the
 // pencil is our own, upright, because the set's diagonal one has thinner, dotted lines. Drawn on 12 x 12 pixels. Decoration only.
 const PIXELS = {
   pencil: 'M8 2h6v2H8zM6 4h2v14H6zm8 0h2v14h-2zM8 6h6v2H8zM8 18h2v2H8zm4 0h2v2h-2zM8 20h6v2H8zM10 22h2v2h-2z',
   cup: 'M10 0h2v2h-2zm6 0h2v2h-2zM8 2h2v2H8zm6 0h2v2h-2zM4 6h16v2H4zm0 2h2v8H4zm2 8h10v2H6zm14-8h2v4h-2zm-2 4h2v2h-2zm-2-4h2v8h-2zM2 20h18v2H2z',
-  browser: 'M4 2h16v2H4zm0 6h16v2H4zm0 12h16v2H4zM2 4h2v16H2zm18 0h2v16h-2zM5 5h2v2H5zm3 0h2v2H8z'
+  browser: 'M4 2h16v2H4zm0 6h16v2H4zm0 12h16v2H4zM2 4h2v16H2zm18 0h2v16h-2zM5 5h2v2H5zm3 0h2v2H8z',
+  folder: 'M4 4h6v2H4zm0 14h16v2H4zM20 8h2v10h-2zM2 6h2v12H2zm8 0h10v2H10z'
 };
 const pixelIcon = (name) => {
   if (!PIXELS[name]) throw new Error(`No pixel icon called "${name}".`);
   return `<svg class="pixel" viewBox="0 0 24 24" aria-hidden="true"><path d="${PIXELS[name]}"/></svg>`;
 };
 // The designer. Homepage: round photo in the middle of two thin rings with three pixel icons, then name, role, one
-// sentence (profile.intro). Studio: the page headline and intro beside the same round photo.
+// sentence (profile.intro). Studio: the page headline and intro, no photo: it is shown once on the whole site (owner).
 const designerPhoto = (p) => (p.photo ? `<figure class="designer-photo"><img src="${escapeHTML(p.photo)}" width="640" height="640" alt="Kasun Ranawake" decoding="async"></figure>` : '');
+// The photo inside two rings with the three pixel icons. Homepage only.
+const portrait = (p) => (p.photo ? `<div class="portrait">${designerPhoto(p)}${['pencil', 'cup', 'browser'].map((n) => `<span class="portrait-icon portrait-icon--${n}">${pixelIcon(n)}</span>`).join('')}</div>` : '');
 function renderDesigner(site, opts = {}) {
   const p = site.profile || {};
   if (opts.studio) {
-    return `<div class="designer designer--studio">
-          <div>
-            <h1 id="about-title">${escapeHTML(site.aboutHeadline || 'Kasun Ranawake is a brand identity designer and art director.')}</h1>
-            <p class="lead">${escapeHTML(site.aboutIntro || '')}</p>
-          </div>
-          ${designerPhoto(p)}
-        </div>`;
+    return `<h1 id="about-title">${escapeHTML(site.aboutHeadline || 'Kasun Ranawake is a brand identity designer and art director.')}</h1>
+        <p class="lead">${escapeHTML(site.aboutIntro || '')}</p>`;
   }
   return `<div class="designer">
-          <div class="portrait">${designerPhoto(p)}${['pencil', 'cup', 'browser'].map((n) => `<span class="portrait-icon portrait-icon--${n}">${pixelIcon(n)}</span>`).join('')}</div>
+          ${portrait(p)}
           <div>
             <h2 class="section-title" id="designer-title">Kasun Ranawake <span class="soft">${escapeHTML(p.role || 'Brand identity designer')}</span></h2>
             ${p.intro ? `<p class="lead">${escapeHTML(p.intro)}</p>` : ''}
@@ -479,10 +477,33 @@ function renderDesigner(site, opts = {}) {
           </div>
         </div>`;
 }
-// Three plain facts (profile.facts in site.json), on Studio only.
+// What the client receives (handover in site.json): one folder with its folders, as a small file tree. Studio only.
+function renderHandover(site) {
+  const h = site.handover || {};
+  const folders = (Array.isArray(h.folders) ? h.folders : []).filter((f) => f && f.name);
+  if (!folders.length) return '';
+  return `<section aria-labelledby="handover-title">
+      <div class="wrap split">
+        <div><h2 class="section-title" id="handover-title">What you receive</h2>${h.intro ? `<p class="lead">${escapeHTML(h.intro)}</p>` : ''}</div>
+        <div>
+          <div class="tree"><p class="tree-root">${pixelIcon('folder')}<strong>${escapeHTML(h.root || 'Your brand')}</strong></p>
+          <ul>${folders.map((f) => `<li>${pixelIcon('folder')}<strong>${escapeHTML(f.name)}</strong>${f.contents ? `<span>${escapeHTML(f.contents)}</span>` : ''}</li>`).join('')}</ul></div>
+          <p class="note">${h.note ? `${escapeHTML(h.note)} ` : ''}<a class="inline-link" href="/services/">See the packages</a></p>
+        </div>
+      </div>
+    </section>`;
+}
+// Three facts (profile.facts in site.json), on Studio only, each shown by circles that echo the rings round the photo:
+// ten growth rings for the years, you and me side by side, and two live clocks (site.js sets the hands and the times).
+const FACT_ART = {
+  years: () => `<svg viewBox="0 0 96 96">${Array.from({ length: 10 }, (x, i) => `<circle cx="48" cy="48" r="${(i + 1) * 4.7}"/>`).join('')}</svg>`,
+  direct: () => '<span class="fact-you">You</span><span class="fact-you fact-me">Me</span>',
+  globe: () => ['you', 'me'].map((who) => `<svg viewBox="0 0 96 96" data-clock="${who}"><circle cx="48" cy="48" r="47"/><path d="M48 48V28" data-hand="hour"/><path d="M48 48V14" data-hand="minute"/></svg>`).join('')
+};
 function renderFacts(site) {
-  const facts = (Array.isArray((site.profile || {}).facts) ? site.profile.facts : []).filter((f) => f && f.value && f.label).slice(0, 3);
-  return facts.length ? `<section class="facts-section" aria-label="In short"><div class="wrap"><dl class="facts">${facts.map((f) => `<div><dt>${escapeHTML(f.label)}</dt><dd>${escapeHTML(f.value)}</dd></div>`).join('')}</dl></div></section>` : '';
+  const p = site.profile || {};
+  const facts = (Array.isArray(p.facts) ? p.facts : []).filter((f) => f && f.value && f.label).slice(0, 3);
+  return facts.length ? `<section class="facts-section" aria-label="In short"><div class="wrap"><ul class="facts">${facts.map((f) => `<li>${FACT_ART[f.icon] ? `<div class="fact-art fact-art--${f.icon}" aria-hidden="true">${FACT_ART[f.icon]()}</div>` : ''}<p><strong>${escapeHTML(f.value)}</strong> ${escapeHTML(f.label)}${f.icon === 'globe' ? '<span class="fact-times" data-fact-times hidden><span>Your time <time data-your-time></time>,</span> <span>mine <time data-local-time></time></span></span>' : ''}</p></li>`).join('')}</ul></div></section>` : '';
 }
 // Which package a project is closest to, for the project page's "Want something similar?" card.
 function packageFor(project, packages) {
@@ -525,13 +546,20 @@ function servicesData(site) {
 }
 // Client words: shown on Services (and the homepage) once there is at least one.
 // All the Upwork reviews are 5.0 (owner), so every card has five stars. A review with another rating would need a
-// rating field first. Open rows: the stars and "5.0", the words, then who said them.
+// rating field first. Open rows: the person on the left (initials in a circle, name, position, company), the words on the right with the
+// stars and the project under them. No labels (owner).
 const STAR = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8l2.4 5 5.4.7-4 3.8 1 5.4L10 14.1l-4.8 2.6 1-5.4-4-3.8 5.4-.7z"/></svg>';
-const renderQuotes = (data) => data.testimonials.map((t) => `<figure class="quote">
-            <p class="stars">${STAR.repeat(5)}<span>5.0<span class="visually-hidden"> out of 5</span></span></p>
+// "detail" is "position, company": the company is what follows the last comma and gets its own line.
+const initialsOf = (name) => { const w = name.split(/\s+/); return (w[0][0] + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase(); };
+const renderQuotes = (data) => data.testimonials.map((t) => {
+  const cut = t.detail.lastIndexOf(',');
+  const lines = (cut > 0 ? [t.detail.slice(0, cut), t.detail.slice(cut + 1)] : [t.detail]).map((x) => x.trim()).filter(Boolean);
+  return `<figure class="quote">
+            <div class="quote-proof"><p class="stars">${STAR.repeat(5)}<span>5.0<span class="visually-hidden"> out of 5</span></span></p>${t.project ? `<p class="quote-job">${escapeHTML(t.project)}</p>` : ''}</div>
             <blockquote><p>${escapeHTML(t.quote)}</p></blockquote>
-            <figcaption><strong>${escapeHTML(t.name)}</strong>${t.detail ? `<span>${escapeHTML(t.detail)}</span>` : ''}${t.project ? `<span>${escapeHTML(t.project)}</span>` : ''}</figcaption>
-          </figure>`).join('\n          ');
+            <figcaption><span class="initials" aria-hidden="true">${escapeHTML(initialsOf(t.name))}</span><span class="quote-who"><strong>${escapeHTML(t.name)}</strong>${lines.map((x) => `<span>${escapeHTML(x)}</span>`).join('')}</span></figcaption>
+          </figure>`;
+}).join('\n          ');
 const renderReviews = (site, data, id) => {
   if (!data.testimonials.length) return '';
   const up = (site.socials || []).find((s) => /upwork/i.test(String(s.label)));
@@ -754,6 +782,7 @@ function main() {
   const aboutPage = shell(read('about-template.html'), site)
     .replace('{{DESIGNER}}', () => renderDesigner(site, { studio: true }))
     .replace('{{FACTS}}', () => renderFacts(site))
+    .replace('{{HANDOVER}}', () => renderHandover(site))
     .replace('{{ABOUT_APPROACH}}', () => esc(site.aboutApproach || ''))
     .replace('{{CAPABILITIES}}', () => renderCapabilities(site))
     .replace('{{PRINCIPLES_HTML}}', () => {

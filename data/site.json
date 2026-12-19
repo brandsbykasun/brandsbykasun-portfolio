@@ -185,5 +185,18 @@
         "SAS Sport, Codeways Digital and Crystald Digital."
       ]
     }
-  ]
+  ],
+  "handover": {
+    "intro": "Every project ends with one tidy folder, named so anyone on your team can use it.",
+    "root": "Your brand",
+    "folders": [
+      { "name": "Logo", "contents": "Color and one-color, as SVG, PNG and PDF" },
+      { "name": "Color", "contents": "Your full palette" },
+      { "name": "Type", "contents": "Typography for your brand" },
+      { "name": "Images", "contents": "Image and photography direction" },
+      { "name": "Guidelines", "contents": "How to use it all, in one PDF" },
+      { "name": "Applications", "contents": "Three applications of your choice" }
+    ],
+    "note": "This is the Brand identity package. The other packages have fewer or more folders."
+  }
 }

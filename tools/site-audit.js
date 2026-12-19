@@ -34,7 +34,7 @@ async function siteAudit(opts = {}) {
     const tag = `${theme} ${w}x${h} ${u}`;
     const vis = (e) => { const cs = win.getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
     const skip = (e) => e.closest('.site-menu,[hidden]');
-    const allowedBg = (e) => e.closest('.btn,.icon-btn,.site-header,.skip-link,.site-footer,.box,.form-note,.card-media,.gallery-media,.designer-photo,.book-bar,.lightbox');
+    const allowedBg = (e) => e.closest('.btn,.icon-btn,.site-header,.skip-link,.site-footer,.box,.form-note,.card-media,.gallery-media,.designer-photo,.book-bar,.lightbox,.fact-me,.initials');
     if (d.documentElement.scrollWidth > w + 1) issues.push(`${tag}: horizontal overflow (${d.documentElement.scrollWidth}px)`);
     const paper = win.getComputedStyle(d.body).backgroundColor;
     for (const e of d.querySelectorAll('body, body *')) {

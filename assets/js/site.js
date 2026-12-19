@@ -30,7 +30,7 @@
   /* Content settles into place the first time it is scrolled to (styles: "Motion" in site.css). Only things below the
      first screen wait, each arrives once, and neighbours in a row follow each other. Not inside a frame (site audit). */
   if (!reduceMotion && 'IntersectionObserver' in window && window === window.top) {
-    const pieces = '.section-head, .split > *, .designer > *, .work-card, .row, .plan, .quote, .gallery-item, .fact-rows > div, .book, .facts > div, .cta h2, .cta .actions, .plans + .note';
+    const pieces = '.section-head, .split > *, .designer > *, .work-card, .row, .plan, .quote, .gallery-item, .fact-rows > div, .book, .facts > li, .cta h2, .cta .actions, .plans + .note';
     const waiting = [...document.querySelectorAll(pieces)].filter((el) => !el.parentElement.closest('.is-waiting') && el.getBoundingClientRect().top > window.innerHeight && (el.classList.add('is-waiting'), true));
     const arrive = new IntersectionObserver((entries) => {
       entries.filter((e) => e.isIntersecting || e.boundingClientRect.top < 0).forEach((e, i) => {
@@ -292,7 +292,21 @@
   const clocks = [...document.querySelectorAll('[data-local-time]')];
   if (clocks.length && window.Intl) {
     const fmt = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Colombo', hour: 'numeric', minute: '2-digit', hour12: true });
-    const tick = () => { const now = fmt.format(new Date()); clocks.forEach((el) => { el.textContent = now; }); };
+    /* Studio: the visitor's time beside Colombo's, as two clock faces and one line of text. Nothing is sent anywhere. */
+    const own = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+    const faces = [...document.querySelectorAll('[data-clock]')];
+    document.querySelectorAll('[data-fact-times]').forEach((el) => { el.hidden = false; });
+    const setFace = (face, text) => {
+      const [h, m] = text.match(/\d+/g).map(Number);
+      face.querySelector('[data-hand="hour"]').setAttribute('transform', `rotate(${(h % 12) * 30 + m / 2} 48 48)`);
+      face.querySelector('[data-hand="minute"]').setAttribute('transform', `rotate(${m * 6} 48 48)`);
+    };
+    const tick = () => {
+      const date = new Date(), now = fmt.format(date), mine = own.format(date);
+      clocks.forEach((el) => { el.textContent = now; });
+      document.querySelectorAll('[data-your-time]').forEach((el) => { el.textContent = mine; });
+      faces.forEach((face) => setFace(face, face.dataset.clock === 'me' ? now : mine));
+    };
     tick();
     window.setInterval(tick, 15000);
   }
