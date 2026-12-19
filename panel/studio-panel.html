@@ -543,7 +543,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   .mnums{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .mnums b{display:block;font-size:30px;font-weight:600;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
   .mnums span{color:var(--muted);font-size:14px}
-  .mweek{display:grid;grid-template-columns:repeat(7,1fr);align-items:end;gap:6px;height:74px;margin-top:18px}
+  .mweek{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:end;gap:6px;height:74px;margin-top:18px}
   .mweek div{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;height:100%;color:var(--muted);font-size:12px;text-align:center}
   .mweek i{display:block;min-height:3px;border-radius:4px;background:var(--raised)}
   .mweek i.on{background:var(--ink)}
@@ -1927,7 +1927,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   $('mSheet').addEventListener('click', (e) => { if (e.target === $('mSheet')) $('mSheet').close(); });
   function drawPhoneProjects(views, canEdit, why) {
     const src = (slug) => { const p = WORK && (WORK.projects || []).find((x) => x.slug === slug), m = p && orderedMedia(p).find((it) => it.type !== 'video'); return m && m.src ? `https://brandsbykasun.com${m.src.replace(/^\/assets\/([^/]+)\.webp$/, '/assets/responsive/$1-480.webp')}` : ''; };
-    $('mProjects').innerHTML = (why ? `<div class="note warnbox" style="margin:0 0 14px">${esc(why)}</div>` : '') + (PROJECTS.length ? `<ul class="mproj">${PROJECTS.map((p, i) => { const img = src(p.slug), sub = [p.off ? 'Not on the site' : '', p.discipline, p.year].filter(Boolean).join(' · '); return `<li${p.off ? ' class="off"' : ''}><a href="${canEdit ? `#editor/${encodeURIComponent(p.slug)}` : `https://brandsbykasun.com/projects/${esc(p.slug)}/`}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : '<span class="ph"></span>'}<span><b>${esc(p.title)}</b><small>${esc(sub)}${LIVE.pages ? `<br>${fmt(views[i])} views in 30 days` : ''}</small></span></a><button type="button" data-pmore="${esc(p.slug)}" aria-label="More for ${esc(p.title)}">${DOTS}</button></li>`; }).join('')}</ul>` : '<div class="empty">No projects yet. Tap + to upload one.</div>');
+    $('mProjects').innerHTML = (why ? `<div class="note warnbox" style="margin:0 0 14px">${esc(why)}</div>` : '') + (PROJECTS.length ? `<ul class="mproj">${PROJECTS.map((p, i) => { const img = src(p.slug), sub = [p.off ? 'Not on the site' : '', p.discipline, p.year].filter(Boolean).join(' · '); return `<li${p.off ? ' class="off"' : ''}><a href="${canEdit ? `#editor/${encodeURIComponent(p.slug)}` : `https://brandsbykasun.com/projects/${esc(p.slug)}/`}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : '<span class="ph"></span>'}<span><b>${esc(p.title)}</b><small>${esc(sub)}${LIVE.pages ? `<br>${fmt(views[i])} ${views[i] === 1 ? 'view' : 'views'} in 30 days` : ''}</small></span></a><button type="button" data-pmore="${esc(p.slug)}" aria-label="More for ${esc(p.title)}">${DOTS}</button></li>`; }).join('')}</ul>` : '<div class="empty">No projects yet. Tap + to upload one.</div>');
   }
   // No small copy of this image: use the full one.
   $('mProjects').addEventListener('error', (e) => { const i = e.target, full = i.src.replace(/\/responsive\/(.+)-480\.webp$/, '/$1.webp'); if (i.src !== full) i.src = full; }, true);
