@@ -225,9 +225,10 @@ main > .feature{padding:0}
 .portrait-icon{position:absolute;z-index:1;width:52px;padding:var(--space-2);background:var(--paper);transform:translate(-50%,-50%)}
 .portrait-icon .pixel{display:block}
 /* On the outer ring: upper right, left, lower right. */
-.portrait-icon--vector{left:85.4%;top:14.6%}
-.portrait-icon--type{left:3%;top:67.1%}
-.portrait-icon--swatches{left:93.3%;top:75%}
+.portrait-icon--pencil{left:85.4%;top:14.6%}
+.portrait-icon--cup{left:3%;top:67.1%;width:56px;padding:var(--space-1)}
+.portrait-icon--cup .pixel{width:48px;height:48px}   /* this drawing fills less of its square, so it is one step larger */
+.portrait-icon--browser{left:93.3%;top:75%}
 .designer-photo{isolation:isolate;overflow:hidden;width:200px;aspect-ratio:1;border-radius:50%;background:var(--panel)}
 .designer-photo img{width:100%;height:100%;object-fit:cover}
 /* The portrait has a white background: in light mode it takes the panel grey, so its circle shows on the page. */
