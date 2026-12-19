@@ -1989,7 +1989,11 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     if (!PHONE.matches || !document.startViewTransition || document.hidden || window.matchMedia('(prefers-reduced-motion:reduce)').matches) { route(); return; }
     const find = () => { const d = document.querySelector('.page.on .dhero'); if (d) return d; const e = key && document.querySelector(`.page.on [data-hero="${CSS.escape(key)}"]`), r = e && e.getBoundingClientRect(); return r && r.bottom > 0 && r.top < innerHeight ? e : null; };
     let el = key && find(); if (el) el.style.viewTransitionName = 'art';
-    document.startViewTransition(() => { if (el) el.style.viewTransitionName = ''; route(); el = key && find(); if (el) el.style.viewTransitionName = 'art'; }).finished.finally(() => { if (el) el.style.viewTransitionName = ''; });
+    // The screen comes first: if the animation hasn't started within a quarter of a second, switch without it.
+    let shown = false; const show = () => { if (!shown) { shown = true; if (el) el.style.viewTransitionName = ''; route(); } };
+    const move = document.startViewTransition(() => { if (shown) return; show(); el = key && find(); if (el) el.style.viewTransitionName = 'art'; });
+    setTimeout(() => { if (!shown) { show(); move.skipTransition(); } }, 250);
+    move.ready.catch(() => {}); move.finished.catch(() => {}).then(() => { if (el) el.style.viewTransitionName = ''; });
   }
 
   // ---- The photo behind the app: chosen by the owner, 2026-12-20. To change it, put a new file in worker.src.js (APP_PHOTO) under a new name. ----
