@@ -143,6 +143,7 @@ This file is the permanent project memory for Claude on this repository. It hold
 - 2026-12-19 (owner agreed with the recommendation): Work's title is centred like Services; Contact, Studio and project pages stay left.
 - 2026-12-19 (owner: check the titles on every page, especially hierarchy): **title levels.** h1 `--size-1`, one per page; h2 section titles `--size-2`; h3 names `--size-3`, now 20px on phones up to 24px (it was 24px beside 28px section titles); cards 17px or 15px medium. Package names on Services are h3 under a hidden `Packages` h2; footer labels are no longer headings; .is-centred centres a page title that stands alone (Services, Work, 404). Checked on `work-title` (audit 198 loads, no issues); published at the owner's request in the same message ("fix any issues ... and publish"); the branch was deleted.
 - 2026-12-19 (owner's idea): pixel touches beyond the portrait, in four small working places only: theme button, pricing ticks, sent message, 404. Previewed on `pixel-touches` (audit 198 loads, no issues). Published on "Yes, publish it"; the branch was deleted.
+- 2026-12-19 (owner): fourth review added, Ashley Southard (Healer Collective), word for word; the owner confirmed it is 5.0 on Upwork. New reviews go first. Previewed on `review-ashley` (audit 198 loads, no issues); the branch was deleted.
 
 ## Working agreement (from the owner)
 
