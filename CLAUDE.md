@@ -114,6 +114,8 @@ This file is the permanent project memory for Claude on this repository. It hold
 
 - 2026-12-19 (owner: "Yes, publish it"): smooth motion across the site, in the spirit of Apple's but not its look (see Design system, Motion). Previewed on `smooth-motion` (60 frames a second at 1440 and 390, nothing left hidden).
 
+- 2026-12-19: panel wording caught up with the site: Dashboard "Views per project" shows Services and Contact instead of the old Work page, Analytics names them, and "Recommended" says it gets the black button.
+
 ## Working agreement (from the owner)
 
 - **Start here.** Treat this file as the main reference. Continue the existing work; don't start over after a context reset.

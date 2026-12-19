@@ -993,7 +993,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   // Friendly names for paths
   function pageTitle(path) {
     const clean = path.replace(/\/index\.html$/, '/').replace(/([^/])$/, '$1/');
-    const fixed = { '/': 'Home', '/work/': 'Work', '/about/': 'Studio', '/404.html/': 'Page not found' };
+    const fixed = { '/': 'Home', '/work/': 'Work (old address)', '/services/': 'Services', '/about/': 'Studio', '/contact/': 'Contact', '/404.html/': 'Page not found' };
     if (fixed[clean]) return fixed[clean];
     const m = clean.match(/^\/projects\/([^/]+)\/$/);
     if (m) { const p = PROJECTS.find((x) => x.slug === m[1]); return p ? p.title : m[1]; }
@@ -1348,10 +1348,10 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     } else { emptyNote($('chHour'), notYet()); $('hourNote').textContent = 'Colombo time'; }
     if (LIVE.pages && PAGES.length) {
       const pv = PROJECTS.map((p) => [p.title, viewsFor(`/projects/${p.slug}/`)]);
-      const home = viewsFor('/'), work = viewsFor('/work/');
-      const top = Math.max(1, home, ...pv.map((r) => r[1]));
+      const home = viewsFor('/'), services = viewsFor('/services/'), contact = viewsFor('/contact/');
+      const top = Math.max(1, home, services, contact, ...pv.map((r) => r[1]));
       hbars($('hbProjects'), pv.map(([tt, v]) => [tt, v, top, `${fmt(v)}<small>views</small>`])
-        .concat([['Work page (all projects)', work, top, `${fmt(work)}<small>views</small>`, true], ['Homepage', home, top, `${fmt(home)}<small>views</small>`, true]]));
+        .concat([['Services page', services, top, `${fmt(services)}<small>views</small>`, true], ['Contact page', contact, top, `${fmt(contact)}<small>views</small>`, true], ['Homepage', home, top, `${fmt(home)}<small>views</small>`, true]]));
     } else emptyNote($('hbProjects'), notYet());
     drawSearch();
     const live = LIVE.repo ? 'live' : `snapshot ${dateLabel(new Date(Date.UTC(2026, 11, 15, 12)))}`;
@@ -2784,7 +2784,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
       $('stPkgs').innerHTML = pk.map((p, i) => `<div class="stexp"><div><div class="row3"><input data-pkg="${i}" data-f="name" placeholder="Package name" maxlength="60" value="${esc(p.name || '')}" aria-label="Package name"><input data-pkg="${i}" data-f="price" type="number" min="1" step="1" placeholder="Price in USD, e.g. 1500" value="${esc(p.price || '')}" aria-label="Starting price in US dollars"><input data-pkg="${i}" data-f="time" placeholder="Time, e.g. 3–4 weeks" maxlength="40" value="${esc(p.time || '')}" aria-label="Typical time"></div>
         <input data-pkg="${i}" data-f="summary" placeholder="One line about who it's for" maxlength="300" value="${esc(p.summary || '')}" aria-label="Summary" style="margin-top:8px">
         <textarea data-pkg="${i}" data-f="includes" rows="4" placeholder="What's included. One item per line." style="margin-top:8px">${esc((p.includes || []).join('\n'))}</textarea>
-        <label class="hint" style="display:flex;align-items:center;gap:8px;margin-top:8px"><input type="checkbox" data-pkg="${i}" data-f="featured"${p.featured ? ' checked' : ''}> Recommended (shown as the dark card; one package only)</label></div>${acts('packages', i, pk.length)}</div>`).join('') || '<span class="hint">No packages yet. The page needs at least one.</span>';
+        <label class="hint" style="display:flex;align-items:center;gap:8px;margin-top:8px"><input type="checkbox" data-pkg="${i}" data-f="featured"${p.featured ? ' checked' : ''}> Recommended (gets the black button; one package only)</label></div>${acts('packages', i, pk.length)}</div>`).join('') || '<span class="hint">No packages yet. The page needs at least one.</span>';
       $('stProcess').innerHTML = line('process', 'One step, one sentence', 200);
       $('stTerms').innerHTML = line('terms', 'One short line', 200);
       const tq = SITE.testimonials || [];
