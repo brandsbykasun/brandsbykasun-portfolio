@@ -41,8 +41,11 @@
   --border:1px solid var(--line);
   --button:44px;
   --button-small:40px;             /* header only */
-  --time:180ms;
-  --ease:cubic-bezier(.25,.1,.25,1);
+  /* Motion (owner 2026-12-19: "smoothness"): one curve that starts quickly and settles slowly, and three speeds. */
+  --ease:cubic-bezier(.28,.11,.32,1);
+  --time:240ms;                    /* hover and press */
+  --open:400ms;                    /* things that open, page changes */
+  --settle:900ms;                  /* content arriving as you scroll */
   color-scheme:light;
 }
 html[data-theme="dark"]{
@@ -149,8 +152,8 @@ main > .feature{padding:0}
 .feature-media img,.feature-media video{width:100%;height:100%;object-fit:cover}
 /* The next image fades in over the one before, which leaves only once it is covered. */
 .feature-slides{position:absolute;inset:0;isolation:isolate}
-.feature-slides img{position:absolute;inset:0;opacity:0;transition:opacity 0s .3s}
-.feature-slides img.is-on{z-index:1;opacity:1;transition:opacity .3s var(--ease)}
+.feature-slides img{position:absolute;inset:0;opacity:0;transition:opacity 0s .6s}
+.feature-slides img.is-on{z-index:1;opacity:1;transition:opacity .6s var(--ease)}
 .feature-caption{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3) var(--space-4);padding:var(--space-4) calc(var(--edge) - 1px);border-top:var(--border)}
 .feature-caption .note{margin-top:var(--space-1)}
 .feature-caption .link{flex:none}
@@ -388,6 +391,38 @@ body.lightbox-open{overflow:hidden}
 }
 
 /* ===== Motion ===== */
+/* Content settles into place the first time it is scrolled to. site.js adds .is-waiting only to things below the first
+   screen, so nothing is ever hidden without JavaScript, in print or with reduced motion. --i staggers neighbours. */
+.is-waiting{opacity:0;transform:translateY(28px)}
+.is-arriving{transition:opacity var(--settle) var(--ease),transform var(--settle) var(--ease);transition-delay:calc(var(--i,0) * 90ms)}
+@media print{
+  .is-waiting{opacity:1;transform:none}
+}
+@media(prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth;interpolate-size:allow-keywords}
+  /* Pages fade into each other while the header stays still. */
+  @view-transition{navigation:auto}
+  .site-header{view-transition-name:site-header}
+  ::view-transition-group(*){animation-duration:var(--open);animation-timing-function:var(--ease)}
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:var(--open)}
+  /* The phone menu and the photo viewer fade in. */
+  .site-menu,.lightbox[open]{transition:opacity var(--open) var(--ease)}
+  .site-menu-nav,.site-menu .btn,.lightbox-stage{transition:transform var(--open) var(--ease)}
+  @starting-style{
+    .site-menu,.lightbox[open]{opacity:0}
+    .site-menu-nav,.site-menu .btn{transform:translateY(16px)}
+    .lightbox[open] .lightbox-stage{transform:scale(.98)}
+  }
+  /* Answers open and close at an even pace. */
+  .faq-item::details-content{height:0;overflow:clip;transition:height var(--open) var(--ease),content-visibility var(--open) allow-discrete}
+  .faq-item[open]::details-content{height:auto}
+  .faq-item summary::after{transition-duration:var(--open)}
+  /* The slideshow eases back a little inside its frame as it is scrolled into view. */
+  @supports(animation-timeline:view()){
+    .feature-slides{animation:settle-back linear both;animation-timeline:view();animation-range:entry 0% cover 50%}
+  }
+}
+@keyframes settle-back{from{transform:scale(1.08)}to{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{transition-duration:0s;animation-duration:0s;animation-iteration-count:1;scroll-behavior:auto}
+  *,*::before,*::after{transition-duration:0s;transition-delay:0s;animation-duration:0s;animation-iteration-count:1;scroll-behavior:auto}
 }

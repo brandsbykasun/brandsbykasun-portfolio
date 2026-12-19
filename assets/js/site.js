@@ -20,7 +20,30 @@
   let saved = 'light';
   try { saved = localStorage.getItem('kasun-theme') || 'light'; } catch (e) { /* private mode */ }
   applyTheme(saved);
-  themeToggle?.addEventListener('click', () => applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'));
+  themeToggle?.addEventListener('click', () => {
+    const change = () => applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+    if (!document.startViewTransition || reduceMotion) { change(); return; }
+    const fade = document.startViewTransition(change);
+    [fade.ready, fade.finished].forEach((p) => p.catch(() => { /* a second press skips the first fade */ }));
+  });
+
+  /* Content settles into place the first time it is scrolled to (styles: "Motion" in site.css). Only things below the
+     first screen wait, each arrives once, and neighbours in a row follow each other. Not inside a frame (site audit). */
+  if (!reduceMotion && 'IntersectionObserver' in window && window === window.top) {
+    const pieces = '.section-head, .split > *, .designer > *, .work-card, .row, .plan, .quote, .gallery-item, .fact-rows > div, .book, .facts > div, .cta h2, .cta .actions, .plans + .note';
+    const waiting = [...document.querySelectorAll(pieces)].filter((el) => !el.parentElement.closest('.is-waiting') && el.getBoundingClientRect().top > window.innerHeight && (el.classList.add('is-waiting'), true));
+    const arrive = new IntersectionObserver((entries) => {
+      entries.filter((e) => e.isIntersecting || e.boundingClientRect.top < 0).forEach((e, i) => {
+        const el = e.target;
+        arrive.unobserve(el);
+        el.style.setProperty('--i', String(Math.min(i, 4)));
+        el.classList.add('is-arriving');
+        el.classList.remove('is-waiting');
+        el.addEventListener('transitionend', (event) => { if (event.target === el && event.propertyName === 'transform') { el.classList.remove('is-arriving'); el.style.removeProperty('--i'); } });
+      });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    waiting.forEach((el) => arrive.observe(el));
+  }
 
   /* Visit counter for the owner's Studio panel: which page was opened, and clicks on email and profile links.
      No cookies and nothing saved on the visitor's device. The owner's own devices (marked by the panel) are never
