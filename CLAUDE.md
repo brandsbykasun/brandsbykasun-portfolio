@@ -108,6 +108,8 @@ This file is the permanent project memory for Claude on this repository. It hold
 
 - 2026-12-19 (owner: "Yes, publish it"): the previous homepage headline is back and the portrait is 200px instead of 360px (Home and Studio). Previewed on `headline`.
 
+- 2026-12-19 (owner: "Yes, publish it"): the Studio facts became large figures in three cells of the line frame. Previewed on `facts`.
+
 ## Working agreement (from the owner)
 
 - **Start here.** Treat this file as the main reference. Continue the existing work; don't start over after a context reset.
@@ -163,7 +165,7 @@ This section is the authority on how the site looks and is built. Change logs be
 
 ### Type (1 family, 6 sizes, 2 weights)
 - **Inter only** (`Inter:opsz,wght@14..32,400..500`, one Google Fonts request in `headAssets`). No second font.
-- `--size-1` 40–64px (page headline, one per page), `--size-2` 28–40px (section titles, price on a pricing box), `--size-3` 24px (names, prices), `--size-4` 17px (reading), `--size-5` 15px (buttons, menus, notes), `--size-6` 13px (small labels, the smallest allowed).
+- `--size-1` 40–64px (page headline, one per page; also the Studio facts), `--size-2` 28–40px (section titles, price on a pricing box), `--size-3` 24px (names, prices), `--size-4` 17px (reading), `--size-5` 15px (buttons, menus, notes), `--size-6` 13px (small labels, the smallest allowed).
 - Weights: 400 for text and all large sizes, 500 for buttons, names and labels. Large sizes: line height 1.1, letter spacing -0.03em. Text: 1.5 and -0.01em. No capitals-only text.
 - **Tap targets at least 24px**; `tools/site-audit.js` checks it.
 
@@ -191,7 +193,7 @@ This section is the authority on how the site looks and is built. Change logs be
 - **Latest work** (`renderFeature`): the newest project's images (up to six stills) as a fast slideshow (1.4s each, 0.3s fade, `[data-slides]`), filling the frame from rail to rail, 16:9 (4:3 ≤820px), with a ruled caption strip: "Latest work: {name}", its line, "View project". Each image fades in over the last.
 - **Project card** (`renderProjectCard`): up to five images to swipe or step through, dots, arrows on hover; a 00 film plays muted in the first slide. Name, year, line.
 - **Type filter** (`renderChips`) and **pager**: only with more than six projects.
-- **Designer** (`renderDesigner`): photo and words side by side, nothing else. The photo is small: 200px wide, 160px up to 820px (owner 2026-12-19: 360px was "way too big"). Homepage: name, role, `profile.intro`, "About me". Studio: the page headline and intro with the photo. In light mode the portrait's white background is multiplied into `--panel` so its box shows. **Facts** (`renderFacts`, `profile.facts`): three plain facts, on Studio only.
+- **Designer** (`renderDesigner`): photo and words side by side, nothing else. The photo is small: 200px wide, 160px up to 820px (owner 2026-12-19: 360px was "way too big"). Homepage: name, role, `profile.intro`, "About me". Studio: the page headline and intro with the photo. In light mode the portrait's white background is multiplied into `--panel` so its box shows. **Facts** (`renderFacts`, `profile.facts`), on Studio only: part of the line frame (owner 2026-12-19, "more prominent"): three cells from rail to rail with a line between them, the figure at `--size-1` over its words; up to 820px one ruled row each, figure left, words right.
 - **Reviews** (`renderReviews`): stars once beside the title ("5.0 on Upwork", link from socials; all three reviews are 5.0, a different rating would need a field first), then equal boxes: words, name, role, project.
 - **Steps** `.steps` (plain numbers), **check list** `.check-list`, **plain list** `.plain-list`, **questions** `.faq` (`<details>`).
 

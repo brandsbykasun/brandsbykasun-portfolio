@@ -466,7 +466,7 @@ function renderDesigner(site, opts = {}) {
 // Three plain facts (profile.facts in site.json), on Studio only.
 function renderFacts(site) {
   const facts = (Array.isArray((site.profile || {}).facts) ? site.profile.facts : []).filter((f) => f && f.value && f.label).slice(0, 3);
-  return facts.length ? `<section aria-label="In short"><div class="wrap"><dl class="facts">${facts.map((f) => `<div><dt>${escapeHTML(f.label)}</dt><dd>${escapeHTML(f.value)}</dd></div>`).join('')}</dl></div></section>` : '';
+  return facts.length ? `<section class="facts-section" aria-label="In short"><div class="wrap"><dl class="facts">${facts.map((f) => `<div><dt>${escapeHTML(f.label)}</dt><dd>${escapeHTML(f.value)}</dd></div>`).join('')}</dl></div></section>` : '';
 }
 // Which package a project is closest to, for the project page's "Want something similar?" card.
 function packageFor(project, packages) {
