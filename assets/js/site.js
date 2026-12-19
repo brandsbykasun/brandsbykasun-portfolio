@@ -1,6 +1,6 @@
 /* Kasun Ranawake: site script (2026-12-18). No dependencies.
    Theme switch, phone menu, swipeable project cards, type chips with six-at-a-time paging, the photo viewer,
-   the enquiry form, the typing belief line, current-page links, year and Colombo clock, calm videos for reduced motion. */
+   the enquiry form, the visit counter, the typing belief line, current-page links, year and Colombo clock, calm videos for reduced motion. */
 (() => {
   const root = document.documentElement;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -21,6 +21,29 @@
   try { saved = localStorage.getItem('kasun-theme') || 'light'; } catch (e) { /* private mode */ }
   applyTheme(saved);
   themeToggle?.addEventListener('click', () => applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'));
+
+  /* Visit counter for the owner's Studio panel: which page was opened, and clicks on email and profile links.
+     No cookies and nothing saved on the visitor's device. The owner's own devices (marked by the panel) are never
+     counted, nor are pages inside a frame (the site audit). A page opened in a background tab counts when it is first looked at. */
+  const liveSite = /^(brandsbykasun\.com|([a-z0-9-]+\.)?brandsbykasun-portfolio\.pages\.dev)$/.test(window.location.hostname);
+  const report = (type) => {
+    if (!liveSite || window !== window.top || !navigator.sendBeacon || /(^|;\s*)kr_owner=1/.test(document.cookie)) return;
+    navigator.sendBeacon('https://admin.brandsbykasun.com/api/visit', JSON.stringify({ type, path: window.location.pathname, ref: document.referrer, bot: navigator.webdriver ? 1 : 0 }));
+  };
+  const reportView = () => {
+    if (document.visibilityState === 'visible') { report('view'); return; }
+    document.addEventListener('visibilitychange', () => report('view'), { once: true });
+  };
+  reportView();
+  window.addEventListener('pageshow', (event) => { if (event.persisted) report('view'); });
+  const reportClick = (event) => {
+    const link = event.target.closest?.('a[href]');
+    if (!link || (event.type === 'auxclick' && event.button !== 1)) return;
+    const type = link.protocol === 'mailto:' ? 'email' : (link.hostname.match(/(?:^|\.)(instagram|dribbble|upwork|linkedin)\.com$/) || [])[1];
+    if (type) report(type);
+  };
+  document.addEventListener('click', reportClick);
+  document.addEventListener('auxclick', reportClick);
 
   /* Homepage "Latest work": a fast slideshow of the project's images (owner 2026-12-19). It pauses while the tab
      is hidden; with reduced motion it stays on the first image. */
@@ -225,6 +248,7 @@
           if (out.field && form.elements[out.field]) { form.elements[out.field].setAttribute('aria-invalid', 'true'); form.elements[out.field].focus(); }
           throw new Error(out.error || 'The message couldn\'t be sent.');
         }
+        report('enquiry');
         form.reset();
         say(`Thank you, ${data.name.trim().split(' ')[0]}. Your message is on its way; you'll hear back by email.`, 'ok');
       } catch (err) {
