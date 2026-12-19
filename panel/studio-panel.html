@@ -7,6 +7,10 @@
 <!-- build-worker.ps1 switches this to 1 in the copy the Worker serves; opened as a file it stays 0. -->
 <meta name="panel-online" content="0">
 <meta name="color-scheme" content="dark light">
+<link rel="manifest" href="/app.webmanifest">
+<link rel="icon" href="/app-192.png">
+<link rel="apple-touch-icon" href="/app-192.png">
+<meta name="theme-color" content="#0b0b0c">
 <title>Studio · Kasun Ranawake</title>
 <!--
   Studio panel (2026-12-15, v2 "SaaS" design): the private dashboard for brandsbykasun.com,
@@ -914,7 +918,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
           <div class="card" style="margin-bottom:20px">
             <div class="card-head"><div class="label">Project details</div></div>
             <div class="field"><label for="fTitle">Project name</label><input id="fTitle" type="text" maxlength="120" autocomplete="off" placeholder="Project name"></div>
-            <div class="field"><label for="fIdea">The idea</label><textarea id="fIdea" rows="2" maxlength="600" placeholder="One line on the thinking behind it"></textarea></div>
+            <div class="field"><label for="fIdea">The idea</label><textarea id="fIdea" rows="7" maxlength="1200" placeholder="Two or three short paragraphs on the thinking behind it. Leave an empty line between them."></textarea></div>
             <div class="field"><label for="fOverview">Project overview</label><textarea id="fOverview" rows="6" maxlength="4000" placeholder="What the project is and what you made"></textarea></div>
             <div class="row2">
               <div class="field"><label for="fIndustry">Industry</label><select id="fIndustry"></select><input id="fIndustryNew" type="text" maxlength="60" placeholder="New industry" hidden></div>
