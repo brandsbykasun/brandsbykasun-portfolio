@@ -43,9 +43,9 @@
   --button-small:40px;             /* header only */
   /* Motion (owner 2026-12-19: "smoothness"): one curve that starts quickly and settles slowly, and three speeds. */
   --ease:cubic-bezier(.28,.11,.32,1);
-  --time:240ms;                    /* hover and press */
-  --open:400ms;                    /* things that open, page changes */
-  --settle:900ms;                  /* content arriving as you scroll */
+  --time:120ms;                    /* hover and press */
+  --open:200ms;                    /* things that open, page changes */
+  --settle:450ms;                  /* content arriving as you scroll */
   color-scheme:light;
 }
 html[data-theme="dark"]{
@@ -92,7 +92,7 @@ input,select,textarea{background-color:transparent}
 .icon-btn{display:inline-grid;place-items:center;width:var(--button);height:var(--button);padding:0;border:var(--border);border-radius:var(--corner-button);background:transparent;cursor:pointer;transition:border-color var(--time) var(--ease),transform var(--time) var(--ease)}
 .icon-btn:hover{border-color:var(--ink)}
 .icon-btn:disabled{opacity:.35;cursor:default}
-.btn:active,.icon-btn:active,.card-arrow:active,.lightbox-btn:active{transform:scale(.98)}
+.btn:active,.icon-btn:active,.card-arrow:active,.lightbox-btn:active{transform:scale(.99)}
 .actions{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-5)}
 /* A link on its own line, with a small arrow. */
 .link{display:inline-flex;align-items:center;gap:6px;min-height:32px;font-size:var(--size-5);font-weight:var(--strong);text-decoration:none}
@@ -152,8 +152,8 @@ main > .feature{padding:0}
 .feature-media img,.feature-media video{width:100%;height:100%;object-fit:cover}
 /* The next image fades in over the one before, which leaves only once it is covered. */
 .feature-slides{position:absolute;inset:0;isolation:isolate}
-.feature-slides img{position:absolute;inset:0;opacity:0;transition:opacity 0s .6s}
-.feature-slides img.is-on{z-index:1;opacity:1;transition:opacity .6s var(--ease)}
+.feature-slides img{position:absolute;inset:0;opacity:0;transition:opacity 0s .3s}
+.feature-slides img.is-on{z-index:1;opacity:1;transition:opacity .3s var(--ease)}
 .feature-caption{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3) var(--space-4);padding:var(--space-4) calc(var(--edge) - 1px);border-top:var(--border)}
 .feature-caption .note{margin-top:var(--space-1)}
 .feature-caption .link{flex:none}
@@ -393,8 +393,8 @@ body.lightbox-open{overflow:hidden}
 /* ===== Motion ===== */
 /* Content settles into place the first time it is scrolled to. site.js adds .is-waiting only to things below the first
    screen, so nothing is ever hidden without JavaScript, in print or with reduced motion. --i staggers neighbours. */
-.is-waiting{opacity:0;transform:translateY(28px)}
-.is-arriving{transition:opacity var(--settle) var(--ease),transform var(--settle) var(--ease);transition-delay:calc(var(--i,0) * 90ms)}
+.is-waiting{opacity:0;transform:translateY(14px)}
+.is-arriving{transition:opacity var(--settle) var(--ease),transform var(--settle) var(--ease);transition-delay:calc(var(--i,0) * 45ms)}
 @media print{
   .is-waiting{opacity:1;transform:none}
 }
@@ -410,8 +410,8 @@ body.lightbox-open{overflow:hidden}
   .site-menu-nav,.site-menu .btn,.lightbox-stage{transition:transform var(--open) var(--ease)}
   @starting-style{
     .site-menu,.lightbox[open]{opacity:0}
-    .site-menu-nav,.site-menu .btn{transform:translateY(16px)}
-    .lightbox[open] .lightbox-stage{transform:scale(.98)}
+    .site-menu-nav,.site-menu .btn{transform:translateY(8px)}
+    .lightbox[open] .lightbox-stage{transform:scale(.99)}
   }
   /* Answers open and close at an even pace. */
   .faq-item::details-content{height:0;overflow:clip;transition:height var(--open) var(--ease),content-visibility var(--open) allow-discrete}
@@ -422,7 +422,7 @@ body.lightbox-open{overflow:hidden}
     .feature-slides{animation:settle-back linear both;animation-timeline:view();animation-range:entry 0% cover 50%}
   }
 }
-@keyframes settle-back{from{transform:scale(1.08)}to{transform:scale(1)}}
+@keyframes settle-back{from{transform:scale(1.04)}to{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{transition-duration:0s;transition-delay:0s;animation-duration:0s;animation-iteration-count:1;scroll-behavior:auto}
 }

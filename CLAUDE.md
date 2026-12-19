@@ -116,6 +116,8 @@ This file is the permanent project memory for Claude on this repository. It hold
 
 - 2026-12-19: panel wording caught up with the site: Dashboard "Views per project" shows Services and Contact instead of the old Work page, Analytics names them, and "Recommended" says it gets the black button.
 
+- 2026-12-19 (owner: "Yes, publish it"): site motion halved, both distance and time. Previewed on `half-motion`.
+
 ## Working agreement (from the owner)
 
 - **Start here.** Treat this file as the main reference. Continue the existing work; don't start over after a context reset.
@@ -183,12 +185,12 @@ This section is the authority on how the site looks and is built. Change logs be
 - Breakpoints: phone ≤640px, header menu and two-column layouts ≤820px, boxes, forms and project details ≤960px, project grid ≤1024px.
 
 ### Feedback
-- Hover: links and names turn bronze; the main button gets slightly lighter; outlined things get an ink border. Press: every button scales to 0.98. Keyboard focus: 2px bronze outline.
+- Hover: links and names turn bronze; the main button gets slightly lighter; outlined things get an ink border. Press: every button scales to 0.99. Keyboard focus: 2px bronze outline.
 
 ### Motion (owner 2026-12-19: "can we try apple's smoothness")
-- One curve `--ease` (starts quickly, settles slowly) and three speeds: `--time` 240ms (hover, press), `--open` 400ms (menu, viewer, answers, page changes), `--settle` 900ms (content arriving). Quiet and slow-settling; nothing bounces, spins or loops apart from the slideshow.
-- **Arrivals:** `site.js` adds `.is-waiting` to pieces below the first screen; each fades and rises 28px once when scrolled to, neighbours 90ms apart. Never hidden without JavaScript, in print, with reduced motion or inside a frame (the site audit). New components: add their class to the `pieces` list.
-- **Pages** fade into each other with the header still (`@view-transition`), the theme switch fades, `/#work` scrolls smoothly, questions open evenly (`::details-content`), and the slideshow image eases from 108% to 100% inside its frame while scrolling (`animation-timeline:view()`). Browsers without these features simply change at once.
+- One curve `--ease` (starts quickly, settles slowly) and three speeds: `--time` 120ms (hover, press), `--open` 200ms (menu, viewer, answers, page changes), `--settle` 450ms (content arriving); all halved on 2026-12-19 (owner: "reduce the current site motion in 50%"), don't raise them again. Quiet and slow-settling; nothing bounces, spins or loops apart from the slideshow.
+- **Arrivals:** `site.js` adds `.is-waiting` to pieces below the first screen; each fades and rises 14px once when scrolled to, neighbours 45ms apart. Never hidden without JavaScript, in print, with reduced motion or inside a frame (the site audit). New components: add their class to the `pieces` list.
+- **Pages** fade into each other with the header still (`@view-transition`), the theme switch fades, `/#work` scrolls smoothly, questions open evenly (`::details-content`), and the slideshow image eases from 104% to 100% inside its frame while scrolling (`animation-timeline:view()`). Browsers without these features simply change at once.
 - `prefers-reduced-motion` turns all of it off. Test motion in a visible or headless browser at full speed: a hidden browser pane runs at one frame a second.
 
 ### Brand mark- "Kasun Ranawake" in Inter 500, capital K and R. No second version. **Tab icon** (`assets/favicon.svg`, `favicon.ico`): the K from the same letters, ink on paper, reversed in dark mode. **Share image** (`assets/og/og-image.png`, 1200×630): the name inside the line frame with "Brand identity and art direction". All three were drawn from Inter Medium's outlines (the Bebas versions are gone).
@@ -201,7 +203,7 @@ This section is the authority on how the site looks and is built. Change logs be
 - **Section head** `.section-head` (title left, note right) and **split** `.split` (title left, content right two thirds).
 - **Box** `.box`: the one box, `--panel`, square, no border. Used for reviews, pricing, the project price and Contact's steps.
 - **Rows** `.rows` / `.row`: lines between entries. Homepage services (`renderTiles`, each row links to `/services/#package`) and Experience.
-- **Latest work** (`renderFeature`): the newest project's images (up to six stills) as a fast slideshow (1.4s each, 0.6s fade, `[data-slides]`), filling the frame from rail to rail, 16:9 (4:3 ≤820px), with a ruled caption strip: "Latest work: {name}", its line, "View project". Each image fades in over the last.
+- **Latest work** (`renderFeature`): the newest project's images (up to six stills) as a fast slideshow (1.4s each, 0.3s fade, `[data-slides]`), filling the frame from rail to rail, 16:9 (4:3 ≤820px), with a ruled caption strip: "Latest work: {name}", its line, "View project". Each image fades in over the last.
 - **Project card** (`renderProjectCard`): up to five images to swipe or step through, dots, arrows on hover; a 00 film plays muted in the first slide. Name, year, line.
 - **Type filter** (`renderChips`) and **pager**: only with more than six projects.
 - **Designer** (`renderDesigner`): photo and words side by side, nothing else. The photo is small: 200px wide, 160px up to 820px (owner 2026-12-19: 360px was "way too big"). Homepage: name, role, `profile.intro`, "About me". Studio: the page headline and intro with the photo. In light mode the portrait's white background is multiplied into `--panel` so its box shows. **Facts** (`renderFacts`, `profile.facts`), on Studio only: part of the line frame (owner 2026-12-19, "more prominent"): three cells from rail to rail with a line between them, the figure at `--size-1` over its words; up to 820px one ruled row each, figure left, words right.
