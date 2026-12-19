@@ -1641,7 +1641,7 @@ async function indexRun(env, { submit = false, inspect = false } = {}) {
       run.used += 1;
       const pj = await fetch(`https://raw.githubusercontent.com/${REPO}/main/data/projects.json`, { headers: { 'user-agent': 'studio-panel' } });
       const projects = pj.ok ? (await pj.json()).filter((p) => p && p.slug && !p.hidden && !p.trashed) : []; // hidden or trashed projects have no page
-      const urls = [`${SITE}/`, `${SITE}/services/`, ...projects.reverse().slice(0, 10).map((p) => `${SITE}/projects/${p.slug}/`)];
+      const urls = [`${SITE}/`, `${SITE}/services/`, `${SITE}/about/`, `${SITE}/contact/`, ...projects.reverse().slice(0, 10).map((p) => `${SITE}/projects/${p.slug}/`)];
       const pages = {};
       for (const u of urls) {
         const before = state.pages[u] || {};
