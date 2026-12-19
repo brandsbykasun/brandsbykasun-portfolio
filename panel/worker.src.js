@@ -13,6 +13,7 @@
 //   ACCOUNT_ID            text    Cloudflare account ID
 //   SITE_TAG              text    Web Analytics site tag for brandsbykasun.com
 //   DRIVE_KV              KV      (binding in wrangler.toml) Drive connection + sync progress, health history
+//   VISITS                D1      (binding in wrangler.toml) visits for the Visitor quality cards, 90 days
 //   GITHUB_TOKEN          secret  fine-grained GitHub token, this repository only, Contents: read and write
 //                                 (lets the panel upload, edit and trash Work page projects)
 //
@@ -54,6 +55,8 @@ async function handle(request, env, ctx) {
   if (url.pathname === '/privacy') return page(privacyPage(), 200);
   // Public: the Contact page's enquiry form on brandsbykasun.com (spam-checked, rate-limited, emailed to the owner).
   if (url.pathname === '/api/enquiry') return enquiry(request, env);
+  // Public: the site's own visit counter (site.js): no cookies, the owner's devices and bots kept apart.
+  if (url.pathname === '/api/visit') return visit(request, env);
 
   const missing = ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'ALLOWED_EMAIL'].filter((k) => !env[k]);
   if (missing.length) return page(setupPage(missing), 503);
@@ -79,6 +82,7 @@ async function handle(request, env, ctx) {
   if (url.pathname === '/api/drive/files') return json(await driveFiles(env));
   if (url.pathname === '/api/health') return json(await health(env, url, ctx, 'open'));
   if (url.pathname === '/api/search') return json(await searchStats(env, url.searchParams.get('fresh') === '1'));
+  if (url.pathname === '/api/visitors') return json(await visitorStats(env));
   // A test of the email alerts (signed-in, the panel's own header only).
   if (url.pathname === '/api/alert/test' && request.method === 'POST') {
     if (request.headers.get('x-panel') !== '1') return json({ ok: false, error: 'not allowed' }, 403);
@@ -138,6 +142,130 @@ async function enquiry(request, env) {
   }
   if (env.DRIVE_KV) await kvPut(env, 'enquiry:last', { at: new Date().toISOString(), package: fields.package || '' });
   return reply({ ok: true });
+}
+
+// ---------- Visitor quality (public beacon from brandsbykasun.com, 2026-12-19) ----------
+// site.js reports page views, clicks on email / Instagram / Dribbble / Upwork / LinkedIn, and a sent enquiry.
+// No cookies and nothing stored on the visitor's device: one visitor's events are tied together with a hash of
+// address + browser + a random daily salt. The salt is deleted the next day, so the hash can't be traced back or
+// followed from one day to the next. The address itself is never stored. Events are kept 90 days in D1 (VISITS).
+// The owner's devices (kr_owner cookie) are refused here and not sent by site.js. Branch previews are saved as
+// kind "preview" (for testing) and never shown.
+const VISIT_TYPES = ['view', 'email', 'instagram', 'dribbble', 'upwork', 'linkedin', 'enquiry'];
+const VISIT_LIMITS = { visitor: 120, day: 5000 };
+const VISIT_KEEP_DAYS = 90;
+const VISIT_GAP_MS = 30 * 60000; // 30 quiet minutes end a visit
+const BOT_UA = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|scrap|monitor|uptime|python|curl|wget|axios|okhttp|java\/|go-http|node-fetch|phantom|selenium|puppeteer|playwright|facebookexternalhit|whatsapp|gptbot|claude|perplexity|bytespider/i;
+const BOT_NETWORK = /amazon|google cloud|microsoft|digitalocean|hetzner|ovh|contabo|vultr|alibaba|tencent|leaseweb|scaleway/i;
+function visitKind(request, b) {
+  const ua = request.headers.get('user-agent') || '';
+  const cf = request.cf || {};
+  if (!ua || BOT_UA.test(ua) || b.bot || cf.verifiedBotCategory || !request.headers.get('accept-language') || BOT_NETWORK.test(cf.asOrganization || '')) return 'bot';
+  return (request.headers.get('origin') || '') === SITE ? 'person' : 'preview';
+}
+const visitDevice = (ua) => (/ipad|tablet/i.test(ua) || (/android/i.test(ua) && !/mobile/i.test(ua)) ? 'tablet' : /mobi|iphone|android/i.test(ua) ? 'phone' : 'desktop');
+function visitSource(ref) {
+  let h = '';
+  try { h = new URL(String(ref)).hostname.replace(/^www\./, ''); } catch (e) { return ''; }
+  if (!h || h === SITE_HOST || h.endsWith('.pages.dev')) return '';
+  return clip(/(^|\.)google\./.test(h) ? 'Google' : /(^|\.)bing\.com$/.test(h) ? 'Bing' : h, 80);
+}
+async function visit(request, env) {
+  const cors = enquiryCors(request);
+  const done = (status = 204) => new Response(null, { status, headers: { ...headers('text/plain'), ...(cors || {}) } });
+  if (!cors) return done(403);
+  if (request.method === 'OPTIONS') return done();
+  if (request.method !== 'POST') return done(405);
+  if (readCookie(request, OWNER_COOKIE) === '1' || readCookie(request, 'panel_session')) return done(); // the owner
+  let b;
+  try { const raw = await request.text(); b = raw.length < 2000 ? JSON.parse(raw) : null; } catch (e) { b = null; }
+  const path = b && typeof b === 'object' ? String(b.path || '') : '';
+  if (!b || !VISIT_TYPES.includes(b.type) || !/^\/[a-z0-9/_.-]{0,120}$/i.test(path)) return done(400);
+  if (!env.VISITS) return done(503);
+  const now = Date.now(), day = new Date(now).toISOString().slice(0, 10), db = env.VISITS;
+  try {
+    let salt = await db.prepare("SELECT value FROM daily WHERE day = ? AND key = 'salt'").bind(day).first();
+    if (!salt) {
+      await db.batch([
+        db.prepare("INSERT OR IGNORE INTO daily (day, key, value) VALUES (?, 'salt', ?)").bind(day, randomHex(24)),
+        db.prepare('DELETE FROM daily WHERE day < ?').bind(day),
+        db.prepare("DELETE FROM events WHERE at < ? OR (kind = 'preview' AND at < ?)").bind(now - VISIT_KEEP_DAYS * 864e5, now - 864e5),
+      ]);
+      salt = await db.prepare("SELECT value FROM daily WHERE day = ? AND key = 'salt'").bind(day).first();
+    }
+    const ua = request.headers.get('user-agent') || '';
+    const who = (await sha256hex(`${salt.value}|${request.headers.get('cf-connecting-ip') || ''}|${ua}`)).slice(0, 20);
+    const count = (key) => db.prepare('INSERT INTO daily (day, key, n) VALUES (?, ?, 1) ON CONFLICT (day, key) DO UPDATE SET n = n + 1 RETURNING n').bind(day, key).first();
+    if ((await count(`v:${who}`)).n > VISIT_LIMITS.visitor) return done(429);
+    if ((await count('all')).n > VISIT_LIMITS.day) return done(429);
+    const country = /^[A-Z]{2}$/.test((request.cf || {}).country || '') ? request.cf.country : '';
+    await db.prepare('INSERT INTO events (at, visitor, kind, type, path, country, device, source) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(now, who, visitKind(request, b), b.type, path, country, visitDevice(ua), visitSource(b.ref)).run();
+  } catch (err) {
+    return done(503); // never disturbs the visitor; the Health page checks the database
+  }
+  return done();
+}
+
+const projectSlug = (path) => { const m = String(path).match(/^\/projects\/([^/]+)\/?$/); return m ? m[1] : ''; };
+// Events (oldest first) → visits, each with a level and the reason for it in plain words.
+function buildVisits(rows) {
+  const open = new Map(), visits = [];
+  for (const r of rows) {
+    let v = open.get(r.visitor);
+    if (!v || r.at - v.end > VISIT_GAP_MS) {
+      v = { start: r.at, end: r.at, country: r.country || '', device: r.device || '', source: '', steps: [] };
+      open.set(r.visitor, v); visits.push(v);
+    }
+    v.end = r.at;
+    if (!v.source && r.source) v.source = r.source;
+    const last = v.steps[v.steps.length - 1];
+    if (!last || last.type !== r.type || last.path !== r.path) v.steps.push({ type: r.type, path: r.path });
+  }
+  for (const v of visits) {
+    const has = (t) => v.steps.some((s) => s.type === t);
+    const seen = (p) => v.steps.some((s) => s.type === 'view' && s.path.replace(/([^/])$/, '$1/') === p);
+    v.projects = [...new Set(v.steps.filter((s) => s.type === 'view').map((s) => projectSlug(s.path)).filter(Boolean))];
+    v.contact = seen('/contact/');
+    const n = v.projects.length, social = ['instagram', 'dribbble', 'upwork', 'linkedin'].filter(has);
+    const why = [];
+    if (has('enquiry')) why.push('sent an enquiry');
+    if (has('email')) why.push('clicked your email');
+    if (v.contact) why.push('opened Contact');
+    if (n) why.push(n === 1 ? 'viewed a project' : `viewed ${n} projects`);
+    if (seen('/services/')) why.push('looked at Services');
+    if (social.length) why.push(`went to your ${social.map((s) => ({ instagram: 'Instagram', dribbble: 'Dribbble', upwork: 'Upwork', linkedin: 'LinkedIn' }[s])).join(' and ')}`);
+    v.why = why;
+    v.level = has('enquiry') || has('email') ? 'contacted' : v.contact && n ? 'strong' : v.contact || n > 1 || social.length || (n && seen('/services/')) ? 'interested' : 'looking';
+  }
+  return visits;
+}
+async function visitorStats(env) {
+  if (!env.VISITS) return { connected: false };
+  const from = Date.now() - 30 * 864e5;
+  try {
+    const [rows, bots, first] = await env.VISITS.batch([
+      env.VISITS.prepare("SELECT at, visitor, type, path, country, device, source FROM events WHERE kind = 'person' AND at >= ? ORDER BY at DESC, id DESC LIMIT 5000").bind(from),
+      env.VISITS.prepare("SELECT COUNT(*) AS views, COUNT(DISTINCT visitor) AS n FROM events WHERE kind = 'bot' AND at >= ?").bind(from),
+      env.VISITS.prepare("SELECT MIN(at) AS at FROM events WHERE kind <> 'preview'"),
+    ]);
+    const visits = buildVisits((rows.results || []).reverse());
+    const pairs = {}, clicks = {};
+    visits.forEach((v) => {
+      const p = [...v.projects].sort();
+      p.forEach((a, i) => p.slice(i + 1).forEach((b) => { const k = `${a}|${b}`; pairs[k] = (pairs[k] || 0) + 1; }));
+      new Set(v.steps.map((s) => s.type)).forEach((t) => { if (t !== 'view') clicks[t] = (clicks[t] || 0) + 1; });
+    });
+    const level = (l) => visits.filter((v) => v.level === l).length;
+    return {
+      connected: true, at: new Date().toISOString(), since: (first.results[0] || {}).at || null,
+      totals: { visits: visits.length, contact: visits.filter((v) => v.contact).length, contacted: level('contacted'), strong: level('strong'), interested: level('interested'), bots: (bots.results[0] || {}).n || 0 },
+      clicks, pairs: Object.entries(pairs).map(([k, n]) => ({ a: k.split('|')[0], b: k.split('|')[1], n })).sort((x, y) => y.n - x.n).slice(0, 8),
+      visits: visits.reverse().filter((v, i) => i < 40 || v.level !== 'looking').slice(0, 80).map((v) => ({ ...v, steps: v.steps.slice(0, 20) })),
+    };
+  } catch (err) {
+    return { connected: true, error: clip(String(err.message || err), 200) };
+  }
 }
 
 // ---------- responses ----------
@@ -1538,12 +1666,76 @@ async function indexRun(env, { submit = false, inspect = false } = {}) {
   return state;
 }
 
+// ---- SEO opportunities: Search Console rows → decisions (panel page "Google search") ----
+// Compares the last 28 days with the 28 before. Every list has a minimum, so two or three impressions never
+// become "advice". Searches for the owner's or a project's own name are marked, not counted as opportunities.
+const SEO_MIN = { lowClicks: 20, losing: 10, advice: 3 };
+const SEO_COMMON = new Set('a an and the for in of to on with by my your best top near me brand brands branding identity logo logos design designer designers designs designing graphic visual studio agency freelance freelancer portfolio creative hire service services website web art director direction'.split(' '));
+const seoWords = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
+const seoPath = (u) => { try { return new URL(u).pathname; } catch (e) { return String(u || ''); } };
+function seoOpportunities({ now = [], prev = [], pagesNow = [], pagesPrev = [], projects = [] }) {
+  const r1 = (n) => Math.round(n * 10) / 10;
+  const info = projects.map((p) => ({ slug: p.slug, title: p.title || p.slug, name: seoWords(p.title || p.slug), words: new Set(seoWords([p.title, p.discipline, p.scope, p.summary, p.overview, p.seoTitle, p.seoDescription, (p.keywords || []).join(' ')].join(' '))) }));
+  const group = (rows) => {
+    const m = new Map();
+    rows.forEach((r) => {
+      const [query, page] = r.keys || [];
+      if (!query) return;
+      const i = Number(r.impressions || 0), q = m.get(query) || { query, clicks: 0, impressions: 0, sum: 0, pages: [] };
+      q.clicks += Number(r.clicks || 0); q.impressions += i; q.sum += Number(r.position || 0) * i;
+      q.pages.push({ path: page ? seoPath(page) : '', impressions: i });
+      m.set(query, q);
+    });
+    return m;
+  };
+  const before = group(prev);
+  const kindOf = (query) => {
+    const w = seoWords(query);
+    if (/kasun|ranawake|brands\s*by/i.test(query)) return 'you';
+    return info.some((p) => p.name.length && (p.name.every((x) => w.includes(x)) || (w.length === 1 && w[0] === p.name[0]))) ? 'project' : 'search';
+  };
+  const queries = [...group(now).values()].map((q) => {
+    const position = r1(q.impressions ? q.sum / q.impressions : 0);
+    const old = before.get(q.query);
+    return { query: clip(q.query, 120), clicks: q.clicks, impressions: q.impressions, position, before: old ? old.impressions : 0,
+      page: q.pages.sort((a, b) => b.impressions - a.impressions)[0].path, kind: kindOf(q.query),
+      status: position <= 10 ? 'first' : position <= 20 ? 'near' : 'far', isNew: !old };
+  }).sort((a, b) => (a.kind === 'search' ? 0 : 1) - (b.kind === 'search' ? 0 : 1) || b.impressions - a.impressions);
+
+  const toPage = (r) => ({ path: seoPath((r.keys || [])[0]), clicks: Number(r.clicks || 0), impressions: Number(r.impressions || 0), position: r1(Number(r.position || 0)) });
+  const now2 = pagesNow.map(toPage), old2 = pagesPrev.map(toPage);
+  const lowClicks = now2.filter((p) => p.impressions >= SEO_MIN.lowClicks && p.clicks / p.impressions < 0.02)
+    .sort((a, b) => b.impressions - a.impressions).slice(0, 6).map((p) => ({ ...p, reason: p.position <= 10 ? 'title' : 'ranking' }));
+  const losing = old2.map((o) => ({ path: o.path, before: o.impressions, impressions: (now2.find((p) => p.path === o.path) || { impressions: 0 }).impressions }))
+    .filter((p) => p.before >= SEO_MIN.losing && p.impressions <= p.before * 0.7).sort((a, b) => (b.before - b.impressions) - (a.before - a.impressions)).slice(0, 6);
+
+  // Which page to improve, and for which search: the page Google already shows, or the project that fits the words.
+  const advice = [];
+  const taken = new Set();
+  queries.filter((q) => q.kind === 'search' && q.impressions >= SEO_MIN.advice && q.position > 3 && q.position <= 40)
+    .map((q) => ({ q, score: q.impressions * (q.status === 'near' ? 1 : q.status === 'first' ? 0.6 : 0.4) })).sort((a, b) => b.score - a.score)
+    .forEach(({ q }) => {
+      if (advice.length >= 3) return;
+      const topic = seoWords(q.query).filter((w) => !SEO_COMMON.has(w) && w.length > 2);
+      let project = info.find((p) => `/projects/${p.slug}/` === q.page);
+      const shown = !!project;
+      if (!project && topic.length) project = info.map((p) => ({ p, n: topic.filter((w) => p.words.has(w)).length })).filter((x) => x.n).sort((a, b) => b.n - a.n).map((x) => x.p)[0];
+      const key = project ? project.slug : q.page;
+      if (taken.has(key)) return;
+      taken.add(key);
+      advice.push({ type: 'search', query: q.query, position: q.position, impressions: q.impressions, status: q.status, page: q.page, project: project ? project.slug : '', shown, missing: project ? seoWords(q.query).filter((w) => w.length > 2 && !['for', 'the', 'and', 'near', 'best', 'top'].includes(w) && !project.words.has(w)) : [] });
+    });
+  lowClicks.filter((p) => p.reason === 'title').forEach((p) => { const s = projectSlug(p.path); if (advice.length < 4 && s && !taken.has(s)) { taken.add(s); advice.push({ type: 'clicks', page: p.path, project: s, impressions: p.impressions, clicks: p.clicks, position: p.position }); } });
+  losing.forEach((p) => { const s = projectSlug(p.path); if (advice.length < 4 && s && !taken.has(s)) { taken.add(s); advice.push({ type: 'losing', page: p.path, project: s, before: p.before, impressions: p.impressions }); } });
+  return { queries: queries.slice(0, 40), lowClicks, losing, advice, min: SEO_MIN };
+}
+
 // Google search figures for the Dashboard (Search Console "Performance"): the last 28 days that
 // Google has data for (it runs about 2 days behind). Kept 6 hours in KV `index:search`.
 async function searchStats(env, force = false) {
   if (!env.DRIVE_KV) return { connected: false };
   const cached = await kvGet(env, 'index:search');
-  if (cached && !force && Date.now() - Date.parse(cached.at) < 6 * 3600000) return cached;
+  if (cached && 'seo' in cached && !force && Date.now() - Date.parse(cached.at) < 6 * 3600000) return cached;
   const auth = await kvGet(env, 'drive:auth');
   if (!hasGsc(auth) || auth.broken) return { connected: false };
   const run = { used: 0, budget: 10 };
@@ -1568,11 +1760,20 @@ async function searchStats(env, force = false) {
     const url = `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(site)}/searchAnalytics/query`;
     const [tot, qs, ps] = [await g(url, { startDate, endDate }), await g(url, { startDate, endDate, dimensions: ['query'], rowLimit: 8 }), await g(url, { startDate, endDate, dimensions: ['page'], rowLimit: 5 })];
     const t = (tot.rows || [])[0] || {};
+    // The opportunities are extra: if Google refuses this part, the figures above still show.
+    let seo = null;
+    try {
+      const prevTo = day(Date.now() - 30 * 864e5), prevFrom = day(Date.now() - 57 * 864e5);
+      const q = async (from, to, dimensions) => (await g(url, { startDate: from, endDate: to, dimensions, rowLimit: 500 })).rows || [];
+      const pj = await fetch(`https://raw.githubusercontent.com/${REPO}/main/data/projects.json`, { headers: { 'user-agent': 'studio-panel' } });
+      const projects = pj.ok ? (await pj.json()).filter((p) => p && p.slug && !p.hidden && !p.trashed) : [];
+      seo = seoOpportunities({ now: await q(startDate, endDate, ['query', 'page']), prev: await q(prevFrom, prevTo, ['query', 'page']), pagesNow: await q(startDate, endDate, ['page']), pagesPrev: await q(prevFrom, prevTo, ['page']), projects });
+    } catch (err) { seo = { error: clip(String(err.message || err), 200) }; }
     const row = (r) => ({ key: clip((r.keys || [])[0], 160), clicks: Number(r.clicks || 0), impressions: Number(r.impressions || 0), position: Math.round(Number(r.position || 0) * 10) / 10 });
     const out = {
       connected: true, at: new Date().toISOString(), from: startDate, to: endDate,
       totals: { clicks: Number(t.clicks || 0), impressions: Number(t.impressions || 0), ctr: Number(t.ctr || 0), position: Math.round(Number(t.position || 0) * 10) / 10 },
-      queries: (qs.rows || []).map(row), pages: (ps.rows || []).map(row),
+      queries: (qs.rows || []).map(row), pages: (ps.rows || []).map(row), seo,
     };
     await kvPut(env, 'index:search', out);
     return out;
@@ -1840,6 +2041,10 @@ async function healthRun(env, trigger) {
     add(C, 'token', 'Analytics token works', 'Worker setting CF_API_TOKEN', 'error', 'Not set', 'Add CF_API_TOKEN to the Worker settings in Cloudflare.');
   }
   add(C, 'kv', 'Panel storage (KV) reachable', 'Cloudflare → Storage & databases → KV → studio-panel-drive', env.DRIVE_KV ? 'ok' : 'error', env.DRIVE_KV ? 'Bound as DRIVE_KV' : 'Binding missing', env.DRIVE_KV ? '' : 'wrangler.toml must bind DRIVE_KV.');
+  if (env.VISITS) {
+    try { await env.VISITS.prepare('SELECT 1 AS ok FROM events LIMIT 1').first(); add(C, 'visits', 'Visitor records reachable', 'Cloudflare → Storage & databases → D1 → studio-panel-visits', 'ok', 'Bound as VISITS'); }
+    catch (err) { add(C, 'visits', 'Visitor records reachable', 'Cloudflare → Storage & databases → D1 → studio-panel-visits', 'error', clip(String(err.message || err), 160), 'Open the database in Cloudflare and check that its tables are there.'); }
+  }
 
   // ---- Drive sync ----
   // Email alerts for new problems (Cloudflare Email Routing, binding ALERT_EMAIL).
@@ -2054,12 +2259,13 @@ function privacyPage() {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="dark"><title>Privacy · Studio panel</title><style>${SHELL_CSS}
 .box{width:min(620px,92vw)} p,li{color:var(--muted);font-size:14px;line-height:1.6} ul{padding-left:18px} b{color:var(--ink);font-weight:600}</style></head>
-<body><main class="box"><div class="logo">K</div><h1>Privacy · Studio panel</h1><div class="s">admin.brandsbykasun.com · updated 15 December 2026</div>
+<body><main class="box"><div class="logo">K</div><h1>Privacy · Studio panel</h1><div class="s">admin.brandsbykasun.com · updated 19 December 2026</div>
 <p>The Studio panel is a private tool used only by its owner, Kasun Ranawake (brandsbykasun.com). Nobody else can sign in.</p>
 <ul>
 <li><b>Google sign-in</b> is used only to check that the person signing in is the owner (name and email address are not stored beyond a signed session cookie that lasts 7 days).</li>
 <li><b>Google Drive</b>: with the owner's permission, the panel copies the projects published on brandsbykasun.com into the owner's own Drive. It uses Google's narrowest Drive permission, so it can only see and change the folders and files it created itself. It never deletes anything.</li>
 <li>The Drive connection is stored encrypted, only to keep that copy up to date. It can be removed at any time from the panel or from the Google account's security settings.</li>
+<li><b>Visits to brandsbykasun.com</b>: the site counts page views and clicks on contact and social links without cookies and without storing anything on the visitor's device. Visits are grouped with a code that changes every day; IP addresses are not stored. Country, device type and the referring site are kept for 90 days.</li>
 <li>No data is sold, shared with anyone, or used for advertising. Google user data is used only for the features described here, in line with the Google API Services User Data Policy, including its Limited Use requirements.</li>
 </ul>
 <p>Questions: <b>hello@brandsbykasun.com</b></p></main></body></html>`;

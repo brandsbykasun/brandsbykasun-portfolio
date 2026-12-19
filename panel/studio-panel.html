@@ -314,6 +314,20 @@ tr.is-hidden td b{color:var(--muted)}
 .gsstats b{display:block;font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
 .gsstats span{font-size:12px;color:var(--muted)}
 .gslabel{font-size:12.5px;color:var(--muted);margin:4px 0 6px}
+.gsstats.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.adv{align-items:flex-start}
+.adv-t{flex:1;min-width:0}
+.adv-t p{margin:4px 0 0;color:var(--muted);font-size:13.5px;line-height:1.5;max-width:75ch}
+.list .t small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px;line-height:1.45}
+.tscroll{overflow-x:auto}
+.was{font-size:11px;color:var(--muted)}
+.vqscroll{max-height:460px;overflow-y:auto;margin-top:6px}
+.j-main{flex:1;min-width:0}
+.j-path{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.j-path i{font-style:normal;color:var(--faint)}
+.j-path .chip.key{color:var(--ink);border-color:var(--ink-2)}
+.j-main small{display:block;color:var(--muted);font-size:12.5px;margin-top:6px;line-height:1.45}
+@media (max-width:640px){.gsstats.four{grid-template-columns:repeat(2,minmax(0,1fr))}.adv,.journeys li{flex-wrap:wrap}.adv-t,.j-main{flex-basis:100%}}
 .nav .tag[hidden]{display:none}
 .upmark{font-size:10.5px;font-weight:700;border-radius:999px;padding:2px 7px;background:var(--primary);color:var(--primary-ink)}
 .trashrow{align-items:center}
@@ -491,6 +505,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
       <div class="group">Portfolio site</div>
       <a href="#dashboard" data-page="dashboard"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Dashboard</a>
       <a href="#analytics" data-page="analytics"><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>Analytics</a>
+      <a href="#search" data-page="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M8 12l2-2 1.5 1.5L14 9"/></svg>Google search</a>
       <a href="#projects" data-page="projects"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>Projects</a>
       <a href="#trash" data-page="trash"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg>Trash<span class="tag" id="trashTag" hidden></span></a>
       <a href="#sitetext" data-page="sitetext"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h10"/><path d="M4 18h13"/></svg>Site text</a>
@@ -551,7 +566,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
           <div class="hbars" id="hbProjects"></div>
         </div>
         <div class="card">
-          <div class="card-head"><div class="label">Google search</div><div class="chips"><span class="chip sample" id="gsChip">No data</span><span class="chip">Last 28 days</span></div></div>
+          <div class="card-head"><div class="label">Google search</div><div class="chips"><span class="chip sample" id="gsChip">No data</span><a class="chip" href="#search">What to improve</a></div></div>
           <div id="gsBody"></div>
         </div>
       </div>
@@ -576,6 +591,22 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
         <div class="legend"><span><i></i>Visitors</span><span><i class="dash"></i>Page views ÷ 3</span></div>
         <div id="ch30"></div>
       </div>
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-head"><div class="label">Visitor quality</div><div class="chips"><span class="chip sample" id="vqChip">No data</span><span class="chip">Last 30 days</span></div></div>
+        <div id="vqStats"></div>
+        <div class="chipset" id="vqFilter" role="group" aria-label="Which visits to show"></div>
+        <div class="vqscroll" id="vqList"></div>
+      </div>
+      <div class="grid g2">
+        <div class="card">
+          <div class="card-head"><div class="label">Projects viewed together</div></div>
+          <div class="hbars" id="vqPairs"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="label">Clicks to reach you</div></div>
+          <div id="vqClicks"></div>
+        </div>
+      </div>
       <div class="grid g2">
         <div class="card">
           <div class="card-head"><div class="label">Top pages</div><span class="chip sample" data-src="pages">No data</span></div>
@@ -594,6 +625,29 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
         <div class="card">
           <div class="card-head"><div class="label">Devices</div><span class="chip sample" data-src="devices">No data</span></div>
           <div id="devices"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ GOOGLE SEARCH (SEO opportunities) ============ -->
+    <section class="page" data-page="search">
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-head"><div class="label">What to improve next</div><div class="chips"><span class="chip sample" id="seoChip">No data</span><span class="chip" id="seoRange">Last 28 days</span></div></div>
+        <div id="seoStats"></div>
+        <div id="seoAdvice"></div>
+      </div>
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-head"><div class="label">Searches that show your site</div></div>
+        <div id="seoQueries"></div>
+      </div>
+      <div class="grid g2">
+        <div class="card">
+          <div class="card-head"><div class="label">Shown often, rarely opened</div></div>
+          <div id="seoLow"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="label">Pages being shown less</div><span class="chip">vs the 28 days before</span></div>
+          <div id="seoLosing"></div>
         </div>
       </div>
     </section>
@@ -1162,7 +1216,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     searchLoading = true;
     fetch('/api/search', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((d) => { SEARCH = d || { error: 'The panel didn\'t answer.' }; })
       .catch(() => { SEARCH = { error: 'No connection.' }; })
-      .finally(() => { searchLoading = false; if (document.querySelector('.page.on')?.dataset.page === 'dashboard') drawSearch(); });
+      .finally(() => { searchLoading = false; if (document.querySelector('.page.on')?.dataset.page === 'dashboard') drawSearch(); if (document.querySelector('.page.on')?.dataset.page === 'search') drawSeo(); });
   }
   function drawSearch() {
     const el = $('gsBody'), chip = $('gsChip');
@@ -1179,6 +1233,94 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
         : '<div class="gslabel">Google lists search words once enough people have searched them.</div>')
       + (SEARCH.error ? `<div class="gslabel">The latest update failed (${esc(SEARCH.error)}); these are the last figures.</div>` : '');
   }
+
+  // ---- Google search page: Search Console figures turned into what to do next (/api/search → seo) ----
+  const seoPage = (path) => (path ? pageTitle(path) : 'Your site');
+  const times = (n) => `${fmt(n)} time${n === 1 ? '' : 's'}`;
+  const quoted = (s) => `“${esc(s)}”`;
+  const editLink = (slug) => (PROJECTS.some((p) => p.slug === slug) ? `<a class="btn small" href="#editor/${encodeURIComponent(slug)}">Edit project</a>` : '');
+  function adviceHTML(a) {
+    const name = a.project ? pageTitle(`/projects/${a.project}/`) : seoPage(a.page);
+    let what, todo;
+    if (a.type === 'search') {
+      what = `${quoted(a.query)} showed your site ${times(a.impressions)}, at position ${a.position}${a.project && !a.shown ? `, with ${esc(seoPage(a.page))}. ${esc(name)} fits this search better.` : '.'}`;
+      const miss = (a.missing || []).slice(0, 4).map(quoted).join(', ');
+      todo = a.project ? (miss ? `Its text doesn't mention ${miss} yet. Add it to the overview and keywords, if it's true of the project.` : 'Its text already uses these words. A longer overview and fuller image descriptions would help it climb.')
+        : 'No project covers this search yet, so use these words in the page\'s own text.';
+    } else if (a.type === 'clicks') {
+      what = `It was shown ${times(a.impressions)} on page one but opened ${times(a.clicks)}.`;
+      todo = 'Open the project and make the first sentence of the overview say who it was for and what you made. Google shows that text.';
+    } else {
+      what = `It was shown ${times(a.impressions)} in these 28 days, down from ${fmt(a.before)} in the 28 days before.`;
+      todo = 'Refresh it: add a new image or a few more lines to the overview.';
+    }
+    return `<li class="adv"><div class="adv-t"><b>Improve ${esc(name)}</b><p>${what}</p><p>${todo}</p></div>${a.project ? editLink(a.project) : '<a class="btn small" href="#sitetext">Site text</a>'}</li>`;
+  }
+  function drawSeo() {
+    const s = SEARCH && (SEARCH.totals ? SEARCH : SEARCH.stale), o = s && s.seo;
+    $('seoChip').textContent = s ? 'Live' : 'No data'; $('seoChip').classList.toggle('real', !!s); $('seoChip').classList.toggle('sample', !s);
+    const all = ['seoAdvice', 'seoQueries', 'seoLow', 'seoLosing'];
+    const say = (t) => { $('seoStats').innerHTML = ''; all.forEach((id, i) => { if (i) $(id).innerHTML = '<div class="empty">Nothing to show yet.</div>'; else emptyNote($(id), t); }); };
+    if (!ONLINE) { say('Google figures show when the panel is online.'); return; }
+    if (!SEARCH) { say('Asking Google…'); loadSearch(); return; }
+    if (SEARCH.connected === false) { say('Connect Search Console on the Drive sync page to see how you show up in Google.'); return; }
+    if (!s) { say(`Google's figures didn't load: ${esc(SEARCH.error || 'no answer')}. They try again next time you open the panel.`); return; }
+    const t = s.totals;
+    $('seoRange').textContent = `${dateLabel(new Date(s.from + 'T12:00:00Z'))} to ${dateLabel(new Date(s.to + 'T12:00:00Z'))}`;
+    $('seoStats').innerHTML = `<div class="gsstats"><div><b>${fmt(t.impressions)}</b><span>times shown in results</span></div><div><b>${fmt(t.clicks)}</b><span>visits from Google</span></div><div><b>${t.impressions ? t.position.toFixed(1) : NONE}</b><span>average position</span></div></div>`;
+    if (!o || o.error) { all.forEach((id) => emptyNote($(id), `This part didn't load${o && o.error ? `: ${esc(o.error)}` : ''}. It tries again in a few hours.`)); return; }
+    $('seoAdvice').innerHTML = o.advice.length ? `<ul class="list">${o.advice.map(adviceHTML).join('')}</ul>`
+      : `<div class="empty">No clear opportunity yet. A suggestion appears once a search that isn't your own or a project's name has shown your site ${o.min.advice} times or more.</div>`;
+    const tag = (q) => (q.kind === 'you' ? '<span class="status info">Your name</span>' : q.kind === 'project' ? '<span class="status info">Project name</span>'
+      : q.status === 'near' ? '<span class="status ni">Close to page one</span>' : q.status === 'first' ? '<span class="status good">On page one</span>' : '<span class="status info">Further back</span>');
+    $('seoQueries').innerHTML = o.queries.length ? `<div class="tscroll"><table><thead><tr><th>Search</th><th>Page shown</th><th class="num">Shown</th><th class="num">Visits</th><th class="num">Position</th><th>Where it stands</th></tr></thead><tbody>${o.queries.map((q) => `<tr><td>${esc(q.query)}${q.isNew ? ' <span class="chip">New</span>' : ''}</td><td>${esc(seoPage(q.page))}</td><td class="num">${fmt(q.impressions)}${q.isNew ? '' : `<div class="was">was ${fmt(q.before)}</div>`}</td><td class="num">${fmt(q.clicks)}</td><td class="num">${q.position.toFixed(1)}</td><td>${tag(q)}</td></tr>`).join('')}</tbody></table></div>`
+      : '<div class="empty">Google lists search words once enough people have searched them.</div>';
+    $('seoLow').innerHTML = o.lowClicks.length ? `<ul class="list">${o.lowClicks.map((p) => `<li><span class="t">${esc(seoPage(p.path))}<small>${p.reason === 'title' ? 'On page one, so the title or description isn\'t drawing people in.' : `At position ${p.position}, most people never scroll that far. Ranking comes first.`}</small></span><span class="end">shown ${fmt(p.impressions)}, ${fmt(p.clicks)} visit${p.clicks === 1 ? '' : 's'}</span></li>`).join('')}</ul>`
+      : `<div class="empty">None. A page is listed after ${o.min.lowClicks} showings with almost no visits.</div>`;
+    $('seoLosing').innerHTML = o.losing.length ? `<ul class="list">${o.losing.map((p) => `<li><span class="t">${esc(seoPage(p.path))}</span><span class="end">${fmt(p.before)} → ${fmt(p.impressions)}, down ${pct(p.before - p.impressions, p.before)}%</span></li>`).join('')}</ul>`
+      : `<div class="empty">None. A page is listed when it had ${o.min.losing} showings or more and lost about a third of them.</div>`;
+  }
+
+  // ---- Visitor quality (Analytics page): journeys from the site's own counter (/api/visitors) ----
+  let VISITORS = null, visitorsAt = 0, visitorsBusy = false, visitFilter = 'worth';
+  const LEVELS = { contacted: ['Hot lead', 'good'], strong: ['Strong lead', 'good'], interested: ['Interested', 'good'], looking: ['Just looking', 'info'] };
+  const CLICKS = { email: 'Email', instagram: 'Instagram', dribbble: 'Dribbble', upwork: 'Upwork', linkedin: 'LinkedIn', enquiry: 'Enquiry sent' };
+  const stepName = (s) => (s.type !== 'view' ? CLICKS[s.type] : ({ '/services/': 'Services', '/contact/': 'Contact' }[s.path.replace(/([^/])$/, '$1/')] || pageTitle(s.path)));
+  function loadVisitors() {
+    if (visitorsBusy || !ONLINE) return;
+    visitorsBusy = true;
+    fetch('/api/visitors', { credentials: 'same-origin' }).then((r) => (r.status === 401 ? location.reload() : r.ok ? r.json() : null)).then((d) => { VISITORS = d || { error: 'the panel didn\'t answer' }; })
+      .catch(() => { VISITORS = { error: 'no connection' }; })
+      .finally(() => { visitorsBusy = false; visitorsAt = Date.now(); drawVisitors(); });
+  }
+  function drawVisitors() {
+    const d = VISITORS, ok = d && d.totals;
+    $('vqChip').textContent = ok ? 'Live' : 'No data'; $('vqChip').classList.toggle('real', !!ok); $('vqChip').classList.toggle('sample', !ok);
+    const say = (t) => { $('vqStats').innerHTML = ''; $('vqFilter').innerHTML = ''; emptyNote($('vqList'), t); emptyNote($('vqPairs'), 'Nothing to show yet.'); emptyNote($('vqClicks'), 'Nothing to show yet.'); };
+    if (!ONLINE) { say('Visitor journeys show when the panel is online.'); return; }
+    if (!d || (Date.now() - visitorsAt > 60000 && !visitorsBusy)) { loadVisitors(); if (!d) { say('Loading visits…'); return; } }
+    if (d.connected === false) { say('The visitor database isn\'t connected. See the Health page.'); return; }
+    if (!ok) { say(`Visits didn't load: ${esc(d.error || 'no answer')}. Open this page again in a minute.`); return; }
+    const t = d.totals, worth = d.visits.filter((v) => v.level !== 'looking');
+    $('vqStats').innerHTML = `<div class="gsstats four"><div><b>${fmt(t.contacted + t.strong)}</b><span>hot or strong leads</span></div><div><b>${fmt(t.interested)}</b><span>interested</span></div><div><b>${fmt(t.contact)}</b><span>opened Contact</span></div><div><b>${fmt(t.bots)}</b><span>likely bots, left out</span></div></div>`;
+    if (!t.visits) {
+      $('vqFilter').innerHTML = '';
+      emptyNote($('vqList'), `No visits counted yet${d.since ? '' : '. Counting starts when the new website script is live'}. Your own visits never show here.`);
+    } else {
+      $('vqFilter').innerHTML = [['worth', 'Worth a look', worth.length], ['all', 'Every visit', t.visits]].map(([k, l, n]) => `<button type="button" data-vq="${k}" aria-pressed="${visitFilter === k}">${l} ${fmt(n)}</button>`).join('');
+      const list = visitFilter === 'worth' ? worth : d.visits;
+      $('vqList').innerHTML = list.length ? `<ul class="list journeys">${list.map((v) => `<li><div class="j-main"><div class="j-path">${v.steps.map((s) => `<span class="chip${s.type !== 'view' || s.path.startsWith('/contact') ? ' key' : ''}">${esc(stepName(s))}</span>`).join('<i aria-hidden="true">›</i>')}</div>
+        <small>${esc([v.country ? countryName(v.country) : 'Unknown country', v.device, v.source ? `from ${v.source}` : 'came directly', whenText(v.start)].filter(Boolean).join(', '))}${v.why.length ? `. ${esc(v.why.join(', ').replace(/^./, (c) => c.toUpperCase()))}.` : '.'}</small></div><span class="status ${LEVELS[v.level][1]}">${LEVELS[v.level][0]}</span></li>`).join('')}</ul>`
+        : '<div class="empty">No one has opened Contact, viewed two projects or clicked through to your profiles yet.</div>';
+    }
+    const top = d.pairs.length ? d.pairs[0].n : 1, title = (slug) => pageTitle(`/projects/${slug}/`);
+    if (d.pairs.length) hbars($('vqPairs'), d.pairs.map((p) => [`${title(p.a)} and ${title(p.b)}`, p.n, top, `${fmt(p.n)}<small>visit${p.n === 1 ? '' : 's'}</small>`]));
+    else emptyNote($('vqPairs'), 'No one has viewed two projects in one visit yet.');
+    const c = ['email', 'enquiry', 'upwork', 'instagram', 'dribbble', 'linkedin'].map((k) => [CLICKS[k], d.clicks[k] || 0]);
+    if (t.visits) $('vqClicks').innerHTML = `<ul class="list">${c.map(([l, n]) => `<li><span class="t">${l}</span><span class="end">${n ? `${fmt(n)} visit${n === 1 ? '' : 's'}` : NONE}</span></li>`).join('')}</ul>`;
+    else emptyNote($('vqClicks'), 'No clicks yet.');
+  }
+  $('vqFilter').addEventListener('click', (e) => { const b = e.target.closest('[data-vq]'); if (b) { visitFilter = b.dataset.vq; drawVisitors(); } });
 
   function drawDashboard() {
     const w = weekFigures();
@@ -1229,6 +1371,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   }
 
   function drawAnalytics() {
+    drawVisitors();
     const t = LIVE.traffic;
     const sumV = sum(DAYS, (d) => d.visits), sumP = sum(DAYS, (d) => d.views);
     const srcTotal = sum(SOURCES, (s) => s.visits), devTotal = sum(DEVICES, (s) => s.visits);
@@ -1553,7 +1696,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   });
 
   // ================= ROUTER & HEADER =================
-  const TITLES = { dashboard: 'Dashboard', analytics: 'Analytics', projects: 'Projects', health: 'Health', files: 'File server', drive: 'Drive sync', editor: 'Upload project', sitetext: 'Site text', trash: 'Trash', performance: 'Performance' };
+  const TITLES = { dashboard: 'Dashboard', analytics: 'Analytics', search: 'Google search', projects: 'Projects', health: 'Health', files: 'File server', drive: 'Drive sync', editor: 'Upload project', sitetext: 'Site text', trash: 'Trash', performance: 'Performance' };
   // Greeting by the time of day, with a small colourful picture for each part of the day.
   const GREET_ICONS = {
     morning: '<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="gm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd36b"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient></defs><g stroke="#ffb547" stroke-width="2.6" stroke-linecap="round"><path d="M24 8v5M10.5 14.5l3.5 3.5M37.5 14.5 34 18M5 28h5M38 28h5"/></g><path d="M12 32a12 12 0 0 1 24 0z" fill="url(#gm)"/><path d="M6 35h36" stroke="#7aa7ff" stroke-width="2.6" stroke-linecap="round"/><path d="M12 40h24" stroke="#7aa7ff" stroke-width="2.6" stroke-linecap="round" opacity=".6"/></svg>',
@@ -1565,7 +1708,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   const greetingHTML = () => { const p = partOfDay(); return `<span class="greet-ico">${GREET_ICONS[p]}</span>Good ${p}, Kasun`; };
   setInterval(() => { if (document.querySelector('.page.on')?.dataset.page === 'dashboard') $('title').innerHTML = greetingHTML(); }, 5 * 60 * 1000);
   const drawn = {};
-  const DRAW = { dashboard: drawDashboard, analytics: drawAnalytics, projects: drawProjects, files: drawFiles, drive: drawDrive, health: drawHealth, editor: () => {}, sitetext: () => drawSite(), trash: () => drawTrash(), performance: drawPerformance };
+  const DRAW = { dashboard: drawDashboard, analytics: drawAnalytics, search: () => drawSeo(), projects: drawProjects, files: drawFiles, drive: drawDrive, health: drawHealth, editor: () => {}, sitetext: () => drawSite(), trash: () => drawTrash(), performance: drawPerformance };
   function route() {
     const [page, arg] = (location.hash || '#dashboard').slice(1).split('/');
     const name = document.querySelector(`.page[data-page="${page}"]`) ? page : 'dashboard';
@@ -1581,7 +1724,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     $('crumb').textContent = label;
     document.title = `${label} · Studio`;
     if (name === 'editor') drawEditor(decodeURIComponent(arg || ''));
-    if (DRAW[name] && (!drawn[name] || name === 'dashboard' || name === 'drive' || name === 'health' || name === 'sitetext' || name === 'trash')) { DRAW[name](); drawn[name] = true; }
+    if (DRAW[name] && (!drawn[name] || name === 'dashboard' || name === 'search' || name === 'analytics' || name === 'drive' || name === 'health' || name === 'sitetext' || name === 'trash')) { DRAW[name](); drawn[name] = true; }
     markLive();
     window.scrollTo(0, 0);
   }

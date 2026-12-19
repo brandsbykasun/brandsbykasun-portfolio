@@ -14,6 +14,12 @@ routes = [
 binding = "DRIVE_KV"
 id = "66753b5157bf412c81a42dea67ad2971"
 
+# Visitor quality: page views and clicks sent by the site itself (no cookies), kept 90 days.
+[[d1_databases]]
+binding = "VISITS"
+database_name = "studio-panel-visits"
+database_id = "aae70791-864b-4785-a2b5-123ea3c6395b"
+
 # Email alerts: a new problem on the Health page is emailed to the owner (Cloudflare Email Routing;
 # on the free plan it can only send to verified destination addresses, i.e. the owner's own inbox).
 [[send_email]]
