@@ -312,9 +312,9 @@ const footerHTML = (site) => `<footer class="site-footer" aria-label="Practice i
             <a class="site-logo" href="/">Kasun Ranawake</a>
             <p>Brand identity and art direction</p>
           </div>
-          <div class="footer-col"><h2>Site</h2><ul>${NAV.map(([href, , label]) => `<li><a href="${href}">${label}</a></li>`).join('')}</ul></div>
-          <div class="footer-col"><h2>Follow</h2><ul>${(site.socials || []).map((s) => `<li><a href="${escapeHTML(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(s.label)}</a></li>`).join('')}</ul></div>
-          <div class="footer-col"><h2>Studio</h2><ul><li>Colombo, Sri Lanka</li><li><time class="footer-clock" data-local-time>GMT+5:30</time></li></ul></div>
+          <div class="footer-col"><p class="footer-title">Site</p><ul>${NAV.map(([href, , label]) => `<li><a href="${href}">${label}</a></li>`).join('')}</ul></div>
+          <div class="footer-col"><p class="footer-title">Follow</p><ul>${(site.socials || []).map((s) => `<li><a href="${escapeHTML(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(s.label)}</a></li>`).join('')}</ul></div>
+          <div class="footer-col"><p class="footer-title">Studio</p><ul><li>Colombo, Sri Lanka</li><li><time class="footer-clock" data-local-time>GMT+5:30</time></li></ul></div>
         </div>
         <div class="footer-bottom"><span>© <span data-year>${new Date().getFullYear()}</span> Kasun Ranawake</span></div>
       </div>
@@ -613,7 +613,7 @@ function buildServicesPage(site, personLD) {
     const items = p.includes.filter((x) => x !== base);
     return `<article class="box plan${p.featured ? ' plan--featured' : ''}" id="${slugOf(p.name)}" aria-labelledby="plan-${slugOf(p.name)}">
             ${p.featured ? '<p class="plan-badge">Recommended</p>' : ''}
-            <h2 id="plan-${slugOf(p.name)}">${esc(p.name)}</h2>
+            <h3 id="plan-${slugOf(p.name)}">${esc(p.name)}</h3>
             <p class="plan-summary">${esc(p.summary)}</p>
             ${p.bestFor ? `<p class="plan-best">Best for: ${esc(p.bestFor)}</p>` : ''}
             <p class="plan-price"><span class="small">From</span><strong>${esc(usd(p.price))}</strong><span class="plan-unit">per project</span></p>
@@ -862,7 +862,7 @@ function main() {
     // A missing page has no canonical address and no structured data.
     .replace(/\n\s*<link rel="canonical"[^>]*>/, '')
     .replace(/\n\s*<script type="application\/ld\+json">\{\{JSON_LD\}\}<\/script>/, '')
-    .replace('{{MAIN}}', `<section class="page-top" aria-labelledby="nf-title">
+    .replace('{{MAIN}}', `<section class="page-top is-centred" aria-labelledby="nf-title">
         <div class="wrap">
           <h1 id="nf-title">This page doesn't exist.</h1>
           <p class="lead">The address may have changed.</p>

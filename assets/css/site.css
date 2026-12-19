@@ -20,7 +20,7 @@
   --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   --size-1:clamp(40px,5vw,64px);   /* the page headline, one per page */
   --size-2:clamp(28px,3vw,40px);   /* section titles, the price on a pricing card */
-  --size-3:24px;                   /* names and prices */
+  --size-3:clamp(20px,2vw,24px);   /* names and prices; smaller on phones, so they stay clearly below section titles */
   --size-4:17px;                   /* reading text */
   --size-5:15px;                   /* buttons, menus, notes */
   --size-6:13px;                   /* small labels, the smallest allowed */
@@ -134,7 +134,7 @@ body.site-menu-active{overflow:hidden}
 /* ===== The line frame and sections ===== */
 /* Two rails at the content edges run the page; a full-width line crosses them between sections (owner 2026-12-19).
    Every section has the same space above and below, and everything starts at the left edge, except the homepage headline,
-   the designer, the closing invitation, the Studio facts and the top of Services, which are centred (owner). */
+   the designer, the closing invitation, the Studio facts and the top of Services and Work, which are centred (owner). */
 main{position:relative}
 main::before{content:"";position:absolute;inset:0 auto 0 50%;width:min(100%,calc(var(--page) + 2 * var(--edge)));transform:translateX(-50%);border-inline:var(--border);pointer-events:none}
 main > section{padding:var(--section) 0}
@@ -148,10 +148,12 @@ main > section + section{border-top:var(--border)}
 .hero h1{max-width:16em;margin-inline:auto;font-size:clamp(40px,5.6vw,76px)}
 .hero .lead{margin-inline:auto}
 .hero .actions{justify-content:center}
-/* Services: title and introduction centred too, at the normal title size (owner). */
-.page-services .page-top{text-align:center}
-.page-services .page-top h1{max-width:none}
-.page-services .page-top .lead{margin-inline:auto;text-wrap:balance}
+/* Services, Work and 404: title and introduction centred too, at the normal title size (owner). A title is centred when it
+   stands alone; Contact, Studio and project pages keep it on the left, beside or above what it belongs to. */
+.is-centred{text-align:center}
+.is-centred h1{max-width:none}
+.is-centred .lead{margin-inline:auto;text-wrap:balance}
+.is-centred .actions{justify-content:center}
 /* Pixel icons (round the portrait) are 12 pixels wide and shown at a multiple of 12, so every pixel stays sharp. */
 .pixel{display:inline-block;max-width:none;width:36px;height:36px;fill:var(--ink);shape-rendering:crispEdges}
 /* Title on the left, content on the right. The first lines share one baseline, so a large title and small text beside it
@@ -251,6 +253,7 @@ html:not([data-theme="dark"]) .designer-photo img{mix-blend-mode:multiply}
 .tree .pixel{flex:none;width:24px;height:24px}
 .tree strong{font-weight:var(--strong)}
 .tree-root .pixel{align-self:center}
+.tree-root strong{font-weight:var(--regular)}
 .tree-root{display:flex;align-items:baseline;gap:var(--space-2);font-size:var(--size-3);letter-spacing:var(--track-large)}
 .tree li{position:relative;display:grid;grid-template-columns:24px calc(12em - var(--depth,0px)) minmax(0,1fr);align-items:center;gap:0 var(--space-2);padding:var(--space-3) 0 0 40px}
 .tree li::before{content:"";position:absolute;left:12px;top:0;bottom:0;border-left:var(--border)}
@@ -345,7 +348,7 @@ main > .facts-section{padding:0}
 .quote:first-child{padding-top:0}
 .quote:last-child{padding-bottom:0}
 .quote blockquote{grid-area:1/2;font-size:var(--size-3);line-height:1.35;letter-spacing:-.02em;text-wrap:pretty}
-.quote figcaption{grid-area:1/1/span 2;margin-top:6px;display:flex;align-items:center;align-self:start;gap:var(--space-3)}
+.quote figcaption{grid-area:1/1/span 2;margin-top:calc((var(--size-3) - 17px) * .86);display:flex;align-items:center;align-self:start;gap:var(--space-3)}
 .initials{flex:none;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:var(--size-4);font-weight:var(--strong)}
 .quote-who span{display:block;font-size:var(--size-5);line-height:1.4;color:var(--text-2)}
 .quote strong{font-weight:var(--strong)}
@@ -426,7 +429,6 @@ body.lightbox-open{overflow:hidden}
 .plan--featured,.plan--featured:hover{border-color:var(--panel)}
 html[data-theme="dark"] .plan--featured{border-color:var(--ink)}
 .plan-badge{position:absolute;top:0;left:32px;padding:4px 10px;border:1px solid var(--paper);border-radius:var(--corner-button);background:var(--ink);color:var(--paper);font-size:12px;font-weight:var(--strong);line-height:1.3;transform:translateY(-50%)}
-.plan h2{font-size:var(--size-3)}
 .plan-summary{margin-top:var(--space-2);font-size:var(--size-5);color:var(--text-2)}
 .plan-best{min-height:3em;margin-top:12px;font-size:14px;color:color-mix(in srgb,var(--ink) 70%,transparent)}
 .plan-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--space-2);margin-top:var(--space-4)}
@@ -509,7 +511,7 @@ html[data-theme="dark"] .plan--featured{border-color:var(--ink)}
 .site-footer{padding:var(--space-6) 0 var(--space-4);border-top:var(--border);background:var(--panel);font-size:var(--size-5);color:var(--text-2)}
 .footer-grid{display:grid;align-items:baseline;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:var(--space-5) var(--space-4)}
 .site-footer .site-logo{color:var(--ink)}
-.footer-col h2{margin-bottom:var(--space-2);font-size:var(--size-6);font-weight:var(--strong);line-height:var(--lead-text);letter-spacing:var(--track-text);color:var(--ink)}
+.footer-title{margin-bottom:var(--space-2);font-size:var(--size-6);font-weight:var(--strong);line-height:var(--lead-text);letter-spacing:var(--track-text);color:var(--ink)}
 .footer-col a{display:inline-block;padding:5px 0;text-decoration:none}
 .footer-col li:not(:has(a)){padding:5px 0}
 .footer-col a:hover{color:var(--accent)}
