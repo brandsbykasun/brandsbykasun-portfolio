@@ -457,11 +457,12 @@ const renderTiles = (data) => data.packages.map((p) => `<a class="box plan plan-
             </a>`).join('\n            ');
 // Pixel icons from Pixelarticons (pixelarticons.com, MIT, (c) 2019 Gerrit Halfmann; licence in tools/pixelarticons-LICENSE.txt).
 // Names there: coffee, window-frame, folder, file (folderopen is our own, made from folder). All three have the same line thickness and height (owner): the cup has steam, and the
-// pencil is our own, upright, because the set's diagonal one has thinner, dotted lines. Drawn on 12 x 12 pixels. Decoration only.
+// pencil is our own, upright, because the set's diagonal one has thinner, dotted lines. The letter A text box is our own too. Drawn on 12 x 12 pixels. Decoration only.
 const PIXELS = {
   pencil: 'M8 2h6v2H8zM6 4h2v14H6zm8 0h2v14h-2zM8 6h6v2H8zM8 18h2v2H8zm4 0h2v2h-2zM8 20h6v2H8zM10 22h2v2h-2z',
   cup: 'M10 0h2v2h-2zm6 0h2v2h-2zM8 2h2v2H8zm6 0h2v2h-2zM4 6h16v2H4zm0 2h2v8H4zm2 8h10v2H6zm14-8h2v4h-2zm-2 4h2v2h-2zm-2-4h2v8h-2zM2 20h18v2H2z',
   browser: 'M4 2h16v2H4zm0 6h16v2H4zm0 12h16v2H4zM2 4h2v16H2zm18 0h2v16h-2zM5 5h2v2H5zm3 0h2v2H8z',
+  letter: 'M0 0h2v2h-2zM4 0h14v2h-14zM20 0h2v2h-2zM0 4h2v2h-2zM8 4h6v2h-6zM20 4h2v2h-2zM0 6h2v2h-2zM6 6h2v2h-2zM14 6h2v2h-2zM20 6h2v2h-2zM0 8h2v2h-2zM6 8h2v2h-2zM14 8h2v2h-2zM20 8h2v2h-2zM0 10h2v2h-2zM6 10h10v2h-10zM20 10h2v2h-2zM0 12h2v2h-2zM6 12h2v2h-2zM14 12h2v2h-2zM20 12h2v2h-2zM0 14h2v2h-2zM6 14h2v2h-2zM14 14h2v2h-2zM20 14h2v2h-2zM0 16h2v2h-2zM20 16h2v2h-2zM0 20h2v2h-2zM4 20h14v2h-14zM20 20h2v2h-2z',
   folder: 'M4 4h6v2H4zm0 14h16v2H4zM20 8h2v10h-2zM2 6h2v12H2zm8 0h10v2H10z',
   folderopen: 'M4 4h6v2h-6zM2 6h2v2h-2zM10 6h8v2h-8zM2 8h2v2h-2zM18 8h2v2h-2zM2 10h2v2h-2zM8 10h16v2h-16zM2 12h2v2h-2zM6 12h2v2h-2zM22 12h2v2h-2zM2 14h2v2h-2zM6 14h2v2h-2zM20 14h2v2h-2zM2 16h4v2h-4zM20 16h2v2h-2zM2 18h18v2h-18z',
   file: 'M6 4H4v16h2zm10-2H6v2h10zm4 4h-2v14h2zm-2 14H6v2h12zM16 4h2v2h-2zm-4 0h2v6h-2zM12 8h6v2h-6z'
@@ -473,8 +474,8 @@ const pixelIcon = (name) => {
 // The designer. Homepage: round photo in the middle of two thin rings with three pixel icons, then name, role, one
 // sentence (profile.intro). Studio: the page headline and intro with the same photo graphic beside them (owner).
 const designerPhoto = (p) => (p.photo ? `<figure class="designer-photo"><img src="${escapeHTML(p.photo)}" width="640" height="640" alt="Kasun Ranawake" decoding="async"></figure>` : '');
-// The photo inside two rings with the three pixel icons: the homepage and the top of Studio, nowhere else.
-const portrait = (p) => (p.photo ? `<div class="portrait">${designerPhoto(p)}${['pencil', 'cup', 'browser'].map((n) => `<span class="portrait-icon portrait-icon--${n}">${pixelIcon(n)}</span>`).join('')}</div>` : '');
+// The photo inside two rings with the four pixel icons: the homepage and the top of Studio, nowhere else.
+const portrait = (p) => (p.photo ? `<div class="portrait">${designerPhoto(p)}${['pencil', 'cup', 'browser', 'letter'].map((n) => `<span class="portrait-icon portrait-icon--${n}">${pixelIcon(n)}</span>`).join('')}</div>` : '');
 function renderDesigner(site, opts = {}) {
   const p = site.profile || {};
   if (opts.studio) {
