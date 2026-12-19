@@ -133,7 +133,8 @@ body.site-menu-active{overflow:hidden}
 
 /* ===== The line frame and sections ===== */
 /* Two rails at the content edges run the page; a full-width line crosses them between sections (owner 2026-12-19).
-   Every section has the same space above and below, and everything starts at the left edge. */
+   Every section has the same space above and below, and everything starts at the left edge, except the homepage headline,
+   the designer and the closing invitation, which are centred (owner). */
 main{position:relative}
 main::before{content:"";position:absolute;inset:0 auto 0 50%;width:min(100%,calc(var(--page) + 2 * var(--edge)));transform:translateX(-50%);border-inline:var(--border);pointer-events:none}
 main > section{padding:var(--section) 0}
@@ -142,6 +143,20 @@ main > section + section{border-top:var(--border)}
 .section-title{font-size:var(--size-2)}
 .lead{max-width:34em;margin-top:var(--space-4);color:var(--text-2);text-wrap:pretty}
 .page-top h1{max-width:13em}
+/* Homepage headline: centred, a step larger than other pages, with pixel icons between the words (owner 2026-12-19).
+   Icons are 16 pixels wide and shown at whole multiples, so every pixel stays sharp. */
+.hero{text-align:center}
+.hero h1{max-width:15em;margin-inline:auto;font-size:clamp(40px,5.6vw,76px)}
+.hero .lead{margin-inline:auto}
+.hero .actions{justify-content:center}
+.keep{white-space:nowrap}
+.pixel{display:inline-block;max-width:none;width:32px;height:32px;shape-rendering:crispEdges}
+.px-k{fill:var(--ink)}
+.px-w{fill:var(--paper)}
+.hero .pixel{margin-right:.14em;vertical-align:-.06em}
+@media(min-width:821px){
+  .hero .pixel{width:48px;height:48px}
+}
 /* Title on the left, content on the right. */
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:var(--space-4) var(--space-6);align-items:start}
 @media(max-width:820px){
@@ -206,14 +221,27 @@ main > .feature{padding:0}
 }
 
 /* ===== The designer (homepage and the top of Studio) ===== */
-/* Photo and words side by side, nothing else (owner approved 2026-12-19: calmer). Three plain facts, on Studio only. */
-.designer{display:grid;grid-template-columns:200px minmax(0,1fr);gap:var(--space-5) var(--space-6);align-items:center}
-.designer-photo{isolation:isolate;overflow:hidden;width:200px;aspect-ratio:4/5;background:var(--panel)}
-.designer-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 25%}
-/* The portrait has a white background: in light mode it takes the panel grey, so its box shows on the page. */
+/* The photo is round, the only round image (owner 2026-12-19). Homepage: everything centred, the photo inside two thin
+   rings with three pixel icons sitting on the outer one. Studio: words left, photo right. */
+.designer{display:flex;flex-direction:column;align-items:center;gap:var(--space-5);text-align:center}
+.designer .lead{margin-inline:auto}
+.designer .actions{justify-content:center}
+.portrait{position:relative;padding:56px}
+.portrait::before,.portrait::after{content:"";position:absolute;inset:0;border:var(--border);border-radius:50%;pointer-events:none}
+.portrait::after{inset:28px}
+.portrait-icon{position:absolute;z-index:1;width:48px;padding:var(--space-2);background:var(--paper);transform:translate(-50%,-50%)}
+.portrait-icon .pixel{display:block}
+/* On the outer ring: upper right, left, lower right. */
+.portrait-icon--cursor{left:85.4%;top:14.6%}
+.portrait-icon--type{left:3%;top:67.1%}
+.portrait-icon--swatches{left:93.3%;top:75%}
+.designer-photo{isolation:isolate;overflow:hidden;width:200px;aspect-ratio:1;border-radius:50%;background:var(--panel)}
+.designer-photo img{width:100%;height:100%;object-fit:cover}
+/* The portrait has a white background: in light mode it takes the panel grey, so its circle shows on the page. */
 html:not([data-theme="dark"]) .designer-photo img{mix-blend-mode:multiply}
 .designer .soft{display:block}
-.designer--studio{grid-template-columns:minmax(0,1fr) 200px}
+.designer--studio{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:var(--space-5) var(--space-6);text-align:left}
+.designer--studio .lead{margin-inline:0}
 /* The facts are part of the line frame: three cells from rail to rail with a line between them, large figures
    (owner 2026-12-19: more prominent). On phones each fact is one ruled row, figure left, words right. */
 main > .facts-section{padding:0}
@@ -224,7 +252,7 @@ main > .facts-section{padding:0}
 .facts dt{color:var(--text-2)}
 .facts dd{font-size:var(--size-1);line-height:1;letter-spacing:var(--track-large)}
 @media(max-width:820px){
-  .designer,.designer--studio{grid-template-columns:minmax(0,1fr)}
+  .designer--studio{grid-template-columns:minmax(0,1fr)}
   .designer-photo{width:160px}
   .facts{grid-template-columns:minmax(0,1fr)}
   .facts div{flex-direction:row-reverse;align-items:baseline;justify-content:space-between;padding:var(--space-4) calc(var(--edge) - 1px)}
@@ -268,7 +296,10 @@ main > .facts-section{padding:0}
 }
 
 /* ===== Closing invitation (every page but Contact and 404) ===== */
-.cta h2{max-width:16em;font-size:var(--size-2)}
+.cta{text-align:center}
+.cta h2{font-size:var(--size-2)}
+.cta .soft{display:block}
+.cta .actions{justify-content:center}
 
 /* ===== Project page ===== */
 /* Title, one line, then the work straight away. Details and price come after the images. */

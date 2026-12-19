@@ -1,72 +1,5 @@
 [
   {
-    "slug": "aterra",
-    "title": "Aterra",
-    "category": "identity",
-    "discipline": "Furniture · Brand identity",
-    "client": "Self-initiated",
-    "year": "2026",
-    "scope": "Brand identity · Art direction · Digital and editorial applications",
-    "cover": "/assets/Aterra-01.webp",
-    "coverAlt": "Aterra furniture brand campaign showing a lounge chair in a rust-colored landscape",
-    "summary": "Furniture brand identity, including typography, color, product imagery direction, catalog layouts and digital applications.",
-    "idea": "",
-    "overview": "A brand for a made-up furniture company. Logo, catalog, photos and online shop.",
-    "seoTitle": "Aterra Furniture Brand Identity | Kasun Ranawake",
-    "seoDescription": "Self-initiated brand identity for Aterra, a concept furniture brand: typography, color, imagery, catalog and digital. By Kasun Ranawake.",
-    "gallery": [
-      {
-        "type": "image",
-        "src": "/assets/Aterra-02.webp",
-        "alt": "Aterra editorial brand book held open, showing the furniture identity in use",
-        "caption": "Editorial brand book",
-        "layout": "wide"
-      },
-      {
-        "type": "image",
-        "src": "/assets/Aterra-03.webp",
-        "alt": "Aterra upholstered lounge chair presented in a minimal product photograph",
-        "caption": "Product presentation",
-        "layout": "wide"
-      },
-      {
-        "type": "image",
-        "src": "/assets/Aterra-04.webp",
-        "alt": "Aterra furniture catalog layout with product imagery and editorial details",
-        "caption": "Catalog and product layouts",
-        "layout": "full"
-      },
-      {
-        "type": "image",
-        "src": "/assets/Aterra-05.webp",
-        "alt": "A line drawing of an Aterra chair on a deep burgundy background",
-        "caption": "Graphic language",
-        "layout": "wide"
-      },
-      {
-        "type": "image",
-        "src": "/assets/Aterra-06.webp",
-        "alt": "Aterra digital product presentation with furniture imagery and color-led interface",
-        "caption": "Digital application",
-        "layout": "full"
-      },
-      {
-        "type": "image",
-        "src": "/assets/Aterra-07.webp",
-        "alt": "A person standing beside an Aterra chair in a pale open landscape",
-        "caption": "Campaign imagery",
-        "layout": "wide"
-      },
-      {
-        "type": "image",
-        "src": "/assets/Aterra-08.webp",
-        "alt": "Aterra brand color palette with burgundy, cream, pale blue and black swatches",
-        "caption": "Color palette",
-        "layout": "wide"
-      }
-    ]
-  },
-  {
     "slug": "formwork",
     "title": "Formwork Architects",
     "category": "architecture",
@@ -203,6 +136,73 @@
         "type": "image",
         "src": "/assets/gudfellas-brand-identity-08.webp",
         "alt": "Gudfellas Studio color palette with neutral, black and orange swatches",
+        "caption": "Color palette",
+        "layout": "wide"
+      }
+    ]
+  },
+  {
+    "slug": "aterra",
+    "title": "Aterra",
+    "category": "identity",
+    "discipline": "Furniture · Brand identity",
+    "client": "Self-initiated",
+    "year": "2026",
+    "scope": "Brand identity · Art direction · Digital and editorial applications",
+    "cover": "/assets/Aterra-01.webp",
+    "coverAlt": "Aterra furniture brand campaign showing a lounge chair in a rust-colored landscape",
+    "summary": "Furniture brand identity, including typography, color, product imagery direction, catalog layouts and digital applications.",
+    "idea": "",
+    "overview": "A brand for a made-up furniture company. Logo, catalog, photos and online shop.",
+    "seoTitle": "Aterra Furniture Brand Identity | Kasun Ranawake",
+    "seoDescription": "Self-initiated brand identity for Aterra, a concept furniture brand: typography, color, imagery, catalog and digital. By Kasun Ranawake.",
+    "gallery": [
+      {
+        "type": "image",
+        "src": "/assets/Aterra-02.webp",
+        "alt": "Aterra editorial brand book held open, showing the furniture identity in use",
+        "caption": "Editorial brand book",
+        "layout": "wide"
+      },
+      {
+        "type": "image",
+        "src": "/assets/Aterra-03.webp",
+        "alt": "Aterra upholstered lounge chair presented in a minimal product photograph",
+        "caption": "Product presentation",
+        "layout": "wide"
+      },
+      {
+        "type": "image",
+        "src": "/assets/Aterra-04.webp",
+        "alt": "Aterra furniture catalog layout with product imagery and editorial details",
+        "caption": "Catalog and product layouts",
+        "layout": "full"
+      },
+      {
+        "type": "image",
+        "src": "/assets/Aterra-05.webp",
+        "alt": "A line drawing of an Aterra chair on a deep burgundy background",
+        "caption": "Graphic language",
+        "layout": "wide"
+      },
+      {
+        "type": "image",
+        "src": "/assets/Aterra-06.webp",
+        "alt": "Aterra digital product presentation with furniture imagery and color-led interface",
+        "caption": "Digital application",
+        "layout": "full"
+      },
+      {
+        "type": "image",
+        "src": "/assets/Aterra-07.webp",
+        "alt": "A person standing beside an Aterra chair in a pale open landscape",
+        "caption": "Campaign imagery",
+        "layout": "wide"
+      },
+      {
+        "type": "image",
+        "src": "/assets/Aterra-08.webp",
+        "alt": "Aterra brand color palette with burgundy, cream, pale blue and black swatches",
         "caption": "Color palette",
         "layout": "wide"
       }

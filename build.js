@@ -444,8 +444,25 @@ const renderTiles = (data) => data.packages.map((p) => `<a class="box plan plan-
               <div class="plan-line"><p class="plan-price"><span class="small">From</span><strong>${escapeHTML(usd(p.price))}</strong></p>${p.time ? `<p class="plan-time">${escapeHTML(p.time)}</p>` : ''}</div>
               <span class="link">See what's included</span>
             </a>`).join('\n            ');
-// The designer: photo and words side by side, nothing else (owner 2026-12-19, brand audit: the widget cards were louder
-// than the work). Homepage: name, role, one sentence (profile.intro). Studio: the page headline and intro.
+// Pixel icons (owner 2026-12-19): 16 x 16 drawings, one letter per pixel. k ink, w paper, . empty.
+// Black only (owner), white in dark mode: the colours are the tokens in site.css (.pixel). Decoration only.
+const PIXELS = {
+  pencil: ['............kk..', '...........kkkk.', '..........kwkkkk', '.........kwwwkkk', '........kwwwwwk.', '.......kwwwwwk..', '......kwwwwwk...', '.....kwwwwwk....', '....kwwwwwk.....', '...kwwwwwk......', '..kwwwwwk.......', '..kwwwwk........', '.kwwwwk.........', '.kkwkk..........', '.kkk............', '................'],
+  browser: ['................', '.kkkkkkkkkkkkkk.', 'kwkwkwkwwwwwwwwk', 'kwwwwwwwwwwwwwwk', 'kkkkkkkkkkkkkkkk', 'kwwwwwwwwwwwwwwk', 'kwkkkkkwwkkkkkwk', 'kwwwwwwwwkkkkkwk', 'kwkkkwwwwkkkkkwk', 'kwwwwwwwwkkkkkwk', 'kwkkkkwwwkkkkkwk', 'kwwwwwwwwwwwwwwk', 'kwwwwwwwwwwwwwwk', '.kkkkkkkkkkkkkk.', '................', '................'],
+  cup: ['....k...k.......', '.....k...k......', '....k...k.......', '................', '.kkkkkkkkkkk....', '.kkkkkkkkkkkkk..', '.kwwwwwwwwwk..k.', '.kwwwwwwwwwk..k.', '.kwwwwwwwwwk..k.', '.kwwwwwwwwwkkk..', '.kwwwwwwwwwk....', '.kwwwwwwwwwk....', '..kwwwwwwwk.....', '...kkkkkkk......', 'kkkkkkkkkkkkk...', '................'],
+  cursor: ['..k.............', '..kk............', '..kkk...........', '..kkkk..........', '..kkkkk.........', '..kkkkkk........', '..kkkkkkk.......', '..kkkkkkkk......', '..kkkkkkkkk.....', '..kkkkkkkkkk....', '..kkkkkkk.......', '..kkk.kkkk......', '..kk..kkkk......', '..k....kkkk.....', '.......kkkk.....', '........kk......'],
+  type: ['kkk..........kkk', 'kwkkkkkkkkkkkkwk', 'kkk..........kkk', '.k....kkkk....k.', '.k....kkkk....k.', '.k...kk..kk...k.', '.k...kk..kk...k.', '.k...kkkkkk...k.', '.k..kkkkkkkk..k.', '.k..kk....kk..k.', '.k..kk....kk..k.', '.k..kk....kk..k.', '.k............k.', 'kkk..........kkk', 'kwkkkkkkkkkkkkwk', 'kkk..........kkk'],
+  swatches: ['................', 'kkkkkkkkkkkkkkkk', 'kwwwwkkwkwkkkkkk', 'kwwwwkwkwkkkkkkk', 'kwwwwkkwkwkkkkkk', 'kwwwwkwkwkkkkkkk', 'kwwwwkkwkwkkkkkk', 'kwwwwkwkwkkkkkkk', 'kwwwwkkwkwkkkkkk', 'kkkkkkkkkkkkkkkk', 'kwwwwkwwwwkwwwwk', 'kwkkwkwkkwkwkkwk', 'kwwwwkwwwwkwwwwk', 'kkkkkkkkkkkkkkkk', '................', '................']
+};
+const pixelIcon = (name) => {
+  const rows = PIXELS[name];
+  if (rows.length !== 16 || rows.some((r) => r.length !== 16)) throw new Error(`Pixel icon "${name}" must be 16 rows of 16.`);
+  const paths = { k: '', w: '' };
+  rows.forEach((row, y) => { for (const m of row.matchAll(/([kw])\1*/g)) paths[m[1]] += `M${m.index} ${y}h${m[0].length}v1h-${m[0].length}z`; });
+  return `<svg class="pixel" viewBox="0 0 16 16" aria-hidden="true">${Object.entries(paths).filter(([, d]) => d).map(([c, d]) => `<path class="px-${c}" d="${d}"/>`).join('')}</svg>`;
+};
+// The designer. Homepage: round photo in the middle of two thin rings with three pixel icons, then name, role, one
+// sentence (profile.intro). Studio: the page headline and intro beside the same round photo.
 const designerPhoto = (p) => (p.photo ? `<figure class="designer-photo"><img src="${escapeHTML(p.photo)}" width="640" height="640" alt="Kasun Ranawake" decoding="async"></figure>` : '');
 function renderDesigner(site, opts = {}) {
   const p = site.profile || {};
@@ -459,7 +476,7 @@ function renderDesigner(site, opts = {}) {
         </div>`;
   }
   return `<div class="designer">
-          ${designerPhoto(p)}
+          <div class="portrait">${designerPhoto(p)}${['cursor', 'type', 'swatches'].map((n) => `<span class="portrait-icon portrait-icon--${n}">${pixelIcon(n)}</span>`).join('')}</div>
           <div>
             <h2 class="section-title" id="designer-title">Kasun Ranawake <span class="soft">${escapeHTML(p.role || 'Brand identity designer')}</span></h2>
             ${p.intro ? `<p class="lead">${escapeHTML(p.intro)}</p>` : ''}
@@ -734,6 +751,7 @@ function main() {
     .replace('{{PROJECT_GRID}}', () => orderedProjects.map((p, i) => renderProjectCard(p, i, 'h3')).join('\n        '))
     .replace('{{FEATURE}}', () => renderFeature(orderedProjects[0]))
     .replace('{{CHIPS}}', () => renderChips(orderedProjects))
+    .replace(/\{\{PIXEL_([A-Z]+)\}\}/g, (all, name) => pixelIcon(name.toLowerCase()))
     .replace('{{TILES}}', () => renderTiles(services))
     .replace('{{DESIGNER}}', () => renderDesigner(site))
     .replace('{{QUOTES}}', () => renderReviews(site, services, 'home-quotes'));
