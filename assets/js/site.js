@@ -44,18 +44,39 @@
     }, { rootMargin: '0px 0px -8% 0px' });
     waiting.forEach((el) => arrive.observe(el));
 
-    /* Studio, "What you receive": the Logo folder opens once, the first time the tree is in view, and stays open. Its full
-       height is kept from the start, so nothing below it moves. */
+    /* Studio, "What you receive": the Logo folder opens once, the first time the tree is in view, then the Primary logo
+       folder inside it. The tree keeps its closed height (and room for the button), so nothing below it moves; what no longer fits fades out, and
+       "Show all folders" opens the rest. */
     const tree = document.querySelector('.tree');
-    if (tree && tree.querySelector('.tree-sub')) {
-      tree.style.minHeight = `${tree.offsetHeight}px`;
-      tree.classList.add('is-closed');
-      const seen = new IntersectionObserver((entries) => {
+    const opens = tree ? [...tree.querySelectorAll('[data-opens]')] : [];
+    if (opens.length) {
+      const all = tree.querySelector('.tree-all');
+      const outer = opens.filter((li) => !li.parentElement.closest('[data-opens]'));
+      const closed = tree.offsetHeight - outer.reduce((sum, li) => sum + li.querySelector('.tree-sub').offsetHeight, 0);
+      tree.style.setProperty('--tree-height', `${closed + 36}px`);
+      tree.classList.add('is-cropped');
+      opens.forEach((li) => li.classList.add('is-closed'));
+      const wait = (ms) => new Promise((done) => { window.setTimeout(done, ms); });
+      const showAll = () => {
+        all.hidden = true;
+        opens.forEach((li) => li.classList.remove('is-closed'));
+        tree.style.setProperty('--tree-height', `${tree.scrollHeight}px`);
+        tree.classList.remove('is-faded');
+        window.setTimeout(() => tree.classList.remove('is-cropped'), 500);
+      };
+      const seen = new IntersectionObserver(async (entries) => {
         if (!entries.some((e) => e.isIntersecting)) return;
         seen.disconnect();
-        window.setTimeout(() => { tree.classList.remove('is-closed'); window.setTimeout(() => { tree.style.minHeight = ''; }, 1000); }, 600);
+        await wait(1000);
+        tree.classList.add('is-faded');
+        for (const li of opens) { li.classList.remove('is-closed'); await wait(900); }
+        if (tree.classList.contains('is-cropped')) all.hidden = false;
       }, { threshold: 0.5 });
       seen.observe(tree);
+      all.addEventListener('click', showAll);
+      /* Another column width changes every row height, so the fixed height no longer fits: show everything. */
+      const width = window.innerWidth;
+      window.addEventListener('resize', () => { if (window.innerWidth !== width && tree.classList.contains('is-cropped')) showAll(); });
     }
   }
 

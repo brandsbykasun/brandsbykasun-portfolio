@@ -381,7 +381,15 @@ const lineFor = (project) => [project.discipline || categoryLabel(project.catego
 // If the hero is a film (Name-00.mp4) the first slide plays it muted on a loop (owner rule 2026-12-14).
 // Images keep their colours on hover (owner 2026-12-19, brand audit). The text is the one accessible link; the image links
 // repeat it for mouse and touch, hidden from screen readers.
-function renderProjectCard(project, index, heading = 'h3', eager = false) {
+// On the Work page (label: true) the card reads like a label: name and field above the image, what was done and whose
+// work it is with the year below it (owner 2026-12-19). "Self-initiated" always stays.
+const cardLabel = (project) => {
+  const [field, ...done] = String(project.discipline || categoryLabel(project.category)).split(/\s*[·•]\s*/).filter(Boolean);
+  const client = String(project.client || '').trim();
+  const whose = /^self[- ]initiated$/i.test(client) ? 'Self-initiated' : client && client !== project.title ? client : '';
+  return { field: done.length ? field : '', done: done.length ? done.join(', ') : field || '', by: [whose, project.year].filter(Boolean).join(', ') };
+};
+function renderProjectCard(project, index, heading = 'h3', { eager = false, label = false } = {}) {
   const esc = escapeHTML;
   const href = `/projects/${esc(project.slug)}/`;
   const heroItem = orderedProjectMedia(project)[0];
@@ -391,17 +399,19 @@ function renderProjectCard(project, index, heading = 'h3', eager = false) {
     ? `<video src="${esc(publicPath(gallerySource(heroItem)))}" poster="${esc(publicPath(s.src))}" autoplay muted loop playsinline preload="metadata"></video>`
     : imgTag(s.src, s.alt, sizes, eager && i === 0 ? { lazy: false, high: index === 0 } : undefined)));
   const many = slides.length > 1;
-  return `<article class="work-card" data-category="${esc(project.category || 'other')}">
+  const l = label ? cardLabel(project) : null;
+  return `<article class="work-card${l ? ' work-card--label' : ''}" data-category="${esc(project.category || 'other')}">${l ? `
+          <a class="work-link card-row" href="${href}"><${heading} class="work-title">${esc(project.title)}</${heading}>${l.field ? `<span>${esc(l.field)}</span>` : ''}</a>` : ''}
           <div class="card-media"${many ? ' data-carousel' : ''}>
             <div class="card-track">${slides.map((m) => `<a class="card-slide" href="${href}" tabindex="-1" aria-hidden="true">${m}</a>`).join('')}</div>
             ${many ? `<button class="card-arrow card-arrow--prev" type="button" data-carousel-prev aria-label="Previous image of ${esc(project.title)}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
             <button class="card-arrow card-arrow--next" type="button" data-carousel-next aria-label="Next image of ${esc(project.title)}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
             <div class="card-dots" aria-hidden="true">${slides.map((_, i) => `<span${i === 0 ? ' class="is-on"' : ''}></span>`).join('')}</div>` : ''}
           </div>
-          <a class="work-link" href="${href}">
+          ${l ? `<p class="card-row"><span>${esc(l.done)}</span><span>${esc(l.by)}</span></p>` : `<a class="work-link" href="${href}">
             <span class="work-meta"><${heading} class="work-title">${esc(project.title)}</${heading}><span class="work-year">${esc(project.year || '')}</span></span>
             <span class="work-line">${esc(lineFor(project))}</span>
-          </a>
+          </a>`}
         </article>`;
 }
 // Homepage feature (Apple-style): the newest project's hero, large, with its name and a link under it.
@@ -445,14 +455,15 @@ const renderTiles = (data) => data.packages.map((p) => `<a class="box plan plan-
               <span class="link">See what's included</span>
             </a>`).join('\n            ');
 // Pixel icons from Pixelarticons (pixelarticons.com, MIT, (c) 2019 Gerrit Halfmann; licence in tools/pixelarticons-LICENSE.txt).
-// Names there: coffee, window-frame, folder (folderopen is our own, made from it). All three have the same line thickness and height (owner): the cup has steam, and the
+// Names there: coffee, window-frame, folder, file (folderopen is our own, made from folder). All three have the same line thickness and height (owner): the cup has steam, and the
 // pencil is our own, upright, because the set's diagonal one has thinner, dotted lines. Drawn on 12 x 12 pixels. Decoration only.
 const PIXELS = {
   pencil: 'M8 2h6v2H8zM6 4h2v14H6zm8 0h2v14h-2zM8 6h6v2H8zM8 18h2v2H8zm4 0h2v2h-2zM8 20h6v2H8zM10 22h2v2h-2z',
   cup: 'M10 0h2v2h-2zm6 0h2v2h-2zM8 2h2v2H8zm6 0h2v2h-2zM4 6h16v2H4zm0 2h2v8H4zm2 8h10v2H6zm14-8h2v4h-2zm-2 4h2v2h-2zm-2-4h2v8h-2zM2 20h18v2H2z',
   browser: 'M4 2h16v2H4zm0 6h16v2H4zm0 12h16v2H4zM2 4h2v16H2zm18 0h2v16h-2zM5 5h2v2H5zm3 0h2v2H8z',
   folder: 'M4 4h6v2H4zm0 14h16v2H4zM20 8h2v10h-2zM2 6h2v12H2zm8 0h10v2H10z',
-  folderopen: 'M4 4h6v2h-6zM2 6h2v2h-2zM10 6h8v2h-8zM2 8h2v2h-2zM18 8h2v2h-2zM2 10h2v2h-2zM8 10h16v2h-16zM2 12h2v2h-2zM6 12h2v2h-2zM22 12h2v2h-2zM2 14h2v2h-2zM6 14h2v2h-2zM20 14h2v2h-2zM2 16h4v2h-4zM20 16h2v2h-2zM2 18h18v2h-18z'
+  folderopen: 'M4 4h6v2h-6zM2 6h2v2h-2zM10 6h8v2h-8zM2 8h2v2h-2zM18 8h2v2h-2zM2 10h2v2h-2zM8 10h16v2h-16zM2 12h2v2h-2zM6 12h2v2h-2zM22 12h2v2h-2zM2 14h2v2h-2zM6 14h2v2h-2zM20 14h2v2h-2zM2 16h4v2h-4zM20 16h2v2h-2zM2 18h18v2h-18z',
+  file: 'M6 4H4v16h2zm10-2H6v2h10zm4 4h-2v14h2zm-2 14H6v2h12zM16 4h2v2h-2zm-4 0h2v6h-2zM12 8h6v2h-6z'
 };
 const pixelIcon = (name) => {
   if (!PIXELS[name]) throw new Error(`No pixel icon called "${name}".`);
@@ -483,10 +494,11 @@ function renderDesigner(site, opts = {}) {
           </div>
         </div>`;
 }
-// A folder that has folders is drawn open; site.js closes it and opens it once when the tree is scrolled into view.
-const treeHTML = (folders) => `<ul>${folders.filter((f) => f && f.name).map((f) => {
-  const inner = Array.isArray(f.folders) && f.folders.length ? f.folders : null;
-  return `<li>${inner ? `<span class="tree-icon">${pixelIcon('folder')}${pixelIcon('folderopen')}</span>` : pixelIcon('folder')}<strong>${escapeHTML(f.name)}</strong>${f.contents ? `<span class="tree-note">${escapeHTML(f.contents)}</span>` : ''}${inner ? `<div class="tree-sub">${treeHTML(inner)}</div>` : ''}</li>`;
+// A folder with folders or files inside is drawn open; site.js closes them and opens them one after the other, once.
+const treeHTML = (entries) => `<ul>${entries.filter((f) => f && f.name).map((f) => {
+  const inner = [...(Array.isArray(f.folders) ? f.folders : []), ...(Array.isArray(f.files) ? f.files.map((x) => ({ ...x, file: true })) : [])];
+  const icon = inner.length ? `<span class="tree-icon">${pixelIcon('folder')}${pixelIcon('folderopen')}</span>` : pixelIcon(f.file ? 'file' : 'folder');
+  return `<li${inner.length ? ' data-opens' : ''}>${icon}${f.file ? `<span class="tree-file">${escapeHTML(f.name)}</span>` : `<strong>${escapeHTML(f.name)}</strong>`}${f.contents ? `<span class="tree-note">${escapeHTML(f.contents)}</span>` : ''}${inner.length ? `<div class="tree-sub">${treeHTML(inner)}</div>` : ''}</li>`;
 }).join('')}</ul>`;
 // What the client receives (handover in site.json): one folder with its folders, as a small file tree. Studio only.
 function renderHandover(site) {
@@ -498,7 +510,7 @@ function renderHandover(site) {
         <div><h2 class="section-title" id="handover-title">What you receive</h2>${h.intro ? `<p class="lead">${escapeHTML(h.intro)}</p>` : ''}</div>
         <div>
           <div class="tree"><p class="tree-root">${pixelIcon('folder')}<strong>${escapeHTML(h.root || 'Your brand')}</strong></p>
-          ${treeHTML(folders)}</div>
+          ${treeHTML(folders)}<button class="inline-link tree-all" type="button" hidden>Show all folders</button></div>
           <p class="note">${h.note ? `${escapeHTML(h.note)} ` : ''}<a class="inline-link" href="/services/">See the packages</a></p>
         </div>
       </div>
@@ -687,7 +699,7 @@ function buildWorkPage(site, personLD, projects) {
     TITLE: esc(title), DESCRIPTION: esc(description), OG_IMAGE: SHARE_IMAGE, JSON_LD: ldJSON(jsonLD),
     WORK_LEAD: 'Brand identity and art direction projects, newest first.',
     CHIPS: renderChips(projects),
-    PROJECT_GRID: projects.map((p, i) => renderProjectCard(p, i, 'h2', i < 3)).join('\n        ')
+    PROJECT_GRID: projects.map((p, i) => renderProjectCard(p, i, 'h2', { eager: i < 3, label: true })).join('\n        ')
   };
   for (const [key, value] of Object.entries(fill)) html = html.replaceAll(`{{${key}}}`, () => value);
   assertNoPlaceholders(html, 'work');

@@ -191,7 +191,11 @@
     "root": "Your brand",
     "folders": [
       { "name": "Logo", "contents": "Color and one-color", "folders": [
-        { "name": "Primary logo", "contents": "SVG, PNG and PDF" },
+        { "name": "Primary logo", "contents": "SVG, PNG and PDF", "files": [
+          { "name": "primary-logo.svg", "contents": "Any size" },
+          { "name": "primary-logo.png", "contents": "Screens" },
+          { "name": "primary-logo.pdf", "contents": "Print" }
+        ] },
         { "name": "Secondary version", "contents": "SVG, PNG and PDF" },
         { "name": "Symbol", "contents": "SVG, PNG and PDF" }
       ] },
