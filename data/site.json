@@ -190,7 +190,11 @@
     "intro": "Every project ends with one tidy folder, named so anyone on your team can use it.",
     "root": "Your brand",
     "folders": [
-      { "name": "Logo", "contents": "Color and one-color, as SVG, PNG and PDF" },
+      { "name": "Logo", "contents": "Color and one-color", "folders": [
+        { "name": "Primary logo", "contents": "SVG, PNG and PDF" },
+        { "name": "Secondary version", "contents": "SVG, PNG and PDF" },
+        { "name": "Symbol", "contents": "SVG, PNG and PDF" }
+      ] },
       { "name": "Color", "contents": "Your full palette" },
       { "name": "Type", "contents": "Typography for your brand" },
       { "name": "Images", "contents": "Image and photography direction" },

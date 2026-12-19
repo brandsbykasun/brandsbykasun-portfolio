@@ -237,18 +237,30 @@ html:not([data-theme="dark"]) .designer-photo img{mix-blend-mode:multiply}
 .tree .pixel{flex:none;width:24px;height:24px}
 .tree strong{font-weight:var(--strong)}
 .tree-root{display:flex;align-items:center;gap:var(--space-2);font-size:var(--size-3);letter-spacing:var(--track-large)}
-.tree li{position:relative;display:grid;grid-template-columns:24px 8em minmax(0,1fr);align-items:center;gap:0 var(--space-2);padding:var(--space-3) 0 0 40px}
+.tree li{position:relative;display:grid;grid-template-columns:24px 12em minmax(0,1fr);align-items:center;gap:0 var(--space-2);padding:var(--space-3) 0 0 40px}
 .tree li::before{content:"";position:absolute;left:12px;top:0;bottom:0;border-left:var(--border)}
-.tree li:last-child::before{bottom:12px}
-.tree li::after{content:"";position:absolute;left:12px;bottom:12px;width:20px;border-top:var(--border)}
-.tree li span{color:var(--text-2)}
+.tree li:last-child::before{bottom:auto;height:28px}
+.tree li::after{content:"";position:absolute;left:12px;top:28px;width:20px;border-top:var(--border)}
+.tree-note{color:var(--text-2)}
+/* The Logo folder opens once when the tree is scrolled to (owner). site.js adds .is-closed first and then removes it, so
+   without JavaScript, in print or with reduced motion it is simply open. */
+.tree-icon .pixel{display:block}
+.tree-icon .pixel:first-child,.is-closed .tree-icon .pixel:last-child{display:none}
+.is-closed .tree-icon .pixel:first-child{display:block}
+.tree-sub{grid-column:1/-1;display:grid;grid-template-rows:1fr;transition:grid-template-rows var(--settle) var(--ease)}
+.tree-sub > ul{min-height:0;overflow:hidden}
+.tree-sub li{grid-template-columns:24px calc(12em - 40px) minmax(0,1fr);transition:opacity var(--settle) var(--ease) 150ms}
+.tree-sub li:nth-child(2){transition-delay:250ms}
+.tree-sub li:nth-child(n+3){transition-delay:350ms}
+.is-closed .tree-sub{grid-template-rows:0fr}
+.is-closed .tree-sub li{opacity:0}
 .tree + .note{margin-top:var(--space-5)}
-@media(max-width:560px){
-  .tree li{grid-template-columns:24px minmax(0,1fr)}
-  .tree li span{grid-column:2;font-size:var(--size-5)}
-  .tree li::after{bottom:auto;top:28px}
-  .tree li:last-child::before{bottom:auto;height:28px}
-}/* The facts are part of the line frame: three cells from rail to rail with a line between them. Each is shown by 96px
+/* Where the right column is narrow, the note goes under the name. */
+@media(max-width:560px),(min-width:821px) and (max-width:1060px){
+  .tree li,.tree-sub li{grid-template-columns:24px minmax(0,1fr)}
+  .tree-note{grid-column:2;font-size:var(--size-5)}
+}
+/* The facts are part of the line frame: three cells from rail to rail with a line between them. Each is shown by 96px
    circles (owner: the big figures looked generic), then one sentence. The headline above and the facts are centred (owner). On phones the facts stack, with a line between. */
 main > .facts-section{padding:0}
 .facts-section .wrap{padding:0 1px}
@@ -491,6 +503,8 @@ html[data-theme="dark"] .plan--featured{border-color:var(--ink)}
 .is-arriving{transition:opacity var(--settle) var(--ease),transform var(--settle) var(--ease);transition-delay:calc(var(--i,0) * 45ms)}
 @media print{
   .is-waiting{opacity:1;transform:none}
+  .is-closed .tree-sub{grid-template-rows:1fr}
+  .is-closed .tree-sub li{opacity:1}
 }
 @media(prefers-reduced-motion:no-preference){
   html{scroll-behavior:smooth;interpolate-size:allow-keywords}

@@ -445,13 +445,14 @@ const renderTiles = (data) => data.packages.map((p) => `<a class="box plan plan-
               <span class="link">See what's included</span>
             </a>`).join('\n            ');
 // Pixel icons from Pixelarticons (pixelarticons.com, MIT, (c) 2019 Gerrit Halfmann; licence in tools/pixelarticons-LICENSE.txt).
-// Names there: coffee, window-frame, folder. All three have the same line thickness and height (owner): the cup has steam, and the
+// Names there: coffee, window-frame, folder (folderopen is our own, made from it). All three have the same line thickness and height (owner): the cup has steam, and the
 // pencil is our own, upright, because the set's diagonal one has thinner, dotted lines. Drawn on 12 x 12 pixels. Decoration only.
 const PIXELS = {
   pencil: 'M8 2h6v2H8zM6 4h2v14H6zm8 0h2v14h-2zM8 6h6v2H8zM8 18h2v2H8zm4 0h2v2h-2zM8 20h6v2H8zM10 22h2v2h-2z',
   cup: 'M10 0h2v2h-2zm6 0h2v2h-2zM8 2h2v2H8zm6 0h2v2h-2zM4 6h16v2H4zm0 2h2v8H4zm2 8h10v2H6zm14-8h2v4h-2zm-2 4h2v2h-2zm-2-4h2v8h-2zM2 20h18v2H2z',
   browser: 'M4 2h16v2H4zm0 6h16v2H4zm0 12h16v2H4zM2 4h2v16H2zm18 0h2v16h-2zM5 5h2v2H5zm3 0h2v2H8z',
-  folder: 'M4 4h6v2H4zm0 14h16v2H4zM20 8h2v10h-2zM2 6h2v12H2zm8 0h10v2H10z'
+  folder: 'M4 4h6v2H4zm0 14h16v2H4zM20 8h2v10h-2zM2 6h2v12H2zm8 0h10v2H10z',
+  folderopen: 'M4 4h6v2h-6zM2 6h2v2h-2zM10 6h8v2h-8zM2 8h2v2h-2zM18 8h2v2h-2zM2 10h2v2h-2zM8 10h16v2h-16zM2 12h2v2h-2zM6 12h2v2h-2zM22 12h2v2h-2zM2 14h2v2h-2zM6 14h2v2h-2zM20 14h2v2h-2zM2 16h4v2h-4zM20 16h2v2h-2zM2 18h18v2h-18z'
 };
 const pixelIcon = (name) => {
   if (!PIXELS[name]) throw new Error(`No pixel icon called "${name}".`);
@@ -477,6 +478,11 @@ function renderDesigner(site, opts = {}) {
           </div>
         </div>`;
 }
+// A folder that has folders is drawn open; site.js closes it and opens it once when the tree is scrolled into view.
+const treeHTML = (folders) => `<ul>${folders.filter((f) => f && f.name).map((f) => {
+  const inner = Array.isArray(f.folders) && f.folders.length ? f.folders : null;
+  return `<li>${inner ? `<span class="tree-icon">${pixelIcon('folder')}${pixelIcon('folderopen')}</span>` : pixelIcon('folder')}<strong>${escapeHTML(f.name)}</strong>${f.contents ? `<span class="tree-note">${escapeHTML(f.contents)}</span>` : ''}${inner ? `<div class="tree-sub">${treeHTML(inner)}</div>` : ''}</li>`;
+}).join('')}</ul>`;
 // What the client receives (handover in site.json): one folder with its folders, as a small file tree. Studio only.
 function renderHandover(site) {
   const h = site.handover || {};
@@ -487,7 +493,7 @@ function renderHandover(site) {
         <div><h2 class="section-title" id="handover-title">What you receive</h2>${h.intro ? `<p class="lead">${escapeHTML(h.intro)}</p>` : ''}</div>
         <div>
           <div class="tree"><p class="tree-root">${pixelIcon('folder')}<strong>${escapeHTML(h.root || 'Your brand')}</strong></p>
-          <ul>${folders.map((f) => `<li>${pixelIcon('folder')}<strong>${escapeHTML(f.name)}</strong>${f.contents ? `<span>${escapeHTML(f.contents)}</span>` : ''}</li>`).join('')}</ul></div>
+          ${treeHTML(folders)}</div>
           <p class="note">${h.note ? `${escapeHTML(h.note)} ` : ''}<a class="inline-link" href="/services/">See the packages</a></p>
         </div>
       </div>

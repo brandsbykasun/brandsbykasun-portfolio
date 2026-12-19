@@ -43,6 +43,20 @@
       });
     }, { rootMargin: '0px 0px -8% 0px' });
     waiting.forEach((el) => arrive.observe(el));
+
+    /* Studio, "What you receive": the Logo folder opens once, the first time the tree is in view, and stays open. Its full
+       height is kept from the start, so nothing below it moves. */
+    const tree = document.querySelector('.tree');
+    if (tree && tree.querySelector('.tree-sub')) {
+      tree.style.minHeight = `${tree.offsetHeight}px`;
+      tree.classList.add('is-closed');
+      const seen = new IntersectionObserver((entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        seen.disconnect();
+        window.setTimeout(() => { tree.classList.remove('is-closed'); window.setTimeout(() => { tree.style.minHeight = ''; }, 1000); }, 600);
+      }, { threshold: 0.5 });
+      seen.observe(tree);
+    }
   }
 
   /* Visit counter for the owner's Studio panel: which page was opened, and clicks on email and profile links.
