@@ -256,8 +256,29 @@
     }
     if (fromProject) form.elements.project.value = fromProject;
     const say = (text, state) => { status.textContent = text; status.dataset.state = state || ''; };
+    const label = form.querySelector('[data-send-label]');
+    const sent = document.querySelector('[data-sent]');
+    const around = [form, document.querySelector('[data-form-lead]'), document.querySelector('[data-form-alt]')];
+    const pause = (ms) => new Promise((done) => { window.setTimeout(done, ms); });
+    let busy = false;
+    /* One of the two is on the page: the form, or the panel that says it was sent. */
+    const showSent = (yes) => { around.forEach((el) => { el.hidden = yes; }); sent.hidden = !yes; };
+    const bringIn = (el) => { el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' }); };
+    const setBusy = (yes) => { busy = yes; form.setAttribute('aria-busy', String(yes)); button.setAttribute('aria-disabled', String(yes)); };
+    const send = async (data) => {
+      const stop = new AbortController(), timer = window.setTimeout(() => stop.abort(), 20000);
+      try {
+        const res = await fetch(form.action, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...data, elapsed: Date.now() - opened }), signal: stop.signal });
+        const out = await res.json().catch(() => ({}));
+        if (res.ok && out.ok) return null;
+        return { field: out.field, text: out.error || 'Your message didn\'t go out.' };
+      } catch (err) {
+        return { text: 'Your message didn\'t go out. Check your connection and try again; what you wrote is still here.' };
+      } finally { window.clearTimeout(timer); }
+    };
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
+      if (busy) return;
       form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
       const data = Object.fromEntries(new FormData(form).entries());
       const bad = !data.name.trim() ? 'name' : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email.trim()) ? 'email' : data.message.trim().length < 10 ? 'message' : '';
@@ -268,24 +289,33 @@
         say({ name: 'Add your name.', email: 'Check your email address.', message: 'Add a line or two about your project.' }[bad], 'error');
         return;
       }
-      button.disabled = true;
-      say('Sending…');
-      try {
-        const res = await fetch(form.action, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...data, elapsed: Date.now() - opened }) });
-        const out = await res.json().catch(() => ({}));
-        if (!res.ok || !out.ok) {
-          if (out.field && form.elements[out.field]) { form.elements[out.field].setAttribute('aria-invalid', 'true'); form.elements[out.field].focus(); }
-          throw new Error(out.error || 'The message couldn\'t be sent.');
-        }
-        report('enquiry');
-        form.reset();
-        say(`Thank you, ${data.name.trim().split(' ')[0]}. Your message is on its way; you'll hear back by email.`, 'ok');
-      } catch (err) {
-        say(`${err.message}${address ? ` You can also email ${address}.` : ''}`, 'error');
-      } finally {
-        button.disabled = false;
+      setBusy(true);
+      label.textContent = 'Sending';
+      say('');
+      const slow = window.setTimeout(() => say('Still sending. Please keep this page open.'), 5000);
+      /* At least a short moment, so "Sending" can be read. */
+      const [problem] = await Promise.all([send(data), pause(700)]);
+      window.clearTimeout(slow);
+      setBusy(false);
+      if (problem) {
+        label.textContent = 'Try again';
+        const el = problem.field && form.elements[problem.field];
+        if (el) { el.setAttribute('aria-invalid', 'true'); el.focus(); }
+        say(`${problem.text}${address && !el ? ` You can also email ${address}.` : ''}`, 'error');
+        return;
       }
+      report('enquiry');
+      label.textContent = 'Send';
+      say('');
+      sent.querySelector('[data-sent-name]').textContent = data.name.trim().split(/\s+/)[0];
+      sent.querySelector('[data-sent-email]').textContent = data.email.trim();
+      const copy = sent.querySelector('[data-sent-copy]');
+      copy.replaceChildren(...[['Package', data.package], ['Budget', data.budget], ['Start', data.timeline], ['Message', data.message.trim()]].filter(([, v]) => v).flatMap(([k, v]) => { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; return [dt, dd]; }));
+      showSent(true);
+      bringIn(sent.querySelector('[data-sent-title]'));
     });
+    sent.querySelector('[data-sent-fix]').addEventListener('click', () => { showSent(false); form.elements.email.select(); bringIn(form.elements.email); });
+    sent.querySelector('[data-sent-again]').addEventListener('click', () => { form.elements.message.value = ''; showSent(false); bringIn(form.elements.message); });
   }
 
   /* Current page in the menus: Work on project pages, Services, Studio and Contact on their pages. */

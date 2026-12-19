@@ -162,17 +162,22 @@ async function enquiry(request, env, ctx) {
   ctx.waitUntil(pushEnquiry(env, id, fields.package));   // the phone hears at the same time as the email goes out
   const details = [['Name', name], ['Email', email], ['Package', fields.package], ['Seen on', fields.project], ['Budget', fields.budget], ['Start', fields.timeline]].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`);
   const lines = [...details, '', message, '', '--', 'Sent from the Contact page on brandsbykasun.com. Reply to this email to answer the client directly.'];
+  const deliver = async () => {
   try {
     if (!canEmail) throw new Error('Email is not set up');
     await env.ALERT_EMAIL.send({ to: env.ALLOWED_EMAIL, from: { email: 'panel@brandsbykasun.com', name: 'brandsbykasun.com' }, replyTo: { email, name }, subject: `New enquiry: ${fields.package || 'Project'} from ${name}`, text: lines.join('\n') });
   } catch (err) {
     if (env.DRIVE_KV) await kvPut(env, 'enquiry:error', { at: new Date().toISOString(), error: clip(String(err.message || err), 200) });
     // Saved in the panel: the client's message has arrived, even though the email has not.
-    return id ? reply({ ok: true }) : reply({ ok: false, error: 'The message couldn\'t be sent. Please email instead.' }, 502);
+    return false;
   }
   if (id) { try { await env.VISITS.prepare('UPDATE messages SET emailed = 1 WHERE id = ?').bind(id).run(); } catch (err) { /* only the note in the panel */ } }
   if (env.DRIVE_KV) await kvPut(env, 'enquiry:last', { at: new Date().toISOString(), package: fields.package || '' });
-  return reply({ ok: true });
+  return true;
+  };
+  // Saved means arrived, so the visitor hears it at once; the email goes out right after. Not saved: wait for the email.
+  if (id) { ctx.waitUntil(deliver()); return reply({ ok: true }); }
+  return await deliver() ? reply({ ok: true }) : reply({ ok: false, error: 'The message couldn\'t be sent. Please email instead.' }, 502);
 }
 
 // ---------- Phone notifications (Web Push, 2026-12-20) ----------

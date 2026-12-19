@@ -29,7 +29,7 @@
       <div class="wrap contact-grid">
         <div>
           <h1 id="contact-title">Start a project</h1>
-          <p class="lead">{{CONTACT_LEAD}}</p>
+          <p class="lead" data-form-lead>{{CONTACT_LEAD}}</p>
           <form class="form" data-enquiry action="https://admin.brandsbykasun.com/api/enquiry" method="post" novalidate>
             <p class="form-note" data-package-note hidden></p>
             <div class="field-row">
@@ -45,11 +45,22 @@
             <div class="visually-hidden" aria-hidden="true"><label>Leave this empty <input name="leave_blank" type="text" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true"></label></div>
             <input type="hidden" name="project">
             <div class="form-actions">
-              <button class="btn btn-primary" type="submit">Send</button>
-              <div class="form-end"><p class="form-status" data-form-status role="status" aria-live="polite"></p><span class="form-mail">{{PIXEL_MAIL}}</span></div>
+              <button class="btn btn-primary" type="submit"><span data-send-label>Send</span></button>
+              <p class="form-status" data-form-status role="status" aria-live="polite"></p>
             </div>
           </form>
-          <p class="form-alt note">Prefer email? <a class="inline-link" href="mailto:{{EMAIL}}" data-mail data-user="{{EMAIL_USER}}" data-domain="{{EMAIL_DOMAIN}}">{{EMAIL}}</a><br>I only use your details to reply to you.</p>
+          <section class="sent" data-sent aria-labelledby="sent-title" hidden>
+            {{PIXEL_MAIL}}
+            <h2 id="sent-title" data-sent-title tabindex="-1">Your message is sent</h2>
+            <p>Thank you, <span data-sent-name></span>. I'll read it and reply to <strong data-sent-email></strong>.</p>
+            <p class="note">Is that address wrong? <button class="inline-button" type="button" data-sent-fix>Correct it and send again</button></p>
+            <dl class="sent-copy" data-sent-copy></dl>
+            <div class="form-actions">
+              <a class="btn btn-primary" href="/work/">See my work</a>
+              <button class="btn btn-secondary" type="button" data-sent-again>Send another message</button>
+            </div>
+          </section>
+          <p class="form-alt note" data-form-alt>Prefer email? <a class="inline-link" href="mailto:{{EMAIL}}" data-mail data-user="{{EMAIL_USER}}" data-domain="{{EMAIL_DOMAIN}}">{{EMAIL}}</a><br>I only use your details to reply to you.</p>
         </div>
         <aside class="contact-aside" aria-label="What happens next">
           <div class="box">
