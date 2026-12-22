@@ -1094,7 +1094,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
         </div>
       </div>
       <div class="card" style="margin-bottom:20px">
-        <div class="card-head"><div class="label">[Client words]</div><span class="chip">Shown only when there's at least one</span></div>
+        <div class="card-head"><div class="label">[Client words]</div><span class="chip">The first one is the large one on the homepage</span></div>
         <div id="stQuotes" class="stlist"></div><div class="addrow"><button class="btn" type="button" data-add="testimonials">+ Add a client quote</button></div>
       </div>
       <div class="card">
@@ -3389,6 +3389,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
       $('stTerms').innerHTML = line('terms', 'One short line', 200);
       const tq = SITE.testimonials || [];
       $('stQuotes').innerHTML = tq.map((t, i) => `<div class="stexp"><div><textarea data-tst="${i}" data-f="quote" rows="3" maxlength="800" placeholder="What the client said">${esc(t.quote || '')}</textarea>
+        <input data-tst="${i}" data-f="short" placeholder="Homepage: the best sentence, copied word for word (optional)" maxlength="200" value="${esc(t.short || '')}" aria-label="Homepage sentence" style="margin-top:8px">
         <div class="row3" style="margin-top:8px;grid-template-columns:1fr 1fr"><input data-tst="${i}" data-f="name" placeholder="Name as they'd like it, e.g. Sarah M." maxlength="80" value="${esc(t.name || '')}" aria-label="Client name"><input data-tst="${i}" data-f="detail" placeholder="Role and company (optional)" maxlength="120" value="${esc(t.detail || '')}" aria-label="Role and company"></div>
         <input data-tst="${i}" data-f="project" placeholder="Project, e.g. Logo design (optional)" maxlength="80" value="${esc(t.project || '')}" aria-label="Project" style="margin-top:8px"></div>${acts('testimonials', i, tq.length)}</div>`).join('') || '<span class="hint">No client quotes yet.</span>';
       const fq = SITE.faq || [];
@@ -3437,7 +3438,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     if (b.dataset.add) {
       const k = b.dataset.add; SITE[k] = SITE[k] || [];
       SITE[k].push(k === 'socials' ? { label: '', url: '' } : k === 'experience' ? { company: '', role: '', period: '', details: [] }
-        : k === 'packages' ? { name: '', price: '', time: '', summary: '', bestFor: '', includes: [] } : k === 'testimonials' ? { quote: '', name: '', detail: '', project: '' } : k === 'faq' ? { q: '', a: '' } : '');
+        : k === 'packages' ? { name: '', price: '', time: '', summary: '', bestFor: '', includes: [] } : k === 'testimonials' ? { quote: '', short: '', name: '', detail: '', project: '' } : k === 'faq' ? { q: '', a: '' } : '');
       if (k === 'experience') SITE[k].unshift(SITE[k].pop()); // newest first
       siteRender(); siteChanged();
     } else if (b.dataset.move) {

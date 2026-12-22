@@ -548,7 +548,7 @@ function servicesData(site) {
     .map((p) => ({ name: String(p.name).trim(), price: Math.round(Number(p.price)), time: String(p.time || '').trim(), summary: String(p.summary || '').trim(), bestFor: String(p.bestFor || '').trim(), includes: cleanList(p.includes), featured: p.featured === true }));
   const faq = (Array.isArray(site.faq) ? site.faq : []).filter((f) => f && String(f.q || '').trim() && String(f.a || '').trim()).map((f) => ({ q: String(f.q).trim(), a: String(f.a).trim() }));
   const testimonials = (Array.isArray(site.testimonials) ? site.testimonials : []).filter((t) => t && String(t.quote || '').trim() && String(t.name || '').trim())
-    .map((t) => ({ quote: String(t.quote).trim(), name: String(t.name).trim(), detail: String(t.detail || '').trim(), project: String(t.project || '').trim() }));
+    .map((t) => ({ quote: String(t.quote).trim(), short: String(t.short || '').trim(), name: String(t.name).trim(), detail: String(t.detail || '').trim(), project: String(t.project || '').trim() }));
   return { packages, faq, testimonials, process: cleanList(site.process), terms: cleanList(site.terms) };
 }
 // Client words: shown on Services (and the homepage) once there is at least one.
@@ -558,23 +558,32 @@ function servicesData(site) {
 const STAR = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8l2.4 5 5.4.7-4 3.8 1 5.4L10 14.1l-4.8 2.6 1-5.4-4-3.8 5.4-.7z"/></svg>';
 // "detail" is "position, company": the company is what follows the last comma and gets its own line.
 const initialsOf = (name) => { const w = name.split(/\s+/); return (w[0][0] + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase(); };
-const renderQuotes = (data) => data.testimonials.map((t) => {
+const personHTML = (t) => {
   const cut = t.detail.lastIndexOf(',');
   const lines = (cut > 0 ? [t.detail.slice(0, cut), t.detail.slice(cut + 1)] : [t.detail]).map((x) => x.trim()).filter(Boolean);
-  return `<figure class="quote">
+  return `<span class="initials" aria-hidden="true">${escapeHTML(initialsOf(t.name))}</span><span class="quote-who"><strong>${escapeHTML(t.name)}</strong>${lines.map((x) => `<span>${escapeHTML(x)}</span>`).join('')}</span>`;
+};
+const renderQuotes = (data) => data.testimonials.map((t) => `<figure class="quote">
             <div class="quote-proof"><p class="stars">${STAR.repeat(5)}<span>5.0<span class="visually-hidden"> out of 5</span></span></p>${t.project ? `<p class="quote-job">${escapeHTML(t.project)}</p>` : ''}</div>
             <blockquote><p>${escapeHTML(t.quote)}</p></blockquote>
-            <figcaption><span class="initials" aria-hidden="true">${escapeHTML(initialsOf(t.name))}</span><span class="quote-who"><strong>${escapeHTML(t.name)}</strong>${lines.map((x) => `<span>${escapeHTML(x)}</span>`).join('')}</span></figcaption>
-          </figure>`;
-}).join('\n          ');
-const renderReviews = (site, data, id) => {
+            <figcaption>${personHTML(t)}</figcaption>
+          </figure>`).join('\n          ');
+// Homepage (owner's picture, 2026-12-23): the first review leads in large type, the others stand side by side under it,
+// the rating is shown once, beside the title. "short" is a sentence copied word for word from the review; anything
+// that isn't in the review is ignored and the whole review is shown. The whole reviews are on /services/.
+const praiseText = (t) => { const s = String(t.short || '').trim(); return s && t.quote.includes(s) ? s : t.quote; };
+const renderPraise = (data) => data.testimonials.map((t, i) => `<figure class="praise${i ? '' : ' praise--lead'}">
+            <blockquote><p>&ldquo;${escapeHTML(praiseText(t))}&rdquo;</p></blockquote>
+            <figcaption><strong>${escapeHTML(t.name)}</strong>${[t.detail, t.project].filter(Boolean).map((x) => `<span>${escapeHTML(x)}</span>`).join('')}</figcaption>
+          </figure>`).join('\n          ');
+const renderReviews = (site, data, id, home = false) => {
   if (!data.testimonials.length) return '';
   const up = (site.socials || []).find((s) => /upwork/i.test(String(s.label)));
   return `<section aria-labelledby="${id}">
       <div class="wrap">
-        <div class="section-head"><h2 class="section-title" id="${id}">Reviews</h2>${up ? `<p class="note quotes-from">5.0 on <a class="inline-link" href="${escapeHTML(up.url)}" target="_blank" rel="noopener noreferrer">Upwork</a></p>` : ''}</div>
-        <div class="quotes">
-          ${renderQuotes(data)}
+        <div class="section-head"><h2 class="section-title" id="${id}">Reviews</h2>${up ? `<p class="note quotes-from">${home ? `<span class="stars">${STAR.repeat(5)}</span>` : ''}5.0 on <a class="inline-link" href="${escapeHTML(up.url)}" target="_blank" rel="noopener noreferrer">Upwork</a></p>` : ''}</div>
+        <div class="${home ? 'praises' : 'quotes'}">
+          ${home ? renderPraise(data) : renderQuotes(data)}
         </div>
       </div>
     </section>`;
@@ -805,7 +814,7 @@ function main() {
     .replace('{{ALL_WORK}}', () => (orderedProjects.length > HOME_PROJECTS ? '<p class="work-all"><a class="link" href="/work/">See all projects</a></p>' : ''))
     .replace('{{TILES}}', () => renderTiles(services))
     .replace('{{DESIGNER}}', () => renderDesigner(site))
-    .replace('{{QUOTES}}', () => renderReviews(site, services, 'home-quotes'));
+    .replace('{{QUOTES}}', () => renderReviews(site, services, 'home-quotes', true));
   out('index.html', home);
 
   const aboutPage = shell(read('about-template.html'), site)

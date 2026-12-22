@@ -1622,8 +1622,10 @@ function cleanSite(input, current) {
     out.terms = list(s.terms, 10, '"Good to know" lines').map((x) => str(x, 200)).filter(Boolean);
     out.testimonials = list(s.testimonials, 12, 'client quotes').map((x) => {
       const t = x || {};
-      const item = { quote: str(t.quote, 800), name: str(t.name, 80), detail: str(t.detail, 120), ...(str(t.project, 80) ? { project: str(t.project, 80) } : {}) };
+      const short = str(t.short, 200);
+      const item = { quote: str(t.quote, 800), ...(short ? { short } : {}), name: str(t.name, 80), detail: str(t.detail, 120), ...(str(t.project, 80) ? { project: str(t.project, 80) } : {}) };
       if (!item.quote || !item.name) throw new Error('Each client quote needs the words and the client\'s name.');
+      if (short && !item.quote.includes(short)) throw new Error('The homepage version of a client quote must be copied word for word from the full quote.');
       return item;
     });
     out.faq = list(s.faq, 15, 'questions').map((x) => {

@@ -112,7 +112,15 @@
   "replyTime": "usually within a day.",
   "testimonials": [
     {
+      "quote": "Kasun made the process easy! Skilled designer, good collaboration and communication. He delivered exactly what we asked for, and the end result was better than we expected. 100% recommend Kasun for logo design.",
+      "short": "He delivered exactly what we asked for, and the end result was better than we expected.",
+      "name": "Stephanie Peebles",
+      "detail": "Director of Product Marketing, Direct Travel",
+      "project": "Icon design"
+    },
+    {
       "quote": "Fantastic experience with Kasun. He was incredibly responsive, worked efficiently and expertly, and it was good client experience from start to finish. Happy to recommend him to others to do logo/brand design work and I personally would like to work with him again in the future.",
+      "short": "He was incredibly responsive, worked efficiently and expertly, and it was good client experience from start to finish.",
       "name": "Cassandra John",
       "detail": "Managing Director, CFO, Sif Capital Advisors",
       "project": "Logo design and basic brand identity"
@@ -122,12 +130,6 @@
       "name": "Skyler Meek",
       "detail": "Chief Marketing Officer, Just Video Walls",
       "project": "Logo design"
-    },
-    {
-      "quote": "Kasun made the process easy! Skilled designer, good collaboration and communication. He delivered exactly what we asked for, and the end result was better than we expected. 100% recommend Kasun for logo design.",
-      "name": "Stephanie Peebles",
-      "detail": "Director of Product Marketing, Direct Travel",
-      "project": "Icon design"
     }
   ],
   "faq": [
