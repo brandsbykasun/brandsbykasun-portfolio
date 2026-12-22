@@ -194,6 +194,7 @@ This file is the permanent project memory for Claude on this repository. It hold
 - 2026-12-23 (owner: "Also whatever we dont on the home page please check other pages are consistent"): **every page follows the homepage.** Services shows its reviews in the homepage design (lead box, two beside it, stars once) with the whole reviews; `renderQuotes`, `.quote`, `.quote-job` and the 64px circles are gone. The price box on project pages has the look of the price cards. Lists on About and project pages have lines between entries only, none after the last (or above the first). Kept on purpose, the owner's own choices: small labels on the Work page cards, the About page's left-aligned opening and own ending. Previewed on `soft-outline` (audit 198 loads, no issues). Published on "Yes, publish it"; the branch was deleted.
 
 - 2026-12-23 (owner: "make Cassandra John's review as the lead review please"): **Cassandra John leads the reviews** on the homepage and Services, then Stephanie Peebles and Skyler Meek (order of `testimonials` in `site.json`; no words changed). Previewed on `cassandra-lead` (audit 198 loads, no issues). Published on "Yes, publish it"; the branch was deleted.
+- 2026-12-23 (owner: "there are some green highlights going on the entire webpage few areas, please remove that and instead green make it light gray when hover"): **no accent colour any more.** The bronze `--accent` (looked green on black) is replaced by `--hover:#B4B4B9`: white links dim to it, small grey links brighten to `--ink`, and keyboard focus and the selected form field use it for their ring. The flash when tapping a link on a phone is a faint grey too. Previewed on `gray-hover` (audit 198 loads, no issues). Published on "Yes, publish it"; the branch was deleted.
 
 ## Working agreement (from the owner)
 
@@ -231,7 +232,7 @@ This section is the authority on how the site looks and is built. Change logs be
 
 ### Never change (without the owner explicitly asking)
 - **The aim (owner, 2026-12-19):** the work first, restrained, near monochrome, one type family, short plain copy, strict consistency. It must feel like the owner's own brand: **never copy Apple's (or Airbnb's, Figma's) exact colours, blue accent or controls.**
-- **What is the owner's own, keep it:** the **one shared left and right edge**, one-colour titles (the second half of a title keeps the class `.soft`, but no grey), the portrait, the bronze accent, first person ("I").
+- **What is the owner's own, keep it:** the **one shared left and right edge**, one-colour titles (the second half of a title keeps the class `.soft`, but no grey), the portrait, first person ("I").
 - **A rule for everything, no one-off styles.** If a new part needs a size, colour, space or corner that isn't a token, use the nearest token.
 - **Header:** full-width bar, name on the left, no pill around it (owner).
 - **Everything is left-aligned except four places (owner, 2026-12-19):** the homepage headline, the homepage designer section, the closing invitation and the top of Services and Work (title and introduction) are centred. Rule: **centre a page title when it stands alone; keep it left when something sits beside it or continues right under it** (Contact, Studio, project pages).
@@ -243,10 +244,10 @@ This section is the authority on how the site looks and is built. Change logs be
 - **Reviews are real only**, from `site.json` `testimonials`. A shortened one (`short`) is a whole sentence copied word for word, never reworded. Never publish sample or invented reviews.
 - **Project images keep their colours on hover** (replaces the monochrome hover of 2026-12-14).
 
-### Colour (5 neutrals, 1 accent)
-- `--paper` page, `--panel` boxes, form fields, quiet buttons and labels, `--line` lines inside lists, `--text-2` **the one grey, only for text of 15px and under** (owner), `--photo-dark` the photo viewer, `--ink` text and main button, `--accent` bronze, `--star:#FFCC00` review stars only, `--dot:#F04E23` only the dot in the homepage's main button.
-- **Values (from the owner's picture, 2026-12-23):** `--paper:#161617`, `--panel:#212123`, `--line:#343437`, `--text-2:#A1A1A6`, `--ink:#F5F5F7`, `--accent:#C2A878`.
-- The accent is only for link hover and keyboard focus. Never a background. `--error` is for form errors only. `--on-photo` / `--photo-dark` are for controls over photos and the photo viewer, the same in both modes.
+### Colour (neutrals only)
+- `--paper` page, `--panel` boxes, form fields, quiet buttons and labels, `--line` lines inside lists, `--text-2` **the one grey, only for text of 15px and under** (owner), `--photo-dark` the photo viewer, `--ink` text and main button, `--hover` the light grey of links when pointed at, `--star:#FFCC00` review stars only, `--dot:#F04E23` only the dot in the homepage's main button.
+- **Values (from the owner's picture, 2026-12-23):** `--paper:#161617`, `--panel:#212123`, `--line:#343437`, `--text-2:#A1A1A6`, `--ink:#F5F5F7`, `--hover:#B4B4B9`.
+- **Never green, gold or any other colour on hover (owner).** White links turn `--hover`, grey links turn `--ink`; `--hover` is also the keyboard focus ring. Never a background. `--error` is for form errors only. `--on-photo` / `--photo-dark` are for controls over photos and the photo viewer, the same in both modes.
 - `meta theme-color` is `#161617` (`shell` in `build.js`). There is no light version and nothing is saved in the browser. Printing is always black on white.
 
 ### Type (1 family, 6 sizes, 2 weights)

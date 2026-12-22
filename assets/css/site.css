@@ -5,13 +5,13 @@
 
 /* ===== Tokens ===== */
 :root{
-  /* Colour: 5 neutrals and 1 accent. The accent is for link hover and keyboard focus, never a background. */
+  /* Colour: neutrals only (owner 2026-12-23: no green or gold on hover). Orange dot, yellow stars and red errors are the only colours. */
   --paper:#161617;        /* the page: the darker tone of the owner's picture (2026-12-23); there is no light version */
   --panel:#212123;        /* every box, form field and quiet button: the lighter tone */
   --line:#343437;         /* thin lines inside lists, never round a box */
   --text-2:#A1A1A6;       /* the one grey, for small text only: 15px and under (owner) */
   --ink:#F5F5F7;          /* text, main button */
-  --accent:#C2A878;       /* bronze */
+  --hover:#B4B4B9;        /* white links when pointed at, and the ring round what is selected; grey links turn --ink instead */
   --dot:#F04E23;          /* the dot in the homepage's main button, nowhere else (owner's picture) */
   --star:#FFCC00;         /* review stars only (owner: bright yellow) */
   --error:#FF8A80;        /* form errors only */
@@ -57,7 +57,7 @@
 
 /* ===== Base ===== */
 *,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:84px}
+html{-webkit-tap-highlight-color:rgba(245,245,247,.12);-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:84px}
 body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:var(--size-4);font-weight:var(--regular);line-height:var(--lead-text);letter-spacing:var(--track-text);font-optical-sizing:auto;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
 h1,h2,h3,p,ul,ol,dl,dd,figure,blockquote{margin:0}
 h1,h2,h3{font-size:var(--size-3);font-weight:var(--regular);line-height:var(--lead-large);letter-spacing:var(--track-large);text-wrap:balance}
@@ -68,7 +68,7 @@ img,video,svg{display:block;max-width:100%}
 img,video{height:auto}
 button,input,select,textarea{font:inherit;letter-spacing:inherit;color:inherit}
 input,select,textarea{background-color:transparent}
-:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:var(--corner-small)}
+:focus-visible{outline:2px solid var(--hover);outline-offset:3px;border-radius:var(--corner-small)}
 ::selection{background:var(--ink);color:var(--paper)}
 .visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .skip-link{position:absolute;left:var(--space-3);top:-64px;z-index:100;padding:var(--space-2) var(--space-3);border-radius:var(--corner-button);background:var(--ink);color:var(--paper);font-size:var(--size-5);text-decoration:none}
@@ -80,7 +80,7 @@ input,select,textarea{background-color:transparent}
 .small{font-size:var(--size-6);color:var(--text-2)}
 /* A link inside a sentence: underlined, tall enough to tap. */
 .inline-link{display:inline-block;padding:3px 0;margin:-3px 0;color:var(--ink);text-underline-offset:3px}
-.inline-link:hover{color:var(--accent)}
+.inline-link:hover{color:var(--hover)}
 
 /* ===== Buttons and links ===== */
 /* One button: a pill, 44px. Main (ink) or quiet (outlined). Pressing any button makes it a touch smaller. */
@@ -99,7 +99,7 @@ input,select,textarea{background-color:transparent}
 /* A link on its own line, with a small arrow. */
 .link{display:inline-flex;align-items:center;gap:6px;min-height:32px;font-size:var(--size-5);font-weight:var(--strong);text-decoration:none}
 .link::after{content:"›";font-size:1.25em;line-height:1;transform:translateY(-1px)}
-.link:hover{color:var(--accent)}
+.link:hover{color:var(--hover)}
 
 /* ===== Header ===== */
 .site-header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--paper) 86%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
@@ -112,7 +112,7 @@ input,select,textarea{background-color:transparent}
 .site-logo .logo-flip{filter:brightness(0) invert(.957)}
 .site-nav{display:flex;gap:var(--space-4);margin-left:auto}
 .site-nav a{padding:var(--space-2) 0;font-size:var(--size-5);color:var(--ink);text-decoration:none}
-.site-nav a:hover{color:var(--accent)}
+.site-nav a:hover{color:var(--hover)}
 /* The page you are on has a line under it. */
 .site-nav a[aria-current="page"]{box-shadow:inset 0 -2px 0 var(--ink)}
 .header-actions{display:none}   /* the menu button, small screens only */
@@ -205,7 +205,7 @@ main > .page-top{padding-top:calc(var(--section) - 28px)}
 .work-title{font-size:var(--size-4);font-weight:var(--strong);line-height:var(--lead-text);letter-spacing:var(--track-text)}
 .work-year,.work-line{font-size:var(--size-5);color:var(--text-2)}
 .work-line{display:block}
-.work-link:hover .work-title{color:var(--accent)}
+.work-link:hover .work-title{color:var(--hover)}
 /* Work page: small lines above and below the image, like a label. */
 .card-row{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-3);padding:var(--space-2) 0;font-size:var(--size-6);color:var(--text-2)}
 .card-row .work-title{font-size:var(--size-5);color:var(--ink)}
@@ -327,7 +327,7 @@ main > .page-top{padding-top:calc(var(--section) - 28px)}
 /* Title, one line, then the work straight away. Details and price come after the images. */
 .crumbs{display:flex;gap:var(--space-2);margin-bottom:var(--space-3);font-size:var(--size-5);color:var(--text-2)}
 .crumbs a{display:inline-block;padding:4px 0;margin:-4px 0;text-decoration:none}
-.crumbs a:hover{color:var(--accent)}
+.crumbs a:hover{color:var(--ink)}
 main > .project-top{padding-bottom:var(--space-5)}
 
 .gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-5) var(--space-4)}
@@ -393,7 +393,7 @@ body.lightbox-open{overflow:hidden}
 /* Homepage: the same cards, compact. The whole card is a link to the full card on the Services page. */
 .plan--compact{padding:var(--space-4);text-decoration:none}
 .plan--compact:not(.plan--featured):hover{border-color:color-mix(in srgb,var(--text-2) 50%,var(--line))}
-.plan--compact:hover .link{color:var(--accent)}
+.plan--compact:hover .link{color:var(--hover)}
 .plan--compact .plan-price{margin-top:var(--space-4)}
 .plan--compact .link{margin-top:var(--space-4)}
 .plans + .note{margin-top:var(--space-4)}
@@ -417,7 +417,7 @@ body.lightbox-open{overflow:hidden}
 .faq-item + .faq-item{border-top:var(--border)}
 .faq-item:first-child summary{padding-top:0}
 .faq-item summary{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);padding:var(--space-3) 0;font-weight:var(--strong);cursor:pointer;list-style:none;transition:color var(--time) var(--ease)}
-.faq-item summary:hover{color:var(--accent)}
+.faq-item summary:hover{color:var(--hover)}
 .faq-item summary::-webkit-details-marker{display:none}
 .faq-item summary::after{content:"+";flex:none;font-size:var(--size-3);font-weight:var(--regular);line-height:1;transition:transform var(--time) var(--ease)}
 .faq-item[open] summary::after{transform:rotate(45deg)}
@@ -441,7 +441,7 @@ body.lightbox-open{overflow:hidden}
 .field select{padding-right:44px;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F5F5F7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-position:right 14px center;background-size:18px;background-repeat:no-repeat}
 .field textarea{min-height:176px;resize:vertical}
 .field input:hover,.field select:hover,.field textarea:hover{border-color:var(--text-2)}
-.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--ink);outline:2px solid var(--accent);outline-offset:1px}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--hover);outline:1px solid var(--hover);outline-offset:0}
 .field [aria-invalid="true"]{border-color:var(--error)}
 .form-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3)}
 .form .form-actions{margin:var(--space-4) 0}
@@ -460,10 +460,10 @@ body.lightbox-open{overflow:hidden}
 .sent-copy dt{color:var(--text-2)}
 .sent-copy dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .inline-button{padding:3px 0;margin:-3px 0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.inline-button:hover{color:var(--accent)}
+.inline-button:hover{color:var(--hover)}
 .form-alt{margin-top:var(--space-3)}
 .form-alt a{display:inline-block;padding:var(--space-2) 0;text-underline-offset:3px;overflow-wrap:anywhere}
-.form-alt a:hover{color:var(--accent)}
+.form-alt a:hover{color:var(--ink)}
 @media(max-width:960px){
   .contact-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
   .contact-form{grid-area:auto}
@@ -480,7 +480,7 @@ body.lightbox-open{overflow:hidden}
 .site-footer p{color:var(--text-2)}
 .site-footer ul{display:flex;flex-wrap:wrap;gap:0 var(--space-4)}
 .site-footer a{display:inline-block;padding:var(--space-2) 0;text-decoration:none}
-.site-footer a:hover{color:var(--accent)}
+.site-footer a:hover{color:var(--hover)}
 
 /* ===== Motion ===== */
 /* Content settles into place the first time it is scrolled to. site.js adds .is-waiting only to things below the first
