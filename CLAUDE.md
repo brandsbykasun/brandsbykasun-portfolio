@@ -193,6 +193,8 @@ This file is the permanent project memory for Claude on this repository. It hold
 
 - 2026-12-23 (owner: "Also whatever we dont on the home page please check other pages are consistent"): **every page follows the homepage.** Services shows its reviews in the homepage design (lead box, two beside it, stars once) with the whole reviews; `renderQuotes`, `.quote`, `.quote-job` and the 64px circles are gone. The price box on project pages has the look of the price cards. Lists on About and project pages have lines between entries only, none after the last (or above the first). Kept on purpose, the owner's own choices: small labels on the Work page cards, the About page's left-aligned opening and own ending. Previewed on `soft-outline` (audit 198 loads, no issues). Published on "Yes, publish it"; the branch was deleted.
 
+- 2026-12-23 (owner: "make Cassandra John's review as the lead review please"): **Cassandra John leads the reviews** on the homepage and Services, then Stephanie Peebles and Skyler Meek (order of `testimonials` in `site.json`; no words changed). Previewed on `cassandra-lead` (audit 198 loads, no issues). Published on "Yes, publish it"; the branch was deleted.
+
 ## Working agreement (from the owner)
 
 - **Start here.** Treat this file as the main reference. Continue the existing work; don't start over after a context reset.
