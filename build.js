@@ -592,14 +592,17 @@ const renderQuotes = (data) => data.testimonials.map((t) => `<figure class="quot
             <blockquote><p>${escapeHTML(t.quote)}</p></blockquote>
             <figcaption>${personHTML(t)}</figcaption>
           </figure>`).join('\n          ');
-// Homepage (owner, 2026-12-23): all reviews equal, three to a row, first the words, then who said them; no leading one,
-// it was confusing. The rating is shown once, beside the title. "short" is a sentence copied word for word from the review; anything
-// that isn't in the review is ignored and the whole review is shown. The whole reviews are on /services/.
+// Homepage (owner, 2026-12-23): the first review leads in a wide soft box, the others are small and stacked beside it, so
+// the section doesn't look like the three price cards above it. The rating is shown once, beside the title. "short" is a
+// sentence copied word for word from the review; anything that isn't in the review is ignored and the whole review is
+// shown. The whole reviews are on /services/.
 const praiseText = (t) => { const s = String(t.short || '').trim(); return s && t.quote.includes(s) ? s : t.quote; };
-const renderPraise = (data) => data.testimonials.map((t) => `<figure class="praise">
+const praiseHTML = (t, cls = '') => `<figure class="praise${cls}">
             <blockquote><p>&ldquo;${escapeHTML(praiseText(t))}&rdquo;</p></blockquote>
             <figcaption><span class="initials" aria-hidden="true">${escapeHTML(initialsOf(t.name))}</span><span class="quote-who"><strong>${escapeHTML(t.name)}</strong>${[t.detail, t.project].filter(Boolean).map((x) => `<span>${escapeHTML(x)}</span>`).join('')}</span></figcaption>
-          </figure>`).join('\n          ');
+          </figure>`;
+const renderPraise = ({ testimonials: [first, ...rest] }) => praiseHTML(first, ' praise--lead box')
+  + (rest.length ? `<div class="praise-rest">${rest.map((t) => praiseHTML(t)).join('')}</div>` : '');
 const renderReviews = (site, data, id, home = false) => {
   if (!data.testimonials.length) return '';
   const up = (site.socials || []).find((s) => /upwork/i.test(String(s.label)));
