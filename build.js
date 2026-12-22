@@ -291,10 +291,20 @@ const ICONS = {
 };
 // The site's main links, in one place: header, phone menu and footer all use this list.
 const NAV = [['/work/', 'work', 'Work'], ['/services/', 'services', 'Services'], ['/about/', 'about', 'About'], ['/contact/', 'contact', 'Contact']];
-const headerHTML = () => `<a class="skip-link" href="#main">Skip to content</a>
+// The brand mark, top left: the owner's own SVG when one was uploaded in the Studio panel (site.json `logo`), else the name as text.
+function logoHTML(site) {
+  const logo = site && site.logo;
+  const good = (src) => /^\/assets\/logo\/[a-z0-9-]+\.svg$/.test(String(src || '')) && fs.existsSync(path.join(ROOT, cleanPath(src)));
+  if (!logo || !good(logo.src)) return 'Kasun Ranawake';
+  const img = (src, w, h, cls) => `<img${cls ? ` class="${cls}"` : ''} src="${src}" width="${Math.round(Number(w)) || 160}" height="${Math.round(Number(h)) || 32}" alt="Kasun Ranawake">`;
+  return good(logo.dark)
+    ? img(logo.src, logo.width, logo.height, 'logo-light') + img(logo.dark, logo.darkWidth, logo.darkHeight, 'logo-dark')
+    : img(logo.src, logo.width, logo.height, logo.flip === true ? 'logo-flip' : '');
+}
+const headerHTML = (site) => `<a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="site-header-in">
-        <a class="site-logo" href="/" aria-label="Kasun Ranawake, home">Kasun Ranawake</a>
+        <a class="site-logo" href="/" aria-label="Kasun Ranawake, home">${logoHTML(site)}</a>
         <nav class="site-nav" aria-label="Main navigation">${NAV.slice(0, 3).map(([href, key, label]) => `<a href="${href}" data-nav="${key}">${label}</a>`).join('')}</nav>
         <div class="header-actions">
           <button class="icon-btn theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false"><span class="icon-moon">${pixelIcon('moon')}</span><span class="icon-sun">${pixelIcon('sun')}</span></button>
@@ -304,7 +314,7 @@ const headerHTML = () => `<a class="skip-link" href="#main">Skip to content</a>
       </div>
     </header>
     <div class="site-menu" id="site-menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>
-      <div class="site-menu-top"><a class="site-logo" href="/">Kasun Ranawake</a><button class="icon-btn" type="button" data-menu-close aria-label="Close menu">${ICONS.close}</button></div>
+      <div class="site-menu-top"><a class="site-logo" href="/">${logoHTML(site)}</a><button class="icon-btn" type="button" data-menu-close aria-label="Close menu">${ICONS.close}</button></div>
       <nav class="site-menu-nav" aria-label="Menu links">${NAV.map(([href, key, label]) => `<a href="${href}" data-nav="${key}">${label}</a>`).join('')}</nav>
       <a class="btn btn-primary" href="/contact/">Start a project</a>
     </div>`;
@@ -313,7 +323,7 @@ const footerHTML = (site) => `<footer class="site-footer" aria-label="Practice i
       <div class="wrap">
         <div class="footer-grid">
           <div class="footer-brand">
-            <a class="site-logo" href="/">Kasun Ranawake</a>
+            <a class="site-logo" href="/">${logoHTML(site)}</a>
             <p>Brand identity and art direction</p>
           </div>
           <div class="footer-col"><p class="footer-title">Site</p><ul>${NAV.map(([href, , label]) => `<li><a href="${href}">${label}</a></li>`).join('')}</ul></div>
@@ -418,29 +428,6 @@ function renderProjectCard(project, index, heading = 'h3', { eager = false, labe
             <span class="work-line">${esc(lineFor(project))}</span>
           </a>`}
         </article>`;
-}
-// Homepage feature (Apple-style): the newest project's hero, large, with its name and a link under it.
-function renderFeature(project) {
-  const esc = escapeHTML;
-  const href = `/projects/${esc(project.slug)}/`;
-  const heroItem = orderedProjectMedia(project)[0];
-  const still = projectHeroStill(project);
-  // Owner 2026-12-19: the latest project's images as a fast slideshow (site.js steps it; reduced motion keeps the
-  // first image). With a single image it falls back to the hero (a 00 film plays as before).
-  const stills = projectStills(project).slice(0, 6);
-  const media = stills.length > 1
-    ? `<span class="feature-slides" data-slides>${stills.map((s, i) => imgTag(s.src, s.alt, '(max-width: 1296px) 100vw, 1296px', { lazy: false, high: i === 0 }).replace('<img ', `<img class="${i === 0 ? 'is-on' : ''}" `)).join('')}</span>`
-    : heroItem && heroItem.type === 'video'
-      ? `<video src="${esc(publicPath(gallerySource(heroItem)))}" poster="${esc(publicPath(still.src))}" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>`
-      : imgTag(still.src, still.alt, '(max-width: 1440px) 100vw, 1440px', { lazy: false, high: true });
-  return `<a class="feature-media" href="${href}" tabindex="-1" aria-hidden="true">${media}</a>
-        <div class="feature-caption">
-          <div>
-            <h2><span class="soft">Latest work:</span> ${esc(project.title)}</h2>
-            <p class="note">${esc(lineFor(project))}</p>
-          </div>
-          <a class="link" href="${href}">View project</a>
-        </div>`;
 }
 // Type filter on the Work page: only with more than six projects of two or more types (a filter for a few
 // projects is noise; owner 2026-12-19, brand audit).
@@ -823,8 +810,8 @@ function main() {
   const out = (file, html) => { assertNoPlaceholders(html, file); write(file, html); };
   const services = servicesData(site);
 
-  // Homepage (owner 2026-12-18; Apple, Airbnb and Notion direction): centred headline; the newest project large (Apple);
-  // the latest six projects as swipeable cards, three to a row, then a link to /work/ once there are more; the designer card; service tiles;
+  // Homepage (owner 2026-12-18; Apple, Airbnb and Notion direction): centred headline;
+  // the latest six projects as swipeable cards, three to a row, as wide as the line frame (no slideshow, no title, no lines there: owner 2026-12-23), then a link to /work/ once there are more; the designer card; service tiles;
   // client words (only when there are any); the belief line; the invitation.
   const homeLD = { '@context': 'https://schema.org', '@graph': [personNode(site), websiteNode(),
     projectList(orderedProjects.slice(0, HOME_PROJECTS), `${BASE_URL}/#work`, 'Selected work')] };
@@ -832,9 +819,8 @@ function main() {
     .replaceAll('{{HOMEPAGE_DESCRIPTION}}', () => esc(site.metaDescription || 'Selected brand identity, art direction and visual design projects by Kasun Ranawake, a brand identity designer with 12 years in design.'))
     .replaceAll('{{HOMEPAGE_IMAGE}}', SHARE_IMAGE)
     .replace('{{PERSON_SCHEMA}}', () => ldJSON(homeLD))
-    .replace('{{PROJECT_GRID}}', () => orderedProjects.slice(0, HOME_PROJECTS).map((p, i) => renderProjectCard(p, i, 'h3')).join('\n        '))
-    .replace('{{FEATURE}}', () => renderFeature(orderedProjects[0]))
-    .replace('{{ALL_WORK}}', () => (orderedProjects.length > HOME_PROJECTS ? '<p class="work-all"><a class="link" href="/work/">See all projects</a></p>' : ''))
+    .replace('{{PROJECT_GRID}}', () => orderedProjects.slice(0, HOME_PROJECTS).map((p, i) => renderProjectCard(p, i, 'h3', { eager: i < 3 })).join('\n        '))
+    .replace('{{ALL_WORK}}', () => (orderedProjects.length > HOME_PROJECTS ? '<div class="wrap"><p class="work-all"><a class="link" href="/work/">See all projects</a></p></div>' : ''))
     .replace('{{FROM_PRICE}}', () => usd(Math.min(...services.packages.map((p) => p.price))))
     .replace('{{TILES}}', () => renderTiles(services))
     .replace('{{DESIGNER}}', () => renderDesigner(site))
@@ -922,7 +908,8 @@ function main() {
     "object-src 'none'",
     'upgrade-insecure-requests',
   ].join('; ');
-  write('_headers', '/*\n  Strict-Transport-Security: max-age=31536000; includeSubDomains\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  Content-Security-Policy: ' + csp + '\n\nhttps://:project.pages.dev/*\n  X-Robots-Tag: noindex\n\nhttps://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex\n');
+  // An uploaded logo gets its own rules: it may use its own styles, can run nothing, and its name changes with its content.
+  write('_headers', '/*\n  Strict-Transport-Security: max-age=31536000; includeSubDomains\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  Content-Security-Policy: ' + csp + '\n\nhttps://:project.pages.dev/*\n  X-Robots-Tag: noindex\n\nhttps://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex\n\n/assets/logo/*\n  ! Content-Security-Policy\n  Content-Security-Policy: default-src \'none\'; style-src \'unsafe-inline\'; sandbox\n  Cache-Control: public, max-age=31536000, immutable\n');
   const urls = [`${BASE_URL}/`, `${BASE_URL}/work/`, `${BASE_URL}/services/`, `${BASE_URL}/about/`, `${BASE_URL}/contact/`, ...projects.map((project) => `${BASE_URL}/projects/${project.slug}/`)];
   // Image sitemap: each project page lists its still images (hero first), so the work can be found in Google Images.
   const pageImages = {};

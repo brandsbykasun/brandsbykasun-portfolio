@@ -1672,6 +1672,92 @@ async function workSite(request, env) {
   return json({ ok: true, commit: made.sha, sha: blob.sha, changed });
 }
 
+// ---- The website's logo (site.json `logo` + assets/logo/*.svg) ----
+// The owner's own SVG for the top left of the site, plus an optional version for dark mode. The website shows it as an
+// image, at its own size up to 200 x 32px. Only drawing elements are let through: no scripts, links, photos or live text.
+const LOGO_MAX = 100 * 1024, LOGO_W = 200, LOGO_H = 32;
+const LOGO_TAGS = new Set('svg g path rect circle ellipse line polyline polygon defs clippath mask lineargradient radialgradient stop title desc style use symbol pattern'.split(' '));
+function cleanLogo(input) {
+  let t = String(input == null ? '' : input).replace(/^\uFEFF/, '');
+  if (t.length > LOGO_MAX) throw new Error('That SVG is over 100 KB, which is a lot for a logo. Export it again without editing data.');
+  if (/<!ENTITY/i.test(t)) throw new Error('This SVG was saved with Illustrator\'s editing data. Use File, Export, Export As, SVG instead of Save As.');
+  t = t.replace(/<\?[\s\S]*?\?>/g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/<!DOCTYPE[^>]*>/gi, '').replace(/<metadata\b[^>]*\/>/gi, '').replace(/<metadata\b[\s\S]*?<\/metadata\s*>/gi, '')
+    .replace(/<(?:sodipodi|inkscape):[\w-]+\b[^>]*\/>/gi, '').replace(/<!\[CDATA\[|\]\]>/g, '').trim();
+  if (!/^<svg[\s>]/.test(t) || !/<\/svg>$/.test(t)) throw new Error('That file is not a complete SVG drawing.');
+  for (const m of t.matchAll(/<\/?([^\s/>]*)/g)) {
+    const tag = m[1].toLowerCase();
+    if (LOGO_TAGS.has(tag)) continue;
+    if (/^(text|tspan|textpath)$/.test(tag)) throw new Error('The logo has live text, and visitors don\'t have your font. Turn the text into outlines and export again.');
+    if (tag === 'image') throw new Error('The logo has a picture inside it. Use shapes only, so it stays sharp at every size.');
+    throw new Error(`The SVG has something a logo doesn't need (${clip(m[1] || 'unknown', 30)}). Export it again as a plain SVG.`);
+  }
+  const unsafe = 'The SVG has a script or a link to another file in it. Export it again as a plain SVG.';
+  if (/[\s"'/]on\w+\s*=/i.test(t) || /javascript:|@import/i.test(t)) throw new Error(unsafe);
+  for (const m of t.matchAll(/href\s*=\s*["']?\s*([^"'\s>]*)/gi)) if (!m[1].startsWith('#')) throw new Error(unsafe);
+  for (const m of t.matchAll(/url\(\s*(?:["']|&quot;|&apos;)?\s*([^)]*)/gi)) if (!m[1].startsWith('#')) throw new Error(unsafe);
+  let root = t.match(/^<svg\b[^>]*>/)[0];
+  const rest = t.slice(root.length);
+  const attr = (n) => { const m = root.match(new RegExp(`\\s${n}\\s*=\\s*["']([^"']*)["']`)); return m ? m[1].trim() : ''; };
+  const px = (v) => (/^\d*\.?\d+(px)?$/.test(v) ? parseFloat(v) : 0);
+  const box = attr('viewBox').split(/[\s,]+/).map(Number);
+  const boxOk = box.length === 4 && box.every(Number.isFinite) && box[2] > 0 && box[3] > 0;
+  let w = px(attr('width')), h = px(attr('height'));
+  if (!w || !h) { if (!boxOk) throw new Error('The SVG doesn\'t say how big it is. Export it again from an artboard.'); [, , w, h] = box; }
+  const add = [];
+  if (!boxOk) { root = root.replace(/\sviewBox\s*=\s*["'][^"']*["']/, ''); add.push(`viewBox="0 0 ${w} ${h}"`); }
+  if (!/\sxmlns\s*=/.test(root)) add.push('xmlns="http://www.w3.org/2000/svg"');
+  if (/\sxlink:/.test(t) && !/\sxmlns:xlink\s*=/.test(root)) add.push('xmlns:xlink="http://www.w3.org/1999/xlink"');
+  if (add.length) root = root.replace(/^<svg/, `<svg ${add.join(' ')}`);
+  const fit = Math.min(1, LOGO_W / w, LOGO_H / h);
+  return { svg: `${root}${rest}\n`, width: Math.max(1, Math.round(w * fit)), height: Math.max(1, Math.round(h * fit)) };
+}
+// body: { base, main?: svg, dark?: svg or null (take it away), flip?: true, name?: true (back to the name as text) }
+async function workLogo(request, env) {
+  let body;
+  try { body = await request.json(); } catch (e) { return json({ ok: false, error: 'bad body' }, 400); }
+  let main = null, dark = null;
+  try {
+    if (typeof body.main === 'string') main = cleanLogo(body.main);
+    if (typeof body.dark === 'string') dark = cleanLogo(body.dark);
+  } catch (err) { return json({ ok: false, error: err.message }, 400); }
+  const ref = (await gh(env, '/git/ref/heads/main')).data;
+  const head = ref.object.sha;
+  const commit = (await gh(env, `/git/commits/${head}`)).data;
+  const tree = ((await gh(env, `/git/trees/${commit.tree.sha}?recursive=1`)).data.tree || []).filter((x) => x.type === 'blob');
+  const cur = tree.find((x) => x.path === SITE_FILE);
+  if (!cur || cur.sha !== body.base) return json({ ok: false, conflict: true, error: 'The site changed somewhere else since you opened it. Reload the page and choose the logo again.' }, 409);
+  const site = JSON.parse(b64ToText((await gh(env, `/git/blobs/${cur.sha}`)).data.content));
+  const entries = [];
+  const put = async (path, content) => entries.push({ path, mode: '100644', type: 'blob', sha: (await gh(env, '/git/blobs', { method: 'POST', body: { content, encoding: 'utf-8' } })).data.sha });
+  // The file name carries a fingerprint of the drawing, so browsers never show an old logo from their cache.
+  const file = async (kind, svg) => { const path = `assets/logo/${kind}-${(await sha256hex(svg)).slice(0, 10)}.svg`; await put(path, svg); return `/${path}`; };
+  let message;
+  if (body.name === true) {
+    if (!site.logo) return json({ ok: true, unchanged: true, sha: cur.sha });
+    delete site.logo; message = 'Logo removed: the name is shown as text (from the panel)';
+  } else {
+    if (!main && !dark && body.dark !== null) return json({ ok: false, error: 'Choose an SVG first.' }, 400);
+    if (!main && !site.logo) return json({ ok: false, error: 'Add the main logo first, then the dark mode version.' }, 400);
+    const logo = { ...(site.logo || {}) };
+    if (main) { logo.src = await file('logo', main.svg); logo.width = main.width; logo.height = main.height; delete logo.flip; if (body.flip === true) logo.flip = true; }
+    if (dark) { logo.dark = await file('logo-dark', dark.svg); logo.darkWidth = dark.width; logo.darkHeight = dark.height; }
+    if (body.dark === null) { delete logo.dark; delete logo.darkWidth; delete logo.darkHeight; }
+    site.logo = logo; message = `New logo: ${[main && 'main', dark && 'dark mode', body.dark === null && 'dark mode version removed'].filter(Boolean).join(', ')} (from the panel)`;
+  }
+  const used = site.logo ? [site.logo.src, site.logo.dark] : [];
+  tree.filter((x) => /^assets\/logo\/[a-z0-9-]+\.svg$/.test(x.path) && !used.includes(`/${x.path}`)).forEach((x) => entries.push({ path: x.path, mode: '100644', type: 'blob', sha: null }));
+  await put(SITE_FILE, `${JSON.stringify(site, null, 2)}\n`);
+  const siteSha = entries[entries.length - 1].sha;
+  const newTree = (await gh(env, '/git/trees', { method: 'POST', body: { base_tree: commit.tree.sha, tree: entries } })).data;
+  const made = (await gh(env, '/git/commits', { method: 'POST', body: { message, tree: newTree.sha, parents: [head] } })).data;
+  try { await gh(env, '/git/refs/heads/main', { method: 'PATCH', body: { sha: made.sha, force: false } }); } catch (err) {
+    if (err.status === 422 || err.status === 409) return json({ ok: false, conflict: true, error: 'The site changed while saving. Reload the page and try again.' }, 409);
+    throw err;
+  }
+  if (env.DRIVE_KV) await kvPut(env, 'work:last', { at: new Date().toISOString(), message, commit: made.sha });
+  return json({ ok: true, commit: made.sha, sha: siteSha, logo: site.logo || null });
+}
+
 // After a publish: has the site finished rebuilding, and does the project page open?
 // Reads the Cloudflare Pages check run of that commit, then asks the site for the page.
 async function workBuild(url, env) {
@@ -1761,6 +1847,7 @@ async function workRoute(request, url, env) {
     if (url.pathname === '/api/work/blob' && request.method === 'POST') return await workBlob(request, env);
     if (url.pathname === '/api/work/commit' && request.method === 'POST') return await workCommit(request, env);
     if (url.pathname === '/api/work/site' && request.method === 'POST') return await workSite(request, env);
+    if (url.pathname === '/api/work/logo' && request.method === 'POST') return await workLogo(request, env);
   } catch (err) {
     return json({ ok: false, error: clip(String(err.message || err), 240) }, 502);
   }

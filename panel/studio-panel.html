@@ -328,7 +328,16 @@ tr.is-hidden td{color:var(--muted)}
 tr.is-hidden td b{color:var(--muted)}
 .ed-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
 .ed-top-r{display:flex;align-items:center;gap:10px}
-#edBlocked{margin:0 0 16px}
+/* Site text, Logo: each version on a copy of the website's header (64px high, the website's own black and white). */
+.lgbar{display:flex;align-items:center;height:64px;padding:0 20px;border:1px solid var(--line);border-radius:10px;background:#fff;color:#161616;font-size:17px;font-weight:500;letter-spacing:-.02em;overflow:hidden}
+.lgbar.is-dark{background:#111;color:#f4f4f2}
+.lgbar.over{outline:2px solid var(--ink);outline-offset:2px}
+.lgbar img{display:block;width:auto;height:auto;max-width:200px;max-height:32px}
+.lgbar img.flip{filter:brightness(0) invert(.957)}
+.lgacts{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px}
+.lgacts .hint{flex:1;min-width:200px}
+.lgfoot{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:10px;margin-top:18px}
+.lgacts [hidden],.lgfoot [hidden]{display:none}#edBlocked{margin:0 0 16px}
 #upCard[hidden]{display:none}
 .sthead{font-size:15px;font-weight:600;margin:30px 0 14px;color:var(--ink)}
 #stServices[hidden]{display:none}
@@ -1013,6 +1022,16 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
         <div class="ed-top-r"><span class="chip" id="stState">Loading…</span><button class="btn primary" id="stSave" type="button" disabled>Save changes</button></div>
       </div>
       <div class="note warnbox bad" id="stBlocked" hidden></div>
+      <div class="card" id="lgCard" style="margin-bottom:20px">
+        <div class="card-head"><div class="label">Logo</div><span class="chip">SVG, up to 200 × 32 px</span></div>
+        <p class="hint" style="max-width:720px;margin-bottom:16px">Shown at the top left of every page, in the phone menu and in the footer. 1 px in your file is 1 px on the website. Bigger files are scaled down to fit 200 × 32 px, or 160 px wide on phones. Crop the artboard to the logo and turn text into outlines.</p>
+        <div class="grid g2">
+          <div><div class="lgbar" data-lgdrop="main" id="lgMain"></div><div class="lgacts"><button class="btn" type="button" data-lgpick="main">Choose logo</button><span class="hint" id="lgMainNote"></span></div></div>
+          <div><div class="lgbar is-dark" data-lgdrop="dark" id="lgDark"></div><div class="lgacts"><button class="btn" type="button" data-lgpick="dark">Choose dark mode logo</button><button class="btn" type="button" id="lgDarkOff" hidden>Remove</button><span class="hint" id="lgDarkNote"></span></div></div>
+        </div>
+        <div class="lgfoot"><span class="chip" id="lgState" hidden></span><button class="btn" type="button" id="lgName" hidden>Use my name instead</button><button class="btn" type="button" id="lgCancel" hidden>Cancel</button><button class="btn primary" type="button" id="lgSave" disabled>Put it on my website</button></div>
+        <input type="file" id="lgFile" accept=".svg,image/svg+xml" hidden>
+      </div>
       <div class="grid g2" style="margin-bottom:20px">
         <div>
           <div class="card" style="margin-bottom:20px">
@@ -3391,7 +3410,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   }
   function drawSite() {
     if (WORK && WORK.site && (!SITE || !siteDirty)) { SITE = clone(WORK.site); siteRender(); siteState('Saved'); }
-    siteSync();
+    siteSync(); drawLogo();
   }
   function siteChanged() { siteDirty = true; siteState('Not saved yet'); siteSync(); }
   const stPage = document.querySelector('section.page[data-page="sitetext"]');
@@ -3472,6 +3491,117 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     siteSync();
   });
   window.addEventListener('beforeunload', (e) => { if (siteDirty) { e.preventDefault(); e.returnValue = ''; } });
+
+  // ---------- Logo: the owner's SVG for the top left of the website (its own save, apart from the text) ----------
+  const LOGO_NEW = {}, LOGO_LIVE = {}; // files chosen but not saved; and just saved ones, shown until the website has them
+  let logoBusy = false, logoPick = 'main';
+  const logoSaved = () => (WORK && WORK.site && WORK.site.logo) || null;
+  // Reads a chosen file: its size, the empty space around it, and whether its colors can be seen on white and on black.
+  async function readLogo(file) {
+    if (!/\.svg$/i.test(file.name) && file.type !== 'image/svg+xml') throw new Error('Choose an SVG file.');
+    if (file.size > 100 * 1024) throw new Error('That SVG is over 100 KB, which is a lot for a logo. Export it again without editing data.');
+    const text = await file.text();
+    const root = new DOMParser().parseFromString(/<svg[^>]*\sxmlns\s*=/.test(text) ? text : text.replace(/<svg/, '<svg xmlns="http://www.w3.org/2000/svg"'), 'image/svg+xml').documentElement;
+    if (root.nodeName.toLowerCase() !== 'svg' || root.querySelector('parsererror')) throw new Error('That file can\'t be read as an SVG. Export it again.');
+    if (root.querySelector('text')) throw new Error('The logo has live text, and visitors don\'t have your font. Turn the text into outlines and export again.');
+    const px = (v) => (/^\s*\d*\.?\d+(px)?\s*$/.test(v || '') ? parseFloat(v) : 0);
+    const vb = (root.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+    let w = px(root.getAttribute('width')), h = px(root.getAttribute('height'));
+    if (!w || !h) { if (vb.length !== 4 || !(vb[2] > 0 && vb[3] > 0)) throw new Error('The SVG doesn\'t say how big it is. Export it again from an artboard.'); [, , w, h] = vb; }
+    if (vb.length !== 4) root.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    root.setAttribute('width', w); root.setAttribute('height', h);
+    const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(root)], { type: 'image/svg+xml' }));
+    const img = new Image(); img.src = url;
+    try { await img.decode(); } catch (e) { URL.revokeObjectURL(url); throw new Error('The browser can\'t draw that SVG. Export it again.'); }
+    const k = Math.min(600 / w, 300 / h), cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
+    const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+    const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0, cw, ch);
+    const d = cx.getImageData(0, 0, cw, ch).data;
+    const lum = (r, g, b) => { const f = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+    let x0 = cw, y0 = ch, x1 = -1, y1 = -1, solid = 0, onWhite = 0, onBlack = 0; const lo = [255, 255, 255], hi = [0, 0, 0];
+    for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+      const i = (y * cw + x) * 4; if (d[i + 3] < 24) continue;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      if (d[i + 3] < 250) continue;
+      solid++; for (let c = 0; c < 3; c++) { lo[c] = Math.min(lo[c], d[i + c]); hi[c] = Math.max(hi[c], d[i + c]); }
+      const l = lum(d[i], d[i + 1], d[i + 2]);
+      if (1.05 / (l + 0.05) < 1.6) onWhite++; if ((l + 0.05) / 0.0555 < 1.6) onBlack++;
+    }
+    if (x1 < 0) { URL.revokeObjectURL(url); throw new Error('The SVG looks empty: nothing is drawn inside the artboard.'); }
+    const fit = Math.min(1, 200 / w, 32 / h), one = solid > 0 && hi.every((v, c) => v - lo[c] < 26);
+    const gap = Math.max(x0, cw - 1 - x1) / k * fit, gapY = Math.max(y0, ch - 1 - y1) / k * fit;
+    return { text, url, w: Math.round(w), h: Math.round(h), sw: Math.max(1, Math.round(w * fit)), sh: Math.max(1, Math.round(h * fit)), roomy: gap > 3 || gapY > 5, onWhite: solid ? onWhite / solid : 0, onBlack: solid ? onBlack / solid : 0, flip: one && lum(...hi) < 0.115 };
+  }
+  function drawLogo() {
+    const saved = logoSaved(), m = LOGO_NEW.main, dk = LOGO_NEW.dark, off = LOGO_NEW.dark === null;
+    const pic = (src, flip) => `<img src="${esc(src)}"${flip ? ' class="flip"' : ''} alt="Your logo">`;
+    const at = (p) => LOGO_LIVE[p] || `https://brandsbykasun.com${p}`;
+    const mainSrc = m ? m.url : saved ? at(saved.src) : '';
+    const darkSrc = dk ? dk.url : !off && saved && saved.dark ? at(saved.dark) : '';
+    const flip = m ? m.flip : !!(saved && saved.flip);
+    $('lgMain').innerHTML = mainSrc ? pic(mainSrc) : 'Kasun Ranawake';
+    $('lgDark').innerHTML = darkSrc ? pic(darkSrc) : mainSrc ? pic(mainSrc, flip) : 'Kasun Ranawake';
+    const size = (x) => (x.w > x.sw || x.h > x.sh ? `Your file is ${x.w} × ${x.h} px, so it's shown at ${x.sw} × ${x.sh} px.` : `Shown at ${x.sw} × ${x.sh} px.`);
+    const room = (x) => (x.roomy ? ' There\'s empty space around it: crop the artboard so the logo lines up with the page.' : '');
+    $('lgMainNote').textContent = m ? `${size(m)}${room(m)}${m.onWhite > 0.15 ? ' Parts of it are hard to see on white.' : ''}` : saved ? `On your website, ${saved.width} × ${saved.height} px.` : 'Your name as text. Choose an SVG to replace it.';
+    $('lgDarkNote').textContent = dk ? `${size(dk)}${room(dk)}${dk.onBlack > 0.15 ? ' Parts of it are hard to see on black.' : ''}`
+      : darkSrc ? `On your website, ${saved.darkWidth} × ${saved.darkHeight} px.` : !mainSrc ? 'Optional.'
+        : flip ? 'Optional. Your logo is one dark color, so it turns light here by itself.' : m && m.onBlack > 0.15 ? 'Parts of your logo are hard to see on black. Add a light version.' : 'Optional. The main logo is used here too.';
+    const ready = ONLINE && WORK && WORK.connected && WORK.site && !logoBusy, waiting = !!(m || dk || off);
+    document.querySelectorAll('[data-lgpick]').forEach((b) => { b.disabled = !ready; });
+    $('lgDarkOff').hidden = !darkSrc; $('lgDarkOff').disabled = !ready;
+    $('lgName').hidden = !saved || waiting; $('lgName').disabled = !ready;
+    $('lgCancel').hidden = !waiting; $('lgCancel').disabled = !ready;
+    $('lgSave').disabled = !ready || !waiting || (!m && !saved);
+  }
+  const logoState = (text) => { $('lgState').hidden = !text; $('lgState').textContent = text; };
+  async function chooseLogo(slot, file) {
+    if (!file || logoBusy || !(WORK && WORK.site)) return;
+    try { LOGO_NEW[slot] = await readLogo(file); logoState(slot === 'dark' && !LOGO_NEW.main && !logoSaved() ? 'Choose the main logo too' : 'Not on your website yet'); } catch (err) { toast(err.message); }
+    drawLogo();
+  }
+  const forgetLogo = () => { delete LOGO_NEW.main; delete LOGO_NEW.dark; };
+  async function saveLogo(change) {
+    if (logoBusy || !(WORK && WORK.site)) return;
+    logoBusy = true; logoState('Saving…'); drawLogo();
+    const chosen = { ...LOGO_NEW };
+    try {
+      const r = await fetch('/api/work/logo', { method: 'POST', credentials: 'same-origin', headers: { 'x-panel': '1', 'content-type': 'application/json' }, body: JSON.stringify({ base: WORK.siteSha, ...change }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.ok) throw new Error(d.error || `Saving failed (${r.status}).`);
+      if (d.logo && chosen.main) LOGO_LIVE[d.logo.src] = chosen.main.url;
+      if (d.logo && chosen.dark) LOGO_LIVE[d.logo.dark] = chosen.dark.url;
+      forgetLogo(); await loadWork(true); logoBusy = false; logoState('Saved · going live…'); drawLogo();
+      if (!d.commit) { logoState(''); return; }
+      const t0 = Date.now();
+      while (Date.now() - t0 < 6 * 60 * 1000) {
+        await wait(8000);
+        if (logoBusy || LOGO_NEW.main || LOGO_NEW.dark) return;
+        const b = await fetch(`/api/work/build?commit=${d.commit}`, { credentials: 'same-origin' }).then((x) => x.json()).catch(() => null);
+        if (b && b.state === 'built') { logoState('Live on your website ✓'); toast(d.logo ? 'Your logo is live.' : 'Your name is back as text.'); return; }
+        if (b && b.state === 'failed') { logoState('Saved, but the site build failed: see Health'); return; }
+      }
+    } catch (err) {
+      logoBusy = false; logoState('Not saved'); toast(err.message);
+      if (/changed somewhere else|changed while saving/i.test(err.message)) await loadWork(true);
+      drawLogo();
+    }
+  }
+  $('lgCard').addEventListener('click', async (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.lgpick) { logoPick = b.dataset.lgpick; $('lgFile').value = ''; $('lgFile').click(); }
+    else if (b.id === 'lgDarkOff') { const s = logoSaved(); if (LOGO_NEW.dark || !(s && s.dark)) delete LOGO_NEW.dark; else LOGO_NEW.dark = null; logoState(LOGO_NEW.main || LOGO_NEW.dark === null ? 'Not on your website yet' : ''); drawLogo(); }
+    else if (b.id === 'lgCancel') { forgetLogo(); logoState(''); drawLogo(); }
+    else if (b.id === 'lgName') { if (await askConfirm('Show your name instead of the logo?', 'The logo comes off your website and "Kasun Ranawake" is shown as text again. You can upload the logo again any time.', 'Use my name')) saveLogo({ name: true }); }
+    else if (b.id === 'lgSave') { const m = LOGO_NEW.main, dk = LOGO_NEW.dark; saveLogo({ ...(m ? { main: m.text, flip: m.flip } : {}), ...(dk ? { dark: dk.text } : dk === null ? { dark: null } : {}) }); }
+  });
+  $('lgFile').addEventListener('change', () => chooseLogo(logoPick, $('lgFile').files[0]));
+  document.querySelectorAll('[data-lgdrop]').forEach((box) => {
+    ['dragenter', 'dragover'].forEach((ev) => box.addEventListener(ev, (e) => { e.preventDefault(); box.classList.add('over'); }));
+    ['dragleave', 'drop'].forEach((ev) => box.addEventListener(ev, () => box.classList.remove('over')));
+    box.addEventListener('drop', (e) => { e.preventDefault(); chooseLogo(box.dataset.lgdrop, e.dataTransfer.files[0]); });
+  });
+  window.addEventListener('beforeunload', (e) => { if (LOGO_NEW.main || LOGO_NEW.dark) { e.preventDefault(); e.returnValue = ''; } });
 
   // ---------- Messages: a record of every enquiry. Answers go out from Gmail. ----------
   let MSG = null, msgFilter = 'inbox', msgOpen = 0, msgLoading = false;
