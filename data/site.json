@@ -21,7 +21,7 @@
   ],
   "aboutHeadline": "I'm Kasun Ranawake, a brand identity designer.",
   "aboutIntro": "I design logos, type, color and the rules that hold them together. 12 years in design, 5 of them as an Art Director at Ogilvy. Now I take a few projects at a time and do all the design myself.",
-  "aboutApproach": "I start with one idea about the business. The design follows from it. I test it before it's final.",
+  "aboutApproach": "I start with one idea about the business.",
   "principles": [
     "One idea, used everywhere. If a brand needs a paragraph to explain itself, the idea isn't clear yet.",
     "Test it on real things. A logo can look great alone and fall apart on a sign or a website header.",
@@ -42,12 +42,7 @@
   "profile": {
     "photo": "/assets/people/kasun-ranawake-640.jpg",
     "role": "Brand identity designer and art director",
-    "intro": "It's just me, so you talk to the person doing the design. No account managers, no handoffs.",
-    "facts": [
-      { "value": "12", "label": "years designing brands", "icon": "years" },
-      { "value": "1:1", "label": "you work with me directly", "icon": "direct" },
-      { "value": "Remote", "label": "with clients worldwide", "icon": "globe" }
-    ]
+    "intro": "It's just me, so you talk to the person doing the design. No account managers, no handoffs."
   },
   "servicesHeadline": "Brand identity and logo design.",
   "servicesIntro": "Three packages with set starting prices. I do the work myself and I work remotely.",
@@ -168,31 +163,27 @@
   "experience": [
     {
       "company": "Independent",
-      "role": "Brand identity & art direction",
+      "role": "Brand identity and art direction for business owners worldwide",
       "period": "Now",
-      "details": [
-        "Working with business owners worldwide, a few projects at a time. Open for new projects."
-      ]
+      "details": []
     },
     {
       "company": "Ogilvy Sri Lanka",
       "role": "Art Director",
       "period": "2021 to 2026",
       "details": [
-        "Art direction across campaign, digital and social work, from first concept to client approval. Reviewed junior designers' work."
+        "Campaign, digital and social work, from first concept to client approval. Reviewed junior designers' work."
       ]
     },
     {
       "company": "Earlier roles",
-      "role": "Creative Consultant and Senior Creative Designer",
+      "role": "Creative Consultant and Senior Creative Designer at Woodalls Lanka, SAS Sport, Codeways Digital and Crystald Digital",
       "period": "2017 to 2021",
-      "details": [
-        "Woodalls Lanka, SAS Sport, Codeways Digital and Crystald Digital."
-      ]
+      "details": []
     }
   ],
   "handover": {
-    "intro": "Every project ends with one tidy folder, named so anyone on your team can use it.",
+    "intro": "One tidy folder, as in the Brand identity package.",
     "root": "Your brand",
     "folders": [
       { "name": "Logo", "contents": "Color and one-color", "folders": [
@@ -209,7 +200,6 @@
       { "name": "Images", "contents": "Image and photography direction" },
       { "name": "Guidelines", "contents": "How to use it all, in one PDF" },
       { "name": "Applications", "contents": "Three applications of your choice" }
-    ],
-    "note": "This is the Brand identity package. The other packages have fewer or more folders."
+    ]
   }
 }

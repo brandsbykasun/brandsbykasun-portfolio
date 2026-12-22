@@ -467,6 +467,7 @@ function renderDesigner(site, opts = {}) {
           <div>
             <h1 id="about-title">${escapeHTML(site.aboutHeadline || 'Kasun Ranawake is a brand identity designer and art director.')}</h1>
             <p class="lead">${escapeHTML(site.aboutIntro || '')}</p>
+            <div class="actions"><a class="btn btn-primary" href="/contact/">Start a project</a></div>
           </div>
           ${portrait(p)}
         </div>`;
@@ -480,11 +481,11 @@ function renderDesigner(site, opts = {}) {
           </div>
         </div>`;
 }
-// A folder with folders or files inside is drawn open; site.js closes them and opens them one after the other, once.
+// A folder with folders or files inside is drawn open. Nothing moves (owner 2026-12-23).
 const treeHTML = (entries) => `<ul>${entries.filter((f) => f && f.name).map((f) => {
   const inner = [...(Array.isArray(f.folders) ? f.folders : []), ...(Array.isArray(f.files) ? f.files.map((x) => ({ ...x, file: true })) : [])];
-  const icon = inner.length ? `<span class="tree-icon">${pixelIcon('folder')}${pixelIcon('folderopen')}</span>` : pixelIcon(f.file ? 'file' : 'folder');
-  return `<li${inner.length ? ' data-opens' : ''}>${icon}${f.file ? `<span class="tree-file">${escapeHTML(f.name)}</span>` : `<strong>${escapeHTML(f.name)}</strong>`}${f.contents ? `<span class="tree-note">${escapeHTML(f.contents)}</span>` : ''}${inner.length ? `<div class="tree-sub">${treeHTML(inner)}</div>` : ''}</li>`;
+  const icon = pixelIcon(inner.length ? 'folderopen' : f.file ? 'file' : 'folder');
+  return `<li>${icon}${f.file ? `<span class="tree-file">${escapeHTML(f.name)}</span>` : `<strong>${escapeHTML(f.name)}</strong>`}${f.contents ? `<span class="tree-note">${escapeHTML(f.contents)}</span>` : ''}${inner.length ? `<div class="tree-sub">${treeHTML(inner)}</div>` : ''}</li>`;
 }).join('')}</ul>`;
 // What the client receives (handover in site.json): one folder with its folders, as a small file tree. Studio only.
 function renderHandover(site) {
@@ -493,26 +494,14 @@ function renderHandover(site) {
   if (!folders.length) return '';
   return `<section aria-labelledby="handover-title">
       <div class="wrap split">
-        <div><h2 class="section-title" id="handover-title">What you receive</h2>${h.intro ? `<p class="lead">${escapeHTML(h.intro)}</p>` : ''}</div>
+        <h2 class="section-title" id="handover-title">What you receive</h2>
         <div>
+          <p class="note">${h.intro ? `${escapeHTML(h.intro)} ` : ''}<a class="inline-link" href="/services/">See the packages</a></p>
           <div class="tree"><p class="tree-root">${pixelIcon('folder')}<strong>${escapeHTML(h.root || 'Your brand')}</strong></p>
-          ${treeHTML(folders)}<button class="inline-link tree-all" type="button" hidden>Show all folders</button></div>
-          <p class="note">${h.note ? `${escapeHTML(h.note)} ` : ''}<a class="inline-link" href="/services/">See the packages</a></p>
+          ${treeHTML(folders)}</div>
         </div>
       </div>
     </section>`;
-}
-// Three facts (profile.facts in site.json), on Studio only, each shown by circles that echo the rings round the photo:
-// twelve growth rings for the years, you and me side by side, and two live clocks (site.js sets the hands and the times).
-const FACT_ART = {
-  years: () => `<svg viewBox="0 0 96 96">${Array.from({ length: 12 }, (x, i) => `<circle cx="48" cy="48" r="${((i + 1) * 3.917).toFixed(2)}"/>`).join('')}</svg>`,
-  direct: () => '<span class="fact-you">You</span><span class="fact-you fact-me">Me</span>',
-  globe: () => ['you', 'me'].map((who) => `<svg viewBox="0 0 96 96" data-clock="${who}"><circle cx="48" cy="48" r="47"/><path d="M48 48V28" data-hand="hour"/><path d="M48 48V14" data-hand="minute"/></svg>`).join('')
-};
-function renderFacts(site) {
-  const p = site.profile || {};
-  const facts = (Array.isArray(p.facts) ? p.facts : []).filter((f) => f && f.value && f.label).slice(0, 3);
-  return facts.length ? `<section class="facts-section" aria-label="In short"><div class="wrap"><ul class="facts">${facts.map((f) => `<li>${FACT_ART[f.icon] ? `<div class="fact-art fact-art--${f.icon}" aria-hidden="true">${FACT_ART[f.icon]()}</div>` : ''}<p><strong>${escapeHTML(f.value)}</strong> ${escapeHTML(f.label)}${f.icon === 'globe' ? '<span class="fact-times" data-fact-times hidden><span>Your time <time data-your-time></time>,</span> <span>mine <time data-local-time></time></span></span>' : ''}</p></li>`).join('')}</ul></div></section>` : '';
 }
 // Which package a project is closest to, for the project page's "Want something similar?" card.
 function packageFor(project, packages) {
@@ -523,8 +512,16 @@ function packageFor(project, packages) {
   if (/identity|brand/.test(s)) return by(/^brand identity$/) || packages[Math.min(1, packages.length - 1)];
   return packages[0];
 }
-// Studio page: experience as rows (company, role and period, one line of detail).
-// Older entries that only have "Company, Role" in `role` are still supported.
+// About page lists (owner's PDF, 2026-12-23): a short title, one grey line under it, and the years on the right.
+const rowHTML = (title, text = '', side = '') => `<li class="row"><div><h3>${escapeHTML(title)}</h3>${text ? `<p class="note">${escapeHTML(text)}</p>` : ''}</div>${side ? `<span class="row-side">${escapeHTML(side)}</span>` : ''}</li>`;
+const noStop = (s) => String(s || '').trim().replace(/\.$/, '');
+const plainRows = (list) => (list || []).map(noStop).filter(Boolean).map((x) => rowHTML(x)).join('');
+// A principle's first sentence is its title, the rest goes under it.
+const renderPrinciples = (site) => (site.principles || []).map((p) => String(p || '').trim()).filter(Boolean).map((p) => {
+  const [, title, rest] = p.match(/^(.+?)\.\s+(.+)$/s) || [null, noStop(p), ''];
+  return rowHTML(title, rest);
+}).join('');
+// Experience: the role and the details make one line. Older entries that only have "Company, Role" in `role` still work.
 const renderExperience = (site) => (site.experience || []).map((e) => {
   let company = String(e.company || '').trim();
   let role = String(e.role || '').trim();
@@ -533,10 +530,9 @@ const renderExperience = (site) => (site.experience || []).map((e) => {
     company = parts[0];
     role = parts.slice(1).join(', ');
   }
-  const details = Array.isArray(e.details) ? e.details.filter(Boolean).join(' ') : String(e.details || '');
-  return `<li class="row"><div><h3>${escapeHTML(company.replace(/\.$/, ''))}</h3>${details ? `<p class="note">${escapeHTML(details)}</p>` : ''}</div><div class="row-side"><span>${escapeHTML(role)}</span>${e.period ? `<span>${escapeHTML(e.period)}</span>` : ''}</div></li>`;
+  const details = (Array.isArray(e.details) ? e.details : [e.details]).map((d) => String(d || '').trim()).filter(Boolean).join(' ');
+  return rowHTML(noStop(company), [role && `${noStop(role)}.`, details].filter(Boolean).join(' '), String(e.period || '').trim());
 }).join('');
-const renderCapabilities = (site) => (site.capabilities || []).filter(Boolean).map((c) => '<li>' + escapeHTML(c) + '</li>').join('');
 
 // ---------- Services page (/services/, owner 2026-12-18) ----------
 // Packages with "from" prices in US dollars, the process, terms, client words (when there are any) and
@@ -817,24 +813,12 @@ function main() {
 
   const aboutPage = shell(read('about-template.html'), site)
     .replace('{{DESIGNER}}', () => renderDesigner(site, { studio: true }))
-    .replace('{{FACTS}}', () => renderFacts(site))
     .replace('{{HANDOVER}}', () => renderHandover(site))
-    .replace('{{ABOUT_APPROACH}}', () => esc(site.aboutApproach || ''))
-    .replace('{{CAPABILITIES}}', () => renderCapabilities(site))
+    .replace('{{ABOUT_APPROACH}}', () => esc(site.aboutApproach || 'Approach'))
+    .replace('{{CAPABILITIES}}', () => plainRows(site.capabilities))
     // Who this suits (goodFit in site.json). Only the welcoming half: the owner's "not a fit" list was left out on purpose.
-    .replace('{{GOOD_FIT}}', () => {
-      const items = (site.goodFit || []).map((p) => String(p || '').trim()).filter(Boolean);
-      return items.length ? `<section aria-labelledby="fit-title">
-      <div class="wrap split">
-        <h2 class="section-title" id="fit-title">Who I work with</h2>
-        <ul class="plain-list">${items.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
-      </div>
-    </section>` : '';
-    })
-    .replace('{{PRINCIPLES_HTML}}', () => {
-      const items = (site.principles || []).map((p) => String(p || '').trim()).filter(Boolean);
-      return items.length ? `<ol class="steps">${items.map((p, i) => `<li><span>${i + 1}</span><p>${escapeHTML(p)}</p></li>`).join('')}</ol>` : '';
-    })
+    .replace('{{GOOD_FIT}}', () => plainRows(site.goodFit))
+    .replace('{{PRINCIPLES}}', () => renderPrinciples(site))
     .replace('{{EXPERIENCE_LIST}}', () => renderExperience(site))
     .replaceAll('{{OG_IMAGE}}', SHARE_IMAGE)
     .replace('{{JSON_LD}}', () => ldJSON({ '@context': 'https://schema.org', '@graph': [

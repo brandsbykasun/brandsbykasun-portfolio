@@ -7,7 +7,7 @@
   /* Content settles into place the first time it is scrolled to (styles: "Motion" in site.css). Only things below the
      first screen wait, each arrives once, and neighbours in a row follow each other. Not inside a frame (site audit). */
   if (!reduceMotion && 'IntersectionObserver' in window && window === window.top) {
-    const pieces = '.section-head, .split > *, .designer > *, .work-card, .row, .plan, .quote, .gallery-item, .fact-rows > div, .book, .facts > li, .cta .actions, .plans + .note';
+    const pieces = '.section-head, .split > :not(:has(.tree)), .designer > *, .work-card, .row, .plan, .quote, .gallery-item, .fact-rows > div, .book, .cta .actions, .plans + .note';
     const waiting = [...document.querySelectorAll(pieces)].filter((el) => !el.parentElement.closest('.is-waiting') && el.getBoundingClientRect().top > window.innerHeight && (el.classList.add('is-waiting'), true));
     const arrive = new IntersectionObserver((entries) => {
       entries.filter((e) => e.isIntersecting || e.boundingClientRect.top < 0).forEach((e, i) => {
@@ -49,41 +49,6 @@
         }
       }, { threshold: 0.6 });
       start.observe(say);
-    }
-
-    /* Studio, "What you receive": the Logo folder opens once, the first time the tree is in view, then the Primary logo
-       folder inside it. The tree keeps its closed height (and room for the button), so nothing below it moves; what no longer fits fades out, and
-       "Show all folders" opens the rest. */
-    const tree = document.querySelector('.tree');
-    const opens = tree ? [...tree.querySelectorAll('[data-opens]')] : [];
-    if (opens.length) {
-      const all = tree.querySelector('.tree-all');
-      const outer = opens.filter((li) => !li.parentElement.closest('[data-opens]'));
-      const closed = tree.offsetHeight - outer.reduce((sum, li) => sum + li.querySelector('.tree-sub').offsetHeight, 0);
-      tree.style.setProperty('--tree-height', `${closed + 36}px`);
-      tree.classList.add('is-cropped');
-      opens.forEach((li) => li.classList.add('is-closed'));
-      const wait = (ms) => new Promise((done) => { window.setTimeout(done, ms); });
-      const showAll = () => {
-        all.hidden = true;
-        opens.forEach((li) => li.classList.remove('is-closed'));
-        tree.style.setProperty('--tree-height', `${tree.scrollHeight}px`);
-        tree.classList.remove('is-faded');
-        window.setTimeout(() => tree.classList.remove('is-cropped'), 500);
-      };
-      const seen = new IntersectionObserver(async (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        seen.disconnect();
-        await wait(1000);
-        tree.classList.add('is-faded');
-        for (const li of opens) { li.classList.remove('is-closed'); await wait(900); }
-        if (tree.classList.contains('is-cropped')) all.hidden = false;
-      }, { threshold: 0.5 });
-      seen.observe(tree);
-      all.addEventListener('click', showAll);
-      /* Another column width changes every row height, so the fixed height no longer fits: show everything. */
-      const width = window.innerWidth;
-      window.addEventListener('resize', () => { if (window.innerWidth !== width && tree.classList.contains('is-cropped')) showAll(); });
     }
   }
 
@@ -321,21 +286,7 @@
   const clocks = [...document.querySelectorAll('[data-local-time]')];
   if (clocks.length && window.Intl) {
     const fmt = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Colombo', hour: 'numeric', minute: '2-digit', hour12: true });
-    /* Studio: the visitor's time beside Colombo's, as two clock faces and one line of text. Nothing is sent anywhere. */
-    const own = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
-    const faces = [...document.querySelectorAll('[data-clock]')];
-    document.querySelectorAll('[data-fact-times]').forEach((el) => { el.hidden = false; });
-    const setFace = (face, text) => {
-      const [h, m] = text.match(/\d+/g).map(Number);
-      face.querySelector('[data-hand="hour"]').setAttribute('transform', `rotate(${(h % 12) * 30 + m / 2} 48 48)`);
-      face.querySelector('[data-hand="minute"]').setAttribute('transform', `rotate(${m * 6} 48 48)`);
-    };
-    const tick = () => {
-      const date = new Date(), now = fmt.format(date), mine = own.format(date);
-      clocks.forEach((el) => { el.textContent = now; });
-      document.querySelectorAll('[data-your-time]').forEach((el) => { el.textContent = mine; });
-      faces.forEach((face) => setFace(face, face.dataset.clock === 'me' ? now : mine));
-    };
+    const tick = () => clocks.forEach((el) => { el.textContent = fmt.format(new Date()); });
     tick();
     window.setInterval(tick, 15000);
   }

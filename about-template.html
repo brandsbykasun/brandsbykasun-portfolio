@@ -30,31 +30,40 @@
         {{DESIGNER}}
       </div>
     </section>
-    {{FACTS}}
     <section aria-labelledby="approach-title">
       <div class="wrap split">
-        <h2 class="section-title" id="approach-title">Approach</h2>
-        <div>
-          <p>{{ABOUT_APPROACH}}</p>
-          {{PRINCIPLES_HTML}}
-        </div>
+        <h2 class="section-title" id="approach-title">{{ABOUT_APPROACH}}</h2>
+        <ul>{{PRINCIPLES}}</ul>
       </div>
     </section>
-    {{GOOD_FIT}}
+    <section aria-labelledby="fit-title">
+      <div class="wrap split">
+        <h2 class="section-title" id="fit-title">Who I work with</h2>
+        <ul>{{GOOD_FIT}}</ul>
+      </div>
+    </section>
     <section aria-labelledby="disciplines-title">
       <div class="wrap split">
         <h2 class="section-title" id="disciplines-title">What I do</h2>
-        <ul class="plain-list">{{CAPABILITIES}}</ul>
+        <ul>{{CAPABILITIES}}</ul>
       </div>
     </section>
     <section aria-labelledby="experience-title">
       <div class="wrap split">
         <h2 class="section-title" id="experience-title">Experience</h2>
-        <ol class="rows">{{EXPERIENCE_LIST}}</ol>
+        <ol>{{EXPERIENCE_LIST}}</ol>
       </div>
     </section>
     {{HANDOVER}}
-    {{CTA}}
+    <section aria-labelledby="invite-title">
+      <div class="wrap split">
+        <h2 class="section-title" id="invite-title">Have a brand to build?</h2>
+        <div>
+          <p class="note">Tell me what you need. I'll reply with a price.</p>
+          <div class="actions"><a class="btn btn-primary" href="/contact/">Start a project</a></div>
+        </div>
+      </div>
+    </section>
   </main>
   {{FOOTER}}
   <script src="/assets/js/site.js?v={{ASSET_VERSION}}" defer></script>
