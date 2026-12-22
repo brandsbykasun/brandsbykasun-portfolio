@@ -287,7 +287,7 @@ const ICONS = {
   menu: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>',
   close: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'
 };
-// The site's main links, in one place: header, phone menu and footer all use this list.
+// The site's main links, in one place: the header and the phone menu use this list.
 const NAV = [['/work/', 'work', 'Work'], ['/services/', 'services', 'Services'], ['/about/', 'about', 'About'], ['/contact/', 'contact', 'Contact']];
 // The brand mark, top left: the owner's own SVG when one was uploaded in the Studio panel (site.json `logo`), else the name as text.
 function logoHTML(site) {
@@ -314,18 +314,12 @@ const headerHTML = (site) => `<a class="skip-link" href="#main">Skip to content<
       <nav class="site-menu-nav" aria-label="Menu links">${NAV.map(([href, key, label]) => `<a href="${href}" data-nav="${key}">${label}</a>`).join('')}</nav>
     </div>`;
 // SITE-WIDE FOOTER RULE: this is the only footer markup for the whole site (every template uses {{FOOTER}}).
-const footerHTML = (site) => `<footer class="site-footer" aria-label="Practice information">
+// One line (owner's picture, 2026-12-23): name and place on the left, profiles on the right, no page links. Upwork is not
+// here: its link stands beside the Reviews title.
+const footerHTML = (site) => `<footer class="site-footer">
       <div class="wrap">
-        <div class="footer-grid">
-          <div class="footer-brand">
-            <a class="site-logo" href="/">${logoHTML(site)}</a>
-            <p>Brand identity and art direction</p>
-          </div>
-          <div class="footer-col"><p class="footer-title">Site</p><ul>${NAV.map(([href, , label]) => `<li><a href="${href}">${label}</a></li>`).join('')}</ul></div>
-          <div class="footer-col"><p class="footer-title">Follow</p><ul>${(site.socials || []).map((s) => `<li><a href="${escapeHTML(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(s.label)}</a></li>`).join('')}</ul></div>
-          <div class="footer-col"><p class="footer-title">Based in</p><ul><li>Colombo, Sri Lanka</li><li><time class="footer-clock" data-local-time>GMT+5:30</time></li></ul></div>
-        </div>
-        <div class="footer-bottom"><span>© <span data-year>${new Date().getFullYear()}</span> Kasun Ranawake</span></div>
+        <p>© <span data-year>${new Date().getFullYear()}</span> Kasun Ranawake, Colombo, GMT+5:30</p>
+        <ul>${(site.socials || []).filter((s) => s.url && !/upwork/i.test(String(s.label))).map((s) => `<li><a href="${escapeHTML(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(s.label)}</a></li>`).join('')}</ul>
       </div>
     </footer>`;
 // Closing invitation used at the end of every page except Contact (one component).

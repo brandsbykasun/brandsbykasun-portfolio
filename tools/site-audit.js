@@ -11,10 +11,10 @@
  *  - no horizontal overflow, nothing off-screen
  *  - no visible text below 12px on phones/tablet
  *  - the logo never overlaps the header buttons
- *  - footer columns never overlap
+ *  - the two footer parts never overlap
  *  - tap targets at least 24px tall/wide (links/buttons; aria-hidden duplicates excluded)
  *  - backgrounds: no visible element with a background different from the page, except the allowed ones:
- *    buttons, the header and phone price bar, quiet boxes, the footer, image holders and the photo viewer (see allowedBg)
+ *    buttons, the header and phone price bar, quiet boxes, image holders and the photo viewer (see allowedBg)
  * This file lives in /tools (not deployed; build.js only copies /assets).
  */
 async function siteAudit(opts = {}) {
@@ -34,7 +34,7 @@ async function siteAudit(opts = {}) {
     const tag = `${theme} ${w}x${h} ${u}`;
     const vis = (e) => { const cs = win.getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
     const skip = (e) => e.closest('.site-menu,[hidden]');
-    const allowedBg = (e) => e.closest('.btn,.icon-btn,.site-header,.skip-link,.site-footer,.box,.form-note,.card-media,.gallery-media,.designer-photo,.book-bar,.lightbox,.fact-me,.initials');
+    const allowedBg = (e) => e.closest('.btn,.icon-btn,.site-header,.skip-link,.box,.form-note,.card-media,.gallery-media,.designer-photo,.book-bar,.lightbox,.fact-me,.initials');
     if (d.documentElement.scrollWidth > w + 1) issues.push(`${tag}: horizontal overflow (${d.documentElement.scrollWidth}px)`);
     const paper = win.getComputedStyle(d.body).backgroundColor;
     for (const e of d.querySelectorAll('body, body *')) {
@@ -61,7 +61,7 @@ async function siteAudit(opts = {}) {
         if (r.left < lr.right + 8 && r.right > lr.left && r.top < lr.bottom && r.bottom > lr.top) issues.push(`${tag}: header overlap ${e.className || e.textContent.trim()}`);
       }
     }
-    const cols = [...d.querySelectorAll('.footer-grid > *')].filter(vis).map((e) => e.getBoundingClientRect());
+    const cols = [...d.querySelectorAll('.site-footer .wrap > *')].filter(vis).map((e) => e.getBoundingClientRect());
     for (let i = 0; i < cols.length; i++) for (let j = i + 1; j < cols.length; j++) { const a = cols[i], b = cols[j]; if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) issues.push(`${tag}: footer columns overlap`); }
     if (w <= 1024) for (const a of d.querySelectorAll('a[href],button,summary')) {
       if (skip(a) || !vis(a) || a.getAttribute('aria-hidden') === 'true' || a.classList.contains('skip-link')) continue;
