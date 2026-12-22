@@ -473,6 +473,33 @@ body.lightbox-open{overflow:hidden}
   .field-row{grid-template-columns:minmax(0,1fr)}
 }
 
+/* ===== Brand check (/brand-check/) ===== */
+/* One field and a button on the page tone, then the result in the same split sections and thin lines as Services. */
+.check-form{grid-template-columns:minmax(0,24em) auto;justify-content:start;align-items:end;gap:var(--space-3);margin-top:var(--space-5)}
+.check-form .btn{min-height:50px}
+.check-form .form-status{grid-column:1/-1}
+.check-form .form-status:empty{display:none}
+.check-form + .note{margin-top:var(--space-3)}
+.check-result{scroll-margin-top:96px}
+.check-head h2{font-size:var(--size-1)}
+.check-head h2:focus,.check-next [tabindex]:focus{outline:none}
+.check-head .note{margin-top:var(--space-3)}
+.check-result .split{margin-top:var(--section)}
+.check-result .split[hidden],.check-next [hidden]{display:none}
+.check-list li{padding:var(--space-4) 0;border-bottom:var(--border)}
+.check-list li:first-child{padding-top:0}
+.check-list li:last-child{padding-bottom:0;border-bottom:0}
+.check-list h3{font-size:var(--size-4);font-weight:var(--strong);line-height:var(--lead-text);letter-spacing:var(--track-text)}
+.check-list p{overflow-wrap:anywhere}
+.check-next strong{font-weight:var(--strong);overflow-wrap:anywhere}
+.check-next{display:grid;justify-items:start;gap:var(--space-4)}
+.check-next .form{width:100%;max-width:44em;margin-top:var(--space-4)}
+.check-next .form .form-actions{margin:0}
+.plans ~ .note + .note{margin-top:var(--space-1)}
+@media(max-width:640px){
+  .check-form{grid-template-columns:minmax(0,1fr);justify-content:stretch}
+}
+
 /* ===== Footer ===== */
 /* One line on the page tone: name and place, then the profiles (owner's picture). On phones the profiles go underneath. */
 .site-footer{padding:0 0 var(--space-5);font-size:var(--size-5)}

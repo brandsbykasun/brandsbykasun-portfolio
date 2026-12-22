@@ -202,6 +202,13 @@ This file is the permanent project memory for Claude on this repository. It hold
 - 2026-12-23: **tab icon and share image redrawn in Instrument Sans**, same design as the Space Grotesk ones; the About headline is back on two lines on computers (`.studio-top` text column 10.5 instead of 9.6 times `--size-1`). Previewed on `instrument-icon` (audit 198 loads, no issues). Published on "Yes, publish it"; the branch was deleted.
 - 2026-12-23 (owner, with a picture of the name and role: "do you think this looks ok", then "Yes, preview it"): **the name leads in the homepage's designer section.** The name stays at `--size-2`; the role under it goes to `--size-3` (24px, 20px on phones) with 8px between. Both were the same size, so nothing led. Previewed on `name-leads` (audit 198 loads, no issues). Published on "Yes, publish it"; the branch was deleted.
 
+- 2026-12-23 (owner's PDF plan "Brand Scanner", asked for it "seamlessly, not make the tool the major thing", then "Yes, build it"): **Brand check** at `/brand-check/`, reached from one gray line under the prices on the homepage and Services (`checkLine` in `build.js`), never from the menu, headline or closing statement. Changed from the plan: a real page instead of an embed; "8 of 11 checks passed" instead of a score out of 100; every result is shown without an email; color and readability aren't checked (needs a full browser); no lead list (a request goes to Messages like an enquiry, "Seen on: Brand check"). **Published 2026-12-23 on "Yes, publish it"**; the branch `brand-check` was deleted.
+  - `functions/api/brand-check.js` (Cloudflare Pages Function, same address as the site, no keys, storage or bindings, apart from the panel): reads the homepage and up to two more pages, 11 checks, each `pass`, `fail` or `skip` with its evidence. **What can't be checked is `skip` and never counts as a fail.** Public addresses only (no IP addresses, ports, sign-ins, internal names or the panel; every redirect is checked again); same-site requests only; 30 checks an hour per visitor (short-term cache, per location); at most 40 fetches (free plan: 50) and size limits because of the free plan's 10 ms processing time.
+  - `assets/js/brand-check.js` + `brand-check-template.html` + `.check-*` in `site.css`. Results go in as text, never HTML. Suggested package: Brand identity only for 4+ fonts or two different names; Logo & wordmark for logo, icon or share image problems, saying first that the original files may be enough; otherwise no package at all. Names and prices come from `site.json`.
+  - Tested on 10 readable cafe and hotel sites (facts compared with their pages) and this one; 3 more sites refuse automatic visits, and the page then offers a personal look. Audit 0 issues, `/brand-check/` added to the list in `tools/site-audit.js`.
+  - The check found this site had no phone icon: `assets/apple-touch-icon.png` (180px, the K of the tab icon on `--paper`) added in `headAssets`. Redraw it together with the tab icon.
+  - Open: a question about it in the Services questions, if the owner wants one.
+
 ## Working agreement (from the owner)
 
 - **Start here.** Treat this file as the main reference. Continue the existing work; don't start over after a context reset.
@@ -521,7 +528,7 @@ Keep this snapshot true. Update it whenever anything below changes, and add a li
 - **Email Routing:** enabled. `hello@brandsbykasun.com` forwards to `brandsbykasun@gmail.com` (verified destination). The catch-all is disabled, so other addresses bounce with `550 5.1.1`. The Activity log has proven unreliable (it stayed empty while mail was delivered); test with a real email and a bounce test instead.
 - **Web Analytics:** on for brandsbykasun.com (automatic setup).
 - **Pages projects:**
-  - `brandsbykasun-portfolio`: production (builds `main`) plus branch previews at `<branch>.brandsbykasun-portfolio.pages.dev`. It's connected to the GitHub repo.
+  - `brandsbykasun-portfolio`: production (builds `main`) plus branch previews at `<branch>.brandsbykasun-portfolio.pages.dev`. It's connected to the GitHub repo. It has one Pages Function, `/api/brand-check` (`functions/`), with no bindings or secrets; it shares the free 100,000 requests a day with the Worker.
   - `brandsbykasun-preview`: old and unused. Automatic deployments are disabled, so it no longer builds. It can't be deleted from the dashboard ("too many deployments"); full removal needs an API script that deletes its deployments first. Its pages.dev root still serves an old copy.
 - **Workers:** `studio-panel` (the private Studio panel; see How changes are shipped → Studio panel).
   - Deployed by Workers Builds from GitHub `main`, path `/panel`. Its build token is named `studio-panel builds`; there are no preview builds.
@@ -583,6 +590,7 @@ Newest last. Every dashboard or API change that affects the site, with old value
 - **2026-12-19:** D1 database `studio-panel-visits`: table `messages` added (the Worker makes it on first use). New; nothing replaced. Undo: `DROP TABLE messages` (deletes the saved enquiries).
 - **2026-12-20:** D1 database `studio-panel-visits`: table `messages` got three columns, `stage` (text, default empty), `stage_at` (integer) and `note` (text). The Worker adds them the first time Messages loads (`messagesReady`). Old value: the table without them; no data changed. Undo: `ALTER TABLE messages DROP COLUMN` for each (loses stages and notes).
 - **2026-12-20:** D1 database `studio-panel-visits`: tables `push_keys` (one signing key, encrypted) and `push_devices` (phones with notifications on) added; the Worker makes them on first use. New; nothing replaced. No new secret or setting in Cloudflare. Undo: `DROP TABLE push_devices; DROP TABLE push_keys` (every phone must then turn notifications on again).
+- **2026-12-23:** Pages project `brandsbykasun-portfolio`: first Pages Function added through the repo (`functions/api/brand-check.js`, address `/api/brand-check`), for the brand check. No dashboard setting changed. New; nothing replaced. Undo: delete the `functions` folder and deploy.
 
 ## Site map
 

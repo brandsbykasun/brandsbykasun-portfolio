@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="author" content="Kasun Ranawake">
+  <meta name="robots" content="index, follow">
+  <title>{{TITLE}}</title>
+  <meta name="description" content="{{DESCRIPTION}}">
+  <link rel="canonical" href="https://brandsbykasun.com/brand-check/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Kasun Ranawake">
+  <meta property="og:title" content="{{TITLE}}">
+  <meta property="og:description" content="{{DESCRIPTION}}">
+  <meta property="og:url" content="https://brandsbykasun.com/brand-check/">
+  <meta property="og:image" content="{{OG_IMAGE}}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{TITLE}}">
+  <meta name="twitter:description" content="{{DESCRIPTION}}">
+  <meta name="twitter:image" content="{{OG_IMAGE}}">
+  <script type="application/ld+json">{{JSON_LD}}</script>
+  {{HEAD_ASSETS}}
+</head>
+<body class="page-check">
+  {{HEADER}}
+  <main id="main">
+    <section class="page-top" aria-labelledby="check-title">
+      <div class="wrap">
+        <h1 id="check-title">Check your brand for free</h1>
+        <p class="lead">Enter your website to see how your brand shows up online: logo, icons, fonts, name and shared links.</p>
+        <form class="form check-form" data-check action="/api/brand-check" method="post" novalidate>
+          <label class="field"><span>Your website</span><input name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" maxlength="300" placeholder="yourbusiness.com" required></label>
+          <button class="btn btn-primary" type="submit"><span data-check-label>Check my brand</span></button>
+          <p class="form-status" data-check-status role="status" aria-live="polite"></p>
+        </form>
+        <p class="note">It reads up to three public pages. I don't save your address or the results.</p>
+      </div>
+    </section>
+    <section class="check-result" data-result data-packages="{{CHECK_PACKAGES}}" aria-labelledby="result-title" hidden>
+      <div class="wrap">
+        <div class="check-head">
+          <h2 id="result-title" data-result-title tabindex="-1">Your result</h2>
+          <p class="note" data-result-site></p>
+        </div>
+        <div class="split" data-fix><h2 class="section-title">To fix</h2><ul class="check-list"></ul></div>
+        <div class="split" data-good><h2 class="section-title">Looks good</h2><ul class="check-list"></ul></div>
+        <div class="split" data-skipped><h2 class="section-title">Not checked</h2><ul class="check-list"></ul></div>
+        <div class="split">
+          <h2 class="section-title">What to do next</h2>
+          <div class="check-next">
+            <p data-advice></p>
+            <a class="inline-link" data-advice-link href="/services/">Services and prices</a>
+            <form class="form" data-ask action="https://admin.brandsbykasun.com/api/enquiry" method="post" novalidate>
+              <p>Want me to look at it myself? Leave your email and I'll tell you what I'd fix first.</p>
+              <div class="field-row">
+                <label class="field"><span>Your name</span><input name="name" type="text" autocomplete="name" maxlength="80" required></label>
+                <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" maxlength="120" required></label>
+              </div>
+              <div class="visually-hidden" aria-hidden="true"><label>Leave this empty <input name="leave_blank" type="text" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true"></label></div>
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit"><span data-ask-label>Ask me to look</span></button>
+                <p class="form-status" data-ask-status role="status" aria-live="polite"></p>
+              </div>
+              <p class="note">Your name, email and this result are sent to me. I only use them to reply to you. Ask me any time and I'll delete them.</p>
+            </form>
+            <p data-ask-sent tabindex="-1" hidden>Thank you. I'll look at your website and reply to <strong></strong>, usually within a day.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  {{FOOTER}}
+  <script src="/assets/js/site.js?v={{ASSET_VERSION}}" defer></script>
+  <script src="/assets/js/brand-check.js?v={{ASSET_VERSION}}" defer></script>
+</body>
+</html>

@@ -282,6 +282,7 @@ const headAssets = () => `<link rel="preconnect" href="https://fonts.googleapis.
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..500&display=swap" rel="stylesheet">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="stylesheet" href="/assets/css/site.css?v=${ASSET_VERSION}">`;
 const ICONS = {
   menu: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>',
@@ -355,6 +356,7 @@ const ctaHTML = () => `<section class="cta" aria-labelledby="cta-title">
       </section>`;
 // The website is black, with no light version (owner 2026-12-23).
 const shell = (html, site) => html
+  .replaceAll('{{CHECK_LINE}}', () => checkLine)
   .replace('<meta name="theme-color" content="#FFFFFF">', '<meta name="theme-color" content="#161617">')
   .replaceAll('{{HEAD_ASSETS}}', () => headAssets())
   .replaceAll('{{HEADER}}', () => headerHTML(site))
@@ -685,6 +687,30 @@ function buildContactPage(site, personLD) {
   write('contact/index.html', html);
 }
 
+// ---------- Brand check (/brand-check/, owner's plan 2026-12-23) ----------
+// A small helper, not the main thing: reached from one line under the prices, never from the menu. The checking itself
+// runs in functions/api/brand-check.js; assets/js/brand-check.js shows the result. Package names and prices come from site.json.
+const checkLine = '<p class="note">Not sure what you need? <a class="inline-link" href="/brand-check/">Check your brand for free</a></p>';
+function buildCheckPage(site, personLD) {
+  const esc = escapeHTML;
+  const pageURL = `${BASE_URL}/brand-check/`;
+  const title = 'Free Brand Check for Your Website | Kasun Ranawake';
+  const description = 'Enter your website for a free brand check: logo, tab icon, share image, fonts and name. See what to fix, with the reason for each.';
+  const jsonLD = { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'WebPage', '@id': `${pageURL}#page`, url: pageURL, name: title, description, isPartOf: { '@id': WEBSITE_ID }, author: { '@id': PERSON_ID } },
+    ...personLD['@graph'],
+    breadcrumbs([['Home', `${BASE_URL}/`], ['Brand check', pageURL]])
+  ] };
+  let html = shell(read('brand-check-template.html'), site);
+  const fill = {
+    TITLE: esc(title), DESCRIPTION: esc(description), OG_IMAGE: SHARE_IMAGE, JSON_LD: ldJSON(jsonLD),
+    CHECK_PACKAGES: esc(JSON.stringify(servicesData(site).packages.map((p) => ({ id: slugOf(p.name), name: p.name, price: usd(p.price) }))))
+  };
+  for (const [key, value] of Object.entries(fill)) html = html.replaceAll(`{{${key}}}`, () => value);
+  assertNoPlaceholders(html, 'brand-check');
+  write('brand-check/index.html', html);
+}
+
 // ---------- Work page (/work/, owner 2026-12-19) ----------
 // Every project, newest first. The homepage shows the latest HOME_PROJECTS and links here once there are more.
 const HOME_PROJECTS = 6;
@@ -855,6 +881,7 @@ function main() {
   buildWorkPage(site, personLD, orderedProjects);
   buildServicesPage(site, personLD);
   buildContactPage(site, personLD);
+  buildCheckPage(site, personLD);
 
   const layout = shell(read('layout.html'), site);
   out('404.html', layout
@@ -906,7 +933,7 @@ function main() {
   ].join('; ');
   // An uploaded logo gets its own rules: it may use its own styles, can run nothing, and its name changes with its content.
   write('_headers', '/*\n  Strict-Transport-Security: max-age=31536000; includeSubDomains\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  Content-Security-Policy: ' + csp + '\n\nhttps://:project.pages.dev/*\n  X-Robots-Tag: noindex\n\nhttps://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex\n\n/assets/logo/*\n  ! Content-Security-Policy\n  Content-Security-Policy: default-src \'none\'; style-src \'unsafe-inline\'; sandbox\n  Cache-Control: public, max-age=31536000, immutable\n');
-  const urls = [`${BASE_URL}/`, `${BASE_URL}/work/`, `${BASE_URL}/services/`, `${BASE_URL}/about/`, `${BASE_URL}/contact/`, ...projects.map((project) => `${BASE_URL}/projects/${project.slug}/`)];
+  const urls = [`${BASE_URL}/`, `${BASE_URL}/work/`, `${BASE_URL}/services/`, `${BASE_URL}/about/`, `${BASE_URL}/contact/`, `${BASE_URL}/brand-check/`, ...projects.map((project) => `${BASE_URL}/projects/${project.slug}/`)];
   // Image sitemap: each project page lists its still images (hero first), so the work can be found in Google Images.
   const pageImages = {};
   orderedProjects.forEach((project) => {

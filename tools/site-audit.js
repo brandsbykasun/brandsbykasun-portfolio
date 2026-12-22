@@ -18,7 +18,7 @@
  * This file lives in /tools (not deployed; build.js only copies /assets).
  */
 async function siteAudit(opts = {}) {
-  const pages = opts.pages || ['/', '/work/', '/services/', '/about/', '/contact/', '/projects/gudfellas/', '/projects/formwork/', '/projects/aterra/', '/this-page-does-not-exist/'];
+  const pages = opts.pages || ['/', '/work/', '/services/', '/about/', '/contact/', '/brand-check/', '/projects/gudfellas/', '/projects/formwork/', '/projects/aterra/', '/this-page-does-not-exist/'];
   const sizes = opts.sizes || [[320, 568], [360, 640], [375, 667], [390, 844], [412, 915], [768, 1024], [1024, 768], [1280, 800], [1366, 768], [1440, 900], [1920, 1080]];
   const themes = opts.themes || ['light', 'dark'];
   const issues = [];
