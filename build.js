@@ -428,17 +428,19 @@ function renderChips(projects) {
   if (projects.length <= 6 || counts.size < 2) return '';
   return `<div class="chips" role="group" aria-label="Show projects by type" data-chips><button class="btn btn-secondary" type="button" data-filter="all" aria-pressed="true">All</button>${[...counts].map(([c]) => `<button class="btn btn-secondary" type="button" data-filter="${escapeHTML(c)}" aria-pressed="false">${escapeHTML(categoryLabel(c))}</button>`).join('')}</div>`;
 }
-// Services on the homepage: a compact version of the pricing cards (owner 2026-12-19). Name, summary, price and time
-// only; the whole card opens the full card on /services/, where the list of what's included is.
-const renderTiles = (data) => data.packages.map((p) => `<a class="box plan plan--compact${p.featured ? ' plan--featured' : ''}" href="/services/#${slugOf(p.name)}">
-              ${p.featured ? '<p class="plan-badge">Recommended</p>' : ''}
+// The price and the grey line under it, the same on the homepage and on Services (owner's picture, 2026-12-23).
+const planPrice = (p) => `<p class="plan-price"><strong>${escapeHTML(usd(p.price))}</strong></p>
+              <p class="plan-text">${['From, per project', p.time, p.featured && 'Recommended'].filter(Boolean).map(escapeHTML).join('. ')}</p>`;
+// Services on the homepage: a compact version of the pricing cards (owner). Name, summary, price and time only; the
+// whole card opens the full card on /services/, where the list of what's included is.
+const renderTiles = (data) => data.packages.map((p) => `<a class="plan plan--compact${p.featured ? ' plan--featured' : ''}" href="/services/#${slugOf(p.name)}">
               <h3>${escapeHTML(p.name)}</h3>
-              <p class="plan-summary">${escapeHTML(p.summary)}</p>
-              <div class="plan-line"><p class="plan-price"><span class="small">From</span><strong>${escapeHTML(usd(p.price))}</strong></p>${p.time ? `<p class="plan-time">${escapeHTML(p.time)}</p>` : ''}</div>
+              <p class="plan-text">${escapeHTML(p.summary)}</p>
+              ${planPrice(p)}
               <span class="link">See what's included</span>
             </a>`).join('\n            ');
 // Pixel icons from Pixelarticons (pixelarticons.com, MIT, (c) 2019 Gerrit Halfmann; licence in tools/pixelarticons-LICENSE.txt).
-// Names there: coffee, window-frame, mail, compass, check (in site.css), folder, file (folderopen is our own, made from folder). All three have the same line thickness and height (owner): the cup has steam, and the
+// Names there: coffee, window-frame, mail, compass, folder, file (folderopen is our own, made from folder). All three have the same line thickness and height (owner): the cup has steam, and the
 // pencil is our own, upright, because the set's diagonal one has thinner, dotted lines. The letter A text box is our own too. Drawn on 12 x 12 pixels. Decoration only.
 const PIXELS = {
   pencil: 'M8 2h6v2H8zM6 4h2v14H6zm8 0h2v14h-2zM8 6h6v2H8zM8 18h2v2H8zm4 0h2v2h-2zM8 20h6v2H8zM10 22h2v2h-2z',
@@ -585,23 +587,16 @@ function buildServicesPage(site, personLD) {
   const lowest = Math.min(...data.packages.map((p) => p.price));
   const title = 'Brand Identity & Logo Design Services | Kasun Ranawake';
   const description = `Brand identity and logo design packages for businesses worldwide, from ${usd(lowest)}. Clear scope, two rounds of changes, by ex-Ogilvy Art Director Kasun Ranawake.`;
-  // Pricing cards (owner's brief, 2026-12-19): name, summary, best for, price, time chip, list, button at the bottom.
-  // The package marked "featured" in site.json is raised, has the "Recommended" pill and the only filled button. An
-  // "Everything in" line leads the list. The button takes the package name to the Contact page.
-  const packagesHTML = data.packages.map((p) => {
-    const base = p.includes.find((x) => /^everything in\b/i.test(x));
-    const items = p.includes.filter((x) => x !== base);
-    return `<article class="box plan${p.featured ? ' plan--featured' : ''}" id="${slugOf(p.name)}" aria-labelledby="plan-${slugOf(p.name)}">
-            ${p.featured ? '<p class="plan-badge">Recommended</p>' : ''}
-            <h3 id="plan-${slugOf(p.name)}">${esc(p.name)}</h3>
-            <p class="plan-summary">${esc(p.summary)}</p>
-            ${p.bestFor ? `<p class="plan-best">Best for: ${esc(p.bestFor)}</p>` : ''}
-            <p class="plan-price"><span class="small">From</span><strong>${esc(usd(p.price))}</strong><span class="plan-unit">per project</span></p>
-            ${p.time ? `<p class="plan-time">${esc(p.time)}</p>` : ''}
-            <ul class="check-list" aria-label="Included">${base ? `<li class="is-base">${esc(base)}</li>` : ''}${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-            <a class="btn ${p.featured ? 'btn-primary' : 'btn-secondary'}" href="/contact/?package=${encodeURIComponent(p.name)}" aria-label="Start a project: ${esc(p.name)}">Start a project</a>
-          </article>`;
-  }).join('\n          ');
+  // Pricing cards (owner's picture, 2026-12-23): name, one grey text (summary and who it is best for), price, list,
+  // button. The package marked "featured" in site.json has the white outline and the word "Recommended". The button
+  // takes the package name to the Contact page.
+  const packagesHTML = data.packages.map((p) => `<article class="plan${p.featured ? ' plan--featured' : ''}" id="${slugOf(p.name)}" aria-labelledby="plan-${slugOf(p.name)}">
+              <h3 id="plan-${slugOf(p.name)}">${esc(p.name)}</h3>
+              <p class="plan-text">${esc(p.summary)}${p.bestFor ? ` Best for ${esc(p.bestFor.charAt(0).toLowerCase() + p.bestFor.slice(1))}` : ''}</p>
+              ${planPrice(p)}
+              <ul class="plan-list" aria-label="Included">${p.includes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+              <a class="btn btn-primary" href="/contact/?package=${encodeURIComponent(p.name)}" aria-label="Start a project: ${esc(p.name)}">Start a project</a>
+            </article>`).join('\n          ');
   const processHTML = data.process.map((s, i) => `<li><span>${i + 1}</span><p>${esc(s)}</p></li>`).join('');
   const termsHTML = data.terms.map((s) => `<li>${esc(s)}</li>`).join('');
   const faqHTML = data.faq.map((f) => `<details class="faq-item"><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('\n          ');

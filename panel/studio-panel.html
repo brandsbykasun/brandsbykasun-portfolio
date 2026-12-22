@@ -3384,7 +3384,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
         <input data-pkg="${i}" data-f="summary" placeholder="One line about what it is" maxlength="300" value="${esc(p.summary || '')}" aria-label="Summary" style="margin-top:8px">
         <input data-pkg="${i}" data-f="bestFor" placeholder="Best for: who should pick this one" maxlength="120" value="${esc(p.bestFor || '')}" aria-label="Best for" style="margin-top:8px">
         <textarea data-pkg="${i}" data-f="includes" rows="4" placeholder="What's included. One item per line." style="margin-top:8px">${esc((p.includes || []).join('\n'))}</textarea>
-        <label class="hint" style="display:flex;align-items:center;gap:8px;margin-top:8px"><input type="checkbox" data-pkg="${i}" data-f="featured"${p.featured ? ' checked' : ''}> Recommended (raised, with the black button; one package only)</label></div>${acts('packages', i, pk.length)}</div>`).join('') || '<span class="hint">No packages yet. The page needs at least one.</span>';
+        <label class="hint" style="display:flex;align-items:center;gap:8px;margin-top:8px"><input type="checkbox" data-pkg="${i}" data-f="featured"${p.featured ? ' checked' : ''}> Recommended (white outline; one package only)</label></div>${acts('packages', i, pk.length)}</div>`).join('') || '<span class="hint">No packages yet. The page needs at least one.</span>';
       $('stProcess').innerHTML = line('process', 'One step, one sentence', 200);
       $('stTerms').innerHTML = line('terms', 'One short line', 200);
       const tq = SITE.testimonials || [];
