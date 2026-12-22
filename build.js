@@ -277,9 +277,7 @@ function assertNoPlaceholders(html, page) {
 
 const ASSET_VERSION = Date.now().toString(36);
 // Redesign 2026-12-18 (owner: "like Apple, Figma, Notion and Airbnb designers built it"): one typeface, Inter.
-// The small inline script sets dark mode before the first paint (no white flash); build.js fingerprints it for the CSP.
-const headAssets = () => `<script>try{if(localStorage.getItem('kasun-look')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
+const headAssets = () => `<link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..500&display=swap" rel="stylesheet">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
@@ -298,7 +296,7 @@ function logoHTML(site) {
   if (!logo || !good(logo.src)) return 'Kasun Ranawake';
   const img = (src, w, h, cls) => `<img${cls ? ` class="${cls}"` : ''} src="${src}" width="${Math.round(Number(w)) || 160}" height="${Math.round(Number(h)) || 32}" alt="Kasun Ranawake">`;
   return good(logo.dark)
-    ? img(logo.src, logo.width, logo.height, 'logo-light') + img(logo.dark, logo.darkWidth, logo.darkHeight, 'logo-dark')
+    ? img(logo.dark, logo.darkWidth, logo.darkHeight, '')
     : img(logo.src, logo.width, logo.height, logo.flip === true ? 'logo-flip' : '');
 }
 const headerHTML = (site) => `<a class="skip-link" href="#main">Skip to content</a>
@@ -307,7 +305,6 @@ const headerHTML = (site) => `<a class="skip-link" href="#main">Skip to content<
         <a class="site-logo" href="/" aria-label="Kasun Ranawake, home">${logoHTML(site)}</a>
         <nav class="site-nav" aria-label="Main navigation">${NAV.map(([href, key, label]) => `<a href="${href}" data-nav="${key}">${label}</a>`).join('')}</nav>
         <div class="header-actions">
-          <button class="icon-btn theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="true"><span class="icon-moon">${pixelIcon('moon')}</span><span class="icon-sun">${pixelIcon('sun')}</span></button>
           <button class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu">${ICONS.menu}</button>
         </div>
       </div>
@@ -338,9 +335,8 @@ const ctaHTML = () => `<section class="cta" aria-labelledby="cta-title">
           <div class="actions"><a class="btn btn-primary" href="/contact/">Start a project</a></div>
         </div>
       </section>`;
-// Black is the website's main colour (owner 2026-12-23): every page starts dark; the sun button switches to white.
+// The website is black, with no light version (owner 2026-12-23).
 const shell = (html, site) => html
-  .replace('<html lang="en">', '<html lang="en" data-theme="dark">')
   .replace('<meta name="theme-color" content="#FFFFFF">', '<meta name="theme-color" content="#000000">')
   .replaceAll('{{HEAD_ASSETS}}', () => headAssets())
   .replaceAll('{{HEADER}}', () => headerHTML(site))
@@ -448,15 +444,13 @@ const renderTiles = (data) => data.packages.map((p) => `<a class="box plan plan-
               <span class="link">See what's included</span>
             </a>`).join('\n            ');
 // Pixel icons from Pixelarticons (pixelarticons.com, MIT, (c) 2019 Gerrit Halfmann; licence in tools/pixelarticons-LICENSE.txt).
-// Names there: coffee, window-frame, moon, sun, mail, compass, check (in site.css), folder, file (folderopen is our own, made from folder). All three have the same line thickness and height (owner): the cup has steam, and the
+// Names there: coffee, window-frame, mail, compass, check (in site.css), folder, file (folderopen is our own, made from folder). All three have the same line thickness and height (owner): the cup has steam, and the
 // pencil is our own, upright, because the set's diagonal one has thinner, dotted lines. The letter A text box is our own too. Drawn on 12 x 12 pixels. Decoration only.
 const PIXELS = {
   pencil: 'M8 2h6v2H8zM6 4h2v14H6zm8 0h2v14h-2zM8 6h6v2H8zM8 18h2v2H8zm4 0h2v2h-2zM8 20h6v2H8zM10 22h2v2h-2z',
   cup: 'M10 0h2v2h-2zm6 0h2v2h-2zM8 2h2v2H8zm6 0h2v2h-2zM4 6h16v2H4zm0 2h2v8H4zm2 8h10v2H6zm14-8h2v4h-2zm-2 4h2v2h-2zm-2-4h2v8h-2zM2 20h18v2H2z',
   browser: 'M4 2h16v2H4zm0 6h16v2H4zm0 12h16v2H4zM2 4h2v16H2zm18 0h2v16h-2zM5 5h2v2H5zm3 0h2v2H8z',
   letter: 'M0 0h2v2h-2zM4 0h14v2h-14zM20 0h2v2h-2zM0 4h2v2h-2zM8 4h6v2h-6zM20 4h2v2h-2zM0 6h2v2h-2zM6 6h2v2h-2zM14 6h2v2h-2zM20 6h2v2h-2zM0 8h2v2h-2zM6 8h2v2h-2zM14 8h2v2h-2zM20 8h2v2h-2zM0 10h2v2h-2zM6 10h10v2h-10zM20 10h2v2h-2zM0 12h2v2h-2zM6 12h2v2h-2zM14 12h2v2h-2zM20 12h2v2h-2zM0 14h2v2h-2zM6 14h2v2h-2zM14 14h2v2h-2zM20 14h2v2h-2zM0 16h2v2h-2zM20 16h2v2h-2zM0 20h2v2h-2zM4 20h14v2h-14zM20 20h2v2h-2z',
-  moon: 'M18 22H8v-2h10v2ZM8 20H6v-2h2v2Zm12 0h-2v-2h2v2ZM6 18H4v-2h2v2Zm16 0h-2v-4h-2v-2h2v-2h2v8ZM4 16H2V6h2v10Zm14 0h-6v-2h6v2Zm-6-2h-2v-2h2v2Zm-2-2H8V6h2v6ZM6 6H4V4h2v2Zm8-2h-2v2h-2V4H6V2h8v2Z',
-  sun: 'M13 22h-2v-3h2v3Zm-6-3H5v-2h2v2Zm12 0h-2v-2h2v2Zm-4-2H9v-2h6v2Zm-6-2H7V9h2v6Zm8 0h-2V9h2v6ZM5 13H2v-2h3v2Zm17 0h-3v-2h3v2Zm-7-4H9V7h6v2ZM7 7H5V5h2v2Zm12 0h-2V5h2v2Zm-6-2h-2V2h2v3Z',
   mail: 'M6 8h2v2H6zm2 2h2v2H8zm10-2h-2v2h2zm-2 2h-2v2h2zm-6 2h4v2h-4zM2 6h2v12H2zm18 0h2v12h-2zM4 4h16v2H4zm0 14h16v2H4z',
   compass: 'M18 22H6V20H18V22ZM6 20H4V18H6V20ZM20 20H18V18H20V20ZM10 16H12V18H10V19H8V10H10V16ZM4 18H2V6H4V18ZM22 18H20V6H22V18ZM14 16H12V14H14V16ZM16 14H14V8H12V6H14V5H16V14ZM13 13H11V11H13V13ZM12 10H10V8H12V10ZM6 6H4V4H6V6ZM20 6H18V4H20V6ZM18 4H6V2H18V4Z',
   folder: 'M4 4h6v2H4zm0 14h16v2H4zM20 8h2v10h-2zM2 6h2v12H2zm8 0h10v2H10z',

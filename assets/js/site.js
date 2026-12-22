@@ -1,32 +1,8 @@
 /* Kasun Ranawake: site script (2026-12-18). No dependencies.
-   Theme switch, phone menu, swipeable project cards, type chips on the Work page, the photo viewer,
+   Phone menu, swipeable project cards, type chips on the Work page, the photo viewer,
    the enquiry form, the visit counter, current-page links, year and Colombo clock, calm videos for reduced motion. */
 (() => {
-  const root = document.documentElement;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  /* Light/dark switch. The site starts black; only a choice made with the button is remembered (the <head> applies it
-     before the first paint). */
-  const themeToggle = document.querySelector('.theme-toggle');
-  const applyTheme = (theme) => {
-    const dark = theme === 'dark';
-    root.dataset.theme = dark ? 'dark' : 'light';
-    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', dark ? '#000000' : '#FFFFFF'));
-    if (themeToggle) {
-      themeToggle.setAttribute('aria-pressed', String(dark));
-      themeToggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
-    }
-  };
-  applyTheme(root.dataset.theme);
-  themeToggle?.addEventListener('click', () => {
-    const change = () => {
-      applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
-      try { localStorage.setItem('kasun-look', root.dataset.theme); } catch (e) { /* private mode */ }
-    };
-    if (!document.startViewTransition || reduceMotion) { change(); return; }
-    const fade = document.startViewTransition(change);
-    [fade.ready, fade.finished].forEach((p) => p.catch(() => { /* a second press skips the first fade */ }));
-  });
 
   /* Content settles into place the first time it is scrolled to (styles: "Motion" in site.css). Only things below the
      first screen wait, each arrives once, and neighbours in a row follow each other. Not inside a frame (site audit). */
