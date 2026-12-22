@@ -245,7 +245,7 @@ main > .page-top{padding-top:calc(var(--section) - 28px)}
 /* The portrait has a white background: in light mode it takes the panel grey, so its circle shows on the page. */
 /* Top of Studio: words on the left edge, the same photo graphic on the right edge (owner 2026-12-23: one alignment). */
 .studio-top{display:flex;align-items:center;justify-content:space-between;gap:var(--space-6)}
-.studio-top > div:first-child{max-width:calc(9.6 * var(--size-1))}
+.studio-top > div:first-child{max-width:calc(10.5 * var(--size-1))}
 .studio-top .portrait{flex:none}
 .designer .soft{display:block}
 /* What you receive: one folder and its folders, drawn as a file tree with the site's thin lines. */
