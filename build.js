@@ -346,10 +346,10 @@ function renderFeature(project) {
           <a class="link" href="${href}">View project</a>
         </div>`;
 }
-// Closing invitation used at the end of every page except Contact (one component).
+// Closing statement (owner's own words, "On Building Brands") at the end of every page except About, Contact and 404 (one component).
 const ctaHTML = () => `<section class="cta" aria-labelledby="cta-title">
         <div class="wrap">
-          <h2 id="cta-title">Tell me what you need. <span class="soft">I'll reply with a price.</span></h2>
+          <h2 id="cta-title">A logo is never the goal. <span class="soft">Recognition is.</span></h2>
           <div class="actions"><a class="btn btn-primary" href="/contact/">Start a project</a></div>
         </div>
       </section>`;
