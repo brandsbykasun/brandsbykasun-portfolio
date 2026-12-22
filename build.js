@@ -322,6 +322,30 @@ const footerHTML = (site) => `<footer class="site-footer">
         <ul>${(site.socials || []).filter((s) => s.url && !/upwork/i.test(String(s.label))).map((s) => `<li><a href="${escapeHTML(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(s.label)}</a></li>`).join('')}</ul>
       </div>
     </footer>`;
+// Homepage "Latest work" (owner 2026-12-23: "restore the previous slideshow"): the newest project's images as a fast
+// slideshow (site.js steps it; reduced motion keeps the first image), with its name and a link under it. With a single
+// image it falls back to the hero.
+function renderFeature(project) {
+  const esc = escapeHTML;
+  const href = `/projects/${esc(project.slug)}/`;
+  const heroItem = orderedProjectMedia(project)[0];
+  const still = projectHeroStill(project);
+  const stills = projectStills(project).slice(0, 6);
+  const sizes = '(max-width: 1296px) 100vw, 1296px';
+  const media = stills.length > 1
+    ? `<span class="feature-slides" data-slides>${stills.map((s, i) => imgTag(s.src, s.alt, sizes, { lazy: false, high: i === 0 }).replace('<img ', `<img class="${i === 0 ? 'is-on' : ''}" `)).join('')}</span>`
+    : heroItem && heroItem.type === 'video'
+      ? `<video src="${esc(publicPath(gallerySource(heroItem)))}" poster="${esc(publicPath(still.src))}" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>`
+      : imgTag(still.src, still.alt, sizes, { lazy: false, high: true });
+  return `<a class="feature-media" href="${href}" tabindex="-1" aria-hidden="true">${media}</a>
+        <div class="feature-caption">
+          <div>
+            <h2><span class="visually-hidden">Latest work: </span>${esc(project.title)}</h2>
+            <p class="note">${esc(lineFor(project))}</p>
+          </div>
+          <a class="link" href="${href}">View project</a>
+        </div>`;
+}
 // Closing invitation used at the end of every page except Contact (one component).
 const ctaHTML = () => `<section class="cta" aria-labelledby="cta-title">
         <div class="wrap">
@@ -568,13 +592,13 @@ const renderQuotes = (data) => data.testimonials.map((t) => `<figure class="quot
             <blockquote><p>${escapeHTML(t.quote)}</p></blockquote>
             <figcaption>${personHTML(t)}</figcaption>
           </figure>`).join('\n          ');
-// Homepage (owner's picture, 2026-12-23): the first review leads in large type, the others stand side by side under it,
-// the rating is shown once, beside the title. "short" is a sentence copied word for word from the review; anything
+// Homepage (owner, 2026-12-23): all reviews equal, three to a row, first the words, then who said them; no leading one,
+// it was confusing. The rating is shown once, beside the title. "short" is a sentence copied word for word from the review; anything
 // that isn't in the review is ignored and the whole review is shown. The whole reviews are on /services/.
 const praiseText = (t) => { const s = String(t.short || '').trim(); return s && t.quote.includes(s) ? s : t.quote; };
-const renderPraise = (data) => data.testimonials.map((t, i) => `<figure class="praise${i ? '' : ' praise--lead'}">
+const renderPraise = (data) => data.testimonials.map((t) => `<figure class="praise">
             <blockquote><p>&ldquo;${escapeHTML(praiseText(t))}&rdquo;</p></blockquote>
-            <figcaption><strong>${escapeHTML(t.name)}</strong>${[t.detail, t.project].filter(Boolean).map((x) => `<span>${escapeHTML(x)}</span>`).join('')}</figcaption>
+            <figcaption><span class="initials" aria-hidden="true">${escapeHTML(initialsOf(t.name))}</span><span class="quote-who"><strong>${escapeHTML(t.name)}</strong>${[t.detail, t.project].filter(Boolean).map((x) => `<span>${escapeHTML(x)}</span>`).join('')}</span></figcaption>
           </figure>`).join('\n          ');
 const renderReviews = (site, data, id, home = false) => {
   if (!data.testimonials.length) return '';
@@ -802,7 +826,7 @@ function main() {
   const services = servicesData(site);
 
   // Homepage (owner 2026-12-18; Apple, Airbnb and Notion direction): centred headline;
-  // the latest six projects as swipeable cards, three to a row (no slideshow, no visible title: owner 2026-12-23), then a link to /work/ once there are more; the designer card; service tiles;
+  // the latest six projects as swipeable cards, three to a row (no visible title: owner 2026-12-23), under the latest project as a slideshow, then a link to /work/ once there are more; the designer card; service tiles;
   // client words (only when there are any); the belief line; the invitation.
   const homeLD = { '@context': 'https://schema.org', '@graph': [personNode(site), websiteNode(),
     projectList(orderedProjects.slice(0, HOME_PROJECTS), `${BASE_URL}/#work`, 'Selected work')] };
@@ -810,6 +834,7 @@ function main() {
     .replaceAll('{{HOMEPAGE_DESCRIPTION}}', () => esc(site.metaDescription || 'Selected brand identity, art direction and visual design projects by Kasun Ranawake, a brand identity designer with 12 years in design.'))
     .replaceAll('{{HOMEPAGE_IMAGE}}', SHARE_IMAGE)
     .replace('{{PERSON_SCHEMA}}', () => ldJSON(homeLD))
+    .replace('{{FEATURE}}', () => renderFeature(orderedProjects[0]))
     .replace('{{PROJECT_GRID}}', () => orderedProjects.slice(0, HOME_PROJECTS).map((p, i) => renderProjectCard(p, i, 'h3', { eager: i < 3 })).join('\n        '))
     .replace('{{ALL_WORK}}', () => (orderedProjects.length > HOME_PROJECTS ? '<p class="work-all"><a class="link" href="/work/">See all projects</a></p>' : ''))
     .replace('{{TILES}}', () => renderTiles(services))

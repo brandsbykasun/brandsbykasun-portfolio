@@ -190,6 +190,20 @@
     });
   }
 
+  /* Homepage "Latest work": a fast slideshow of the project's images (owner 2026-12-19, back on 2026-12-23). It pauses
+     while the tab is hidden; with reduced motion it stays on the first image. */
+  document.querySelectorAll('[data-slides]').forEach((box) => {
+    const slides = [...box.querySelectorAll('img')];
+    if (slides.length < 2 || reduceMotion) return;
+    let at = 0;
+    setInterval(() => {
+      if (document.hidden) return;
+      slides[at].classList.remove('is-on');
+      at = (at + 1) % slides.length;
+      slides[at].classList.add('is-on');
+    }, 1400);
+  });
+
   /* Contact page: the email link (address joined here), and the enquiry form (package and project carried
      over from the link that brought the visitor, clear errors next to the field, email as the fallback). */
   const mail = document.querySelector('[data-mail]');
@@ -288,6 +302,6 @@
   /* Reduced motion: films hold still (with controls on project pages). */
   if (reduceMotion) {
     document.querySelectorAll('.gallery-media video[autoplay]').forEach((v) => { v.removeAttribute('autoplay'); v.pause(); v.controls = true; });
-    document.querySelectorAll('.card-slide video[autoplay]').forEach((v) => { v.removeAttribute('autoplay'); v.pause(); });
+    document.querySelectorAll('.card-slide video[autoplay], .feature-media video[autoplay]').forEach((v) => { v.removeAttribute('autoplay'); v.pause(); });
   }
 })();
