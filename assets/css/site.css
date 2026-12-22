@@ -6,17 +6,17 @@
 /* ===== Tokens ===== */
 :root{
   /* Colour: 5 neutrals and 1 accent. The accent is for link hover and keyboard focus, never a background. */
-  --paper:#000000;        /* the website is black, with no light version (owner 2026-12-23) */
-  --panel:#151515;        /* quiet boxes and the footer */
-  --line:#2E2E2D;         /* every line and border */
-  --text-2:#A3A39F;       /* second voice: notes, labels, the soft half of a headline */
-  --ink:#F4F4F2;          /* text, main button */
+  --paper:#161617;        /* the page: the darker tone of the owner's picture (2026-12-23); there is no light version */
+  --panel:#212123;        /* every box, form field, quiet button and the footer: the lighter tone */
+  --line:#343437;         /* thin lines inside lists, never round a box */
+  --text-2:#A1A1A6;       /* the one grey, for small text only: 15px and under (owner) */
+  --ink:#F5F5F7;          /* text, main button */
   --accent:#C2A878;       /* bronze */
   --dot:#F04E23;          /* the dot in the homepage's main button, nowhere else (owner's picture) */
   --star:#FFCC00;         /* review stars only (owner: bright yellow) */
   --error:#FF8A80;        /* form errors only */
   --on-photo:#FFFFFF;     /* controls over photos */
-  --photo-dark:#161616;   /* the photo viewer and arrows over photos */
+  --photo-dark:#161617;   /* the photo viewer and arrows over photos */
   /* Type: Inter, 6 sizes, 2 weights. */
   --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   --size-hero:clamp(44px,6.6vw,92px); /* the homepage headline only (owner's picture) */
@@ -39,9 +39,9 @@
   --page:1296px;                   /* content width: header, every section and the footer share these two edges (owner 2026-12-23) */
   --third:calc((100% - 2 * var(--space-4)) / 3);   /* one of three columns, 24px apart: cards, reviews, split sections and footer line up on it */
   --edge:clamp(20px,4vw,48px);     /* the least space beside the content */
-  /* Corners (owner 2026-12-19: one look for every image): images and boxes are square. Only what
-     you press or type in is round. */
-  --corner-small:8px;              /* form fields */
+  /* Corners (owner 2026-12-23: smooth): boxes and images share one corner, as in the owner's picture. */
+  --corner-box:16px;               /* boxes and images */
+  --corner-small:12px;             /* form fields */
   --corner-button:999px;           /* every button */
   --border:1px solid var(--line);
   --button:44px;
@@ -74,7 +74,7 @@ input,select,textarea{background-color:transparent}
 .skip-link:focus{top:var(--space-3)}
 .wrap{width:100%;max-width:calc(var(--page) + 2 * var(--edge));margin:0 auto;padding:0 var(--edge)}
 .icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.soft{color:var(--text-2)}
+.soft{color:inherit}             /* the second half of a title; site.js types it separately */
 .note{max-width:44em;font-size:var(--size-5);color:var(--text-2)}
 .small{font-size:var(--size-6);color:var(--text-2)}
 /* A link inside a sentence: underlined, tall enough to tap. */
@@ -86,12 +86,13 @@ input,select,textarea{background-color:transparent}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:var(--button);padding:0 22px;border:1px solid transparent;border-radius:var(--corner-button);font-size:var(--size-5);font-weight:var(--strong);line-height:1;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background-color var(--time) var(--ease),border-color var(--time) var(--ease),transform var(--time) var(--ease)}
 .btn-primary{background:var(--ink);color:var(--paper)}
 .btn-primary:hover{background:color-mix(in srgb,var(--ink) 82%,var(--paper))}
-.btn-secondary{border-color:var(--line);background:var(--paper);color:var(--ink)}
-.btn-secondary:hover{border-color:var(--ink)}
+/* Quiet button: the lighter tone on the page, the page tone inside a box. */
+.btn-secondary{background:var(--panel);color:var(--ink)}
+.box .btn-secondary{background:var(--paper)}
+.btn-secondary:hover,.box .btn-secondary:hover,.icon-btn:hover{background:color-mix(in srgb,var(--ink) 12%,var(--panel))}
 .btn-block{width:100%}
 .btn:disabled{opacity:.5;cursor:default}
-.icon-btn{display:inline-grid;place-items:center;width:var(--button);height:var(--button);padding:0;border:var(--border);border-radius:var(--corner-button);background:transparent;cursor:pointer;transition:border-color var(--time) var(--ease),transform var(--time) var(--ease)}
-.icon-btn:hover{border-color:var(--ink)}
+.icon-btn{display:inline-grid;place-items:center;width:var(--button);height:var(--button);padding:0;border:0;border-radius:var(--corner-button);background:var(--panel);cursor:pointer;transition:background-color var(--time) var(--ease),transform var(--time) var(--ease)}
 .icon-btn:disabled{opacity:.35;cursor:default}
 .btn:active,.icon-btn:active,.card-arrow:active,.lightbox-btn:active{transform:scale(.99)}
 .actions{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-5)}
@@ -121,8 +122,8 @@ input,select,textarea{background-color:transparent}
 .site-menu[hidden]{display:none}
 .site-menu-top{display:flex;align-items:center;justify-content:space-between;height:64px}
 .site-menu-nav{display:flex;flex-direction:column;margin-top:var(--space-4)}
-.site-menu-nav a{padding:var(--space-3) 0;border-bottom:var(--border);font-size:var(--size-2);letter-spacing:var(--track-large);line-height:var(--lead-large);color:var(--text-2);text-decoration:none}
-.site-menu-nav a[aria-current="page"]{border-bottom-color:var(--ink);color:var(--ink)}
+.site-menu-nav a{padding:var(--space-3) 0;border-bottom:var(--border);font-size:var(--size-2);letter-spacing:var(--track-large);line-height:var(--lead-large);text-decoration:none}
+.site-menu-nav a[aria-current="page"]{border-bottom-color:var(--ink)}
 body.site-menu-active{overflow:hidden}
 @media(max-width:820px){
   .site-nav{display:none}
@@ -139,7 +140,7 @@ main > section{padding:var(--section) 0}
 main > section + section{padding-top:0}
 .section-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--space-2) var(--space-4);margin-bottom:var(--space-5)}
 .section-title{font-size:var(--size-2)}
-.lead{max-width:34em;margin-top:var(--space-4);color:var(--text-2);text-wrap:pretty}
+.lead{max-width:34em;margin-top:var(--space-4);text-wrap:pretty}
 .page-top h1{max-width:13em}
 /* Homepage headline: centred, one colour, the largest text on the site, with more room above and below than any other
    section; then the main button and a plain link (owner's picture, 2026-12-23). */
@@ -170,7 +171,7 @@ main > .hero{padding-block:clamp(88px,12vw,176px)}
 .work-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-5) var(--space-4)}
 .work-grid--pair{grid-template-columns:repeat(2,minmax(0,1fr))}
 .work-card[hidden]{display:none}
-.card-media{position:relative;overflow:hidden;aspect-ratio:4/3;background:var(--panel)}
+.card-media{position:relative;overflow:hidden;aspect-ratio:4/3;border-radius:var(--corner-box);background:var(--panel)}
 .card-track{display:flex;height:100%;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
 .card-track::-webkit-scrollbar{display:none}
 .card-slide{flex:0 0 100%;height:100%;scroll-snap-align:start}
@@ -195,7 +196,7 @@ main > .hero{padding-block:clamp(88px,12vw,176px)}
 .card-row span:last-child:not(:first-child){text-align:right}
 /* Type filter and paging: only once there are more than six projects. */
 .chips{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-bottom:var(--space-5)}
-.chips .btn[aria-pressed="true"]{border-color:var(--ink)}
+.chips .btn[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
 /* Homepage, under the six latest projects: the link to the Work page. */
 .work-all{margin-top:var(--space-5)}
 @media(hover:none){
@@ -242,7 +243,7 @@ main > .hero{padding-block:clamp(88px,12vw,176px)}
 .tree li::before{content:"";position:absolute;left:12px;top:0;bottom:0;border-left:var(--border)}
 .tree li:last-child::before{bottom:auto;height:28px}
 .tree li::after{content:"";position:absolute;left:12px;top:28px;width:20px;border-top:var(--border)}
-.tree-note{color:var(--text-2)}
+.tree-note{font-size:var(--size-5);color:var(--text-2)}
 .tree-file{font-size:var(--size-5)}
 /* The Logo folder opens once when the tree is scrolled to, then the Primary logo folder inside it (owner). The tree keeps
    the height it has closed (.is-cropped): the lower folders slide down and fade into the page, and "Show all folders"
@@ -267,15 +268,14 @@ main > .hero{padding-block:clamp(88px,12vw,176px)}
 /* Where the right column is narrow, the note goes under the name. */
 @media(max-width:560px),(min-width:821px) and (max-width:1060px){
   .tree li{grid-template-columns:24px minmax(0,1fr)}
-  .tree-note{grid-column:2;font-size:var(--size-5)}
+  .tree-note{grid-column:2}
 }
 /* Three facts on the three columns. Each is shown by 96px
    circles (owner: the big figures looked generic), then one sentence, centred (owner). On phones the facts stack. */
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-5) var(--space-4)}
 .facts li{display:flex;flex-direction:column;align-items:center;gap:var(--space-4);text-align:center}
-.facts p{color:var(--text-2)}
-.facts strong{font-weight:var(--strong);color:var(--ink)}
-.fact-times{display:block;font-size:var(--size-5);font-variant-numeric:tabular-nums}
+.facts strong{font-weight:var(--strong)}
+.fact-times{display:block;font-size:var(--size-5);color:var(--text-2);font-variant-numeric:tabular-nums}
 .fact-times[hidden]{display:none}
 .fact-art{--circle:96px;display:flex}
 .fact-art svg,.fact-you{flex:none;width:var(--circle);height:var(--circle);border-radius:50%}
@@ -310,8 +310,8 @@ main > .hero{padding-block:clamp(88px,12vw,176px)}
 }
 
 /* ===== Boxes ===== */
-/* The one box: a quiet panel, no border, no shadow. Reviews, pricing, notes. */
-.box{display:flex;flex-direction:column;padding:var(--space-4);background:var(--panel)}
+/* The one box: the lighter tone, smooth corners, no outline, no shadow. Reviews, pricing, notes. */
+.box{display:flex;flex-direction:column;padding:var(--space-4);border-radius:var(--corner-box);background:var(--panel)}
 
 /* ===== Client reviews ===== */
 /* Open rows, no boxes, so reviews never look like the pricing cards (owner 2026-12-19): the person on the left,
@@ -333,7 +333,7 @@ main > .hero{padding-block:clamp(88px,12vw,176px)}
 .quote strong{font-weight:var(--strong)}
 .quote-proof{grid-area:2/2;display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3)}
 .quote .stars{margin-left:-2px}
-.quote-job{padding:4px 10px;border:1px solid color-mix(in srgb,var(--text-2) 35%,transparent);border-radius:var(--corner-button);font-size:var(--size-6);line-height:1.4;color:color-mix(in srgb,var(--text-2) 75%,var(--ink))}
+.quote-job{padding:5px 11px;border-radius:var(--corner-button);background:var(--panel);font-size:var(--size-6);line-height:1.4;color:var(--text-2)}
 @media(max-width:820px){
   .quote{display:flex;flex-direction:column;gap:var(--space-3);padding:var(--space-5) 0}
   .quote blockquote{font-size:var(--size-4);line-height:var(--lead-text);letter-spacing:var(--track-text)}
@@ -359,16 +359,16 @@ main > .project-top{padding-bottom:var(--space-5)}
 .gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-5) var(--space-4)}
 .gallery-item{grid-column:1/-1}
 .gallery-item.tall{grid-column:auto}
-.gallery-media{display:block;width:100%;overflow:hidden;padding:0;border:0;background:var(--panel)}
+.gallery-media{display:block;width:100%;overflow:hidden;padding:0;border:0;border-radius:var(--corner-box);background:var(--panel)}
 button.gallery-media{cursor:zoom-in}
 .gallery-media img,.gallery-media video{width:100%}
 .caption{margin-top:var(--space-2);font-size:var(--size-5);color:var(--text-2)}
 .details{display:grid;grid-template-columns:minmax(0,1fr) var(--third);gap:var(--space-5) var(--space-4);align-items:baseline}
 /* The idea behind a project, above its facts. */
 .idea{display:grid;gap:var(--space-3);max-width:38em;margin-bottom:var(--space-5);text-wrap:pretty}
-.fact-rows > div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:var(--space-3);padding:var(--space-3) 0;border-bottom:var(--border)}
+.fact-rows > div{display:grid;align-items:baseline;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:var(--space-3);padding:var(--space-3) 0;border-bottom:var(--border)}
 .fact-rows > div:first-child{border-top:var(--border)}
-.fact-rows dt{color:var(--text-2)}
+.fact-rows dt{font-size:var(--size-5);color:var(--text-2)}
 .fact-rows a{text-underline-offset:3px}
 .book .price{font-size:var(--size-3);letter-spacing:var(--track-large);line-height:1.3}
 .book .btn{margin-top:var(--space-4)}
@@ -376,7 +376,7 @@ button.gallery-media{cursor:zoom-in}
 .book-bar{display:none}
 @media(max-width:960px){
   .details{grid-template-columns:minmax(0,1fr)}
-  .book-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);padding:var(--space-2) var(--edge);border-top:var(--border);background:var(--paper)}
+  .book-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);padding:var(--space-2) var(--edge);background:var(--panel)}
   .book-bar p{display:flex;flex-direction:column;font-size:var(--size-6);line-height:1.3;color:var(--text-2)}
   .book-bar strong{font-size:var(--size-4);font-weight:var(--strong);color:var(--ink)}
   body.page-project{padding-bottom:61px}
@@ -387,7 +387,7 @@ button.gallery-media{cursor:zoom-in}
 }
 /* Full-screen photo viewer, opened from any gallery image. Dark in both modes. */
 .lightbox{width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border:0;background:var(--photo-dark);color:var(--on-photo)}
-.lightbox::backdrop{background:#161616}
+.lightbox::backdrop{background:var(--photo-dark)}
 .lightbox[open]{display:block}
 .lightbox-top{position:absolute;inset:0 0 auto;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:var(--space-3) var(--edge)}
 .lightbox-count{font-size:var(--size-5);font-variant-numeric:tabular-nums}
@@ -401,31 +401,28 @@ button.gallery-media{cursor:zoom-in}
 body.lightbox-open{overflow:hidden}
 
 /* ===== Services page ===== */
-/* Pricing cards (owner's brief, 2026-12-19). Their own rules, on this section only: a border on every card, a raised
-   recommended card with the only soft shadow, and 12px and 14px text. Square corners like every box, and the
-   recommended card is black (owner, same day). Equal heights; the button sits at
-   the bottom, so the three line up. The "Recommended" pill sits on the top edge, so names and prices stay level. */
+/* Pricing cards. All three are the same box; the recommended one is raised and has the white pill and the white button
+   (owner 2026-12-23: no outlines, and a black middle card was too dark). Equal heights; the button sits at the bottom,
+   so the three line up. The pill sits on the top edge, so names and prices stay level. 12px and 14px text only here. */
 .plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:var(--space-4)}
-.plan{position:relative;padding:32px;border:var(--border);scroll-margin-top:96px;transition:border-color 150ms ease}
-.plan:hover{border-color:var(--ink)}
-.plan--featured{--paper:#000000;--panel:#000000;color:var(--ink);print-color-adjust:exact;-webkit-print-color-adjust:exact;box-shadow:0 12px 32px rgba(0,0,0,.08);transform:translateY(-8px)}
-/* A light edge, so the black card stands off the black page. */
-.plan--featured{border-color:var(--ink)}
-.plan-badge{position:absolute;top:0;left:32px;padding:4px 10px;border:1px solid var(--paper);border-radius:var(--corner-button);background:var(--ink);color:var(--paper);font-size:12px;font-weight:var(--strong);line-height:1.3;transform:translateY(-50%)}
+.plan{position:relative;padding:32px;scroll-margin-top:96px;transition:background-color var(--time) var(--ease)}
+.plan--featured{transform:translateY(-8px)}
+.plan-badge{position:absolute;top:0;left:32px;padding:5px 11px;border-radius:var(--corner-button);background:var(--ink);color:var(--paper);font-size:12px;font-weight:var(--strong);line-height:1.3;transform:translateY(-50%)}
 .plan-summary{margin-top:var(--space-2);font-size:var(--size-5);color:var(--text-2)}
-.plan-best{min-height:3em;margin-top:12px;font-size:14px;color:color-mix(in srgb,var(--ink) 70%,transparent)}
+.plan-best{min-height:3em;margin-top:12px;font-size:14px;color:var(--text-2)}
 .plan-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--space-2);margin-top:var(--space-4)}
 .plan-price strong{font-size:var(--size-2);font-weight:var(--regular);line-height:var(--lead-large);letter-spacing:var(--track-large);font-variant-numeric:tabular-nums}
 .plan-unit{font-size:14px;color:var(--text-2);white-space:nowrap}
-.plan-time{align-self:flex-start;margin-top:var(--space-3);padding:4px 10px;border:1px solid color-mix(in srgb,var(--text-2) 35%,transparent);border-radius:var(--corner-button);font-size:var(--size-6);line-height:1.4;color:color-mix(in srgb,var(--text-2) 75%,var(--ink))}
-.plan .check-list{gap:12px;margin:var(--space-4) 0 var(--space-5);padding-top:var(--space-4);border-top:1px solid color-mix(in srgb,var(--line) 60%,var(--panel))}
+.plan-time{align-self:flex-start;margin-top:var(--space-3);padding:5px 11px;border-radius:var(--corner-button);background:var(--paper);font-size:var(--size-6);line-height:1.4;color:var(--text-2)}
+.plan .check-list{gap:12px;margin:var(--space-4) 0 var(--space-5);padding-top:var(--space-4);border-top:var(--border)}
 .plan .btn{width:100%;margin-top:auto}
 /* Homepage: the same cards, compact. The whole card is a link to the full card on the Services page. */
 .plan--compact{padding:var(--space-4);text-decoration:none}
 .plan--compact .plan-badge{left:var(--space-4)}
-.plan-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2);margin:auto 0 var(--space-3);padding:var(--space-4) 0;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,var(--panel))}
+.plan-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2);margin:auto 0 var(--space-3);padding:var(--space-4) 0;border-bottom:var(--border)}
 .plan-line > p{margin:0}
 .plan-line .plan-time{align-self:center}
+.plan--compact:hover{background:color-mix(in srgb,var(--ink) 5%,var(--panel))}
 .plan--compact:hover .link{color:var(--accent)}
 /* Narrow columns: the price and the time do not fit side by side, so all three cards stack them. */
 @media(min-width:981px) and (max-width:1060px){
@@ -451,7 +448,7 @@ body.lightbox-open{overflow:hidden}
 .steps{display:grid;gap:var(--space-3)}
 .split p + .steps{margin-top:var(--space-4)}
 .steps li{display:grid;grid-template-columns:var(--space-4) minmax(0,1fr);gap:var(--space-2)}
-.steps span{color:var(--text-2);font-variant-numeric:tabular-nums}
+.steps span{font-variant-numeric:tabular-nums}
 .plain-list{display:grid;gap:var(--space-3)}
 .split p,.plain-list li{max-width:44em;text-wrap:pretty}
 .faq-item + .faq-item{border-top:var(--border)}
@@ -461,20 +458,20 @@ body.lightbox-open{overflow:hidden}
 .faq-item summary::-webkit-details-marker{display:none}
 .faq-item summary::after{content:"+";flex:none;font-size:var(--size-3);font-weight:var(--regular);line-height:1;transition:transform var(--time) var(--ease)}
 .faq-item[open] summary::after{transform:rotate(45deg)}
-.faq-item p{max-width:40em;padding-bottom:var(--space-4);color:var(--text-2)}
+.faq-item p{max-width:40em;padding-bottom:var(--space-4)}
 
 /* ===== Contact page ===== */
 .contact-grid{display:grid;grid-template-columns:minmax(0,1fr) var(--third);gap:var(--space-5) var(--space-4);align-items:baseline}
 .form{display:grid;gap:var(--space-4);margin-top:var(--space-5)}
-.form-note{padding:var(--space-3);background:var(--panel);font-size:var(--size-5)}
+.form-note{padding:var(--space-3);border-radius:var(--corner-small);background:var(--panel);font-size:var(--size-5)}
 .form-note[hidden]{display:none}
 .field-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-4) var(--space-3)}
 .field{display:grid;gap:var(--space-2)}
 .field > span{font-size:var(--size-5);font-weight:var(--strong)}
-.field input,.field select,.field textarea{width:100%;min-height:48px;padding:10px var(--space-3);border:var(--border);border-radius:var(--corner-small);background-color:var(--paper);transition:border-color var(--time) var(--ease)}
-.field select{padding-right:44px;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238A8A86' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-position:right 14px center;background-size:18px;background-repeat:no-repeat}
+.field input,.field select,.field textarea{width:100%;min-height:48px;padding:10px var(--space-3);border:1px solid transparent;border-radius:var(--corner-small);background-color:var(--panel);transition:border-color var(--time) var(--ease)}
+.field select{padding-right:44px;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A1A1A6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-position:right 14px center;background-size:18px;background-repeat:no-repeat}
 .field textarea{min-height:144px;resize:vertical}
-.field ::placeholder{color:var(--text-2);opacity:1}
+.field ::placeholder{font-size:var(--size-5);color:var(--text-2);opacity:1}
 .field input:hover,.field select:hover,.field textarea:hover{border-color:var(--text-2)}
 .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--ink);outline:2px solid var(--accent);outline-offset:1px}
 .field [aria-invalid="true"]{border-color:var(--error)}
@@ -487,7 +484,7 @@ body.lightbox-open{overflow:hidden}
 .form .btn[aria-disabled="true"]::before{content:"";width:14px;height:14px;margin-right:10px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%}
 /* Then the form gives way to this panel: what was sent, and where the reply goes. */
 .form[hidden],.sent[hidden],.lead[hidden],.form-alt[hidden]{display:none}
-.sent{display:grid;justify-items:start;gap:var(--space-3);margin-top:var(--space-5);padding:var(--space-5);border:var(--border)}
+.sent{display:grid;justify-items:start;gap:var(--space-3);margin-top:var(--space-5);padding:var(--space-5);border-radius:var(--corner-box);background:var(--panel)}
 .sent h2:focus{outline:none}
 .sent strong{font-weight:var(--strong);overflow-wrap:anywhere}
 .sent-copy{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--space-2) var(--space-4);width:100%;margin:var(--space-2) 0;padding-top:var(--space-4);border-top:var(--border);font-size:var(--size-5)}
@@ -532,7 +529,6 @@ body.lightbox-open{overflow:hidden}
 .is-arriving{transition:opacity var(--settle) var(--ease),transform var(--settle) var(--ease);transition-delay:calc(var(--i,0) * 45ms)}
 @media print{
   :root{--paper:#FFFFFF;--panel:#F4F4F2;--line:#E2E2DF;--text-2:#5C5C59;--ink:#161616;color-scheme:light}
-  .plan--featured{--ink:#F4F4F2;--text-2:#A3A39F;--line:#2E2E2D}
   .site-logo .logo-flip{filter:none}
   .untyped{opacity:1}
   .is-waiting{opacity:1;transform:none}

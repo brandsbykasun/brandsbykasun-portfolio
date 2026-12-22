@@ -42,7 +42,8 @@ async function siteAudit(opts = {}) {
       const tagName = e.tagName.toUpperCase();
       if (!['IMG', 'VIDEO', 'SOURCE', 'SVG', 'PATH', 'PICTURE', 'CIRCLE', 'RECT'].includes(tagName) && !allowedBg(e)) {
         const bg = win.getComputedStyle(e).backgroundColor;
-        if (bg !== 'rgba(0, 0, 0, 0)' && bg !== paper) issues.push(`${tag}: off-colour background ${bg} on ${tagName.toLowerCase()}.${String(e.className).split(' ')[0]}`);
+        const quiet = e.matches('.quote-job,.field input,.field select,.field textarea,.sent') && bg === 'rgb(33, 33, 35)'; // the box tone (owner 2026-12-23)
+        if (bg !== 'rgba(0, 0, 0, 0)' && bg !== paper && !quiet) issues.push(`${tag}: off-colour background ${bg} on ${tagName.toLowerCase()}.${String(e.className).split(' ')[0]}`);
       }
       if (e.childElementCount || !e.textContent.trim()) continue;
       const fs = parseFloat(win.getComputedStyle(e).fontSize);

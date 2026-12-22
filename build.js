@@ -337,7 +337,7 @@ const ctaHTML = () => `<section class="cta" aria-labelledby="cta-title">
       </section>`;
 // The website is black, with no light version (owner 2026-12-23).
 const shell = (html, site) => html
-  .replace('<meta name="theme-color" content="#FFFFFF">', '<meta name="theme-color" content="#000000">')
+  .replace('<meta name="theme-color" content="#FFFFFF">', '<meta name="theme-color" content="#161617">')
   .replaceAll('{{HEAD_ASSETS}}', () => headAssets())
   .replaceAll('{{HEADER}}', () => headerHTML(site))
   .replaceAll('{{FOOTER}}', () => footerHTML(site))
