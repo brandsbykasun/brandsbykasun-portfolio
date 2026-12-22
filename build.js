@@ -261,9 +261,9 @@ function listingParts(project, site) {
   const contact = pkg ? `/contact/?package=${encodeURIComponent(pkg.name)}&project=${encodeURIComponent(project.title)}` : '/contact/';
   return {
     PHOTOS_JSON: escapeHTML(JSON.stringify(stills.map((s) => ({ src: publicPath(s.src), srcset: responsiveSrcset(s.src), alt: s.alt })))),
-    BOOK_CARD: `<p class="small">Want something similar?</p>
-          ${pkg ? `<p class="price">From ${esc(usd(pkg.price))}</p>
-          <p class="note">${esc(pkg.name)}${pkg.time ? `, ${esc(pkg.time)}` : ''}</p>` : ''}
+    BOOK_CARD: `<h3>${pkg ? esc(pkg.name) : 'Start a project'}</h3>
+          <p class="plan-text">Want something similar?</p>
+          ${pkg ? planPrice({ ...pkg, featured: false }) : ''}
           <a class="btn btn-primary btn-block" href="${contact}">Start a project</a>
           ${pkg ? `<a class="link" href="/services/#${slugOf(pkg.name)}">See what's included</a>` : ''}`,
     BOOK_BAR: pkg ? `<div class="book-bar"><p><strong>From ${esc(usd(pkg.price))}</strong><span>${esc(pkg.name)}</span></p><a class="btn btn-primary" href="${contact}">Start a project</a></div>` : ''
@@ -582,35 +582,25 @@ function servicesData(site) {
 const STAR = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8l2.4 5 5.4.7-4 3.8 1 5.4L10 14.1l-4.8 2.6 1-5.4-4-3.8 5.4-.7z"/></svg>';
 // "detail" is "position, company": the company is what follows the last comma and gets its own line.
 const initialsOf = (name) => { const w = name.split(/\s+/); return (w[0][0] + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase(); };
-const personHTML = (t) => {
-  const cut = t.detail.lastIndexOf(',');
-  const lines = (cut > 0 ? [t.detail.slice(0, cut), t.detail.slice(cut + 1)] : [t.detail]).map((x) => x.trim()).filter(Boolean);
-  return `<span class="initials" aria-hidden="true">${escapeHTML(initialsOf(t.name))}</span><span class="quote-who"><strong>${escapeHTML(t.name)}</strong>${lines.map((x) => `<span>${escapeHTML(x)}</span>`).join('')}</span>`;
-};
-const renderQuotes = (data) => data.testimonials.map((t) => `<figure class="quote">
-            <div class="quote-proof"><p class="stars">${STAR.repeat(5)}<span>5.0<span class="visually-hidden"> out of 5</span></span></p>${t.project ? `<p class="quote-job">${escapeHTML(t.project)}</p>` : ''}</div>
-            <blockquote><p>${escapeHTML(t.quote)}</p></blockquote>
-            <figcaption>${personHTML(t)}</figcaption>
-          </figure>`).join('\n          ');
-// Homepage (owner, 2026-12-23): the first review leads in a wide soft box, the others are small and stacked beside it, so
+// Homepage and Services, one design (owner, 2026-12-23): the first review leads in a wide soft box, the others are small and stacked beside it, so
 // the section doesn't look like the three price cards above it. The rating is shown once, beside the title. "short" is a
 // sentence copied word for word from the review; anything that isn't in the review is ignored and the whole review is
-// shown. The whole reviews are on /services/.
+// shown. The homepage shows the short ones, Services the whole reviews.
 const praiseText = (t) => { const s = String(t.short || '').trim(); return s && t.quote.includes(s) ? s : t.quote; };
-const praiseHTML = (t, cls = '') => `<figure class="praise${cls}">
-            <blockquote><p>&ldquo;${escapeHTML(praiseText(t))}&rdquo;</p></blockquote>
+const praiseHTML = (t, full, cls = '') => `<figure class="praise${cls}">
+            <blockquote><p>&ldquo;${escapeHTML(full ? t.quote : praiseText(t))}&rdquo;</p></blockquote>
             <figcaption><span class="initials" aria-hidden="true">${escapeHTML(initialsOf(t.name))}</span><span class="quote-who"><strong>${escapeHTML(t.name)}</strong>${[t.detail, t.project].filter(Boolean).map((x) => `<span>${escapeHTML(x)}</span>`).join('')}</span></figcaption>
           </figure>`;
-const renderPraise = ({ testimonials: [first, ...rest] }) => praiseHTML(first, ' praise--lead box')
-  + (rest.length ? `<div class="praise-rest">${rest.map((t) => praiseHTML(t)).join('')}</div>` : '');
-const renderReviews = (site, data, id, home = false) => {
+const renderPraise = ({ testimonials: [first, ...rest] }, full) => praiseHTML(first, full, ' praise--lead box')
+  + (rest.length ? `<div class="praise-rest">${rest.map((t) => praiseHTML(t, full)).join('')}</div>` : '');
+const renderReviews = (site, data, id, full = false) => {
   if (!data.testimonials.length) return '';
   const up = (site.socials || []).find((s) => /upwork/i.test(String(s.label)));
   return `<section aria-labelledby="${id}">
       <div class="wrap">
-        <div class="section-head"><h2 class="section-title" id="${id}">Reviews</h2>${up ? `<p class="note quotes-from">${home ? `<span class="stars">${STAR.repeat(5)}</span>` : ''}5.0 on <a class="inline-link" href="${escapeHTML(up.url)}" target="_blank" rel="noopener noreferrer">Upwork</a></p>` : ''}</div>
-        <div class="${home ? 'praises' : 'quotes'}">
-          ${home ? renderPraise(data) : renderQuotes(data)}
+        <div class="section-head"><h2 class="section-title" id="${id}">Reviews</h2>${up ? `<p class="note quotes-from"><span class="stars">${STAR.repeat(5)}</span>5.0 on <a class="inline-link" href="${escapeHTML(up.url)}" target="_blank" rel="noopener noreferrer">Upwork</a></p>` : ''}</div>
+        <div class="praises">
+          ${renderPraise(data, full)}
         </div>
       </div>
     </section>`;
@@ -636,7 +626,7 @@ function buildServicesPage(site, personLD) {
   const processHTML = data.process.map((s, i) => `<li><span>${i + 1}</span><p>${esc(s)}</p></li>`).join('');
   const termsHTML = data.terms.map((s) => `<li>${esc(s)}</li>`).join('');
   const faqHTML = data.faq.map((f) => `<details class="faq-item"><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('\n          ');
-  const testimonialsHTML = renderReviews(site, data, 'quotes-title');
+  const testimonialsHTML = renderReviews(site, data, 'quotes-title', true);
   const jsonLD = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'WebPage', '@id': `${pageURL}#page`, url: pageURL, name: title, isPartOf: { '@id': WEBSITE_ID }, about: { '@id': `${pageURL}#service` } },
     { '@type': 'Service', '@id': `${pageURL}#service`, name: 'Brand identity and logo design', serviceType: 'Brand identity design',
@@ -842,7 +832,7 @@ function main() {
     .replace('{{ALL_WORK}}', () => (orderedProjects.length > HOME_PROJECTS ? '<p class="work-all"><a class="link" href="/work/">See all projects</a></p>' : ''))
     .replace('{{TILES}}', () => renderTiles(services))
     .replace('{{DESIGNER}}', () => renderDesigner(site))
-    .replace('{{QUOTES}}', () => renderReviews(site, services, 'home-quotes', true));
+    .replace('{{QUOTES}}', () => renderReviews(site, services, 'home-quotes'));
   out('index.html', home);
 
   const aboutPage = shell(read('about-template.html'), site)
