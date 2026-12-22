@@ -33,9 +33,10 @@
   --lead-text:1.5;
   --track-large:-.03em;
   --track-text:-.01em;
-  /* Space: 7 steps, and one space above and below every section. */
+  /* Space: 7 steps, one space between sections, and a third of it inside them. */
   --space-1:4px;--space-2:8px;--space-3:16px;--space-4:24px;--space-5:40px;--space-6:64px;--space-7:96px;
-  --section:clamp(72px,8vw,120px);   /* between sections; there are no lines, so the space does the separating */
+  --section:clamp(72px,8vw,120px);   /* between all sections, and between the last one and the footer; the space does the separating */
+  --section-in:calc(var(--section) / 3);   /* between a section's title and its content: a third, so the two clearly belong together */
   --page:1296px;                   /* content width: header, every section and the footer share these two edges (owner 2026-12-23) */
   --third:calc((100% - 2 * var(--space-4)) / 3);   /* one of three columns, 24px apart: cards, reviews and split sections line up on it */
   --edge:clamp(20px,4vw,48px);     /* the least space beside the content */
@@ -137,13 +138,13 @@ body.site-menu-active{overflow:hidden}
    invitation, the About facts and the top of Services and Work, which are centred (owner). */
 main > section{padding:var(--section) 0}
 main > section + section{padding-top:0}
-.section-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--space-2) var(--space-4);margin-bottom:var(--space-5)}
+.section-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--space-2) var(--space-4);margin-bottom:var(--section-in)}
 .section-title{font-size:var(--size-2)}
 .lead{max-width:34em;margin-top:var(--space-4);text-wrap:pretty}
 .page-top h1{max-width:13em}
-/* Homepage headline: centred, one colour, the largest text on the site, with more room above and below than any other
+/* Homepage headline: centred, one colour, the largest text on the site, with more room above than any other
    section; then the main button and a plain link (owner's picture, 2026-12-23). */
-main > .hero{padding-block:clamp(88px,12vw,176px)}
+main > .hero{padding-top:clamp(88px,12vw,176px)}
 .hero{text-align:center}
 .hero h1{max-width:11em;margin-inline:auto;font-size:var(--size-hero)}
 .hero .actions{align-items:center;justify-content:center;gap:var(--space-3) var(--space-4);margin-top:clamp(40px,4vw,56px)}
@@ -162,7 +163,7 @@ main > .hero{padding-block:clamp(88px,12vw,176px)}
    sit level (owner 2026-12-19). */
 .split{display:grid;grid-template-columns:var(--third) minmax(0,1fr);gap:var(--space-4);align-items:baseline}
 @media(max-width:820px){
-  .split{grid-template-columns:minmax(0,1fr)}
+  .split{grid-template-columns:minmax(0,1fr);gap:var(--section-in)}
 }
 
 /* ===== Project cards (homepage grid and "More work") ===== */
@@ -298,19 +299,18 @@ main > .hero{padding-block:clamp(88px,12vw,176px)}
   .quote figcaption{margin-top:var(--space-2)}
   .initials{width:56px;height:56px}
 }
-/* Homepage (owner's picture, 2026-12-23): the first review large, the others side by side under it, each below a line as
+/* Homepage (owner's picture, 2026-12-23): the first review larger but below the size of the section title (owner), the others side by side under it, each below a line as
    wide as its column, with the people level. The rating stands once, beside the title. */
-.praises{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-6) 48px}
+.praises{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-5) 48px}
 .praise{display:flex;flex-direction:column;justify-content:space-between;gap:var(--space-4);padding-top:var(--space-4);border-top:var(--border)}
-.praise blockquote{font-size:var(--size-3);line-height:1.35;letter-spacing:-.02em;text-wrap:pretty}
+.praise blockquote{max-width:32em;text-wrap:pretty}
 .praise--lead{grid-column:1/-1;padding-top:0;border-top:0}
-.praise--lead blockquote{max-width:22em;font-size:var(--size-1);line-height:var(--lead-large);letter-spacing:var(--track-large);text-wrap:balance}
+.praise--lead blockquote{max-width:24em;font-size:calc(var(--size-2) * .8);line-height:1.25;letter-spacing:var(--track-large);text-wrap:balance}
 .praise figcaption{font-size:var(--size-5);line-height:1.5}
 .praise figcaption strong{font-weight:var(--strong)}
 .praise figcaption span{display:block;color:var(--text-2)}
 @media(max-width:820px){
-  .praises{grid-template-columns:minmax(0,1fr);gap:var(--space-5)}
-  .praise--lead blockquote{font-size:var(--size-2)}
+  .praises{grid-template-columns:minmax(0,1fr)}
 }
 /* ===== Closing invitation (every page but Contact and 404) ===== */
 .cta{text-align:center}
@@ -470,7 +470,7 @@ body.lightbox-open{overflow:hidden}
 
 /* ===== Footer ===== */
 /* One line on the page tone: name and place, then the profiles (owner's picture). On phones the profiles go underneath. */
-.site-footer{padding:var(--space-5) 0;font-size:var(--size-5)}
+.site-footer{padding:0 0 var(--space-5);font-size:var(--size-5)}
 .site-footer .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2) var(--space-4)}
 .site-footer p{color:var(--text-2)}
 .site-footer ul{display:flex;flex-wrap:wrap;gap:0 var(--space-4)}
