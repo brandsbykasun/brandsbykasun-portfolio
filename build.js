@@ -421,12 +421,12 @@ const cardLabel = (project) => {
   const whose = client && client !== project.title && !/^self[- ]initiated$/i.test(client) ? client : '';
   return { field: done.length ? field : '', done: done.length ? done.join(', ') : field || '', by: [whose, project.year].filter(Boolean).join(', ') };
 };
-function renderProjectCard(project, index, heading = 'h3', { eager = false, label = false } = {}) {
+function renderProjectCard(project, index, heading = 'h3', { eager = false, label = false, wide = false } = {}) {
   const esc = escapeHTML;
   const href = `/projects/${esc(project.slug)}/`;
   const heroItem = orderedProjectMedia(project)[0];
   const stills = projectStills(project).slice(0, 5);
-  const sizes = '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 420px';
+  const sizes = `(max-width: 640px) 100vw, (max-width: 1024px) 50vw, ${wide ? 640 : 420}px`;
   const slides = stills.map((s, i) => (i === 0 && heroItem && heroItem.type === 'video'
     ? `<video src="${esc(publicPath(gallerySource(heroItem)))}" poster="${esc(publicPath(s.src))}" autoplay muted loop playsinline preload="metadata"></video>`
     : imgTag(s.src, s.alt, sizes, eager && i === 0 ? { lazy: false, high: index === 0 } : undefined)));
@@ -832,6 +832,7 @@ function main() {
   // The CMS appends new projects to the end of the data file.
   // Reverse a copy so the newest additions appear first everywhere (Work grid, homepage, next-project links).
   const orderedProjects = projects.slice().reverse();
+  const homeGrid = orderedProjects.length > 1 ? orderedProjects.slice(1, HOME_PROJECTS + 1) : orderedProjects;
   const site = JSON.parse(read('data/site.json'));
   const esc = escapeHTML;
 
@@ -848,14 +849,16 @@ function main() {
   // the latest six projects as swipeable cards, three to a row (no visible title: owner 2026-12-23), under the latest project as a slideshow, then a link to /work/ once there are more; the designer card; service tiles;
   // client words (only when there are any); the belief line; the invitation.
   const homeLD = { '@context': 'https://schema.org', '@graph': [personNode(site), websiteNode(),
-    projectList(orderedProjects.slice(0, HOME_PROJECTS), `${BASE_URL}/#work`, 'Selected work')] };
+    projectList(orderedProjects.slice(0, HOME_PROJECTS + 1), `${BASE_URL}/#work`, 'Selected work')] };
   const home = shell(read('index.html'), site)
     .replaceAll('{{HOMEPAGE_DESCRIPTION}}', () => esc(site.metaDescription || 'Selected brand identity, art direction and visual design projects by Kasun Ranawake, a brand identity designer with 12 years in design.'))
     .replaceAll('{{HOMEPAGE_IMAGE}}', SHARE_IMAGE)
     .replace('{{PERSON_SCHEMA}}', () => ldJSON(homeLD))
     .replace('{{FEATURE}}', () => renderFeature(orderedProjects[0]))
-    .replace('{{PROJECT_GRID}}', () => orderedProjects.slice(0, HOME_PROJECTS).map((p, i) => renderProjectCard(p, i, 'h3', { eager: i < 3 })).join('\n        '))
-    .replace('{{ALL_WORK}}', () => (orderedProjects.length > HOME_PROJECTS ? '<p class="work-all"><a class="link" href="/work/">See all projects</a></p>' : ''))
+    // The newest project is in the slideshow, so the grid starts with the next one (owner 2026-12-23: never the same project twice).
+    .replace('{{GRID_CLASS}}', () => (homeGrid.length === 2 || homeGrid.length === 4 ? 'work-grid work-grid--pair' : 'work-grid'))
+    .replace('{{PROJECT_GRID}}', () => homeGrid.map((p, i) => renderProjectCard(p, i, 'h3', { wide: homeGrid.length === 2 || homeGrid.length === 4 })).join('\n        '))
+    .replace('{{ALL_WORK}}', () => (orderedProjects.length > HOME_PROJECTS + 1 ? '<p class="work-all"><a class="link" href="/work/">See all projects</a></p>' : ''))
     .replace('{{TILES}}', () => renderTiles(services))
     .replace('{{DESIGNER}}', () => renderDesigner(site))
     .replace('{{QUOTES}}', () => renderReviews(site, services, 'home-quotes'));

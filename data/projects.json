@@ -1,67 +1,66 @@
 [
   {
-    "slug": "formwork",
-    "title": "Formwork Architects",
-    "category": "architecture",
-    "discipline": "Architecture · Studio identity",
+    "slug": "aterra",
+    "title": "Aterra",
+    "category": "identity",
+    "discipline": "Furniture · Brand identity",
     "client": "Self-initiated",
     "year": "2025",
-    "scope": "Studio identity · Art direction · Website and editorial applications",
-    "cover": "/assets/Formwork-01.webp",
-    "coverAlt": "Formwork Architects identity presentation on a deep green background with an architectural photograph",
-    "summary": "Studio identity for an architecture practice, including typography, color, architectural imagery, presentation layouts and website design.",
-    "idea": "Formwork designs simple houses, so the brand stays simple too. The photographs lead, and the type stays small and out of the way.\n\nThe colors are taken from the buildings and their surroundings: stone, timber, leaf green and near-black.\n\nWide margins and one simple way of placing image and text carry through everything, from a presentation board to a book, a sign and the website.",
-    "overview": "An architecture studio brand I made for myself, set in Melbourne. Logo, presentations, book layouts, signage and website.",
-    "seoTitle": "Formwork Architects Brand Identity | Kasun Ranawake",
-    "seoDescription": "Self-initiated studio identity for Formwork Architects: logo, typography, color, architectural imagery, editorial and web. By Kasun Ranawake.",
+    "scope": "Brand identity · Art direction · Digital and editorial applications",
+    "cover": "/assets/Aterra-01.webp",
+    "coverAlt": "Aterra furniture brand campaign showing a lounge chair in a rust-colored landscape",
+    "summary": "Furniture brand identity, including typography, color, product imagery direction, catalog layouts and digital applications.",
+    "idea": "Aterra sells a few pieces at a time, so each piece gets room. The chairs and sofas stand alone in open landscapes, where nothing competes with them.\n\nThe colors come from those landscapes: deep red grass, pale blue sky and cream fabric, with black from the steel frames. The logo is wide and simple, like the furniture.\n\nThe catalog, the online shop and the social posts share the same small type and empty space, so it feels like one brand from the first photo to the order.",
+    "overview": "A furniture brand I made for myself, with only a few pieces at a time. Logo, catalog, photography and online shop.",
+    "seoTitle": "Aterra Furniture Brand Identity | Kasun Ranawake",
+    "seoDescription": "Self-initiated brand identity for Aterra, a furniture brand: logo, typography, color, imagery, catalog and digital. By Kasun Ranawake.",
     "gallery": [
       {
-        "type": "video",
-        "src": "/assets/Formwork-02.mp4",
-        "poster": "/assets/Formwork-01.webp",
-        "alt": "Formwork Architects identity motion presentation",
-        "caption": "Identity motion",
-        "layout": "full"
-      },
-      {
         "type": "image",
-        "src": "/assets/Formwork-03.webp",
-        "alt": "A person working in a quiet architecture studio with a framed architectural drawing",
-        "caption": "Studio context",
+        "src": "/assets/Aterra-02.webp",
+        "alt": "Aterra editorial brand book held open, showing the furniture identity in use",
+        "caption": "Editorial brand book",
         "layout": "wide"
       },
       {
         "type": "image",
-        "src": "/assets/Formwork-04.webp",
-        "alt": "Formwork Architects editorial spread with architectural photography and restrained typography",
-        "caption": "Editorial application",
+        "src": "/assets/Aterra-03.webp",
+        "alt": "Aterra upholstered lounge chair presented in a minimal product photograph",
+        "caption": "Product presentation",
         "layout": "wide"
       },
       {
         "type": "image",
-        "src": "/assets/Formwork-05.webp",
-        "alt": "Formwork Architects project presentation showing residential architecture and editorial text",
-        "caption": "Project presentation",
+        "src": "/assets/Aterra-04.webp",
+        "alt": "Aterra furniture catalog layout with product imagery and editorial details",
+        "caption": "Catalog and product layouts",
         "layout": "full"
       },
       {
         "type": "image",
-        "src": "/assets/Formwork-06.webp",
-        "alt": "Formwork Architects identity applied to a presentation board in an architectural setting",
-        "caption": "Identity in context",
+        "src": "/assets/Aterra-05.webp",
+        "alt": "A line drawing of an Aterra chair on a deep burgundy background",
+        "caption": "Graphic language",
         "layout": "wide"
       },
       {
         "type": "image",
-        "src": "/assets/Formwork-07.webp",
-        "alt": "Formwork Architects website layout showing selected architecture projects",
-        "caption": "Digital presence",
+        "src": "/assets/Aterra-06.webp",
+        "alt": "Aterra digital product presentation with furniture imagery and color-led interface",
+        "caption": "Digital application",
         "layout": "full"
       },
       {
         "type": "image",
-        "src": "/assets/Formwork-08.webp",
-        "alt": "Formwork Architects color palette shown with a photograph of a timber-clad building",
+        "src": "/assets/Aterra-07.webp",
+        "alt": "A person standing beside an Aterra chair in a pale open landscape",
+        "caption": "Campaign imagery",
+        "layout": "wide"
+      },
+      {
+        "type": "image",
+        "src": "/assets/Aterra-08.webp",
+        "alt": "Aterra brand color palette with burgundy, cream, pale blue and black swatches",
         "caption": "Color palette",
         "layout": "wide"
       }
@@ -142,67 +141,68 @@
     ]
   },
   {
-    "slug": "aterra",
-    "title": "Aterra",
-    "category": "identity",
-    "discipline": "Furniture · Brand identity",
+    "slug": "formwork",
+    "title": "Formwork Architects",
+    "category": "architecture",
+    "discipline": "Architecture · Studio identity",
     "client": "Self-initiated",
     "year": "2026",
-    "scope": "Brand identity · Art direction · Digital and editorial applications",
-    "cover": "/assets/Aterra-01.webp",
-    "coverAlt": "Aterra furniture brand campaign showing a lounge chair in a rust-colored landscape",
-    "summary": "Furniture brand identity, including typography, color, product imagery direction, catalog layouts and digital applications.",
-    "idea": "Aterra sells a few pieces at a time, so each piece gets room. The chairs and sofas stand alone in open landscapes, where nothing competes with them.\n\nThe colors come from those landscapes: deep red grass, pale blue sky and cream fabric, with black from the steel frames. The logo is wide and simple, like the furniture.\n\nThe catalog, the online shop and the social posts share the same small type and empty space, so it feels like one brand from the first photo to the order.",
-    "overview": "A furniture brand I made for myself, with only a few pieces at a time. Logo, catalog, photography and online shop.",
-    "seoTitle": "Aterra Furniture Brand Identity | Kasun Ranawake",
-    "seoDescription": "Self-initiated brand identity for Aterra, a furniture brand: logo, typography, color, imagery, catalog and digital. By Kasun Ranawake.",
+    "scope": "Studio identity · Art direction · Website and editorial applications",
+    "cover": "/assets/Formwork-01.webp",
+    "coverAlt": "Formwork Architects identity presentation on a deep green background with an architectural photograph",
+    "summary": "Studio identity for an architecture practice, including typography, color, architectural imagery, presentation layouts and website design.",
+    "idea": "Formwork designs simple houses, so the brand stays simple too. The photographs lead, and the type stays small and out of the way.\n\nThe colors are taken from the buildings and their surroundings: stone, timber, leaf green and near-black.\n\nWide margins and one simple way of placing image and text carry through everything, from a presentation board to a book, a sign and the website.",
+    "overview": "An architecture studio brand I made for myself, set in Melbourne. Logo, presentations, book layouts, signage and website.",
+    "seoTitle": "Formwork Architects Brand Identity | Kasun Ranawake",
+    "seoDescription": "Self-initiated studio identity for Formwork Architects: logo, typography, color, architectural imagery, editorial and web. By Kasun Ranawake.",
     "gallery": [
       {
-        "type": "image",
-        "src": "/assets/Aterra-02.webp",
-        "alt": "Aterra editorial brand book held open, showing the furniture identity in use",
-        "caption": "Editorial brand book",
-        "layout": "wide"
-      },
-      {
-        "type": "image",
-        "src": "/assets/Aterra-03.webp",
-        "alt": "Aterra upholstered lounge chair presented in a minimal product photograph",
-        "caption": "Product presentation",
-        "layout": "wide"
-      },
-      {
-        "type": "image",
-        "src": "/assets/Aterra-04.webp",
-        "alt": "Aterra furniture catalog layout with product imagery and editorial details",
-        "caption": "Catalog and product layouts",
+        "type": "video",
+        "src": "/assets/Formwork-02.mp4",
+        "poster": "/assets/Formwork-01.webp",
+        "alt": "Formwork Architects identity motion presentation",
+        "caption": "Identity motion",
         "layout": "full"
       },
       {
         "type": "image",
-        "src": "/assets/Aterra-05.webp",
-        "alt": "A line drawing of an Aterra chair on a deep burgundy background",
-        "caption": "Graphic language",
+        "src": "/assets/Formwork-03.webp",
+        "alt": "A person working in a quiet architecture studio with a framed architectural drawing",
+        "caption": "Studio context",
         "layout": "wide"
       },
       {
         "type": "image",
-        "src": "/assets/Aterra-06.webp",
-        "alt": "Aterra digital product presentation with furniture imagery and color-led interface",
-        "caption": "Digital application",
+        "src": "/assets/Formwork-04.webp",
+        "alt": "Formwork Architects editorial spread with architectural photography and restrained typography",
+        "caption": "Editorial application",
+        "layout": "wide"
+      },
+      {
+        "type": "image",
+        "src": "/assets/Formwork-05.webp",
+        "alt": "Formwork Architects project presentation showing residential architecture and editorial text",
+        "caption": "Project presentation",
         "layout": "full"
       },
       {
         "type": "image",
-        "src": "/assets/Aterra-07.webp",
-        "alt": "A person standing beside an Aterra chair in a pale open landscape",
-        "caption": "Campaign imagery",
+        "src": "/assets/Formwork-06.webp",
+        "alt": "Formwork Architects identity applied to a presentation board in an architectural setting",
+        "caption": "Identity in context",
         "layout": "wide"
       },
       {
         "type": "image",
-        "src": "/assets/Aterra-08.webp",
-        "alt": "Aterra brand color palette with burgundy, cream, pale blue and black swatches",
+        "src": "/assets/Formwork-07.webp",
+        "alt": "Formwork Architects website layout showing selected architecture projects",
+        "caption": "Digital presence",
+        "layout": "full"
+      },
+      {
+        "type": "image",
+        "src": "/assets/Formwork-08.webp",
+        "alt": "Formwork Architects color palette shown with a photograph of a timber-clad building",
         "caption": "Color palette",
         "layout": "wide"
       }
