@@ -18,7 +18,7 @@
   --on-photo:#FFFFFF;     /* controls over photos */
   --photo-dark:#161617;   /* the photo viewer and arrows over photos */
   /* Type: Inter, 6 sizes, 2 weights. */
-  --font:"Space Grotesk","Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --font:"Instrument Sans","Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   --size-hero:clamp(44px,6.6vw,92px); /* the homepage headline only (owner's picture) */
   --size-0:clamp(40px,5.6vw,76px); /* the closing invitation (owner) */
   --size-1:clamp(40px,5vw,64px);   /* the page headline, one per page */
@@ -31,8 +31,8 @@
   --strong:500;
   --lead-large:1.1;
   --lead-text:1.5;
-  --track-large:-.03em;
-  --track-text:-.01em;
+  --track-large:-.02em;
+  --track-text:0em;
   /* Space: 7 steps, one space between sections, and a third of it inside them. */
   --space-1:4px;--space-2:8px;--space-3:16px;--space-4:24px;--space-5:40px;--space-6:64px;--space-7:96px;
   --section:clamp(72px,8vw,120px);   /* between all sections, and between the last one and the footer; the space does the separating */
