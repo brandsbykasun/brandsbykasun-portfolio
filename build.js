@@ -124,8 +124,8 @@ function renderGalleryItem(item, index, project) {
   const srcset = responsiveSrcset(source);
   const dimensions = imageSize(source);
   const imageSrcset = srcset ? ` srcset="${escapeHTML(srcset)}"` : '';
-  // Gallery: "tall" images sit two to a row on wide screens; "wide" and "full" span the page width (max 1280px).
-  const sizes = layout === 'tall' ? '(max-width: 760px) 100vw, 640px' : '(max-width: 1280px) 100vw, 1280px';
+  // Gallery: "tall" images sit two to a row on wide screens; "wide" and "full" span the page width (max 1296px).
+  const sizes = layout === 'tall' ? '(max-width: 760px) 100vw, 640px' : '(max-width: 1296px) 100vw, 1296px';
   return `<figure class="gallery-item ${layout}"><div class="gallery-media"><img src="${escapeHTML(src)}"${imageSrcset} sizes="${sizes}" width="${dimensions.w}" height="${dimensions.h}" alt="${escapeHTML(item.alt || project.title)}" loading="lazy" decoding="async"></div>${caption}</figure>`;
 }
 
@@ -176,7 +176,7 @@ function renderMediaItem(item, i, project) {
     if (item.isCover) {
       const dims = imageSize(project.cover);
       const srcset = responsiveSrcset(project.cover);
-      return `<figure class="gallery-item wide"><div class="gallery-media"><img src="${escapeHTML(publicPath(project.cover))}"${srcset ? ` srcset="${escapeHTML(srcset)}"` : ''} sizes="(max-width: 1280px) 100vw, 1280px" width="${dims.w}" height="${dims.h}" alt="${escapeHTML(item.alt)}" ${hero ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div></figure>`;
+      return `<figure class="gallery-item wide"><div class="gallery-media"><img src="${escapeHTML(publicPath(project.cover))}"${srcset ? ` srcset="${escapeHTML(srcset)}"` : ''} sizes="(max-width: 1296px) 100vw, 1296px" width="${dims.w}" height="${dims.h}" alt="${escapeHTML(item.alt)}" ${hero ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div></figure>`;
     }
     const html = renderGalleryItem(item, i, project);
     return hero ? html.replace('loading="lazy"', 'fetchpriority="high"') : html;
@@ -305,10 +305,9 @@ const headerHTML = (site) => `<a class="skip-link" href="#main">Skip to content<
     <header class="site-header">
       <div class="site-header-in">
         <a class="site-logo" href="/" aria-label="Kasun Ranawake, home">${logoHTML(site)}</a>
-        <nav class="site-nav" aria-label="Main navigation">${NAV.slice(0, 3).map(([href, key, label]) => `<a href="${href}" data-nav="${key}">${label}</a>`).join('')}</nav>
+        <nav class="site-nav" aria-label="Main navigation">${NAV.map(([href, key, label]) => `<a href="${href}" data-nav="${key}">${label}</a>`).join('')}</nav>
         <div class="header-actions">
           <button class="icon-btn theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false"><span class="icon-moon">${pixelIcon('moon')}</span><span class="icon-sun">${pixelIcon('sun')}</span></button>
-          <a class="btn btn-primary header-cta" href="/contact/">Start a project</a>
           <button class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu">${ICONS.menu}</button>
         </div>
       </div>
@@ -316,7 +315,6 @@ const headerHTML = (site) => `<a class="skip-link" href="#main">Skip to content<
     <div class="site-menu" id="site-menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>
       <div class="site-menu-top"><a class="site-logo" href="/">${logoHTML(site)}</a><button class="icon-btn" type="button" data-menu-close aria-label="Close menu">${ICONS.close}</button></div>
       <nav class="site-menu-nav" aria-label="Menu links">${NAV.map(([href, key, label]) => `<a href="${href}" data-nav="${key}">${label}</a>`).join('')}</nav>
-      <a class="btn btn-primary" href="/contact/">Start a project</a>
     </div>`;
 // SITE-WIDE FOOTER RULE: this is the only footer markup for the whole site (every template uses {{FOOTER}}).
 const footerHTML = (site) => `<footer class="site-footer" aria-label="Practice information">
@@ -811,7 +809,7 @@ function main() {
   const services = servicesData(site);
 
   // Homepage (owner 2026-12-18; Apple, Airbnb and Notion direction): centred headline;
-  // the latest six projects as swipeable cards, three to a row, as wide as the line frame (no slideshow, no title, no lines there: owner 2026-12-23), then a link to /work/ once there are more; the designer card; service tiles;
+  // the latest six projects as swipeable cards, three to a row (no slideshow, no visible title: owner 2026-12-23), then a link to /work/ once there are more; the designer card; service tiles;
   // client words (only when there are any); the belief line; the invitation.
   const homeLD = { '@context': 'https://schema.org', '@graph': [personNode(site), websiteNode(),
     projectList(orderedProjects.slice(0, HOME_PROJECTS), `${BASE_URL}/#work`, 'Selected work')] };
@@ -820,8 +818,7 @@ function main() {
     .replaceAll('{{HOMEPAGE_IMAGE}}', SHARE_IMAGE)
     .replace('{{PERSON_SCHEMA}}', () => ldJSON(homeLD))
     .replace('{{PROJECT_GRID}}', () => orderedProjects.slice(0, HOME_PROJECTS).map((p, i) => renderProjectCard(p, i, 'h3', { eager: i < 3 })).join('\n        '))
-    .replace('{{ALL_WORK}}', () => (orderedProjects.length > HOME_PROJECTS ? '<div class="wrap"><p class="work-all"><a class="link" href="/work/">See all projects</a></p></div>' : ''))
-    .replace('{{FROM_PRICE}}', () => usd(Math.min(...services.packages.map((p) => p.price))))
+    .replace('{{ALL_WORK}}', () => (orderedProjects.length > HOME_PROJECTS ? '<p class="work-all"><a class="link" href="/work/">See all projects</a></p>' : ''))
     .replace('{{TILES}}', () => renderTiles(services))
     .replace('{{DESIGNER}}', () => renderDesigner(site))
     .replace('{{QUOTES}}', () => renderReviews(site, services, 'home-quotes'));
