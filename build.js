@@ -636,6 +636,7 @@ function buildContactPage(site, personLD) {
   const data = servicesData(site);
   const email = String(site.email || '').trim();
   const [user, domain] = email.split('@');
+  const cta = site.servicesCta || 'Tell me what you need. I\'ll reply with a price.';
   const pageURL = `${BASE_URL}/contact/`;
   const title = 'Contact | Kasun Ranawake, Brand Identity Designer';
   const description = 'Start a brand identity or logo design project with Kasun Ranawake. Tell me about your business and what you need, and I\'ll reply with next steps and a quote.';
@@ -649,7 +650,8 @@ function buildContactPage(site, personLD) {
     TITLE: esc(title), DESCRIPTION: esc(description), OG_IMAGE: SHARE_IMAGE, JSON_LD: ldJSON(jsonLD),
     EMAIL: esc(email), EMAIL_USER: esc(user || ''), EMAIL_DOMAIN: esc(domain || ''),
     PIXEL_MAIL: pixelIcon('mail'),
-    CONTACT_LEAD: esc([site.servicesCta || 'Tell me what you need. I\'ll reply with a price.', site.replyTime].filter(Boolean).join(' ')),
+    // One sentence, "I'll reply with a price, usually within a day." (owner's picture): replyTime starts in lower case.
+    CONTACT_LEAD: esc(site.replyTime ? `${cta.replace(/\.$/, '')}, ${site.replyTime}` : cta),
     PACKAGE_OPTIONS: data.packages.map((p) => `<option>${esc(p.name)}</option>`).join('')
   };
   for (const [key, value] of Object.entries(fill)) html = html.replaceAll(`{{${key}}}`, () => value);

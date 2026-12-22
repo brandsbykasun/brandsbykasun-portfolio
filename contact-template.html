@@ -27,9 +27,11 @@
   <main id="main">
     <section class="page-top" aria-labelledby="contact-title">
       <div class="wrap contact-grid">
-        <div>
+        <div class="contact-intro">
           <h1 id="contact-title">Start a project</h1>
-          <p class="lead" data-form-lead>{{CONTACT_LEAD}}</p>
+          <p class="contact-lead" data-form-lead>{{CONTACT_LEAD}}</p>
+        </div>
+        <div class="contact-form">
           <form class="form" data-enquiry action="https://admin.brandsbykasun.com/api/enquiry" method="post" novalidate>
             <p class="form-note" data-package-note hidden></p>
             <div class="field-row">
@@ -41,13 +43,14 @@
               <label class="field"><span>Budget</span><select name="budget"><option value="">Choose a range</option><option>Under $1,000</option><option>$1,000 to $3,000</option><option>$3,000 to $6,000</option><option>$6,000 or more</option></select></label>
             </div>
             <label class="field"><span>When would you like to start?</span><select name="timeline"><option value="">Choose</option><option>As soon as possible</option><option>Within a month</option><option>In 1 to 3 months</option><option>Just exploring</option></select></label>
-            <label class="field"><span>About your project</span><textarea name="message" rows="6" maxlength="3000" required placeholder="Your business, what you need, and anything that helps."></textarea></label>
+            <label class="field"><span>About your project</span><textarea name="message" rows="6" maxlength="3000" required></textarea></label>
             <div class="visually-hidden" aria-hidden="true"><label>Leave this empty <input name="leave_blank" type="text" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true"></label></div>
             <input type="hidden" name="project">
             <div class="form-actions">
               <button class="btn btn-primary" type="submit"><span data-send-label>Send</span></button>
               <p class="form-status" data-form-status role="status" aria-live="polite"></p>
             </div>
+            <p class="note">I only use your details to reply to you.</p>
           </form>
           <section class="sent" data-sent aria-labelledby="sent-title" hidden>
             {{PIXEL_MAIL}}
@@ -60,18 +63,14 @@
               <button class="btn btn-secondary" type="button" data-sent-again>Send another message</button>
             </div>
           </section>
-          <p class="form-alt note" data-form-alt>Prefer email? <a class="inline-link" href="mailto:{{EMAIL}}" data-mail data-user="{{EMAIL_USER}}" data-domain="{{EMAIL_DOMAIN}}">{{EMAIL}}</a><br>I only use your details to reply to you.</p>
         </div>
         <aside class="contact-aside" aria-label="What happens next">
-          <div class="box">
-            <h2>What happens next</h2>
-            <ol class="steps">
-              <li><span>1</span><p>I read your message and reply with questions or a first price.</p></li>
-              <li><span>2</span><p>We agree on the work, the dates and the price, by email or on a short call.</p></li>
-              <li><span>3</span><p>You pay 50% and I start.</p></li>
-            </ol>
-          </div>
-          <p class="note">Based in Colombo, Sri Lanka. Local time <time data-local-time>GMT+5:30</time>. <a class="inline-link" href="/services/">See prices</a></p>
+          <ol class="next-steps">
+            <li>I read your message and reply with questions or a first price.</li>
+            <li>We agree on the work, dates and price, by email or on a short call.</li>
+            <li>You pay 50% and I start.</li>
+          </ol>
+          <p class="form-alt" data-form-alt aria-live="polite"><a href="mailto:{{EMAIL}}" data-mail data-user="{{EMAIL_USER}}" data-domain="{{EMAIL_DOMAIN}}">Prefer email? Find my address here</a></p>
         </aside>
       </div>
     </section>

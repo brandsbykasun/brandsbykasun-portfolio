@@ -1,6 +1,6 @@
 /* Kasun Ranawake: site script (2026-12-18). No dependencies.
    Phone menu, swipeable project cards, type chips on the Work page, the photo viewer,
-   the enquiry form, the visit counter, current-page links, year and Colombo clock, calm videos for reduced motion. */
+   the enquiry form, the visit counter, current-page links, year, calm videos for reduced motion. */
 (() => {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -199,7 +199,8 @@
   const address = mail && mail.dataset.user && mail.dataset.domain ? `${mail.dataset.user}@${mail.dataset.domain}` : '';
   if (mail && address) {
     mail.href = `mailto:${address}?subject=${encodeURIComponent(pkg ? `Project enquiry: ${pkg}` : 'Project enquiry')}`;
-    mail.textContent = address;
+    /* The first click shows the address, the next one opens an email to it. */
+    mail.addEventListener('click', (event) => { if (mail.textContent === address) return; event.preventDefault(); mail.textContent = address; });
   }
   const form = document.querySelector('[data-enquiry]');
   if (form) {
@@ -281,15 +282,8 @@
   const current = path === '/about' ? 'about' : path === '/services' ? 'services' : path === '/contact' ? 'contact' : path === '/work' || path.startsWith('/projects/') ? 'work' : '';
   if (current) document.querySelectorAll(`[data-nav="${current}"]`).forEach((a) => a.setAttribute('aria-current', 'page'));
 
-  /* Copyright year and the live time in Colombo. */
+  /* Copyright year. */
   document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = String(new Date().getFullYear()); });
-  const clocks = [...document.querySelectorAll('[data-local-time]')];
-  if (clocks.length && window.Intl) {
-    const fmt = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Colombo', hour: 'numeric', minute: '2-digit', hour12: true });
-    const tick = () => clocks.forEach((el) => { el.textContent = fmt.format(new Date()); });
-    tick();
-    window.setInterval(tick, 15000);
-  }
 
   /* Reduced motion: films hold still (with controls on project pages). */
   if (reduceMotion) {

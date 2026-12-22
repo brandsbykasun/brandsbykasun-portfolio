@@ -405,21 +405,27 @@ body.lightbox-open{overflow:hidden}
 .faq-item p{max-width:40em;padding-bottom:var(--space-4)}
 
 /* ===== Contact page ===== */
-.contact-grid{display:grid;grid-template-columns:minmax(0,1fr) var(--third);gap:var(--space-5) var(--space-4);align-items:baseline}
-.form{display:grid;gap:var(--space-4);margin-top:var(--space-5)}
+/* Owner's picture, 2026-12-23: title, grey sentence and three steps on the left, the form on the right (5 to 7). On
+   phones the form comes straight after the title, the steps after it. */
+.contact-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto 1fr;gap:var(--space-5) 80px;align-items:start}
+.contact-form{grid-area:1/2/span 2}
+.contact-lead,.next-steps,.form-alt{font-size:var(--size-5);color:var(--text-2);text-wrap:pretty}
+.contact-lead{max-width:26em;margin-top:var(--space-3)}
+.next-steps li{padding:var(--space-3) 0;border-top:var(--border)}
+.form{display:grid;gap:var(--space-4)}
 .form-note{padding:var(--space-3);border-radius:var(--corner-small);background:var(--panel);font-size:var(--size-5)}
 .form-note[hidden]{display:none}
 .field-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-4) var(--space-3)}
 .field{display:grid;gap:var(--space-2)}
 .field > span{font-size:var(--size-5);font-weight:var(--strong)}
-.field input,.field select,.field textarea{width:100%;min-height:48px;padding:10px var(--space-3);border:1px solid transparent;border-radius:var(--corner-small);background-color:var(--panel);transition:border-color var(--time) var(--ease)}
-.field select{padding-right:44px;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A1A1A6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-position:right 14px center;background-size:18px;background-repeat:no-repeat}
-.field textarea{min-height:144px;resize:vertical}
-.field ::placeholder{font-size:var(--size-5);color:var(--text-2);opacity:1}
+.field input,.field select,.field textarea{width:100%;min-height:48px;padding:12px var(--space-3);border:var(--border);border-radius:var(--corner-small);transition:border-color var(--time) var(--ease)}
+.field select{padding-right:44px;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F5F5F7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-position:right 14px center;background-size:18px;background-repeat:no-repeat}
+.field textarea{min-height:176px;resize:vertical}
 .field input:hover,.field select:hover,.field textarea:hover{border-color:var(--text-2)}
 .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--ink);outline:2px solid var(--accent);outline-offset:1px}
 .field [aria-invalid="true"]{border-color:var(--error)}
 .form-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3)}
+.form .form-actions{margin:var(--space-4) 0}
 .form-status{font-size:var(--size-5)}
 .form-status[data-state="error"]{color:var(--error)}
 /* While a message goes out: the button says so with a turning ring, and the fields step back. */
@@ -427,8 +433,8 @@ body.lightbox-open{overflow:hidden}
 .form .btn[aria-disabled="true"]{cursor:progress}
 .form .btn[aria-disabled="true"]::before{content:"";width:14px;height:14px;margin-right:10px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%}
 /* Then the form gives way to this panel: what was sent, and where the reply goes. */
-.form[hidden],.sent[hidden],.lead[hidden],.form-alt[hidden]{display:none}
-.sent{display:grid;justify-items:start;gap:var(--space-3);margin-top:var(--space-5);padding:var(--space-5);border-radius:var(--corner-box);background:var(--panel)}
+.form[hidden],.sent[hidden],.contact-lead[hidden],.form-alt[hidden]{display:none}
+.sent{display:grid;justify-items:start;gap:var(--space-3);padding:var(--space-5);border:var(--border);border-radius:var(--corner-box)}
 .sent h2:focus{outline:none}
 .sent strong{font-weight:var(--strong);overflow-wrap:anywhere}
 .sent-copy{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--space-2) var(--space-4);width:100%;margin:var(--space-2) 0;padding-top:var(--space-4);border-top:var(--border);font-size:var(--size-5)}
@@ -436,12 +442,12 @@ body.lightbox-open{overflow:hidden}
 .sent-copy dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .inline-button{padding:3px 0;margin:-3px 0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .inline-button:hover{color:var(--accent)}
-.form-alt{margin-top:var(--space-4)}
-.contact-aside{display:grid;gap:var(--space-4)}
-.contact-aside h2{margin-bottom:var(--space-3);font-size:var(--size-4);font-weight:var(--strong);line-height:var(--lead-text);letter-spacing:var(--track-text)}
-.contact-aside .steps{font-size:var(--size-5)}
+.form-alt{margin-top:var(--space-3)}
+.form-alt a{display:inline-block;padding:var(--space-2) 0;text-underline-offset:3px;overflow-wrap:anywhere}
+.form-alt a:hover{color:var(--accent)}
 @media(max-width:960px){
-  .contact-grid{grid-template-columns:minmax(0,1fr)}
+  .contact-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
+  .contact-form{grid-area:auto}
 }
 @media(max-width:640px){
   .sent{padding:var(--space-4) var(--space-3)}
