@@ -247,7 +247,7 @@ main > .page-top{padding-top:calc(var(--section) - 28px)}
 .studio-top{display:flex;align-items:center;justify-content:space-between;gap:var(--space-6)}
 .studio-top > div:first-child{max-width:calc(10.5 * var(--size-1))}
 .studio-top .portrait{flex:none}
-.designer .soft{display:block}
+.designer .soft{display:block;margin-top:var(--space-2);font-size:var(--size-3);line-height:1.3;letter-spacing:var(--track-large)}   /* the role, smaller, so the name leads (owner) */
 /* What you receive: one folder and its folders, drawn as a file tree with the site's thin lines. */
 .tree{position:relative}
 .tree .pixel{flex:none;width:24px;height:24px}
