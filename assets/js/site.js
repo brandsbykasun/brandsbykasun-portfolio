@@ -5,23 +5,24 @@
   const root = document.documentElement;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* Light/dark switch (the choice is remembered; the <head> applies it before the first paint). */
+  /* Light/dark switch. The site starts black; only a choice made with the button is remembered (the <head> applies it
+     before the first paint). */
   const themeToggle = document.querySelector('.theme-toggle');
   const applyTheme = (theme) => {
     const dark = theme === 'dark';
     root.dataset.theme = dark ? 'dark' : 'light';
-    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', dark ? '#111111' : '#FFFFFF'));
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', dark ? '#000000' : '#FFFFFF'));
     if (themeToggle) {
       themeToggle.setAttribute('aria-pressed', String(dark));
       themeToggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
     }
-    try { localStorage.setItem('kasun-theme', dark ? 'dark' : 'light'); } catch (e) { /* private mode */ }
   };
-  let saved = 'light';
-  try { saved = localStorage.getItem('kasun-theme') || 'light'; } catch (e) { /* private mode */ }
-  applyTheme(saved);
+  applyTheme(root.dataset.theme);
   themeToggle?.addEventListener('click', () => {
-    const change = () => applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+    const change = () => {
+      applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+      try { localStorage.setItem('kasun-look', root.dataset.theme); } catch (e) { /* private mode */ }
+    };
     if (!document.startViewTransition || reduceMotion) { change(); return; }
     const fade = document.startViewTransition(change);
     [fade.ready, fade.finished].forEach((p) => p.catch(() => { /* a second press skips the first fade */ }));
@@ -30,7 +31,7 @@
   /* Content settles into place the first time it is scrolled to (styles: "Motion" in site.css). Only things below the
      first screen wait, each arrives once, and neighbours in a row follow each other. Not inside a frame (site audit). */
   if (!reduceMotion && 'IntersectionObserver' in window && window === window.top) {
-    const pieces = '.section-head, .split > *, .designer > *, .work-card, .row, .plan, .quote, .gallery-item, .fact-rows > div, .book, .facts > li, .cta h2, .cta .actions, .plans + .note';
+    const pieces = '.section-head, .split > *, .designer > *, .work-card, .row, .plan, .quote, .gallery-item, .fact-rows > div, .book, .facts > li, .cta .actions, .plans + .note';
     const waiting = [...document.querySelectorAll(pieces)].filter((el) => !el.parentElement.closest('.is-waiting') && el.getBoundingClientRect().top > window.innerHeight && (el.classList.add('is-waiting'), true));
     const arrive = new IntersectionObserver((entries) => {
       entries.filter((e) => e.isIntersecting || e.boundingClientRect.top < 0).forEach((e, i) => {
@@ -43,6 +44,36 @@
       });
     }, { rootMargin: '0px 0px -8% 0px' });
     waiting.forEach((el) => arrive.observe(el));
+
+    /* Closing invitation: typed out once, the first time it is in view (owner 2026-12-23). The letters still to come are
+       there but see-through, so nothing moves while it types and screen readers get the whole sentence. */
+    const say = document.querySelector('.cta h2');
+    if (say) {
+      const lines = [say.firstChild, say.querySelector('.soft').firstChild].map((node) => {
+        const text = node.textContent, typed = document.createElement('span'), rest = document.createElement('span');
+        rest.className = 'untyped';
+        rest.textContent = text;
+        node.replaceWith(typed, rest);
+        return { text, typed, rest };
+      });
+      const pause = (ms) => new Promise((done) => { window.setTimeout(done, ms); });
+      const start = new IntersectionObserver(async (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        start.disconnect();
+        for (const line of lines) {
+          line.typed.classList.add('is-typing');
+          await pause(300);
+          for (let n = 1; n <= line.text.length; n++) {
+            line.typed.textContent = line.text.slice(0, n);
+            line.rest.textContent = line.text.slice(n);
+            await pause(40);
+          }
+          if (line === lines[lines.length - 1]) await pause(1600);
+          line.typed.classList.remove('is-typing');
+        }
+      }, { threshold: 0.6 });
+      start.observe(say);
+    }
 
     /* Studio, "What you receive": the Logo folder opens once, the first time the tree is in view, then the Primary logo
        folder inside it. The tree keeps its closed height (and room for the button), so nothing below it moves; what no longer fits fades out, and

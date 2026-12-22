@@ -278,7 +278,7 @@ function assertNoPlaceholders(html, page) {
 const ASSET_VERSION = Date.now().toString(36);
 // Redesign 2026-12-18 (owner: "like Apple, Figma, Notion and Airbnb designers built it"): one typeface, Inter.
 // The small inline script sets dark mode before the first paint (no white flash); build.js fingerprints it for the CSP.
-const headAssets = () => `<script>try{if(localStorage.getItem('kasun-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+const headAssets = () => `<script>try{if(localStorage.getItem('kasun-look')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..500&display=swap" rel="stylesheet">
@@ -307,7 +307,7 @@ const headerHTML = (site) => `<a class="skip-link" href="#main">Skip to content<
         <a class="site-logo" href="/" aria-label="Kasun Ranawake, home">${logoHTML(site)}</a>
         <nav class="site-nav" aria-label="Main navigation">${NAV.map(([href, key, label]) => `<a href="${href}" data-nav="${key}">${label}</a>`).join('')}</nav>
         <div class="header-actions">
-          <button class="icon-btn theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false"><span class="icon-moon">${pixelIcon('moon')}</span><span class="icon-sun">${pixelIcon('sun')}</span></button>
+          <button class="icon-btn theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="true"><span class="icon-moon">${pixelIcon('moon')}</span><span class="icon-sun">${pixelIcon('sun')}</span></button>
           <button class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu">${ICONS.menu}</button>
         </div>
       </div>
@@ -338,7 +338,10 @@ const ctaHTML = () => `<section class="cta" aria-labelledby="cta-title">
           <div class="actions"><a class="btn btn-primary" href="/contact/">Start a project</a></div>
         </div>
       </section>`;
+// Black is the website's main colour (owner 2026-12-23): every page starts dark; the sun button switches to white.
 const shell = (html, site) => html
+  .replace('<html lang="en">', '<html lang="en" data-theme="dark">')
+  .replace('<meta name="theme-color" content="#FFFFFF">', '<meta name="theme-color" content="#000000">')
   .replaceAll('{{HEAD_ASSETS}}', () => headAssets())
   .replaceAll('{{HEADER}}', () => headerHTML(site))
   .replaceAll('{{FOOTER}}', () => footerHTML(site))

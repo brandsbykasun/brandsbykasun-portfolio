@@ -167,6 +167,8 @@ This file is the permanent project memory for Claude on this repository. It hold
 
 - 2026-12-23 (owner, with screenshots): **one alignment, no long lines.** Header, projects, price cards, reviews, split sections and footer all start and end where the side rails were (`--page` 1296px); the rails, the full-width lines between sections and the lines at the header and footer are gone, and space separates sections instead. Three-column pages share one second column (`--third`), so review text starts under the second project and the second price card. The line "12 years in design … Prices start at $650." left the homepage. The header's "Start a project" button is gone (phone menu too), with a Contact link in the menu instead; the closing invitation and the price cards keep theirs. On About the words sit on the left edge and the portrait on the right. Previewed on `one-edge` (audit 198 loads, no issues). Published on "Yes, publish it"; the branch was deleted.
 
+- 2026-12-23 (owner: "Make black as the website main color", chose "Black background"): **every visit starts black** (`data-theme="dark"` set in `shell`), with `--paper` #000000 instead of #111111; the sun button switches to white. Only a choice made with the button is saved, under the new key `kasun-look`; the old `kasun-theme` was saved on every visit without a choice, so it is ignored. The closing invitation is as large as the homepage headline (`--size-0`) and types itself out once. Previewed on `black` (audit 198 loads, no issues). Published on "Yes, publish it". The Logo card in the panel shows the dark preview on #000000 too.
+
 ## Working agreement (from the owner)
 
 - **Start here.** Treat this file as the main reference. Continue the existing work; don't start over after a context reset.
@@ -217,9 +219,9 @@ This section is the authority on how the site looks and is built. Change logs be
 
 ### Colour (5 neutrals, 1 accent)
 - Light: `--paper:#FFFFFF`, `--panel:#F4F4F2` (boxes, footer), `--line:#E2E2DF` (every line), `--text-2:#5C5C59` (notes, labels, soft headline half), `--ink:#161616` (text, main button), `--accent:#7A6342` (bronze), `--star:#FFC400` (bright yellow, review stars only; `#FFCC00` in dark mode).
-- Dark: `--paper:#111111`, `--panel:#1B1B1A`, `--line:#333331`, `--text-2:#A3A39F`, `--ink:#F4F4F2`, `--accent:#C2A878`.
+- **Black (the default, owner 2026-12-23):** `--paper:#000000`, `--panel:#151515`, `--line:#2E2E2D`, `--text-2:#A3A39F`, `--ink:#F4F4F2`, `--accent:#C2A878`.
 - The accent is only for link hover and keyboard focus. Never a background. `--error` is for form errors only. `--on-photo` / `--photo-dark` are for controls over photos and the photo viewer, the same in both modes.
-- `meta theme-color` is `#FFFFFF`; `site.js` switches it to `#111111` in dark mode. The theme is saved in `localStorage` `kasun-theme`; an inline script in `<head>` (`headAssets`) applies dark mode before the first paint.
+- Every page is built with `data-theme="dark"` and `meta theme-color` `#000000` (`shell` in `build.js`); `site.js` switches it to `#FFFFFF` in light mode. Only a press of the theme button is saved (`localStorage` `kasun-look`); an inline script in `<head>` (`headAssets`) applies a saved light choice before the first paint. Printing is always black on white.
 
 ### Type (1 family, 6 sizes, 2 weights)
 - **Inter only** (`Inter:opsz,wght@14..32,400..500`, one Google Fonts request in `headAssets`). No second font.
@@ -251,7 +253,7 @@ This section is the authority on how the site looks and is built. Change logs be
 - **Buttons:** `.btn` + `.btn-primary` or `.btn-secondary`, a 44px pill; `.icon-btn` round. **"Start a project" is the only label that opens the contact form**; "Send" sends it; "View project" opens a project. `.link` is a link on its own line with a "›"; `.inline-link` is a link inside a sentence. `.inline-button` is a button that looks like `.inline-link`, for an action inside a sentence.
 - **Header** (`headerHTML`): name or logo; Work (`/work/`), Services, About, Contact; theme button; no button and no line under it (owner 2026-12-23). ≤820px: name, theme and menu buttons; the menu sheet lists the same four links.
 - **Footer** (`footerHTML`): name and "Brand identity and art direction"; Site, Follow, Studio (Colombo, Sri Lanka and the local time); © year.
-- **Closing invitation** (`ctaHTML`): "Tell me what you need. I'll reply with a price." on two centred lines and one button. On every page except Contact and 404.
+- **Closing invitation** (`ctaHTML`): "Tell me what you need. I'll reply with a price." centred, in `--size-0` (40 to 76px, the same as the homepage headline), and one button. On every page except Contact and 404. It **types itself out once** when first in view (`.untyped`, `.is-typing` in `site.js`, 40ms a letter, a blinking caret that leaves at the end); the space is kept so nothing moves, and with reduced motion or no script the whole text is simply there.
 - **Section head** `.section-head` (title left, note right) and **split** `.split` (title left, content right two thirds).
 - **Box** `.box`: the one box, `--panel`, square, no border. Used for pricing, the project price and Contact's steps.
 - **Alignment (owner, 2026-12-19):** in `.split` the title and the first line beside it share one baseline (`align-items:baseline`); so do caption rows and, in reviews, the name and the first line of the words. Check with the measuring idea in the Decision log when adding a section.

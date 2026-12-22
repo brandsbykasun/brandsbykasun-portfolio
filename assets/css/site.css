@@ -18,6 +18,7 @@
   --photo-dark:#161616;   /* the photo viewer and arrows over photos, the same in both modes */
   /* Type: Inter, 6 sizes, 2 weights. */
   --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --size-0:clamp(40px,5.6vw,76px); /* the homepage headline and the closing invitation (owner) */
   --size-1:clamp(40px,5vw,64px);   /* the page headline, one per page */
   --size-2:clamp(28px,3vw,40px);   /* section titles, the price on a pricing card */
   --size-3:clamp(20px,2vw,24px);   /* names and prices; smaller on phones, so they stay clearly below section titles */
@@ -50,9 +51,9 @@
   --settle:450ms;                  /* content arriving as you scroll */
   color-scheme:light;
 }
-/* Dark mode. The recommended pricing card uses the same light-on-dark colours in both modes. */
+/* Black: how every visit starts (owner 2026-12-23). The recommended pricing card uses the same light-on-dark colours in both modes. */
 html[data-theme="dark"],.plan--featured{
-  --paper:#111111;--panel:#1B1B1A;--line:#333331;--text-2:#A3A39F;--ink:#F4F4F2;--accent:#C2A878;--star:#FFCC00;--error:#FF8A80;
+  --paper:#000000;--panel:#151515;--line:#2E2E2D;--text-2:#A3A39F;--ink:#F4F4F2;--accent:#C2A878;--star:#FFCC00;--error:#FF8A80;
   color-scheme:dark;
 }
 
@@ -150,7 +151,7 @@ main > section + section{padding-top:0}
 .page-top h1{max-width:13em}
 /* Homepage headline: centred, a step larger than other pages (owner 2026-12-19). */
 .hero{text-align:center}
-.hero h1{max-width:16em;margin-inline:auto;font-size:clamp(40px,5.6vw,76px)}
+.hero h1{max-width:16em;margin-inline:auto;font-size:var(--size-0)}
 .hero .lead{margin-inline:auto}
 .hero .actions{justify-content:center}
 /* Services, Work and 404: title and introduction centred too, at the normal title size (owner). A title is centred when it
@@ -347,7 +348,10 @@ html:not([data-theme="dark"]) .designer-photo img{mix-blend-mode:multiply}
 }
 /* ===== Closing invitation (every page but Contact and 404) ===== */
 .cta{text-align:center}
-.cta h2{font-size:var(--size-2)}
+.cta h2{font-size:var(--size-0)}
+/* Typed out by site.js: letters to come are see-through, with a caret after the last one while it types. */
+.untyped{opacity:0}
+.is-typing::after{content:"";position:absolute;width:.05em;height:1em;margin-left:.06em;background:var(--ink)}
 .cta .soft{display:block}
 .cta .actions{justify-content:center}
 
@@ -534,6 +538,8 @@ html[data-theme="dark"] .plan--featured{border-color:var(--ink)}
 .is-waiting{opacity:0;transform:translateY(14px)}
 .is-arriving{transition:opacity var(--settle) var(--ease),transform var(--settle) var(--ease);transition-delay:calc(var(--i,0) * 45ms)}
 @media print{
+  html[data-theme="dark"]{--paper:#FFFFFF;--panel:#F4F4F2;--line:#E2E2DF;--text-2:#5C5C59;--ink:#161616;color-scheme:light}
+  .untyped{opacity:1}
   .is-waiting{opacity:1;transform:none}
   .is-closed > .tree-sub{grid-template-rows:1fr}
   .is-closed > .tree-sub > ul > li{opacity:1}
@@ -541,9 +547,11 @@ html[data-theme="dark"] .plan--featured{border-color:var(--ink)}
   .is-cropped::after,.tree-all{display:none}
 }
 @keyframes turn{to{transform:rotate(360deg)}}
+@keyframes blink{50%{opacity:0}}
 @keyframes appear{from{opacity:0;transform:translateY(8px)}}
 @media(prefers-reduced-motion:no-preference){
 .form .btn[aria-disabled="true"]::before{animation:turn .8s linear infinite}
+.is-typing::after{animation:blink .9s steps(1) infinite}
 .sent{animation:appear var(--open) var(--ease)}
   html{scroll-behavior:smooth;interpolate-size:allow-keywords}
   /* Pages fade into each other while the header stays still. */
