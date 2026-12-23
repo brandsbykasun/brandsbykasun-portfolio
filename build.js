@@ -279,7 +279,7 @@ const ASSET_VERSION = Date.now().toString(36);
 // Redesign 2026-12-18 (owner: "like Apple, Figma, Notion and Airbnb designers built it"): one typeface, Inter.
 const headAssets = () => `<link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..600&display=swap" rel="stylesheet">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -296,9 +296,7 @@ function logoHTML(site) {
   const good = (src) => /^\/assets\/logo\/[a-z0-9-]+\.svg$/.test(String(src || '')) && fs.existsSync(path.join(ROOT, cleanPath(src)));
   if (!logo || !good(logo.src)) return 'Kasun Ranawake';
   const img = (src, w, h, cls) => `<img${cls ? ` class="${cls}"` : ''} src="${src}" width="${Math.round(Number(w)) || 160}" height="${Math.round(Number(h)) || 32}" alt="Kasun Ranawake">`;
-  return good(logo.dark)
-    ? img(logo.dark, logo.darkWidth, logo.darkHeight, '')
-    : img(logo.src, logo.width, logo.height, logo.flip === true ? 'logo-flip' : '');
+  return img(logo.src, logo.width, logo.height, '');
 }
 const headerHTML = (site) => `<a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
@@ -354,10 +352,9 @@ const ctaHTML = () => `<section class="cta" aria-labelledby="cta-title">
           <div class="actions"><a class="btn btn-primary" href="/contact/">Start a project</a></div>
         </div>
       </section>`;
-// The website is black, with no light version (owner 2026-12-23).
+// The website is white, with no dark version (owner 2026-12-23).
 const shell = (html, site) => html
   .replaceAll('{{CHECK_LINE}}', () => checkLine)
-  .replace('<meta name="theme-color" content="#FFFFFF">', '<meta name="theme-color" content="#161617">')
   .replaceAll('{{HEAD_ASSETS}}', () => headAssets())
   .replaceAll('{{HEADER}}', () => headerHTML(site))
   .replaceAll('{{FOOTER}}', () => footerHTML(site))
@@ -465,29 +462,28 @@ const renderTiles = (data) => data.packages.map((p) => `<a class="plan plan--com
               ${planPrice(p)}
               <span class="link">See what's included</span>
             </a>`).join('\n            ');
-// Pixel icons from Pixelarticons (pixelarticons.com, MIT, (c) 2019 Gerrit Halfmann; licence in tools/pixelarticons-LICENSE.txt).
-// Names there: coffee, window-frame, mail, compass, folder, file (folderopen is our own, made from folder). All three have the same line thickness and height (owner): the cup has steam, and the
-// pencil is our own, upright, because the set's diagonal one has thinner, dotted lines. The letter A text box is our own too. Drawn on 12 x 12 pixels. Decoration only.
-const PIXELS = {
-  pencil: 'M8 2h6v2H8zM6 4h2v14H6zm8 0h2v14h-2zM8 6h6v2H8zM8 18h2v2H8zm4 0h2v2h-2zM8 20h6v2H8zM10 22h2v2h-2z',
-  cup: 'M10 0h2v2h-2zm6 0h2v2h-2zM8 2h2v2H8zm6 0h2v2h-2zM4 6h16v2H4zm0 2h2v8H4zm2 8h10v2H6zm14-8h2v4h-2zm-2 4h2v2h-2zm-2-4h2v8h-2zM2 20h18v2H2z',
-  browser: 'M4 2h16v2H4zm0 6h16v2H4zm0 12h16v2H4zM2 4h2v16H2zm18 0h2v16h-2zM5 5h2v2H5zm3 0h2v2H8z',
-  letter: 'M0 0h2v2h-2zM4 0h14v2h-14zM20 0h2v2h-2zM0 4h2v2h-2zM8 4h6v2h-6zM20 4h2v2h-2zM0 6h2v2h-2zM6 6h2v2h-2zM14 6h2v2h-2zM20 6h2v2h-2zM0 8h2v2h-2zM6 8h2v2h-2zM14 8h2v2h-2zM20 8h2v2h-2zM0 10h2v2h-2zM6 10h10v2h-10zM20 10h2v2h-2zM0 12h2v2h-2zM6 12h2v2h-2zM14 12h2v2h-2zM20 12h2v2h-2zM0 14h2v2h-2zM6 14h2v2h-2zM14 14h2v2h-2zM20 14h2v2h-2zM0 16h2v2h-2zM20 16h2v2h-2zM0 20h2v2h-2zM4 20h14v2h-14zM20 20h2v2h-2z',
-  mail: 'M6 8h2v2H6zm2 2h2v2H8zm10-2h-2v2h2zm-2 2h-2v2h2zm-6 2h4v2h-4zM2 6h2v12H2zm18 0h2v12h-2zM4 4h16v2H4zm0 14h16v2H4z',
-  compass: 'M18 22H6V20H18V22ZM6 20H4V18H6V20ZM20 20H18V18H20V20ZM10 16H12V18H10V19H8V10H10V16ZM4 18H2V6H4V18ZM22 18H20V6H22V18ZM14 16H12V14H14V16ZM16 14H14V8H12V6H14V5H16V14ZM13 13H11V11H13V13ZM12 10H10V8H12V10ZM6 6H4V4H6V6ZM20 6H18V4H20V6ZM18 4H6V2H18V4Z',
-  folder: 'M4 4h6v2H4zm0 14h16v2H4zM20 8h2v10h-2zM2 6h2v12H2zm8 0h10v2H10z',
-  folderopen: 'M4 4h6v2h-6zM2 6h2v2h-2zM10 6h8v2h-8zM2 8h2v2h-2zM18 8h2v2h-2zM2 10h2v2h-2zM8 10h16v2h-16zM2 12h2v2h-2zM6 12h2v2h-2zM22 12h2v2h-2zM2 14h2v2h-2zM6 14h2v2h-2zM20 14h2v2h-2zM2 16h4v2h-4zM20 16h2v2h-2zM2 18h18v2h-18z',
-  file: 'M6 4H4v16h2zm10-2H6v2h10zm4 4h-2v14h2zm-2 14H6v2h12zM16 4h2v2h-2zm-4 0h2v6h-2zM12 8h6v2h-6z'
+// The site's icons: one family of thin, round lines from Lucide (lucide.dev, ISC; licence in tools/lucide-LICENSE.txt), 24 x 24.
+// Decoration only. They replaced the pixel icons (owner 2026-12-23).
+const SYMBOLS = {
+  pencil: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
+  cup: '<path d="M10 2v2M14 2v2M6 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/>',
+  browser: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4M2 8h20M6 4v4"/>',
+  letter: '<path d="M12 4v16M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2M9 20h6"/>',
+  folder: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+  folderopen: '<path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/>',
+  file: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>',
+  mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+  compass: '<circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/>'
 };
-const pixelIcon = (name) => {
-  if (!PIXELS[name]) throw new Error(`No pixel icon called "${name}".`);
-  return `<svg class="pixel" viewBox="0 0 24 24" aria-hidden="true"><path d="${PIXELS[name]}"/></svg>`;
+const symbol = (name) => {
+  if (!SYMBOLS[name]) throw new Error(`No icon called "${name}".`);
+  return `<svg class="symbol" viewBox="0 0 24 24" aria-hidden="true">${SYMBOLS[name]}</svg>`;
 };
-// The designer. Homepage: round photo in the middle of two thin rings with three pixel icons, then name, role, one
+// The designer. Homepage: round photo in the middle of two thin rings with four icon tiles, then name, role, one
 // sentence (profile.intro). Studio: the page headline and intro with the same photo graphic beside them (owner).
 const designerPhoto = (p) => (p.photo ? `<figure class="designer-photo"><img src="${escapeHTML(p.photo)}" width="640" height="640" alt="Kasun Ranawake" decoding="async"></figure>` : '');
-// The photo inside two rings with the four pixel icons: the homepage and the top of Studio, nowhere else.
-const portrait = (p) => (p.photo ? `<div class="portrait">${designerPhoto(p)}${['pencil', 'cup', 'browser', 'letter'].map((n) => `<span class="portrait-icon portrait-icon--${n}">${pixelIcon(n)}</span>`).join('')}</div>` : '');
+// The photo inside two rings with the four icon tiles: the homepage and the top of Studio, nowhere else.
+const portrait = (p) => (p.photo ? `<div class="portrait">${designerPhoto(p)}${['pencil', 'cup', 'browser', 'letter'].map((n) => `<span class="portrait-icon portrait-icon--${n}">${symbol(n)}</span>`).join('')}</div>` : '');
 function renderDesigner(site, opts = {}) {
   const p = site.profile || {};
   if (opts.studio) {
@@ -501,18 +497,18 @@ function renderDesigner(site, opts = {}) {
         </div>`;
   }
   return `<div class="designer">
-          ${portrait(p)}
           <div>
             <h2 class="section-title" id="designer-title">Kasun Ranawake <span class="soft">${escapeHTML(p.role || 'Brand identity designer')}</span></h2>
             ${p.intro ? `<p class="lead">${escapeHTML(p.intro)}</p>` : ''}
             <div class="actions"><a class="btn btn-secondary" href="/about/">About me</a></div>
           </div>
+          ${portrait(p)}
         </div>`;
 }
 // A folder with folders or files inside is drawn open. Nothing moves (owner 2026-12-23).
 const treeHTML = (entries) => `<ul>${entries.filter((f) => f && f.name).map((f) => {
   const inner = [...(Array.isArray(f.folders) ? f.folders : []), ...(Array.isArray(f.files) ? f.files.map((x) => ({ ...x, file: true })) : [])];
-  const icon = pixelIcon(inner.length ? 'folderopen' : f.file ? 'file' : 'folder');
+  const icon = symbol(inner.length ? 'folderopen' : f.file ? 'file' : 'folder');
   return `<li>${icon}${f.file ? `<span class="tree-file">${escapeHTML(f.name)}</span>` : `<strong>${escapeHTML(f.name)}</strong>`}${f.contents ? `<span class="tree-note">${escapeHTML(f.contents)}</span>` : ''}${inner.length ? `<div class="tree-sub">${treeHTML(inner)}</div>` : ''}</li>`;
 }).join('')}</ul>`;
 // What the client receives (handover in site.json): one folder with its folders, as a small file tree. Studio only.
@@ -525,7 +521,7 @@ function renderHandover(site) {
         <h2 class="section-title" id="handover-title">What you receive</h2>
         <div>
           <p class="note">${h.intro ? `${escapeHTML(h.intro)} ` : ''}<a class="inline-link" href="/services/">See the packages</a></p>
-          <div class="tree"><p class="tree-root">${pixelIcon('folder')}<strong>${escapeHTML(h.root || 'Your brand')}</strong></p>
+          <div class="tree"><p class="tree-root">${symbol('folder')}<strong>${escapeHTML(h.root || 'Your brand')}</strong></p>
           ${treeHTML(folders)}</div>
         </div>
       </div>
@@ -677,7 +673,7 @@ function buildContactPage(site, personLD) {
   const fill = {
     TITLE: esc(title), DESCRIPTION: esc(description), OG_IMAGE: SHARE_IMAGE, JSON_LD: ldJSON(jsonLD),
     EMAIL: esc(email), EMAIL_USER: esc(user || ''), EMAIL_DOMAIN: esc(domain || ''),
-    PIXEL_MAIL: pixelIcon('mail'),
+    SYMBOL_MAIL: symbol('mail'),
     // One sentence, "I'll reply with a price, usually within a day." (owner's picture): replyTime starts in lower case.
     CONTACT_LEAD: esc(site.replyTime ? `${cta.replace(/\.$/, '')}, ${site.replyTime}` : cta),
     PACKAGE_OPTIONS: data.packages.map((p) => `<option>${esc(p.name)}</option>`).join('')
@@ -845,7 +841,7 @@ function main() {
   const out = (file, html) => { assertNoPlaceholders(html, file); write(file, html); };
   const services = servicesData(site);
 
-  // Homepage (owner 2026-12-18; Apple, Airbnb and Notion direction): centred headline;
+  // Homepage (owner 2026-12-18; Apple, Airbnb and Notion direction): headline;
   // the latest six projects as swipeable cards, three to a row (no visible title: owner 2026-12-23), under the latest project as a slideshow, then a link to /work/ once there are more; the designer card; service tiles;
   // client words (only when there are any); the belief line; the invitation.
   const homeLD = { '@context': 'https://schema.org', '@graph': [personNode(site), websiteNode(),
@@ -894,9 +890,9 @@ function main() {
     // A missing page has no canonical address and no structured data.
     .replace(/\n\s*<link rel="canonical"[^>]*>/, '')
     .replace(/\n\s*<script type="application\/ld\+json">\{\{JSON_LD\}\}<\/script>/, '')
-    .replace('{{MAIN}}', `<section class="page-top is-centred" aria-labelledby="nf-title">
+    .replace('{{MAIN}}', `<section class="page-top" aria-labelledby="nf-title">
         <div class="wrap">
-          ${pixelIcon('compass')}
+          ${symbol('compass')}
           <h1 id="nf-title">This page doesn't exist.</h1>
           <p class="lead">The address may have changed.</p>
           <div class="actions"><a class="btn btn-primary" href="/">Go to the homepage</a></div>
