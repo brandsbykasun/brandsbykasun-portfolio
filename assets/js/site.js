@@ -398,6 +398,11 @@
 
   /* Copyright year. */
   document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = String(new Date().getFullYear()); });
+  // The time in Colombo in the footer, changed on the minute and when the page is shown again. Without JavaScript it says GMT+5:30.
+  const clocks = document.querySelectorAll('[data-clock]');
+  const showTime = () => { const now = new Date().toLocaleTimeString('en-US', { timeZone: 'Asia/Colombo', hour: 'numeric', minute: '2-digit' }); clocks.forEach((el) => { el.textContent = now; }); };
+  const tick = () => { showTime(); window.setTimeout(tick, 60050 - (Date.now() % 60000)); };
+  if (clocks.length) { tick(); document.addEventListener('visibilitychange', () => { if (!document.hidden) showTime(); }); }
 
   /* Reduced motion: films hold still (with controls on project pages). */
   if (reduceMotion) {

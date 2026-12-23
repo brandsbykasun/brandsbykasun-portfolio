@@ -139,9 +139,8 @@
     $('cover').hidden = !logo;
     $('cover').className = `check-cover ${on}`;
     $('cover').replaceChildren(...(logo ? [shot('Your logo')] : []));
-    $('places').hidden = answers.from === 'none' && !logo;
-    $('logo-label').textContent = logo ? 'Use another file' : 'Add your logo';
-    $('add-box').classList.toggle('is-empty', !logo);
+    $('places').hidden = !logo;   // no logo yet, or they chose the report without it: never ask twice
+    $('logo-label').textContent = 'Use another file';
     if (!logo) { $('place-cards').replaceChildren(); return; }
     const range = el('input'), test = shot(), size = el('p');
     Object.assign(range, { type: 'range', min: 16, max: 220, value: 120 }); range.setAttribute('aria-label', 'Logo width in pixels');
@@ -332,7 +331,7 @@
     $('week').replaceChildren(...report.week.map((x, i) => el('li', '', el('span', '', String(i + 1)), el('p', '', x))));
     showPlaces();
     const failed = got && !ok ? `I couldn't read ${typed}. ${whyNot(got.out)} Your report uses your answers${seen.logo ? ' and your logo' : ' only'}.` : '';
-    $('places-note').textContent = `${failed ? `${failed} ` : ''}${seen.logo && !seen.logo.own ? 'Made from the logo on your website. If it\'s the wrong one, add the right file.' : seen.logo ? 'Your logo stays on your device.' : 'Add your logo to see it here. It stays on your device.'}`;
+    $('places-note').textContent = `${failed ? `${failed} ` : ''}${seen.logo && !seen.logo.own ? 'Made from the logo on your website. If it\'s the wrong one, add the right file.' : 'Your logo stays on your device.'}`;
     online.hidden = !got || (!ok && !$('places').hidden);
     if (got) {
       const fix = all.filter((c) => c.state === 'fail').length, looks = all.filter((c) => c.state === 'look').length;

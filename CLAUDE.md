@@ -287,6 +287,8 @@ This file is the permanent project memory for Claude on this repository. It hold
   - The request to the owner starts with what makes them different. No AI in this tool: visitors would use the free allowance the Lead Engine needs.
   - A question with `write` is a text field (`writeForm` in `brand-check.js`), built from `.field`, `.btn` and `.check-option`; no new CSS. Every answer combination was tested (47,088 reports).
 - 2026-12-23 (owner: "some people dont have to upload the logo so make it as a option"): the logo step of the brand check could always be skipped, but didn't look like it. It now says "Last step, optional", "Want to see your logo in real places?", "Add my logo" and "Show my report without it". Previewed on `logo-optional`, published on "Yes, publish it"; the branch was deleted.
+- 2026-12-23 (owner: "If client skip this hope they dont see the upload logo button again"): without a logo the report leaves out "Your logo in real places" completely, so nobody is asked twice. "Use another file" stays for people whose logo is shown.
+- 2026-12-23 (owner: "add my current time on the footer instead GMT+"): the footer shows the current time in Colombo instead of "GMT+5:30". This and the entry above were previewed on `logo-once` (audit no issues) and published on "Yes, publish it"; the branch was deleted.
 ## Working agreement (from the owner)
 
 - **Start here.** Treat this file as the main reference. Continue the existing work; don't start over after a context reset.
@@ -375,7 +377,7 @@ This section is the authority on how the site looks and is built. Change logs be
 ### Shared components (one source each)
 - **Buttons:** `.btn` + `.btn-primary` or `.btn-secondary`, 44px high, 10px corners; `.icon-btn` the same, square. **"Start a project" is the only label that opens the contact form**; "Send" sends it; "View project" opens a project. `.link` is a link on its own line with a small arrow; `.inline-link` is a link inside a sentence. `.inline-button` is a button that looks like `.inline-link`, for an action inside a sentence.
 - **Header** (`headerHTML`): name or logo; Work (`/work/`), Services, About, Contact in `--ink`; no button, no theme switch and no line under it (owner 2026-12-23). ≤820px: name and menu button; the menu sheet lists the same four links.
-- **Footer** (`footerHTML`, owner's picture 2026-12-23): one line on the page tone, no box, no line, no page links: "© year Kasun Ranawake, Colombo, GMT+5:30" in `--text-2`, then the `socials` from `site.json` in `--ink`, without Upwork. 15px. When there is no room for one line (phones) the profiles go underneath.
+- **Footer** (`footerHTML`, owner's picture 2026-12-23): one line on the page tone, no box, no line, no page links: "© year Kasun Ranawake, Colombo, 3:42 PM" (the live time in Colombo, `data-clock`; without JavaScript "GMT+5:30") in `--text-2`, then the `socials` from `site.json` in `--ink`, without Upwork. 15px. When there is no room for one line (phones) the profiles go underneath.
 - **Closing statement** (`ctaHTML`): "A logo is never the goal. Recognition is." (the owner's own words) at the left edge, in `--size-0` (40 to 76px), and one button. On every page except About, Contact and 404. It **types itself out once** when first in view (`.untyped`, `.is-typing` in `site.js`, 40ms a letter, a blinking caret that leaves at the end); the space is kept so nothing moves, and with reduced motion or no script the whole text is simply there.
 - **Section head** `.section-head` (title left, note right) and **split** `.split` (title left, content right two thirds).
 - **Box** `.box`: the one box, `--panel`, 12px corners, no border: the leading review and the project price (`.book`).
@@ -420,7 +422,7 @@ This section is the authority on how the site looks and is built. Change logs be
 ### CSS conventions
 - One stylesheet, `assets/css/site.css`: tokens, then base, then one `/* ===== Name ===== */` section per component in page order. No `@layer`, no `!important`, no page-specific overrides of shared components; a page-only element gets its own class.
 - Use the tokens for every colour, size, space and radius.
-- `site.js` holds only live behaviour: phone menu, card swiping and paging, the photo viewer, fetching a project's first picture, project colours, the visit counter, year, Contact email, reduced-motion videos.
+- `site.js` holds only live behaviour: phone menu, card swiping and paging, the photo viewer, fetching a project's first picture, project colours, the visit counter, year, the footer clock, Contact email, reduced-motion videos.
 
 ### Content and build conventions
 - Content comes only from `data/site.json` and `data/projects.json` (edited in the Studio panel). Templates hold structure; `build.js` renders: `index.html` (home), `project-template.html`, `services-template.html`, `about-template.html`, `contact-template.html`, `layout.html` (404).

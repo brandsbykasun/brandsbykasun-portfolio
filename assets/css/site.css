@@ -616,8 +616,6 @@ body.lightbox-open{overflow:hidden}
 .check-size img{max-width:92%;max-height:92%;object-fit:contain}
 .check-size input{width:100%;height:24px;margin:0;accent-color:var(--ink);cursor:pointer}
 .check-add{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);margin-top:var(--space-title)}
-.check-add.is-empty{justify-content:center;padding:var(--space-6) var(--space-4);margin-top:0;border-radius:var(--corner-box);background:var(--panel)}
-.check-add.is-empty .btn{background:var(--ink);color:var(--paper)}
 .check-add .form-status:empty{display:none}
 .check-why{margin-top:var(--space-3);font-size:var(--size-5)}
 .check-why summary{width:fit-content;color:var(--text-2);cursor:pointer;transition:color var(--time) var(--ease)}

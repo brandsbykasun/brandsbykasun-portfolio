@@ -394,7 +394,7 @@ const headerHTML = (site) => `<a class="skip-link" href="#main">Skip to content<
 // here: its link stands beside the Reviews title.
 const footerHTML = (site) => `<footer class="site-footer">
       <div class="wrap">
-        <p>© <span data-year>${new Date().getFullYear()}</span> Kasun Ranawake, Colombo, GMT+5:30</p>
+        <p>© <span data-year>${new Date().getFullYear()}</span> Kasun Ranawake, Colombo, <span data-clock>GMT+5:30</span></p>
         <ul>${(site.socials || []).filter((s) => s.url && !/upwork/i.test(String(s.label))).map((s) => `<li><a href="${escapeHTML(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(s.label)}</a></li>`).join('')}</ul>
       </div>
     </footer>`;
