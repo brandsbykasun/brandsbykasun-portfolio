@@ -124,8 +124,8 @@ function renderGalleryItem(item, index, project) {
   const srcset = responsiveSrcset(source);
   const dimensions = imageSize(source);
   const imageSrcset = srcset ? ` srcset="${escapeHTML(srcset)}"` : '';
-  // Gallery: "tall" images sit two to a row on wide screens; "wide" and "full" span the page width (max 1296px).
-  const sizes = layout === 'tall' ? '(max-width: 760px) 100vw, 640px' : '(max-width: 1296px) 100vw, 1296px';
+  // Gallery: "tall" images sit two to a row on wide screens; "wide" and "full" span the page width (max 1536px).
+  const sizes = layout === 'tall' ? '(max-width: 760px) 100vw, 744px' : '(max-width: 1680px) 100vw, 1536px';
   return `<figure class="gallery-item ${layout}"><div class="gallery-media"><img src="${escapeHTML(src)}"${imageSrcset} sizes="${sizes}" width="${dimensions.w}" height="${dimensions.h}" alt="${escapeHTML(item.alt || project.title)}" loading="lazy" decoding="async"></div>${caption}</figure>`;
 }
 
@@ -190,7 +190,7 @@ function renderProjectMedia(project) {
     return n < 0 || item.type === 'video' ? html : html.replace(/<div class="gallery-media">(<img[^>]*>)<\/div>/, (all, img) => `<button class="gallery-media" type="button" data-open-photo="${n}" aria-label="Open image ${n + 1} of ${stills.length}">${img}</button>`);
   };
   const half = pairedMedia(items);
-  const HALF_SIZES = 'sizes="(max-width: 640px) 100vw, (max-width: 1296px) 50vw, 636px"';
+  const HALF_SIZES = 'sizes="(max-width: 640px) 100vw, (max-width: 1680px) 50vw, 744px"';
   const paired = (html, i) => (half.has(i) ? html.replace('gallery-item wide', 'gallery-item half').replace(/sizes="[^"]*"/, HALF_SIZES) : html);
   return items.map((item, i) => paired(openable(renderMediaItem(item, i, project), item), i)).join('\n');
 }
@@ -199,7 +199,7 @@ function renderMediaItem(item, i, project) {
     if (item.isCover) {
       const dims = imageSize(project.cover);
       const srcset = responsiveSrcset(project.cover);
-      return `<figure class="gallery-item wide"><div class="gallery-media"><img src="${escapeHTML(publicPath(project.cover))}"${srcset ? ` srcset="${escapeHTML(srcset)}"` : ''} sizes="(max-width: 1296px) 100vw, 1296px" width="${dims.w}" height="${dims.h}" alt="${escapeHTML(item.alt)}" ${hero ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div></figure>`;
+      return `<figure class="gallery-item wide"><div class="gallery-media"><img src="${escapeHTML(publicPath(project.cover))}"${srcset ? ` srcset="${escapeHTML(srcset)}"` : ''} sizes="(max-width: 1680px) 100vw, 1536px" width="${dims.w}" height="${dims.h}" alt="${escapeHTML(item.alt)}" ${hero ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div></figure>`;
     }
     const html = renderGalleryItem(item, i, project);
     return hero ? html.replace('loading="lazy"', 'fetchpriority="high"') : html;
@@ -353,7 +353,7 @@ function renderFeature(project) {
   const heroItem = orderedProjectMedia(project)[0];
   const still = projectHeroStill(project);
   const stills = projectStills(project).slice(0, 6);
-  const sizes = '(max-width: 1296px) 100vw, 1296px';
+  const sizes = '(max-width: 1680px) 100vw, 1536px';
   const media = stills.length > 1
     ? `<span class="feature-slides" data-slides>${stills.map((s, i) => imgTag(s.src, s.alt, sizes, { lazy: false, high: i === 0 }).replace('<img ', `<img class="${i === 0 ? 'is-on' : ''}" `)).join('')}</span>`
     : heroItem && heroItem.type === 'video'
@@ -434,7 +434,7 @@ function renderWorkTile(project, index) {
   const esc = escapeHTML;
   const href = `/projects/${esc(project.slug)}/`;
   const stills = projectStills(project);
-  const sizes = '(max-width: 640px) 100vw, (max-width: 1296px) 33vw, 400px';
+  const sizes = '(max-width: 640px) 100vw, (max-width: 1680px) 33vw, 480px';
   const client = String(project.client || '').trim();
   const whose = client && client !== project.title && !/^self[- ]initiated$/i.test(client) ? client : '';
   const field = String(lineFor(project) || '').split(/\s*[·•]\s*/).filter(Boolean).join(', ');
@@ -457,7 +457,7 @@ function renderProjectCard(project, index, heading = 'h3', { eager = false, wide
   const href = `/projects/${esc(project.slug)}/`;
   const heroItem = orderedProjectMedia(project)[0];
   const stills = projectStills(project).slice(0, 5);
-  const sizes = `(max-width: 640px) 100vw, (max-width: 1024px) 50vw, ${wide ? 640 : 420}px`;
+  const sizes = `(max-width: 640px) 100vw, (max-width: 1024px) 50vw, ${wide ? 744 : 480}px`;
   const slides = stills.map((s, i) => (i === 0 && heroItem && heroItem.type === 'video'
     ? `<video src="${esc(publicPath(gallerySource(heroItem)))}" poster="${esc(publicPath(s.src))}" autoplay muted loop playsinline preload="metadata"></video>`
     : imgTag(s.src, s.alt, sizes, eager && i === 0 ? { lazy: false, high: index === 0 } : undefined)));

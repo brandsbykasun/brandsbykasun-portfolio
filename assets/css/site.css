@@ -37,12 +37,16 @@
   --track-text:-.011em;
   /* Space: 7 steps, one space between sections, and a third of it inside them. */
   --space-1:4px;--space-2:8px;--space-3:16px;--space-4:24px;--space-5:40px;--space-6:64px;--space-7:96px;
-  --section:clamp(72px,8vw,120px);   /* between all sections, and between the last one and the footer; the space does the separating */
-  --section-in:calc(var(--section) / 3);   /* between a section's title and its content: a third, so the two clearly belong together */
-  --space-title:clamp(48px,4.8vw,64px);    /* under a page title, and between the projects on the homepage */
-  --page:1296px;                   /* content width: header, every section and the footer share these two edges (owner 2026-12-23) */
-  --third:calc((100% - 2 * var(--space-4)) / 3);   /* one of three columns, 24px apart: cards, reviews and split sections line up on it */
-  --edge:clamp(20px,4vw,48px);     /* the least space beside the content */
+  /* One number sets the rhythm: --unit, 48px on computers and 32px on phones (owner 2026-12-23: spacing with a logic).
+     1x between columns and under a section title, 1.5x between things that belong together and beside the page,
+     2x above a page title, 3x between separate sections. */
+  --unit:clamp(32px,3.34vw,48px);
+  --section:calc(3 * var(--unit));
+  --section-in:var(--unit);
+  --space-title:calc(1.5 * var(--unit));   /* under a page title, between the homepage slideshow and the projects, between rows of projects */
+  --page:1536px;                   /* content width, the same as the owner's Dribbble page: header, every section and the footer share these two edges */
+  --third:calc((100% - 2 * var(--unit)) / 3);   /* one of three columns: cards, reviews and split sections line up on it */
+  --edge:clamp(20px,5vw,72px);     /* the least space beside the content, also as on Dribbble */
   /* Corners (owner 2026-12-23: smooth): boxes and images share one corner, as in the owner's picture. */
   --corner-box:12px;               /* boxes and images (owner: not overly rounded) */
   --corner-small:8px;              /* form fields */
@@ -149,7 +153,7 @@ main > section + section{padding-top:0}
 .page-top h1{max-width:14em}
 /* A page title belongs to what follows it: the same smaller space under it on every page. Where no content follows
    (Contact, Brand check, 404) or a new section starts (About), the full space stays. */
-main > .page-top{padding-top:clamp(56px,6.4vw,92px)}
+main > .page-top{padding-top:calc(2 * var(--unit))}
 main > .page-top:has(+ section:not([hidden])):not(:has(.studio-top)){padding-bottom:var(--space-title)}
 /* Homepage headline: one colour, the largest text on the site; then the main button and a plain link. */
 .hero h1{max-width:11em;font-size:var(--size-hero)}
@@ -161,7 +165,7 @@ main > .page-top:has(+ section:not([hidden])):not(:has(.studio-top)){padding-bot
 .symbol{display:inline-block;max-width:none;width:28px;height:28px;fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 /* Title on the left, content on the right. The first lines share one baseline, so a large title and small text beside it
    sit level (owner 2026-12-19). */
-.split{display:grid;grid-template-columns:var(--third) minmax(0,1fr);gap:var(--space-4);align-items:baseline}
+.split{display:grid;grid-template-columns:var(--third) minmax(0,1fr);gap:var(--unit);align-items:baseline}
 @media(max-width:820px){
   .split{grid-template-columns:minmax(0,1fr);gap:var(--section-in)}
 }
@@ -184,7 +188,7 @@ main > #work{padding-bottom:var(--space-title)}   /* the other projects follow c
 
 /* ===== Project cards (homepage grid and "More work") ===== */
 /* Swipe or step through a project's images; the images keep their colours. */
-.work-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-5) var(--space-4)}
+.work-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-title) var(--unit)}
 .work-grid--pair{grid-template-columns:repeat(2,minmax(0,1fr))}
 .work-card[hidden]{display:none}
 .card-media{position:relative;overflow:hidden;aspect-ratio:4/3;border-radius:var(--corner-box);background:var(--panel)}
@@ -207,7 +211,6 @@ main > #work{padding-bottom:var(--space-title)}   /* the other projects follow c
 .work-line{display:block}
 .work-link:hover .work-title{color:var(--hover)}
 /* Work page (owner's picture, 2026-12-23): plain tiles, three to a row, details under the image, monochrome when pointed at. */
-.work-grid--tiles{gap:var(--space-6) 48px}
 .work-tile .card-media{display:block}
 .work-tile img{width:100%;height:100%;object-fit:cover;transition:filter var(--open) var(--ease)}
 .work-info{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 var(--space-3);font-size:var(--size-5);color:var(--text-2)}
@@ -219,13 +222,13 @@ main > #work{padding-bottom:var(--space-title)}   /* the other projects follow c
 .chips{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-bottom:var(--space-5)}
 .chips .btn[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
 /* Homepage, under the six latest projects: the link to the Work page. */
-.work-all{margin-top:var(--space-5)}
+.work-all{margin-top:var(--unit)}
 @media(hover:none){
   .card-arrow{display:none}
 }
 @media(max-width:1024px){
   .work-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .work-grid--tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-5) var(--space-4)}
+  .work-grid--tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:640px){
   .work-grid,.work-grid--pair,.work-grid--tiles{grid-template-columns:minmax(0,1fr)}
@@ -281,7 +284,7 @@ main > #work{padding-bottom:var(--space-title)}   /* the other projects follow c
 }
 /* Homepage: name, words and photo in the three columns of the price cards under it, on the white page (owner: no
    background colour). */
-.designer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1fr auto 1fr;align-items:baseline;gap:0 var(--space-4)}
+.designer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1fr auto 1fr;align-items:baseline;gap:0 var(--unit)}
 .designer h2,.designer-text{grid-row:2}
 .designer .soft{max-width:13em}
 .designer .lead{margin-top:0}
@@ -324,14 +327,14 @@ main > #work{padding-bottom:var(--space-title)}   /* the other projects follow c
 /* Homepage and Services (owner 2026-12-23): the first review leads in a wide soft box over two of the three columns, the others are
    small and stacked in the third, with a thin line between. Nothing here is outlined, so it can't be mistaken for the
    price cards above. The rating stands once, beside the title. */
-.praises{display:grid;grid-template-columns:minmax(0,1fr) var(--third);gap:var(--space-5) var(--space-4)}
+.praises{display:grid;grid-template-columns:minmax(0,1fr) var(--third);gap:var(--unit)}
 .praise{display:flex;flex-direction:column;gap:var(--space-3)}
 .praise blockquote{text-wrap:pretty}
 .praise figcaption{display:flex;align-items:flex-start;gap:var(--space-3)}
 .praise--lead{justify-content:space-between;gap:var(--space-5);padding:var(--space-5)}
 .praise--lead blockquote{max-width:22em;font-size:clamp(22px,2.2vw,28px);line-height:1.35;letter-spacing:-.02em}
-.praise-rest{display:flex;flex-direction:column;justify-content:center;gap:var(--space-4)}
-.praise-rest .praise + .praise{padding-top:var(--space-4);border-top:var(--border)}
+.praise-rest{display:flex;flex-direction:column;justify-content:center;gap:32px}
+.praise-rest .praise + .praise{padding-top:32px;border-top:var(--border)}
 @media(max-width:980px){
   .praises{grid-template-columns:minmax(0,1fr)}
   .praise--lead{padding:var(--space-4)}
@@ -349,14 +352,14 @@ main > #work{padding-bottom:var(--space-title)}   /* the other projects follow c
 .crumbs a{display:inline-block;padding:4px 0;margin:-4px 0;text-decoration:none}
 .crumbs a:hover{color:var(--ink)}
 
-.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-5) var(--space-4)}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--unit)}
 .gallery-item{grid-column:1/-1}
 .gallery-item.tall,.gallery-item.half{grid-column:auto}
 .gallery-media{display:block;width:100%;overflow:hidden;padding:0;border:0;border-radius:var(--corner-box);background:var(--panel)}
 button.gallery-media{cursor:zoom-in}
 .gallery-media img,.gallery-media video{width:100%}
 .caption{margin-top:var(--space-2);font-size:var(--size-5);color:var(--text-2)}
-.details{display:grid;grid-template-columns:minmax(0,1fr) var(--third);gap:var(--space-5) var(--space-4);align-items:start}
+.details{display:grid;grid-template-columns:minmax(0,1fr) var(--third);gap:var(--unit);align-items:start}
 /* The idea behind a project, above its facts. */
 .idea{display:grid;gap:var(--space-3);max-width:38em;margin-bottom:var(--space-5);text-wrap:pretty}
 .fact-rows > div{display:grid;align-items:baseline;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:var(--space-3);padding:var(--space-3) 0;border-bottom:var(--border)}
@@ -377,7 +380,6 @@ button.gallery-media{cursor:zoom-in}
   body.page-project{padding-bottom:61px}
 }
 @media(max-width:640px){
-  .gallery{gap:var(--space-4)}
   .gallery-item.tall,.gallery-item.half{grid-column:1/-1}
 }
 /* Full-screen photo viewer, opened from any gallery image. Dark in both modes. */
@@ -398,7 +400,7 @@ body.lightbox-open{overflow:hidden}
 /* ===== Services page ===== */
 /* Pricing cards (owner's picture, 2026-12-23). The only boxes with an outline: thin, and a lighter grey on the recommended one (owner: white was too bright).
    The rows of the three cards share one grid, so names, prices, lists and buttons stay level whatever the text length. */
-.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-4)}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--unit)}
 .plan{display:flex;flex-direction:column;padding:32px;border:1px solid var(--panel);border-radius:var(--corner-box);background:var(--panel);scroll-margin-top:96px;transition:background-color var(--time) var(--ease),border-color var(--time) var(--ease)}
 .plan--featured{border-color:var(--field);background:var(--paper)}
 .plan-text{margin-top:var(--space-2);font-size:var(--size-5);color:var(--text-2);text-wrap:pretty}
@@ -409,7 +411,7 @@ body.lightbox-open{overflow:hidden}
 .plan-list li:last-child{padding-bottom:0}
 .plan .btn{width:100%;margin-top:auto}
 /* Homepage: the same cards, compact. The whole card is a link to the full card on the Services page. */
-.plan--compact{padding:var(--space-4);text-decoration:none}
+.plan--compact{text-decoration:none}
 .plan--compact:not(.plan--featured):hover{border-color:var(--line)}
 .plan--compact.plan--featured:hover{border-color:var(--ink)}
 .plan--compact:hover .link{color:var(--hover)}
@@ -427,7 +429,10 @@ body.lightbox-open{overflow:hidden}
   }
 }
 @media(max-width:980px){
-  .plans{grid-template-columns:minmax(0,1fr)}
+  .plans{grid-template-columns:minmax(0,1fr);gap:var(--space-4)}
+}
+@media(max-width:640px){
+  .plan{padding:var(--space-4)}
 }
 /* Numbered steps and plain lists on the right of a split. */
 .steps{display:grid;gap:var(--space-3)}
@@ -448,7 +453,7 @@ body.lightbox-open{overflow:hidden}
 /* ===== Contact page ===== */
 /* Owner's picture, 2026-12-23: title, grey sentence and three steps on the left, the form on the right (5 to 7). On
    phones the form comes straight after the title, the steps after it. */
-.contact-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto 1fr;gap:var(--space-5) 80px;align-items:start}
+.contact-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto 1fr;gap:var(--unit) calc(1.5 * var(--unit));align-items:start}
 .contact-form{grid-area:1/2/span 2}
 .contact-lead,.next-steps,.form-alt{font-size:var(--size-5);color:var(--text-2);text-wrap:pretty}
 .contact-lead{max-width:26em;margin-top:var(--space-4)}
