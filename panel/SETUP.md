@@ -53,7 +53,7 @@ This creates the "Sign in with Google" button for the panel.
 4. **You** add these as **Secret** (Claude steps away from the keyboard):
    - `GOOGLE_CLIENT_SECRET`: from Part A
    - `CF_API_TOKEN`: from Part B
-5. Open **https://admin.brandsbykasun.com**, sign in with Google, and check that the labels say **Live**.
+5. Open **https://admin.brandsbykasun.com**, sign in with Google, and check that Home shows your visitors.
 6. Claude records everything in CLAUDE.md:
    - **Cloudflare log:** the new Worker, the custom domain and its DNS record
    - **Setup snapshot**
@@ -63,6 +63,6 @@ This creates the "Sign in with Google" button for the panel.
 
 - **The page lists missing settings.** Add the names it shows (Part C, steps 3–4).
 - **"That Google account can't open this panel."** You signed in with a different Google account. Use brandsbykasun@gmail.com.
-- **A section still says "Sample".** The panel's sidebar names the section. Its figures haven't arrived yet: new sites need a day or two of visits, and Claude can adjust that query.
+- **Some figures don't load.** The bottom of the menu names them. They may not have arrived yet: new sites need a day or two of visits, and Claude can adjust that query.
 - **To turn the panel off:** Workers & Pages → `studio-panel` → Settings → delete the Worker. The public site is not affected at all.
-- **Yearly:** nothing expires on its own. If you ever delete the Cloudflare token, the analytics show "Sample" again until a new token is added.
+- **Yearly:** nothing expires on its own. If you ever delete the Cloudflare token, the visitor figures stop until a new token is added.

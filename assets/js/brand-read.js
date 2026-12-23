@@ -118,11 +118,13 @@ function statedName(page) {
 }
 
 // ---------- Fonts ----------
-const ICON_FONT = /icon|cons$|awesome|fontello|glyph|dashicon|swiper|slick|moon|themify|linearicon|material symbols|woocommerce|star|flexslider|videojs|vjs|social|lightgallery|lg$|^fl-|etmodules|^fa[ -]|symbols|emoji|arrows?$|password|fallback|adobe ?blank|ui-font|chevron|latepoint|intents|^vc[ _]grid|vcpb|^wf[ _-]?[0-9a-f]{8,}|fontcolors|arabic|hebrew|thai|devanagari|bengali|tamil|armenian|georgian|ethiopic|khmer|cyrillic|greek|japanese|korean|chinese|cjk|[ -](jp|kr|sc|tc|hk)$/i;
-const GENERIC_FONT = /^(inherit|initial|unset|revert|serif|sans|sans-serif|display|body|text|code|heading|headings|title|button|primary|secondary|(sf[ -])?(heading|body)[ -]?font|monospace|cursive|fantasy|system-ui|ui-.*|-apple-system|blinkmacsystemfont|math)$/i;
+const ICON_FONT = /icon|cons$|awesome|fontello|glyph|dashicon|swiper|slick|moon|themify|linearicon|material symbols|woocommerce|star|flexslider|videojs|vjs|social|lightgallery|lg$|^fl-|etmodules|^fa[ -]|symbols|emoji|arrows?$|password|fallback|adobe ?blank|ui-font|chevron|latepoint|intents|^vc[ _]grid|vcpb|^wf[ _-]?[0-9a-f]{8,}|fontcolors|arabic|hebrew|thai|devanagari|bengali|tamil|armenian|georgian|ethiopic|khmer|cyrillic|greek|japanese|korean|chinese|cjk|widgets?$|brands$|^surecookie|reviewsio|[ -](jp|kr|sc|tc|hk)$/i;
+const GENERIC_FONT = /^(inherit|initial|unset|revert|serif|sans|sans-serif|display|body|text|code|heading|headings|title|button|primary|secondary|(sf[ -])?(heading|body)[ -]?font|monospace|cursive|fantasy|system-ui|ui-.*|-apple-system|blinkmacsystemfont|math|times new)$/i;
+// Names a website's builder gave its fonts, like "mainFont": there is a font, but not which one.
+const CODE_FONT = /^(font|(main|primary|secondary|tertiary|accent|custom|brand|base|items?|site)[ -]?(text|font|typeface))$/i;
 function fontName(raw) {
   const s = String(raw).replace(/["']/g, '').replace(/\s*placeholder$/i, '').replace(/[ -]\d{2}-[a-z]+\d*$/i, '').replace(/^_+/, '').replace(/_[0-9a-f]{5,8}$/i, '').replace(/_/g, ' ').replace(/\+/g, ' ')
-    .replace(/[\s-]*(variable|var|vf|web|webfont|regular|roman|book|buch|leicht|kr[aä]ftig|halbfett|fett|extended|expanded|condensed|compressed|narrow|light|thin|hairline|medium|bold|semi ?bold|demi ?bold|demi|extra ?bold|extra ?light|ultra ?light|ultra|heavy|black|italic|oblique|normal|w0?\d|\d{3})(?=$|[\s-])/gi, '')
+    .replace(/[\s-]*(variable|var|vf|web|webfont|regular|roman|book|buch|leicht|kr[aä]ftig|halbfett|fett|extended|expanded|condensed|compressed|narrow|light|thin|hairline|medium|bold|semi ?bold|demi ?bold|demi|extra ?bold|extra ?light|extra ?condensed|semi ?condensed|extra ?expanded|ultra ?light|ultra|heavy|black|italic|oblique|normal|w0?\d|\d{3})(?=$|[\s-])/gi, '')
     .replace(/\s+/g, ' ').replace(/^[\s-]+|[\s-]+$/g, '');
   return s.length > 2 && s.length < 50 ? s : '';
 }
@@ -135,7 +137,7 @@ function googleFonts(href) {
 }
 function fontsIn(css, linked) {
   const loaded = new Map();
-  const add = (raw) => { const name = fontName(raw); if (name && !ICON_FONT.test(raw) && !GENERIC_FONT.test(name)) { const k = plain(name).replace(/(std|pro)$/, ''); if (!loaded.has(k)) loaded.set(k, { name, raws: new Set() }); loaded.get(k).raws.add(String(raw).replace(/["']/g, '').trim().toLowerCase()); } };
+  const add = (raw) => { const name = fontName(raw); if (name && !ICON_FONT.test(String(raw).replace(/["']/g, '').trim()) && !GENERIC_FONT.test(name)) { const k = plain(name).replace(/(std|pro)$/, ''); if (!loaded.has(k)) loaded.set(k, { name, raws: new Set() }); loaded.get(k).raws.add(String(raw).replace(/["']/g, '').trim().toLowerCase()); } };
   const rest = css.replace(/@font-face\s*\{([^}]*)\}/gi, (all, inside) => { const m = inside.match(/font-family\s*:\s*([^;]+)/i); if (m) add(m[1].trim()); return ' '; });
   for (const m of css.matchAll(/@import\s+(?:url\()?\s*["']?([^"')\s;]+)/gi)) googleFonts(m[1]).forEach(add);
   linked.forEach(add);
@@ -306,21 +308,25 @@ async function fonts(home, read) {
   const own = sheets.filter((l) => !googleFonts(l.href).length).map((l) => publicURL(l.href, home.root)).filter(Boolean);
   const texts = await Promise.all(own.slice(0, MAX_SHEETS).map((x) => read.css(x.href)));
   const inline = [...home.body.matchAll(/style\s*=\s*"([^"]*font-family[^"]*)"/gi)].slice(0, 200).map((m) => decode(m[1])).join(';');
-  const names = fontsIn([...home.styles, ...texts.filter(Boolean), `x{${inline}}`].join('\n').slice(0, 1200000), google), show = { names: names.slice(0, 12), more: Math.max(0, names.length - 12) };
+  const all = fontsIn([...home.styles, ...texts.filter(Boolean), `x{${inline}}`].join('\n').slice(0, 1200000), google), names = all.filter((x) => !CODE_FONT.test(x)), coded = all.length - names.length, show = { names: names.slice(0, 12), more: Math.max(0, names.length - 12) };
   // How many fonts are right is the owner's call, and some are used on one page only: never a fail.
   if (names.length > 3) return look('fonts', `Your website's style files name ${names.length} fonts.`, show);
   if (texts.includes(null) || own.length > MAX_SHEETS) return skip('fonts', 'Some style files couldn\'t be read, so I can\'t count them all.', names.length ? show : null);
+  if (coded) return skip('fonts', names.length ? 'Some of your fonts have code names in the style files, so I can\'t count them all.' : 'Your fonts have code names in the style files, so I can\'t tell which ones they are.', names.length ? show : null);
   if (!names.length) return skip('fonts', 'I found no fonts of your own. Your website may use the ones on each visitor\'s computer.');
   return pass('fonts', names.length === 1 ? 'Your website\'s style files name 1 font.' : `Your website\'s style files name ${names.length} fonts.`, show);
 }
 function phoneSetup(home) {
   return /width\s*=\s*device-width/i.test(home.meta.viewport || '') ? pass('phone', 'Your pages are set up for phone screens.') : fail('phone', 'Your pages aren\'t set up for phone screens.');
 }
-const SMALL_HEADING = /^(contact( us)?|menu|search|(our )?blog|news(letter)?|(our|my|the) story|about( us)?|cart|your cart.*|follow us.*|sign up.*|subscribe.*|slideshow heading|cookies?.*|press.*|heading|our shop|shop|faqs?)\W*$/i;
+const SMALL_HEADING = /^(hello|hi( there)?|introducing|(join|sign up (to|for)) (our|the) (mailing list|newsletter)|contact( us)?|menu|search|(our )?blog|news(letter)?|(our|my|the) story|about( us)?|cart|your cart.*|follow us.*|sign up.*|subscribe.*|slideshow heading|cookies?.*|press.*|heading|our shop|shop|faqs?)\W*$/i;
 function heading(home, name) {
-  const all = [...home.body.matchAll(/<h1\b[^>]*>([\s\S]{0,8000}?)<\/h1>/gi)].map((m) => tidy(m[1]) || tidy((tags(m[1], 'img')[0] || {}).alt)).filter(Boolean);
+  /* A picture in the heading speaks through its description, but "Brand logo" or a file name says no more than the name. */
+  const alt = (x) => { const a = tidy((tags(x, 'img')[0] || {}).alt); return /\blogo\b|_logo|logo_|\.(png|svg|jpe?g|webp)$/i.test(a.replace(/-/g, ' ')) ? name : a; };
+  const all = [...home.body.matchAll(/<h1\b[^>]*>([\s\S]{0,8000}?)<\/h1>/gi)].map((m) => tidy(m[1]) || alt(m[1])).filter(Boolean);
+  if (/^welcome$/i.test(all[0]) && /^to\b/i.test(all[1] || '')) all.splice(0, 2, all.slice(0, 2).join(' '));
   if (!all.length) return home.text.length < 400 || home.cut ? skip('heading', 'I couldn\'t find enough text on the page to judge this.') : look('heading', 'No text on your homepage is marked as its main heading (H1).');
-  const only = (h) => { const k = plain(h.replace(/\blogo\b/i, '')); return !k || GENERIC.test(h) || k === plain(name) || k === plain(mainWord(home.url.hostname)); };
+  const only = (h) => { const k = plain(h.replace(/\blogo\b|\W*\bgo to (the )?home ?page\b|\s*\.(com|net|org|co)\b/gi, '')); return !k || GENERIC.test(h) || k === plain(name) || k === plain(mainWord(home.url.hostname)); };
   /* The logo is often marked as a heading too, so the first one that says something counts. */
   const says = all.find((h) => !only(h) && !SMALL_HEADING.test(h));
   if (says) return pass('heading', 'This is the main heading on your homepage. Does it say what you do?', { words: clip(says, 160) });
@@ -403,6 +409,7 @@ function linkKind(typed, brand) {
 }
 // Pages that aren't the real homepage: a bot check, a step on the way, a parked address, or nothing without a browser.
 const BLOCKED = /^(just a moment|attention required|access denied|are you a robot|security check|one moment, please|403 forbidden|verify(ing)? you)/i;
+const PARKING = /(^|\.)(sedoparking\.com|sedo\.com|hugedomains\.com|afternic\.com|dan\.com|bodis\.com|parkingcrew\.net|above\.com)$/i;
 const PARKED = /\b(domain (name )?(is )?(for sale|parked)|buy this domain|this domain (is|may be) for sale|parked free|make sure your domain has been added to your account|this domain (name )?(has been|is) registered|future home of)\b/i;
 async function check(target, typed) {
   const read = new Reader();
@@ -419,7 +426,7 @@ async function check(target, typed) {
   const place = placeOf(home.url, typed);   // a short link or an own address that only forwards to a profile
   if (place) return { ok: false, reason: 'place', place };
   if (first.status >= 400 || !first.html || BLOCKED.test(home.title)) return { ok: false, reason: [404, 410].includes(first.status) || first.status >= 500 ? 'closed' : 'blocked' };
-  if (home.text.length < 1500 && PARKED.test(`${home.title} ${home.text}`)) return { ok: false, reason: 'parked' };
+  if (PARKING.test(home.url.hostname) || home.text.length < 1500 && PARKED.test(`${home.title} ${home.text}`)) return { ok: false, reason: 'parked' };
   if (/^(redirecting|loading|please wait)\b/i.test(home.title) || (home.text.length < 200 && !home.meta['og:title'] && !home.meta.description && !/<h1\b/i.test(home.body))) return { ok: false, reason: 'empty' };
   const host = bare(home.url.hostname);
   const seen = new Set([home.url.pathname.replace(/\/+$/, '')]);

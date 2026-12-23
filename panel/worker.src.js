@@ -349,7 +349,7 @@ const LEAD_TABLES = [
   "CREATE TABLE IF NOT EXISTS lead_sources (id TEXT PRIMARY KEY, ok_at INTEGER, bad_at INTEGER, error TEXT NOT NULL DEFAULT '', fails INTEGER NOT NULL DEFAULT 0, unseen INTEGER NOT NULL DEFAULT 0)",
   'CREATE TABLE IF NOT EXISTS lead_settings (k TEXT PRIMARY KEY, v TEXT NOT NULL)',
 ];
-const LEAD_MORE = { dossier: "TEXT NOT NULL DEFAULT '{}'", opened: "TEXT NOT NULL DEFAULT ''", brief_on: "TEXT NOT NULL DEFAULT ''", snooze: 'INTEGER NOT NULL DEFAULT 0', opened_at: 'INTEGER NOT NULL DEFAULT 0', reason: "TEXT NOT NULL DEFAULT ''", note: "TEXT NOT NULL DEFAULT ''", said: "TEXT NOT NULL DEFAULT ''", ideas: "TEXT NOT NULL DEFAULT '{}'", plan: "TEXT NOT NULL DEFAULT ''" };
+const LEAD_MORE = { dossier: "TEXT NOT NULL DEFAULT '{}'", opened: "TEXT NOT NULL DEFAULT ''", brief_on: "TEXT NOT NULL DEFAULT ''", snooze: 'INTEGER NOT NULL DEFAULT 0', opened_at: 'INTEGER NOT NULL DEFAULT 0', reason: "TEXT NOT NULL DEFAULT ''", note: "TEXT NOT NULL DEFAULT ''", said: "TEXT NOT NULL DEFAULT ''", ideas: "TEXT NOT NULL DEFAULT '{}'", plan: "TEXT NOT NULL DEFAULT ''", pics: "TEXT NOT NULL DEFAULT '{}'", looked: 'INTEGER NOT NULL DEFAULT 0' };
 const LEAD_TEXT = { name: 120, kind: 40, place: 80, address: 240, website: 300, email: 160, company: 120, why: 240, subject: 160, body: 4000, note: 2000, plan: 4000, said: 4200 };
 // Everything but the long texts, for screens that list many places.
 const LEAD_LIST = 'id, key, at, country, source, name, kind, place, address, website, email, company, sure, ok, why, findings, subject, body, stage, stage_at, first_at, sent, dossier, opened, brief_on, snooze, opened_at, reason, note';
@@ -398,11 +398,11 @@ async function leadUK(type, kind) {
 }
 async function leadNYC() {
   const l = await leadList(leadQuery('https://data.cityofnewyork.us/resource/43nn-pn8j.json', { limit: 900, order: 'camis DESC', where: "inspection_date='1900-01-01T00:00:00'" }));
-  return l.filter((e) => e.dba && e.camis).map((e) => ({ key: `us-nyc:${e.camis}`, country: 'US', source: 'New York City restaurant list', raw: e.dba, name: ldName(e.dba), kind: 'Restaurant or cafe', place: 'New York', address: [`${e.building || ''} ${e.street || ''}`.trim(), e.boro, e.zipcode].filter(Boolean).join(', '), code: e.zipcode || '', street: e.building || '', phone: e.phone || '', suffix: 'nyc', lat: e.latitude, lon: e.longitude, area: e.boro, company: '', opened: '', proof: 'On New York City\'s restaurant list with no inspection yet, which means a new permit.', page: 'https://data.cityofnewyork.us/d/43nn-pn8j' }));
+  return l.filter((e) => e.dba && e.camis).map((e) => ({ key: `us-nyc:${e.camis}`, country: 'US', source: 'New York City restaurant list', raw: e.dba, name: ldName(e.dba), kind: 'Restaurant or cafe', place: 'New York', address: [`${e.building || ''} ${e.street || ''}`.trim(), e.boro, e.zipcode].filter(Boolean).join(', '), code: e.zipcode || '', street: e.building || '', phone: e.phone || '', was: { id: e.camis, at: e.building || '', street: e.street || '', zip: e.zipcode || '' }, suffix: 'nyc', lat: e.latitude, lon: e.longitude, area: e.boro, company: '', opened: '', proof: 'On New York City\'s restaurant list with no inspection yet, which means a new permit.', page: 'https://data.cityofnewyork.us/d/43nn-pn8j' }));
 }
 async function leadChicago() {
   const l = await leadList(leadQuery('https://data.cityofchicago.org/resource/r5kz-chrr.json', { limit: 400, order: 'date_issued DESC', where: "application_type='ISSUE' AND license_description='Retail Food Establishment' AND business_activity like '%Seating%'" }));
-  return l.filter((e) => e.license_id && (e.doing_business_as_name || e.legal_name)).map((e) => { const n = e.doing_business_as_name || e.legal_name, on = String(e.license_start_date || e.date_issued || '').slice(0, 10); return { key: `us-chi:${e.license_id}`, country: 'US', source: 'Chicago business licenses', raw: n, name: ldName(n), kind: 'Restaurant or cafe', place: 'Chicago', address: [ldName(e.address || ''), e.zip_code].filter(Boolean).join(', '), code: e.zip_code || '', street: String(e.address || '').split(' ')[0], company: e.legal_name || '', suffix: 'chicago', lat: e.latitude, lon: e.longitude, area: ldName(String(e.community_area_name || '')), opened: on, proof: on ? `Chicago's food license for this place starts on ${leadDate(on)}.` : 'Chicago issued a new food license for this place.', page: 'https://data.cityofchicago.org/d/r5kz-chrr' }; });
+  return l.filter((e) => e.license_id && (e.doing_business_as_name || e.legal_name)).map((e) => { const n = e.doing_business_as_name || e.legal_name, on = String(e.license_start_date || e.date_issued || '').slice(0, 10); return { key: `us-chi:${e.license_id}`, country: 'US', source: 'Chicago business licenses', raw: n, name: ldName(n), kind: 'Restaurant or cafe', place: 'Chicago', address: [ldName(e.address || ''), e.zip_code].filter(Boolean).join(', '), code: e.zip_code || '', street: String(e.address || '').split(' ')[0], company: e.legal_name || '', was: { id: e.account_number || '', at: e.address || '' }, suffix: 'chicago', lat: e.latitude, lon: e.longitude, area: ldName(String(e.community_area_name || '')), opened: on, proof: on ? `Chicago's food license for this place starts on ${leadDate(on)}.` : 'Chicago issued a new food license for this place.', page: 'https://data.cityofchicago.org/d/r5kz-chrr' }; });
 }
 // Only places trading under a business name: a person's own name on the list is left alone.
 async function leadLA(now) {
@@ -544,7 +544,7 @@ function leadView(row, c) {
   const line = barred ? 'Never contact' : state === 'follow' ? `No answer for ${ago} day${ago === 1 ? '' : 's'}` : state === 'wait' && l.sent && l.country === 'ZA' ? 'Waiting for their yes' : state === 'wait' ? `Back on ${leadDate(leadDay(due)).replace(/, \d+$/, '')}` : state === 'talk' ? ({ won: 'Your client', yes: 'They want to see your ideas' }[l.stage] || 'They replied') : state === 'closed' ? ({ no: 'Never contact', bounced: 'The email came back' }[l.stage] || l.reason || (l.stage === 'skip' ? 'Skipped' : l.country === 'ZA' ? 'No answer. You can ask only once' : 'No answer after three emails')) : h ? leadTheirs(h.found).replace(/\.$/, '') : l.why || (l.findings.length ? 'Nothing certain enough to write about' : 'No problems found');
   return { l, hooks, score, parts, state, line, barred };
 }
-const leadShort = (v, c) => ({ id: v.l.id, name: v.l.name, place: v.l.place, kind: v.l.kind, score: v.score, state: v.state, line: v.line, at: v.l.at, stage_at: v.l.stage_at, brief: v.l.brief_on, opened_at: v.l.opened_at, sent: v.l.sent, top: v.score >= c.prefs.top ? 1 : 0 });
+const leadShort = (v, c) => ({ id: v.l.id, name: v.l.name, place: v.l.place, kind: v.l.kind, score: v.score, state: v.state, line: v.line, at: v.l.at, stage_at: v.l.stage_at, brief: v.l.brief_on, opened_at: v.l.opened_at, sent: v.l.sent, top: v.score >= c.prefs.top ? 1 : 0, changed: (leadChanged(v.l, c.now) || { at: 0 }).at > v.l.opened_at ? 1 : 0 });
 
 // ---- Database ----
 let leadsMade = null;
@@ -579,7 +579,7 @@ async function leadRun(db, key, prefs, checks, only) {
 async function leadPlan(db, prefs, now) {
   const day = leadDay(now), hour = new Date(now + LEAD_ZONE).getUTCHours(); if (hour < Math.max(0, prefs.hour - 2)) return;
   const done = await db.one("SELECT v FROM lead_settings WHERE k = 'planned'"); if (done && JSON.parse(done.v) === day) return;
-  if (!prefs.pause.find) await leadRun(db, `day:${day}`, prefs, prefs.checks);
+  if (!prefs.pause.find) { await leadRun(db, `day:${day}`, prefs, prefs.checks); await leadLookAgain(db, now); }
   await leadQueue(db, { key: `brief:${day}`, kind: 'brief', prio: 2, run_at: Date.parse(`${day}T00:00:00Z`) - LEAD_ZONE + prefs.hour * 36e5, data: { day } });
   await leadSet(db, 'planned', day);
 }
@@ -633,8 +633,8 @@ const LEAD_WORK = {
     await db.run("DELETE FROM lead_events WHERE lead IN (SELECT id FROM leads WHERE sent = 0 AND stage IN ('', 'skip') AND at < ?)", c.now - LEAD_KEEP);
     await db.run("DELETE FROM leads WHERE sent = 0 AND stage IN ('', 'skip') AND at < ?", c.now - LEAD_KEEP);
     await db.run("DELETE FROM lead_jobs WHERE state IN ('done', 'failed') AND at < ?", c.now - 2 * LEAD_KEEP);
-    const today = add.length + follow;
-    if (today && env.DRIVE_KV) { try { await pushReady(env); await pushTo(env, await pushDevices(env), { title: 'Good morning', body: [add.length && `${add.length} new ${add.length === 1 ? 'place' : 'places'} to write to`, follow && `${follow} ${follow === 1 ? 'follow-up' : 'follow-ups'} due`].filter(Boolean).join(', '), url: '/#leads', tag: 'leads' }); } catch (e) { /* Health shows push problems */ } }
+    const changed = views.filter((v) => { const x = leadChanged(v.l, c.now); return x && c.now - x.at < 864e5; }).length, today = add.length + follow + changed;
+    if (today && env.DRIVE_KV) { try { await pushReady(env); await pushTo(env, await pushDevices(env), { title: 'Leads for today', body: [add.length && `${add.length} new ${add.length === 1 ? 'place' : 'places'} to write to`, follow && `${follow} ${follow === 1 ? 'follow-up' : 'follow-ups'} due`, changed && `${changed} changed`].filter(Boolean).join(', '), url: '/#leads', tag: 'leads' }); } catch (e) { /* Health shows push problems */ } }
     return { result: 'done' };
   },
 };
@@ -643,7 +643,8 @@ const LEAD_STEPS = {
   async names(env, db, job) {
     const hosts = ldHosts(job.data), real = await Promise.all(hosts.map((h) => fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(h)}&type=A`, { headers: { accept: 'application/dns-json' }, signal: AbortSignal.timeout(6000) }).then((r) => r.json()).then((d) => d.Status === 0 && (d.Answer || []).some((x) => x.type === 1)).catch(() => null)));
     if (hosts.length && real.every((x) => x === null)) throw new Error('The address lookup didn\'t answer');
-    return { next: 'open', data: { ...job.data, hosts: hosts.filter((h, i) => real[i]).slice(0, 8) } };
+    const before = job.data.was ? await leadBefore(job.data, Date.now()).catch(() => null) : null;   // nice to know, never a reason to stop
+    return { next: 'open', data: { ...job.data, was: undefined, before, hosts: hosts.filter((h, i) => real[i]).slice(0, 8) } };
   },
   async open(env, db, job) {
     const x = job.data, web = { left: 44 }, site = await ldSite(x, web);
@@ -654,15 +655,16 @@ const LEAD_STEPS = {
     const reader = brandReader({}, (u, o) => { const q = JSON.parse(o.body); return siteGet(q.get, q.as, web); }, { onLine: true });
     const out = await reader.website(home, x.name);
     const type = out.ok && out.checks.find((k) => k.id === 'fonts');
-    return { next: 'save', data: { ...x, site: { ...x.site, home, look: { ...x.site.look, fonts: ((type && type.show && type.show.names) || []).slice(0, 5) }, why: out.ok ? '' : LD_CLOSED[out.reason] || LD_CLOSED.closed, findings: out.ok ? out.checks.filter((k) => k.state === 'fail' || k.state === 'look').map((k) => ({ id: k.id, state: k.state, found: str(k.found, 300) })) : [], social: out.ok && out.checks.some((k) => k.id === 'social' && k.state === 'pass') } } };
+    return { next: 'save', data: { ...x, site: { ...x.site, home, look: { ...x.site.look, fonts: ((type && type.show && type.show.names) || []).slice(0, 5) }, why: out.ok ? '' : LD_CLOSED[out.reason] || LD_CLOSED.closed, findings: out.ok ? out.checks.filter((k) => k.state === 'fail' || k.state === 'look').map((k) => ({ id: k.id, state: k.state, found: str(k.found, 300) })) : [], social: out.ok && out.checks.some((k) => k.id === 'social' && k.state === 'pass'), pics: out.ok ? leadPics(out.checks) : null } } };
   },
   async save(env, db, job, c) {
     const x = job.data, s = x.site, now = Date.now(), old = x.lead ? await db.one('SELECT * FROM leads WHERE id = ?', x.lead) : null; if (x.lead && !old) return { result: 'gone' };
     const row = { name: x.name, kind: x.kind, place: x.place, address: x.address || '', country: x.country, source: x.source, opened: x.opened || '', website: s ? s.home : '', email: (old && old.email) || (s && s.email) || '', company: (s && s.company) || x.company || '', sure: s && (s.sure || x.lead) ? 1 : 0, why: s ? s.why || '' : 'I couldn\'t find their website.', findings: JSON.stringify(s ? s.findings || [] : []) };
     for (const [k, n] of Object.entries(LEAD_TEXT)) if (k in row) row[k] = clip(row[k], n);
+    row.pics = JSON.stringify((s && s.pics) || {}); const had = old ? JSON.parse(old.dossier || '{}') : {}, before = x.before || had.before || null;
     const about = (s && s.about) || {}, fact = (text, url, from, sure) => ({ text: clip(text, 300), url, from, sure, at: now });
-    row.dossier = JSON.stringify({ social: s && s.social ? 1 : 0, words: about.words ? 1 : 0, menu: about.menu ? 1 : 0, signal: (s && s.signal) || null, look: (s && s.look) || {}, area: x.area || (old && JSON.parse(old.dossier || '{}').area) || '', spot: Number(x.lat) && Number(x.lon) ? [Number(x.lat), Number(x.lon)] : (old && JSON.parse(old.dossier || '{}').spot) || null, near: (old && JSON.parse(old.dossier || '{}').near) || null, facts: [
-      x.proof && fact(x.proof, x.page, 'Official list', x.opened ? 'Certain' : 'Likely'), x.address && fact(`Address: ${x.address}.`, x.page, 'Official list', 'Certain'),
+    row.dossier = JSON.stringify({ social: s && s.social ? 1 : 0, words: about.words ? 1 : 0, menu: about.menu ? 1 : 0, signal: (s && s.signal) || null, before, changed: had.changed || null, look: (s && s.look) || {}, area: x.area || (old && JSON.parse(old.dossier || '{}').area) || '', spot: Number(x.lat) && Number(x.lon) ? [Number(x.lat), Number(x.lon)] : (old && JSON.parse(old.dossier || '{}').spot) || null, near: (old && JSON.parse(old.dossier || '{}').near) || null, facts: [
+      x.proof && fact(x.proof, x.page, 'Official list', x.opened ? 'Certain' : 'Likely'), x.address && fact(`Address: ${x.address}.`, x.page, 'Official list', 'Certain'), before && fact(before.says, before.url, 'Official list', 'Certain'),
       s && fact(s.sure ? (x.map ? 'The map links to this website, and it shows the same name.' : 'Their website shows the same address or phone number.') : x.source === 'Added by you' ? 'You gave me this website.' : 'The website matches by name and town only.', s.url, 'Their website', s.sure ? 'Certain' : 'Check it'),
       about.says && fact(`How they describe themselves: "${about.says}"`, s.url, 'Their website', 'Their own words'), about.words && (!s.signal || s.signal.words !== about.words) && fact(`Their website says: "${about.words}"`, about.wordsAt, 'Their website', 'Their own words'),
       row.company && fact(`Company name: ${row.company}.`, s ? s.url : x.page, s && s.company && s.company !== x.company ? 'Their website' : 'Official list', 'Likely')].filter(Boolean) });
@@ -752,9 +754,12 @@ function leadSignal(pages) {
   return null;
 }
 // Chains and franchises have a head office for their brand.
-const leadChain = (pages) => (pages.some((p) => /href\s*=\s*["'][^"']*franchis/i.test(p.html) || /franchis(?:ing|e opportunit)|\b(?:[5-9]|\d{2,3})\+? (?:locations|stores|restaurants|cafes|cafÃ©s|hotels) (?:across|around|nationwide|throughout|in)\b/i.test(ldText(p.html))) ? 1 : 0);
+const leadChain = (pages) => (pages.some((p) => /href\s*=\s*["'][^"']*franchis/i.test(p.html) || /franchis(?:ing|e opportunit)|\b(?:[5-9]|\d{2,3})\+? (?:locations|stores|restaurants|cafes|cafés|hotels) (?:across|around|nationwide|throughout|in)\b/i.test(ldText(p.html))) ? 1 : 0);
 function leadWhy(l, now) {
   const s = l.dossier.signal, soon = l.opened && Date.parse(l.opened) > now, r = LEAD_REASONS.find((x) => x[0] === (s ? s.id : soon ? 'soon' : ''));
+  const ch = leadChanged(l, now), b = l.dossier.before;
+  if (ch) return { label: 'Something changed', proof: ch.what.join(' '), url: ch.url, angle: 'A change can be a good reason to get in touch. Look at their website first, because a small update can look like a big one.', sure: 0 };
+  if (b && (!r || r[0] === 'old')) return { label: b.same ? 'Same owner, new name' : 'New name, old address', proof: b.says, url: b.url, angle: b.same ? 'The same company seems to run it under a new name, so the brand may be new too. Ask what they want to keep.' : 'It can be a new owner, or two places in one building. Look at the photos on Google Maps before you call it a change.', sure: 0 };
   if (r) return { label: r[2], proof: s ? `Their website says: "${s.words}"` : `The official list says it opens on ${leadDate(l.opened)}.`, url: s ? s.url : ((l.dossier.facts || [])[0] || {}).url || '', angle: r[3], sure: s && s.id === 'old' ? 0 : 1 };
   if (l.source === 'Added by you') return null;
   return { label: l.source === 'OpenStreetMap' ? 'New on the map' : 'New on an official list', proof: ((l.dossier.facts || [])[0] || {}).text || '', url: ((l.dossier.facts || [])[0] || {}).url || '', angle: l.source === 'OpenStreetMap' ? 'It may have been open for years. Check their website or Instagram for a date before you call it new.' : 'It can be a new place or a new owner. The list doesn\'t say which, so ask.', sure: 0 };
@@ -774,7 +779,7 @@ const leadPageText = (pages) => clip(pages.map((p) => ldText((p.html.match(/<bod
 // ---- Who else is close by (OpenStreetMap). One request per place; without an answer the rest carries on. ----
 // Private.coffee's server: its terms allow any project, business too. overpass-api.de does not, so never go back to it.
 const LEAD_MAP = 'https://overpass.private.coffee/api/interpreter';
-// They ask for a clear name, POST, and one question at a time. The map data is "Â© OpenStreetMap contributors".
+// They ask for a clear name, POST, and one question at a time. The map data is "© OpenStreetMap contributors".
 const leadMapAsk = (ask, wait) => leadList(LEAD_MAP, { 'user-agent': 'BrandCheck/1.0 (+https://brandsbykasun.com/brand-check/)', 'content-type': 'application/x-www-form-urlencoded' }, wait, `data=${encodeURIComponent(ask)}`);
 LEAD_WORK.near = async (env, db, job, c) => {
   const rest = await db.one("SELECT v FROM lead_settings WHERE k = 'map:rest'"), till = rest ? JSON.parse(rest.v) : 0; if (till > c.now) return { later: till + job.id % 20 * 3e4, why: 'The map is busy. It tries again later.' };
@@ -901,6 +906,77 @@ Object.assign(LEAD_SOURCES, {
   'za-map': { label: 'South Africa, new on OpenStreetMap', kind: '', key: 'osm-za:', land: 'ZA', list: (now) => leadNewOnMap('ZA', now) },
 });
 
+// ---- Change and brand gaps (2026-12-23): who was at the address before, a second look each month, and what may not match. ----
+// All of this is for the owner's eyes. None of it goes into an email by itself, because a list or a file name can mislead.
+const LEAD_LOOK_EVERY = 30 * 864e5, LEAD_LOOK_MANY = 15, LEAD_PIC_MAX = 8000, LEAD_BEFORE = 3 * 365 * 864e5;
+const LEAD_PLAIN = /^(the|and|restaurant|cafe|coffee|bar|grill|kitchen|house|shop|bakery|bistro|pizza|food|foods|hotel|company|corp|corporation|llc|inc|ltd|limited|chicago|york)$/;
+const leadNameWords = (s) => ldPlain(ldName(s)).split(' ').filter((w) => w.length > 2 && !LEAD_PLAIN.test(w));
+// "Andy's Thai Kitchen III" and "ATK Andys Thai Kitchen" are one name.
+function leadSameName(a, b) { const x = leadNameWords(a), y = leadNameWords(b); if (!x.length || !y.length) return ldPlain(a) === ldPlain(b); const [s, l] = x.length <= y.length ? [x, y] : [y, x]; return s.filter((w) => l.includes(w)).length / s.length > 0.5; }
+// The business that was on the same official list at the same address in the last three years. Chicago and New York only: the other lists don't keep it.
+async function leadBefore(x, now) {
+  if (!x.was) return null;
+  const q = (t) => String(t || '').replace(/'/g, "''"), a = x.was; let rows = [];
+  if (a.id && a.at && x.key.startsWith('us-chi:')) rows = (await leadList(leadQuery('https://data.cityofchicago.org/resource/r5kz-chrr.json', { select: 'legal_name,doing_business_as_name,max(expiration_date) as till', where: `address='${q(a.at)}' AND license_description='Retail Food Establishment' AND account_number!='${q(a.id)}'`, group: 'legal_name,doing_business_as_name', order: 'till DESC', limit: 8 }), {}, 12000)).map((e) => ({ name: e.doing_business_as_name || e.legal_name, owner: e.legal_name, on: e.till }));
+  if (a.id && a.at && a.street && x.key.startsWith('us-nyc:')) rows = (await leadList(leadQuery('https://data.cityofnewyork.us/resource/43nn-pn8j.json', { select: 'camis,dba,max(inspection_date) as last', where: `building='${q(a.at)}' AND street='${q(a.street)}' AND zipcode='${q(a.zip)}' AND camis!='${q(a.id)}' AND inspection_date>'1901-01-01'`, group: 'camis,dba', order: 'last DESC', limit: 8 }), {}, 12000)).map((e) => ({ name: e.dba, on: e.last }));
+  rows = rows.map((r) => ({ ...r, on: String(r.on || '').slice(0, 10) })).filter((r) => r.name && Date.parse(r.on) > now - LEAD_BEFORE);
+  if (!rows.length || rows.some((r) => leadSameName(r.name, x.name))) return null;   // the same place with one more license
+  const others = rows.filter((r, i) => rows.findIndex((o) => leadSameName(o.name, r.name)) === i); if (others.length > 2) return null;   // a food hall or a shared building
+  const r = others[0], name = ldName(r.name);
+  return { name, on: r.on, same: r.owner && x.company && leadSameName(r.owner, x.company) ? 1 : 0, url: x.page, says: x.key.startsWith('us-chi:') ? `Chicago's list also has ${name} at this address, with a food license until ${leadDate(r.on)}.` : `New York City inspected ${name} at this address on ${leadDate(r.on)}.` };
+}
+// The pictures and the title their website shows now. Kept as addresses, so nothing is copied until a study is made.
+function leadPics(checks) {
+  const one = (id) => { const k = checks.find((c) => c.id === id), s = (k && k.show) || {}, src = s.src || (s.svg ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(s.svg)}` : ''); return k ? { state: k.state, src: src.length > LEAD_PIC_MAX ? '' : src, big: src.length > LEAD_PIC_MAX ? 1 : 0, words: clip(String(s.words || ''), 80), mono: s.mono ? 1 : 0 } : null; };
+  const t = checks.find((c) => c.id === 'share-text');
+  return { logo: one('logo'), tab: one('tab'), share: one('share-image'), title: clip(String((t && t.show && t.show.title) || ''), 160) };
+}
+// A file's name without its size, version and ending: a new copy of the same picture isn't a change.
+function leadFile(src) {
+  if (/^data:/.test(src)) { let t = src; try { t = decodeURIComponent(src); } catch (e) { /* as it is */ } return t.replace(/\s(id|class|style)="[^"]*"|url\([^)]*\)|\s+/g, ''); }
+  try { const u = new URL(src), p = u.searchParams.get('url') || u.pathname; return decodeURIComponent(p.split('?')[0].split('/').pop()).toLowerCase().replace(/\.\w{2,5}$/, '').replace(/[-_.@~](\d+x\d*|x\d+|\d+w?|scaled|[0-9a-f]{6,}|(?=[a-z_]*\d)[a-z0-9_]{8})(?=$|[-_.@~])/g, ''); } catch (e) { return src; }
+}
+const leadHas = (text, name) => { const w = leadNameWords(name), t = ` ${ldPlain(text)} `; return !w.length || w.filter((x) => t.includes(x)).length / w.length > 0.5; };
+function leadChanges(row, was, now, look) {
+  const d = JSON.parse(row.dossier || '{}'), what = [], mark = (p) => (p ? p.words ? `t:${ldPlain(p.words)}` : p.src ? leadFile(p.src) : '' : '');
+  if (look.closed) what.push('Their website now says they closed.');
+  if (leadHost(look.url) !== leadHost(row.website)) what.push(`Their address now leads to ${leadHost(look.url)}.`);
+  if (was.title && now.title && leadHas(was.title, row.name) && !leadHas(now.title, row.name)) what.push(`The page title was "${was.title}". Now it's "${now.title}".`);
+  if (mark(was.logo) && mark(now.logo) && mark(was.logo) !== mark(now.logo)) what.push('The logo on their website comes from a different file.');
+  if (mark(was.tab) && mark(now.tab) && mark(was.tab) !== mark(now.tab)) what.push('The tab icon comes from a different file.');
+  if (look.signal && look.signal.id !== 'old' && (!d.signal || d.signal.id !== look.signal.id)) what.push(`Their website now says: "${look.signal.words}"`);
+  return what;
+}
+// Once a month for each place still open: read the website again and compare. Never for a place on the never-contact list.
+LEAD_WORK.look = async (env, db, job, c) => {
+  const row = await db.one('SELECT * FROM leads WHERE id = ?', job.lead); if (!row) return { result: 'gone' };
+  if (!row.website || !['', 'sent', 'replied', 'yes'].includes(row.stage) || leadBarred(leadRow(row), c)) return { result: 'never' };
+  const web = { left: 44 }, shut = async () => { await leadSave(db, row.id, { looked: c.now }); return { result: 'closed', lead: row.id }; };
+  if (job.step !== 'marks') {
+    const first = await ldOpen(row.website, web); if (!first) return shut();
+    const pages = await ldPages(first, web); return { next: 'marks', data: { url: first.url, signal: leadSignal(pages), closed: leadAbout(pages).closed || 0 } };
+  }
+  const reader = brandReader({}, (u, o) => { const q = JSON.parse(o.body); return siteGet(q.get, q.as, web); }, { onLine: true }), out = await reader.website(row.website, row.name); if (!out.ok) return shut();
+  const now = leadPics(out.checks), was = JSON.parse(row.pics || '{}'), what = leadChanges(row, was, now, job.data), d = JSON.parse(row.dossier || '{}');
+  if (what.length) { d.changed = { at: c.now, what, url: job.data.url }; if (job.data.signal) d.signal = job.data.signal; await leadSay(db, row.id, `Something changed. ${what[0]}`); }
+  await leadSave(db, row.id, { looked: c.now, pics: JSON.stringify(now), dossier: JSON.stringify(d) });
+  return { result: what.length ? 'changed' : 'same', lead: row.id };
+};
+const leadChanged = (l, now) => { const x = l.dossier.changed; return x && now - x.at < 1.5 * LEAD_LOOK_EVERY ? x : null; };
+async function leadLookAgain(db, now) {
+  const day = leadDay(now), old = await db.all("SELECT id FROM leads WHERE website != '' AND stage IN ('', 'sent', 'replied', 'yes') AND MAX(looked, at) < ? ORDER BY MAX(looked, at) LIMIT ?", now - LEAD_LOOK_EVERY, LEAD_LOOK_MANY);
+  for (const l of old) await leadQueue(db, { key: `look:${l.id}:${day}`, kind: 'look', prio: 6, lead: l.id });
+}
+// Possible brand gaps: what was found, and what doesn't match when the parts are next to each other.
+const LEAD_GAP = { logo: 'Logo', tab: 'Tab icon', 'phone-icon': 'Phone icon', 'share-image': 'Share picture', 'share-text': 'Title', fonts: 'Fonts', heading: 'Headline', phone: 'Phone screens', social: 'Profiles', secure: 'Address' };
+function leadGaps(l, pics) {
+  const out = l.findings.map((f) => ({ what: LEAD_GAP[f.id] || 'Found', text: leadTheirs(f.found) })), p = pics || {};
+  if (p.title && !leadHas(p.title, l.name)) out.push({ what: 'Name', text: `The list says "${l.name}". The page title says "${p.title}".` });
+  if (p.logo && p.logo.words && p.tab && p.tab.src) out.push({ what: 'Logo and icon', text: 'The logo is plain text, but there is an icon. Look if both come from one design.' });
+  if (p.logo && p.logo.words && !leadHas(p.logo.words, l.name)) out.push({ what: 'Name', text: `The top of their page says "${p.logo.words}".` });
+  return out;
+}
+
 // ---- What the panel asks for ----
 const LEAD_SKIPS = ['Not my kind of client', 'Their brand is fine', 'Too big, or a chain', 'Wrong place or website', 'Something else'];
 async function leadFull(db, id, c) {
@@ -908,7 +984,7 @@ async function leadFull(db, id, c) {
   const v = leadView(row, c), l = v.l, auto = leadDraft(l, v.hooks, c.prefs, c.postal), mail = { subject: l.subject || auto.subject, body: l.body || auto.body }, h = v.hooks[0], s = h && c.prefs.services[h.service];
   const unknown = [!l.opened && 'The exact opening date', !l.email && 'An email address', l.website && !l.sure && 'Whether this website is really theirs', 'Who runs the place', 'Their budget', 'Whether a designer already works for them'].filter(Boolean), d = l.dossier, first = (d.facts || [])[0] || {}, q = encodeURIComponent, job = await db.one('SELECT id, state, error FROM lead_jobs WHERE key = ?', `ideas:${id}`), market = await leadMarket(db, l, c.now);
   const links = [...((d.look || {}).links || []), first.url && { label: first.from, url: first.url }, d.near && { label: 'The street on the map', url: d.near.map }, l.country === 'GB' && { label: 'Companies House', url: `https://find-and-update.company-information.service.gov.uk/search/companies?q=${q(l.company || l.name)}` }, { label: 'Google Maps and reviews', url: `https://www.google.com/maps/search/?api=1&query=${q(`${l.name} ${l.address || l.place}`)}` }, { label: 'News about them', url: `https://www.google.com/search?tbm=nws&q=${q(`\"${l.name}\" ${l.place}`)}` }, ...((d.near || {}).some || []).map((x) => ({ label: `Nearby: ${x.name}`, url: x.url })), ...market.says.map((x) => ({ label: x.from, url: x.url }))].filter((x, i, all) => x && x.url && all.findIndex((y) => y && y.url === x.url) === i);
-  return { ...leadShort(v, c), ...Object.fromEntries(['country', 'source', 'address', 'website', 'email', 'company', 'sure', 'ok', 'why', 'stage', 'snooze', 'note', 'opened'].map((k) => [k, l[k]])), parts: v.parts, mail, edited: l.subject || l.body ? 1 : 0, block: v.barred ? 'This place is on your never-contact list.' : leadBlock(l, mail, c.prefs, c.postal, c.today), service: s ? { name: s.name, about: s.about, price: s.price, why: leadTheirs(h.found) } : null, findings: l.findings.map((f) => ({ ...f, found: leadTheirs(f.found) })), facts: d.facts || [], unknown, now: leadWhy(l, c.now), market, near: d.near || null, look: d.look || {}, links, ideas: l.ideas.list || [], ideasJob: job && job.state !== 'done' ? { id: job.id, state: job.state, error: job.error } : null, canIdeas: ldPlain(row.said).length >= 200 ? 1 : 0, plan: l.plan || leadPlanText(l), planned: l.plan ? 1 : 0, events: await db.all('SELECT at, what FROM lead_events WHERE lead = ? ORDER BY id DESC LIMIT 40', id) };
+  return { ...leadShort(v, c), ...Object.fromEntries(['country', 'source', 'address', 'website', 'email', 'company', 'sure', 'ok', 'why', 'stage', 'snooze', 'note', 'opened'].map((k) => [k, l[k]])), parts: v.parts, mail, edited: l.subject || l.body ? 1 : 0, block: v.barred ? 'This place is on your never-contact list.' : leadBlock(l, mail, c.prefs, c.postal, c.today), service: s ? { name: s.name, about: s.about, price: s.price, why: leadTheirs(h.found) } : null, findings: l.findings.map((f) => ({ ...f, found: leadTheirs(f.found) })), facts: d.facts || [], unknown, now: leadWhy(l, c.now), market, near: d.near || null, look: d.look || {}, links, ideas: l.ideas.list || [], ideasJob: job && job.state !== 'done' ? { id: job.id, state: job.state, error: job.error } : null, canIdeas: ldPlain(row.said).length >= 200 ? 1 : 0, plan: l.plan || leadPlanText(l), planned: l.plan ? 1 : 0, pics: JSON.parse(row.pics || '{}'), gaps: leadGaps(l, JSON.parse(row.pics || '{}')), events: await db.all('SELECT at, what FROM lead_events WHERE lead = ? ORDER BY id DESC LIMIT 40', id) };
 }
 async function leadEngine(db, c) {
   const from = Date.parse(`${leadDay(c.now)}T00:00:00Z`) - LEAD_ZONE;
@@ -918,7 +994,7 @@ async function leadEngine(db, c) {
     db.all('SELECT * FROM lead_sources'), db.all("SELECT id, kind, data, error, done_at FROM lead_jobs WHERE state = 'failed' ORDER BY id DESC LIMIT 8"),
     db.one("SELECT kind, step, data, lease FROM lead_jobs WHERE state = 'running' ORDER BY id DESC LIMIT 1"), db.one("SELECT v FROM lead_settings WHERE k = 'beat'"),
     db.all('SELECT at, what FROM lead_events WHERE lead = 0 ORDER BY id DESC LIMIT 20'), db.one('SELECT COUNT(*) AS n FROM leads')]);
-  const name = (j) => { const d = JSON.parse(j.data || '{}'); return j.kind === 'discover' ? (LEAD_SOURCES[d.source] || {}).label || '' : j.kind === 'market' ? `Figures for ${LEAD_LANDS[d.land] || ''}` : j.kind === 'near' ? 'What is close by' : j.kind === 'ideas' ? 'Ideas for a brand' : d.name || ''; };
+  const name = (j) => { const d = JSON.parse(j.data || '{}'); return j.kind === 'discover' ? (LEAD_SOURCES[d.source] || {}).label || '' : j.kind === 'market' ? `Figures for ${LEAD_LANDS[d.land] || ''}` : j.kind === 'near' ? 'What is close by' : j.kind === 'look' ? 'A second look at a website' : j.kind === 'ideas' ? 'Ideas for a brand' : d.name || ''; };
   const kept = Object.fromEntries((await db.all("SELECT k, v FROM lead_settings WHERE k LIKE 'area:%' OR k LIKE 'economy:%'")).map((x) => [x.k, JSON.parse(x.v)])), on = Object.entries(LEAD_SOURCES).filter(([id]) => !c.prefs.off.includes(id));
   const market = Object.keys(LEAD_LANDS).filter((cc) => on.some(([, s]) => s.land === cc)).map((cc) => ({ land: LEAD_LANDS[cc].replace(/^the /, ''), says: leadLand(cc, kept[`economy:${cc}`]), lists: on.filter(([id, s]) => s.land === cc && kept[`area:${id}`] && kept[`area:${id}`].areas > 1 && !id.endsWith('-map')).map(([id, s]) => ({ label: s.label, total: kept[`area:${id}`].total, places: kept[`area:${id}`].places.slice(0, 5), trend: leadTrend(kept[`area:${id}`], c.now) })) })).filter((x) => x.says || x.lists.length);
   const run = (id) => { const l = res.filter((x) => x.run === id), n = (f) => l.filter(f).reduce((a, x) => a + x.n, 0); return { found: n(() => true), left: n((x) => ['queued', 'running'].includes(x.state)), ready: n((x) => x.result === 'ready'), low: n((x) => x.result === 'low'), look: n((x) => x.result === 'look'), out: n((x) => ['out', 'twice', 'never'].includes(x.result)), failed: n((x) => x.state === 'failed') }; };
@@ -931,6 +1007,7 @@ async function leadsRoute(request, env, url) {
   try {
     const db = await leadsReady(env), now = Date.now(); let c = await leadContext(env, db, now); const q = url.searchParams;
     if (request.method === 'GET') {
+      if (q.get('pic')) { const r = await db.one('SELECT pics FROM leads WHERE id = ?', Number(q.get('id')) || 0), p = r && ['logo', 'tab', 'share'].includes(q.get('pic')) ? JSON.parse(r.pics || '{}')[q.get('pic')] : null; return p && /^https?:/.test(p.src || '') ? siteGet(p.src, 'image', { left: 6 }) : json({ ok: false, error: 'No picture.' }, 404); }
       if (q.get('id')) { const l = await leadFull(db, Number(q.get('id')) || 0, c); return l ? json({ ok: true, lead: l }) : json({ ok: false, error: 'That place is no longer in your list.' }, 404); }
       if (q.get('job')) { const j = await db.one('SELECT state, step, result, lead, error FROM lead_jobs WHERE id = ?', Number(q.get('job')) || 0); return j ? json({ ok: true, job: j }) : json({ ok: false, error: 'That check is gone.' }, 404); }
       if (q.get('view') === 'engine') return json({ ok: true, engine: await leadEngine(db, c) });
@@ -2589,7 +2666,7 @@ function gscError(status, body) {
   const m = body && body.error && body.error.message ? clip(body.error.message, 140) : '';
   if (status === 403 && /has not been used|disabled/i.test(m)) return 'The Search Console API is turned off in Google Cloud.';
   if (status === 403) return `Search Console refused the panel${m ? ` (${m})` : ''}.`;
-  if (status === 401) return 'Google ended the connection. Connect Google again on the Drive sync page.';
+  if (status === 401) return 'Google ended the connection. Connect Google again on the Files page.';
   return `Search Console answered ${status}${m ? `: ${m}` : ''}.`;
 }
 
@@ -2972,7 +3049,7 @@ async function healthRun(env, trigger) {
     if (!last) add(G, 'drivecopy', 'Drive copy automation', 'GitHub → Actions → "Copy published work to Google Drive"', 'info', 'Not run yet', '');
     else {
       const st = last.status !== 'completed' ? 'info' : last.conclusion === 'success' ? 'ok' : 'error';
-      add(G, 'drivecopy', 'Drive copy automation', 'GitHub → Actions → "Copy published work to Google Drive"', st, `${last.status === 'completed' ? last.conclusion : 'running'} · ${String(last.created_at).slice(0, 16).replace('T', ' ')} UTC`, st === 'error' ? 'Open the run in GitHub Actions to see why, then press Sync now in the panel\'s Drive sync page.' : '');
+      add(G, 'drivecopy', 'Drive copy automation', 'GitHub → Actions → "Copy published work to Google Drive"', st, `${last.status === 'completed' ? last.conclusion : 'running'} · ${String(last.created_at).slice(0, 16).replace('T', ' ')} UTC`, st === 'error' ? 'Open the run in GitHub Actions to see why, then press Copy now on the panel\'s Files page.' : '');
     }
   } catch (err) {
     add(G, 'github', 'GitHub checks', 'api.github.com', 'info', String(err.message || err), err.soft ? '' : 'Usually temporary.');
@@ -3036,8 +3113,8 @@ async function healthRun(env, trigger) {
     const [ee, el, me] = await Promise.all([kvGet(env, 'enquiry:error'), kvGet(env, 'enquiry:last'), kvGet(env, 'message:error')]);
     const mailBad = ee && (!el || ee.at > el.at), saveBad = me && (!el || me.at > el.at);
     add(C, 'enquiries', 'Enquiries are saved and emailed to you', 'Panel → Messages, and Cloudflare → Email → Email Routing', saveBad || mailBad ? 'error' : 'ok',
-      saveBad ? `The last enquiry couldn't be saved here: ${me.error}` : mailBad ? `The last enquiry couldn't be emailed (it is on the Messages page): ${ee.error}` : el ? `Last one ${String(el.at).slice(0, 10)}` : 'None sent yet',
-      saveBad ? 'Check the studio-panel-visits database in Cloudflare.' : mailBad ? 'Read it on the Messages page, then check that Email Routing is on and your Gmail address is a verified destination.' : '');
+      saveBad ? `The last enquiry couldn't be saved here: ${me.error}` : mailBad ? `The last enquiry couldn't be emailed (it is on the Clients page): ${ee.error}` : el ? `Last one ${String(el.at).slice(0, 10)}` : 'None sent yet',
+      saveBad ? 'Check the studio-panel-visits database in Cloudflare.' : mailBad ? 'Read it on the Clients page, then check that Email Routing is on and your Gmail address is a verified destination.' : '');
   }
 
   // Phone notifications: only listed once a phone has them on.
@@ -3056,16 +3133,16 @@ async function healthRun(env, trigger) {
   const R = 'Drive sync';
   if (env.DRIVE_KV) {
     const [auth, state] = await Promise.all([kvGet(env, 'drive:auth'), kvGet(env, 'drive:state')]);
-    if (!auth) add(R, 'driveconn', 'Google Drive connected', 'Panel → Drive sync', 'warn', 'Not connected', 'Open Drive sync in the panel and press Connect Google Drive.');
-    else add(R, 'driveconn', 'Google Drive connected', 'Panel → Drive sync (Google account permission)', auth.broken ? 'error' : 'ok', auth.broken || `Connected as ${auth.email}`, auth.broken ? 'Open Drive sync and connect Drive again.' : '');
+    if (!auth) add(R, 'driveconn', 'Google Drive connected', 'Panel → Files', 'warn', 'Not connected', 'Open Files in the panel and press Connect Google Drive.');
+    else add(R, 'driveconn', 'Google Drive connected', 'Panel → Files (Google account permission)', auth.broken ? 'error' : 'ok', auth.broken || `Connected as ${auth.email}`, auth.broken ? 'Open Files and connect Drive again.' : '');
     const last = state && (state.lastRun || (state.runs || [])[0]);
     if (auth && last) {
       const bad = (last.errors || []).length;
-      add(R, 'drivelast', 'Last copy to Drive', 'Panel → Drive sync → Recent copies', bad ? 'error' : last.remaining ? 'warn' : 'ok', bad ? last.errors[0] : `${last.remaining ? 'Unfinished' : 'Complete'} · ${last.at.slice(0, 16).replace('T', ' ')} UTC`, bad ? 'Press Sync now on the Drive sync page; if it repeats, the message says where.' : last.remaining ? 'Press Sync now to finish.' : '');
+      add(R, 'drivelast', 'Last copy to Drive', 'Panel → Files → Copies in the last 7 days', bad ? 'error' : last.remaining ? 'warn' : 'ok', bad ? last.errors[0] : `${last.remaining ? 'Unfinished' : 'Complete'} · ${last.at.slice(0, 16).replace('T', ' ')} UTC`, bad ? 'Press Copy now on the Files page. If it happens again, the message says where.' : last.remaining ? 'Press Copy now on the Files page to finish.' : '');
       const s = state.summary;
       if (s) {
         const short = s.projects.filter((p) => p.inDrive < p.onSite).map((p) => `${p.title} ${p.inDrive}/${p.onSite}`);
-        add(R, 'drivecomplete', 'Every published file is in Drive', 'Google Drive → brandsbykasun.com → Work', short.length ? 'warn' : 'ok', short.length ? `Missing files: ${short.join(', ')}` : `${s.files} files in Drive`, short.length ? 'Press Sync now on the Drive sync page.' : '');
+        add(R, 'drivecomplete', 'Every published file is in Drive', 'Google Drive → brandsbykasun.com → Work', short.length ? 'warn' : 'ok', short.length ? `Missing files: ${short.join(', ')}` : `${s.files} files in Drive`, short.length ? 'Press Copy now on the Files page.' : '');
       }
     }
   }
@@ -3074,11 +3151,11 @@ async function healthRun(env, trigger) {
   const GG = 'Google';
   if (env.DRIVE_KV) {
     const [ix, gauth] = await Promise.all([kvGet(env, 'index:state'), kvGet(env, 'drive:auth')]);
-    const conn = 'Panel → Drive sync → Connect Google again (allow Search Console)';
-    if (!hasGsc(gauth)) add(GG, 'gsc', 'Search Console connected', conn, 'info', 'Not connected yet. Google still finds new pages through the sitemap, but the panel can\'t tell if one fails.', 'Open Drive sync and connect Google again, allowing Search Console.');
+    const conn = 'Panel → Files → Connect Google again (allow Search Console)';
+    if (!hasGsc(gauth)) add(GG, 'gsc', 'Search Console connected', conn, 'info', 'Not connected yet. Google still finds new pages through the sitemap, but the panel can\'t tell if one fails.', 'Open Files, disconnect, then connect Google again and allow Search Console.');
     else if (!ix || !ix.at) add(GG, 'gsc', 'Search Console connected', 'Google Search Console', 'info', 'Connected. The first check runs within the hour.', '');
     else {
-      const fix = ix.reconnect ? 'Open Drive sync and connect Google again.' : /turned off in Google Cloud/.test(ix.error || '') ? 'Google Cloud → APIs & Services → Library → Google Search Console API → Enable.' : 'Usually temporary; it tries again every hour.';
+      const fix = ix.reconnect ? 'Open Files and connect Google again.' : /turned off in Google Cloud/.test(ix.error || '') ? 'Google Cloud → APIs & Services → Library → Google Search Console API → Enable.' : 'Usually temporary; it tries again every hour.';
       add(GG, 'gsc', 'Search Console connected', 'Google Search Console', ix.error ? 'warn' : 'ok', ix.error || `${ix.site} · checked ${historyStamp(ix.at)}`, ix.error ? fix : '');
       if (ix.sitemap) {
         const sm = ix.sitemap;
