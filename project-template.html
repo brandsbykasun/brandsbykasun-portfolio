@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#FFFFFF">
+  <meta name="theme-color" content="{{PAGE_COLOR}}">
+  <link rel="expect" href="#opening" blocking="render">
   <meta name="description" content="{{SEO_DESCRIPTION}}">
   <title>{{SEO_TITLE}}</title>
   <link rel="canonical" href="{{CANONICAL}}">
@@ -20,7 +21,7 @@
   <script type="application/ld+json">{{JSON_LD}}</script>
   {{HEAD_ASSETS}}
 </head>
-<body class="page-project">
+<body class="page-project{{TINT_CLASS}}">
   {{HEADER}}
   <main id="main">
     <section class="page-top project-top" aria-labelledby="project-title">
@@ -37,7 +38,7 @@
         </div>
       </div>
     </section>
-    <section aria-labelledby="details-title">
+    <section aria-labelledby="details-title" data-past-work>
       <div class="wrap details">
         <div>
           <div class="section-head"><h2 class="section-title" id="details-title">Details</h2></div>

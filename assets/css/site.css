@@ -59,11 +59,20 @@
   --ease:cubic-bezier(.25,.1,.25,1);
   --time:200ms;                    /* hover and press */
   --open:320ms;                    /* things that open, page changes */
-  --settle:650ms;                  /* content arriving as you scroll */
+  --settle:450ms;                  /* the few words that arrive as you scroll */
+  /* Things that answer a hand (owner 2026-12-23): they leave at once and settle softly, without a bounce. */
+  --glide:cubic-bezier(.32,.72,0,1);
+  --press:90ms;                    /* going down */
+  --release:420ms;                 /* coming back, and the line in the menu */
+  --picture:520ms;                 /* a picture opening or closing */
+  --fade:900ms;                    /* a project's page colour turning white */
   color-scheme:light;
   /* The two arrows drawn by CSS: beside links, and on questions that open. */
   --chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E");
 }
+
+/* The page colour can fade from one to another (project pages). */
+@property --paper{syntax:"<color>";inherits:true;initial-value:#FFFFFF}
 
 /* ===== Base ===== */
 *,*::before,*::after{box-sizing:border-box}
@@ -94,7 +103,7 @@ input,select,textarea{background-color:transparent}
 
 /* ===== Buttons and links ===== */
 /* One button: a pill, 44px. Main (ink) or quiet (outlined). Pressing any button makes it a touch smaller. */
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:var(--button);padding:0 22px;border:1px solid transparent;border-radius:var(--corner-button);font-size:var(--size-5);font-weight:var(--strong);line-height:1;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background-color var(--time) var(--ease),border-color var(--time) var(--ease),transform var(--time) var(--ease)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:var(--button);padding:0 22px;border:1px solid transparent;border-radius:var(--corner-button);font-size:var(--size-5);font-weight:var(--strong);line-height:1;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background-color var(--time) var(--ease),border-color var(--time) var(--ease),transform var(--release) var(--glide)}
 .btn-primary{background:var(--ink);color:var(--paper)}
 .btn-primary:hover{background:color-mix(in srgb,var(--ink) 82%,var(--paper))}
 /* Quiet button: the lighter tone. */
@@ -102,9 +111,9 @@ input,select,textarea{background-color:transparent}
 .btn-secondary:hover,.icon-btn:hover{background:color-mix(in srgb,var(--ink) 12%,var(--panel))}
 .btn-block{width:100%}
 .btn:disabled{opacity:.5;cursor:default}
-.icon-btn{display:inline-grid;place-items:center;width:var(--button);height:var(--button);padding:0;border:0;border-radius:var(--corner-button);background:var(--panel);cursor:pointer;transition:background-color var(--time) var(--ease),transform var(--time) var(--ease)}
+.icon-btn{display:inline-grid;place-items:center;width:var(--button);height:var(--button);padding:0;border:0;border-radius:var(--corner-button);background:var(--panel);cursor:pointer;transition:background-color var(--time) var(--ease),transform var(--release) var(--glide)}
 .icon-btn:disabled{opacity:.35;cursor:default}
-.btn:active,.icon-btn:active,.card-arrow:active,.lightbox-btn:active{transform:scale(.98)}
+.btn:active,.icon-btn:active,.card-arrow:active,.lightbox-btn:active{transform:scale(.96);transition-duration:var(--press)}
 .actions{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-5)}
 /* A link on its own line, with a small arrow. */
 .link{display:inline-flex;align-items:center;gap:6px;min-height:32px;font-size:var(--size-5);font-weight:var(--strong);text-decoration:none}
@@ -122,10 +131,10 @@ input,select,textarea{background-color:transparent}
 .site-logo img{max-height:32px;object-fit:contain;object-position:left center}
 .site-logo .logo-flip{filter:none}
 .site-nav{display:flex;gap:var(--space-4);margin-left:auto}
-.site-nav a{padding:var(--space-2) 0;font-size:var(--size-5);color:var(--ink);text-decoration:none}
+.site-nav a{position:relative;padding:var(--space-2) 0;font-size:var(--size-5);color:var(--ink);text-decoration:none}
 .site-nav a:hover{color:var(--hover)}
-/* The page you are on has a line under it. */
-.site-nav a[aria-current="page"]{box-shadow:inset 0 -2px 0 var(--ink)}
+/* The page you are on has a line under it; it slides to the next page's name ("Motion"). */
+.site-nav a[aria-current="page"]::after{content:"";position:absolute;inset:auto 0 0;height:2px;background:var(--ink)}
 .header-actions{display:none}   /* the menu button, small screens only */
 .header-actions .icon-btn,.site-menu-top .icon-btn{width:var(--button-small);height:var(--button-small)}
 .menu-toggle{display:none}
@@ -197,7 +206,7 @@ main > #work{padding-bottom:var(--space-title)}   /* the other projects follow c
 .card-track::-webkit-scrollbar{display:none}
 .card-slide{flex:0 0 100%;height:100%;scroll-snap-align:start}
 .card-slide img,.card-slide video{width:100%;height:100%;object-fit:cover}
-.card-arrow{position:absolute;top:50%;display:grid;place-items:center;width:var(--button-small);height:var(--button-small);margin-top:-20px;padding:0;border:0;border-radius:var(--corner-button);background:var(--on-photo);color:var(--photo-dark);cursor:pointer;opacity:0;transition:opacity var(--time) var(--ease),transform var(--time) var(--ease)}
+.card-arrow{position:absolute;top:50%;display:grid;place-items:center;width:var(--button-small);height:var(--button-small);margin-top:-20px;padding:0;border:0;border-radius:var(--corner-button);background:var(--on-photo);color:var(--photo-dark);cursor:pointer;opacity:0;transition:opacity var(--time) var(--ease),transform var(--release) var(--glide)}
 .card-arrow--prev{left:var(--space-3)}
 .card-arrow--next{right:var(--space-3)}
 .card-arrow:disabled{visibility:hidden}
@@ -205,6 +214,9 @@ main > #work{padding-bottom:var(--space-title)}   /* the other projects follow c
 .card-dots{position:absolute;left:50%;bottom:var(--space-3);display:flex;gap:6px;transform:translateX(-50%);pointer-events:none}
 .card-dots span{width:6px;height:6px;border-radius:50%;background:var(--on-photo);opacity:.5;transition:opacity var(--time) var(--ease)}
 .card-dots span.is-on{opacity:1}
+/* A picture you press goes in slightly and settles back. */
+.card-media,.gallery-media{transition:transform var(--release) var(--glide)}
+.work-card:has(a:active) .card-media,button.gallery-media:active{transform:scale(.985);transition-duration:var(--press)}
 .work-link{display:block;text-decoration:none}
 .work-meta{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-3);margin-top:var(--space-3)}
 .work-title{font-size:var(--size-4);font-weight:var(--strong);line-height:var(--lead-text);letter-spacing:var(--track-text)}
@@ -347,6 +359,10 @@ main > #work{padding-bottom:var(--space-title)}   /* the other projects follow c
 
 /* ===== Project page ===== */
 /* Title, one line, then the work straight away. Details and price come after the images. */
+/* The page takes a pale colour from the project's own pictures (data/tints.json, added by the build) and fades back to
+   white when the images end (site.js, .is-past-work). The grey is a little darker there, so small text stays readable. */
+.has-tint{transition:--paper var(--fade) var(--ease)}
+.has-tint:not(.is-past-work){--panel:color-mix(in srgb,var(--ink) 5%,var(--paper));--text-2:#636368;--hover:#636368}
 .crumbs{display:flex;gap:var(--space-2);margin-bottom:var(--space-3);font-size:var(--size-5);color:var(--text-2)}
 .crumbs a{display:inline-block;padding:4px 0;margin:-4px 0;text-decoration:none}
 .crumbs a:hover{color:var(--ink)}
@@ -384,15 +400,20 @@ button.gallery-media{cursor:zoom-in}
   .gallery-item.tall,.gallery-item.half{grid-column:1/-1}
 }
 /* Full-screen photo viewer, opened from any gallery image. Dark in both modes. */
-.lightbox{width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border:0;background:var(--photo-dark);color:var(--on-photo)}
-.lightbox::backdrop{background:var(--photo-dark)}
+.lightbox{width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border:0;--clear:0%;touch-action:pinch-zoom;background:color-mix(in srgb,var(--photo-dark),transparent var(--clear));color:var(--on-photo)}
+.lightbox::backdrop{background:transparent}
+.lightbox.is-zoomed{touch-action:auto}
 .lightbox[open]{display:block}
 .lightbox-top{position:absolute;inset:0 0 auto;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:var(--space-3) var(--edge)}
 .lightbox-count{font-size:var(--size-5);font-variant-numeric:tabular-nums}
 .lightbox-stage{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:76px var(--edge) var(--space-4)}
-.lightbox-stage img{max-width:100%;max-height:calc(100% - 48px);object-fit:contain}
+.lightbox-stage img{max-width:100%;max-height:calc(100% - 48px);object-fit:contain;transition:transform var(--release) var(--glide)}
+/* Held by a finger: it follows without delay. */
+.lightbox-stage img.is-held{transition:none}
+.lightbox-top,.lightbox-cap{transition:opacity var(--time) var(--ease)}
+.is-dragged .lightbox-top,.is-dragged .lightbox-cap,.is-dragged .lightbox-btn{opacity:0}
 .lightbox-cap{max-width:40em;margin-top:var(--space-3);font-size:var(--size-5);text-align:center}
-.lightbox-btn{display:grid;place-items:center;width:var(--button);height:var(--button);padding:0;border:0;border-radius:var(--corner-button);background:var(--on-photo);color:var(--photo-dark);cursor:pointer;transition:transform var(--time) var(--ease)}
+.lightbox-btn{display:grid;place-items:center;width:var(--button);height:var(--button);padding:0;border:0;border-radius:var(--corner-button);background:var(--on-photo);color:var(--photo-dark);cursor:pointer;transition:opacity var(--time) var(--ease),transform var(--release) var(--glide)}
 .lightbox-prev,.lightbox-next{position:absolute;top:50%;margin-top:-22px}
 .lightbox-prev{left:var(--edge)}
 .lightbox-next{right:var(--edge)}
@@ -626,7 +647,8 @@ body.lightbox-open{overflow:hidden}
 .site-footer a:hover{color:var(--hover)}
 
 /* ===== Motion ===== */
-/* Content settles into place the first time it is scrolled to. site.js adds .is-waiting only to things below the first
+/* The designer's words and the reviews settle into place the first time they are scrolled to; pictures, cards and lists are
+   simply there (owner 2026-12-23: ready when you arrive). site.js adds .is-waiting only to things below the first
    screen, so nothing is ever hidden without JavaScript, in print or with reduced motion. --i staggers neighbours. */
 .is-waiting{opacity:0;transform:translateY(14px)}
 .is-arriving{transition:opacity var(--settle) var(--ease),transform var(--settle) var(--ease);transition-delay:calc(var(--i,0) * 45ms)}
@@ -649,13 +671,29 @@ body.lightbox-open{overflow:hidden}
   .site-header{view-transition-name:site-header}
   ::view-transition-group(*){animation-duration:var(--open);animation-timing-function:var(--ease)}
   ::view-transition-old(root),::view-transition-new(root){animation-duration:var(--open)}
-  /* The phone menu and the photo viewer fade in. */
-  .site-menu,.lightbox[open]{transition:opacity var(--open) var(--ease)}
-  .site-menu-nav,.lightbox-stage{transition:transform var(--open) var(--ease)}
+  /* The line under the current page slides to the next one. */
+  .site-nav a[aria-current="page"]::after{view-transition-name:nav-line}
+  ::view-transition-group(nav-line){animation-duration:var(--release);animation-timing-function:var(--glide)}
+  /* A project's picture grows into its page and back (.is-opening, OPENING in build.js); a photo grows into the viewer and
+     back (.is-photo, site.js). Both keep their shape while they change size. */
+  .is-opening{view-transition-name:opening}
+  .is-photo{view-transition-name:photo}
+  .lightbox[open]{view-transition-name:viewer}
+  ::view-transition-group(opening),::view-transition-group(photo){animation-duration:var(--picture);animation-timing-function:var(--glide)}
+  ::view-transition-group(viewer){z-index:1}
+  ::view-transition-group(photo){z-index:2}
+  ::view-transition-image-pair(opening),::view-transition-image-pair(photo){overflow:clip;border-radius:var(--corner-box)}
+  ::view-transition-old(opening),::view-transition-new(opening),::view-transition-old(photo),::view-transition-new(photo){height:100%;object-fit:cover}
+  /* Changing page: the old words leave first, then the new ones come, so two titles never lie over each other.
+     Not for the photo viewer (.is-viewing), where the page behind stays the same. */
+  :root:not(.is-viewing)::view-transition-old(root){animation-duration:var(--press)}
+  :root:not(.is-viewing)::view-transition-new(root){animation-delay:var(--press);animation-duration:var(--open)}
+  /* The phone menu fades in. */
+  .site-menu{transition:opacity var(--open) var(--ease)}
+  .site-menu-nav{transition:transform var(--open) var(--ease)}
   @starting-style{
-    .site-menu,.lightbox[open]{opacity:0}
+    .site-menu{opacity:0}
     .site-menu-nav{transform:translateY(8px)}
-    .lightbox[open] .lightbox-stage{transform:scale(.98)}
   }
   /* Answers open and close at an even pace. */
   .faq-item::details-content{height:0;overflow:clip;transition:height var(--open) var(--ease),content-visibility var(--open) allow-discrete}
@@ -663,5 +701,6 @@ body.lightbox-open{overflow:hidden}
   .faq-item summary::after{transition-duration:var(--open)}
 }
 @media(prefers-reduced-motion:reduce){
+  :root{--time:0s;--press:0s;--release:0s;--open:0s;--settle:0s;--picture:0s;--fade:0s}
   *,*::before,*::after{transition-duration:0s;transition-delay:0s;animation-duration:0s;animation-iteration-count:1;scroll-behavior:auto}
 }

@@ -1,13 +1,14 @@
 /* Kasun Ranawake: site script (2026-12-18). No dependencies.
    Phone menu, swipeable project cards, type chips on the Work page, the photo viewer,
-   the enquiry form, the visit counter, current-page links, year, calm videos for reduced motion. */
+   the enquiry form, the visit counter, project colours, year, calm videos for reduced motion. */
 (() => {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* Content settles into place the first time it is scrolled to (styles: "Motion" in site.css). Only things below the
+  /* The designer's words and the reviews settle into place the first time they are scrolled to (styles: "Motion" in
+     site.css); everything else is simply there (owner 2026-12-23: ready when you arrive). Only things below the
      first screen wait, each arrives once, and neighbours in a row follow each other. Not inside a frame (site audit). */
   if (!reduceMotion && 'IntersectionObserver' in window && window === window.top) {
-    const pieces = '.section-head, .split > :not(:has(.tree)), .designer, .work-card, .row, .plan, .praise, .gallery-item, .fact-rows > div, .book, .cta .actions, .plans + .note';
+    const pieces = '.designer, .praise';
     const waiting = [...document.querySelectorAll(pieces)].filter((el) => !el.parentElement.closest('.is-waiting') && el.getBoundingClientRect().top > window.innerHeight && (el.classList.add('is-waiting'), true));
     const arrive = new IntersectionObserver((entries) => {
       entries.filter((e) => e.isIntersecting || e.boundingClientRect.top < 0).forEach((e, i) => {
@@ -74,6 +75,32 @@
   };
   document.addEventListener('click', reportClick);
   document.addEventListener('auxclick', reportClick);
+
+  /* A project's first picture is fetched as soon as someone points at or touches its card, so it is there when the page opens. */
+  const fetched = new Set();
+  const fetchAhead = (event) => {
+    const link = event.target.closest?.('a[href*="/projects/"]');
+    const box = link && (link.closest('[data-opens]') || link.closest('.work-card, section')?.querySelector('[data-opens]'));
+    if (!box || fetched.has(box)) return;
+    fetched.add(box);
+    const picture = new Image();
+    if (box.dataset.pictures) { picture.sizes = '(max-width: 1680px) 100vw, 1536px'; picture.srcset = box.dataset.pictures; }
+    picture.src = box.dataset.picture;
+  };
+  document.addEventListener('pointerover', fetchAhead, { passive: true });
+  document.addEventListener('touchstart', fetchAhead, { passive: true });
+
+  /* Project page: its pale colour fades back to white where the images end, and returns on the way up. */
+  const pastWork = document.querySelector('.has-tint [data-past-work]');
+  if (pastWork && 'IntersectionObserver' in window) {
+    const bar = document.querySelector('meta[name="theme-color"]');
+    const tint = bar.content;
+    new IntersectionObserver(([e]) => {
+      const past = e.isIntersecting || e.boundingClientRect.top < 0;
+      document.body.classList.toggle('is-past-work', past);
+      bar.content = past ? '#FFFFFF' : tint;
+    }, { rootMargin: '0px 0px -35% 0px' }).observe(pastWork);
+  }
 
   /* Keep keyboard focus inside an open sheet or viewer. */
   const trapTab = (box, event) => {
@@ -143,7 +170,8 @@
     cards.forEach((c) => { c.hidden = type !== 'all' && c.dataset.category !== type; });
   }));
 
-  /* Project page: the full-screen photo viewer, opened from any image (arrows, swipe, Escape). */
+  /* Project page: the full-screen photo viewer. A photo opens from its place on the page and closes back into it; arrows,
+     swipe, and on a touch screen drag down to close. Without view transitions or with reduced motion it opens at once. */
   const viewer = document.querySelector('[data-lightbox]');
   const photoBox = document.querySelector('[data-photos]');
   if (viewer && photoBox && typeof viewer.showModal === 'function') {
@@ -152,44 +180,121 @@
     const img = viewer.querySelector('[data-lb-img]');
     const cap = viewer.querySelector('[data-lb-cap]');
     const count = viewer.querySelector('[data-lb-count]');
+    const wait = (ms) => new Promise((done) => { window.setTimeout(done, ms); });
+    const placeOf = (i) => document.querySelector(`[data-open-photo="${i}"]`);
     let index = 0;
     let opener = null;
-    const show = (i) => {
-      if (!photos.length) return;
+    let turn = 0;
+    const fill = (el, p) => { el.sizes = '100vw'; if (p.srcset) el.srcset = p.srcset; else el.removeAttribute('srcset'); el.src = p.src; };
+    const load = (p) => { const el = new Image(); fill(el, p); return el.decode().catch(() => {}); };
+    const name = (i) => {
       index = (i + photos.length) % photos.length;
-      const p = photos[index];
-      img.removeAttribute('srcset');
-      img.src = p.src;
-      if (p.srcset) { img.srcset = p.srcset; img.sizes = '100vw'; }
-      img.alt = p.alt || '';
-      cap.textContent = p.alt || '';
+      img.alt = photos[index].alt || '';
+      cap.textContent = photos[index].alt || '';
       count.textContent = `${index + 1} / ${photos.length}`;
+      return photos[index];
     };
-    const close = () => { viewer.close(); };
-    viewer.addEventListener('close', () => { document.body.classList.remove('lightbox-open'); opener?.focus(); });
-    document.querySelectorAll('[data-open-photo]').forEach((btn) => btn.addEventListener('click', () => {
+    const unmark = () => document.querySelectorAll('.is-photo').forEach((el) => el.classList.remove('is-photo'));
+    const letGo = () => { img.style.transform = ''; viewer.style.removeProperty('--clear'); viewer.classList.remove('is-dragged'); };
+    /* Runs a change so that the marked photo moves from its old place to its new one. */
+    const morph = (from, change) => {
+      const mine = ++turn;
+      unmark();
+      if (!document.startViewTransition || reduceMotion) { change(); unmark(); return; }
+      from?.classList.add('is-photo');
+      document.documentElement.classList.add('is-viewing');
+      document.startViewTransition(change).finished.catch(() => {}).then(() => { if (mine === turn) { unmark(); document.documentElement.classList.remove('is-viewing'); } });
+    };
+    const open = (btn) => {
+      const n = Number(btn.dataset.openPhoto) || 0;
+      if (!photos[n] || viewer.open) return;
+      const small = btn.querySelector('img')?.currentSrc;
       opener = btn;
-      show(Number(btn.dataset.openPhoto) || 0);
-      viewer.showModal();
-      document.body.classList.add('lightbox-open');
-    }));
+      morph(btn, async () => {
+        unmark();
+        const p = name(n);
+        /* The picture already on the page first, the sharp one as soon as it is here. */
+        if (small) { img.sizes = '100vw'; img.srcset = `${small} 1000w`; img.src = small; load(p).then(() => { if (index === n) fill(img, p); }); } else fill(img, p);
+        letGo();
+        viewer.showModal();
+        document.body.classList.add('lightbox-open');
+        img.classList.add('is-photo');
+        await Promise.race([img.decode().catch(() => {}), wait(200)]);
+      });
+    };
+    const close = () => {
+      if (!viewer.open) return;
+      const place = placeOf(index);
+      morph(img, () => {
+        unmark();
+        viewer.close();
+        document.body.classList.remove('lightbox-open');
+        letGo();
+        if (!place) return;
+        opener = place;
+        const r = place.getBoundingClientRect();
+        if (r.bottom < 80 || r.top > window.innerHeight - 40) place.scrollIntoView({ block: 'center', behavior: 'instant' });
+        place.classList.add('is-photo');
+      });
+    };
+    const step = async (dir) => {
+      if (photos.length < 2) { letGo(); return; }
+      const p = name(index + dir), n = index;
+      await Promise.race([load(p), wait(400)]);
+      if (index !== n || !viewer.open) return;
+      fill(img, p);
+      letGo();
+      if (!reduceMotion) img.animate([{ transform: `translateX(${dir * 48}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: getComputedStyle(viewer).getPropertyValue('--glide').trim() || 'ease-out' });
+      load(photos[(n + dir + photos.length) % photos.length]);
+    };
+    viewer.addEventListener('close', () => { document.body.classList.remove('lightbox-open'); opener?.focus({ preventScroll: true }); });
+    viewer.addEventListener('cancel', (event) => { event.preventDefault(); close(); });
+    document.querySelectorAll('[data-open-photo]').forEach((btn) => btn.addEventListener('click', () => open(btn)));
     viewer.querySelector('[data-lb-close]')?.addEventListener('click', close);
-    viewer.querySelector('[data-lb-prev]')?.addEventListener('click', () => show(index - 1));
-    viewer.querySelector('[data-lb-next]')?.addEventListener('click', () => show(index + 1));
+    viewer.querySelector('[data-lb-prev]')?.addEventListener('click', () => step(-1));
+    viewer.querySelector('[data-lb-next]')?.addEventListener('click', () => step(1));
     viewer.addEventListener('keydown', (event) => {
-      if (event.key === 'ArrowLeft') show(index - 1);
-      if (event.key === 'ArrowRight') show(index + 1);
+      if (event.key === 'ArrowLeft') step(-1);
+      if (event.key === 'ArrowRight') step(1);
     });
-    let startX = null;
-    viewer.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; }, { passive: true });
-    viewer.addEventListener('touchend', (e) => {
-      if (startX === null) return;
-      const dx = e.changedTouches[0].clientX - startX;
-      if (Math.abs(dx) > 40) show(index + (dx < 0 ? 1 : -1));
-      startX = null;
-    });
-  }
 
+    /* The photo follows the finger: sideways for the next one, down to close. Zoomed in, the browser moves the photo. */
+    let hold = null;
+    const zoomed = () => (window.visualViewport?.scale || 1) > 1.01;
+    window.visualViewport?.addEventListener('resize', () => viewer.classList.toggle('is-zoomed', zoomed()));
+    viewer.addEventListener('touchstart', (e) => {
+      if (hold) { hold = null; img.classList.remove('is-held'); letGo(); }
+      if (e.touches.length !== 1 || zoomed() || e.target.closest('button')) return;
+      hold = { x: e.touches[0].clientX, y: e.touches[0].clientY, at: e.timeStamp, axis: '', dx: 0, dy: 0 };
+    }, { passive: true });
+    viewer.addEventListener('touchmove', (e) => {
+      if (!hold) return;
+      hold.dx = e.touches[0].clientX - hold.x;
+      hold.dy = e.touches[0].clientY - hold.y;
+      if (!hold.axis) {
+        if (Math.hypot(hold.dx, hold.dy) < 8) return;
+        hold.axis = Math.abs(hold.dy) > Math.abs(hold.dx) ? 'y' : 'x';
+        img.classList.add('is-held');
+      }
+      if (hold.axis === 'x') { img.style.transform = `translateX(${hold.dx}px)`; return; }
+      const down = Math.max(0, hold.dy);
+      img.style.transform = `translate(${hold.dx}px,${down || hold.dy / 4}px) scale(${1 - Math.min(down / 1600, 0.25)})`;
+      viewer.classList.toggle('is-dragged', down > 0);
+      viewer.style.setProperty('--clear', `${Math.min(down / 5, 80)}%`);
+    }, { passive: true });
+    const release = (e) => {
+      if (!hold) return;
+      const { axis, dx, dy, at } = hold;
+      const speed = dy / Math.max(1, e.timeStamp - at);
+      hold = null;
+      img.classList.remove('is-held');
+      if (e.type === 'touchend' && axis === 'y' && (dy > 110 || (dy > 30 && speed > 0.5))) close();
+      else if (e.type === 'touchend' && axis === 'x' && Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
+      else letGo();
+    };
+    viewer.addEventListener('touchend', release);
+    viewer.addEventListener('touchcancel', release);
+  }
   /* Homepage "Latest work": a fast slideshow of the project's images (owner 2026-12-19, back on 2026-12-23). It pauses
      while the tab is hidden; with reduced motion it stays on the first image. */
   document.querySelectorAll('[data-slides]').forEach((box) => {
@@ -290,11 +395,6 @@
     sent.querySelector('[data-sent-fix]').addEventListener('click', () => { showSent(false); form.elements.email.select(); bringIn(form.elements.email); });
     sent.querySelector('[data-sent-again]').addEventListener('click', () => { form.elements.message.value = ''; showSent(false); bringIn(form.elements.message); });
   }
-
-  /* Current page in the menus: Work on project pages, Services, Studio and Contact on their pages. */
-  const path = window.location.pathname.replace(/\/+$/, '') || '/';
-  const current = path === '/about' ? 'about' : path === '/services' ? 'services' : path === '/contact' ? 'contact' : path === '/work' || path.startsWith('/projects/') ? 'work' : '';
-  if (current) document.querySelectorAll(`[data-nav="${current}"]`).forEach((a) => a.setAttribute('aria-current', 'page'));
 
   /* Copyright year. */
   document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = String(new Date().getFullYear()); });

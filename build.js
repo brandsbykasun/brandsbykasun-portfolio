@@ -15,6 +15,10 @@ const write = (file, content) => {
   fs.mkdirSync(path.dirname(target), { recursive: true });
   if (file.endsWith('.html')) {
     content = withShareDetails(content);
+    // The current page is marked here, not by script, so the line under it is there from the first moment and can
+    // slide from page to page.
+    const key = (file.match(/^(work|projects|services|about|contact)\//) || [])[1];
+    if (key) content = content.replaceAll(`data-nav="${key === 'projects' ? 'work' : key}"`, (nav) => `${nav} aria-current="page"`);
     for (const m of String(content).matchAll(/<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/gi)) {
       if (/type=["']?application\/ld\+json/i.test(m[1]) || !m[2].trim()) continue;
       inlineScriptHashes.add(`'sha256-${crypto.createHash('sha256').update(m[2], 'utf8').digest('base64')}'`);
@@ -208,15 +212,26 @@ function ideaHTML(project) {
   if (!idea) return '';
   return `<section class="split idea" aria-labelledby="idea-title"><h2 class="section-title" id="idea-title">The idea</h2><div class="idea-text">${idea.split(/\n\s*\n/).map((p) => `<p>${escapeHTML(p.trim())}</p>`).join('')}</div></section>`;
 }
+// The first picture of a project page: the one a card's picture grows into (see OPENING).
+const opening = (html) => html.replace('<figure ', '<figure id="opening" ').replace('decoding="async"', 'decoding="sync"');
+// On every picture that leads to a project: which project, and its first picture, fetched as soon as someone points at it.
+function opensHTML(project) {
+  const first = orderedProjectMedia(project);
+  const film = first[0].type === 'video' ? first[0] : (first[0].isCover && first[1] && first[1].type === 'video' ? first[1] : null);
+  const src = film ? (film.poster || project.cover) : gallerySource(first[0]);
+  const srcset = film ? '' : responsiveSrcset(src);
+  return ` data-opens="${escapeHTML(project.slug)}" data-picture="${escapeHTML(publicPath(src))}"${srcset ? ` data-pictures="${escapeHTML(srcset)}"` : ''}`;
+}
 function renderMediaItem(item, i, project) {
     const hero = i === 0;
     if (item.isCover) {
       const dims = imageSize(project.cover);
       const srcset = responsiveSrcset(project.cover);
-      return `<figure class="gallery-item wide"><div class="gallery-media"><img src="${escapeHTML(publicPath(project.cover))}"${srcset ? ` srcset="${escapeHTML(srcset)}"` : ''} sizes="(max-width: 1680px) 100vw, 1536px" width="${dims.w}" height="${dims.h}" alt="${escapeHTML(item.alt)}" ${hero ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div></figure>`;
+      const mark = hero ? opening : (html) => html;
+      return mark(`<figure class="gallery-item wide"><div class="gallery-media"><img src="${escapeHTML(publicPath(project.cover))}"${srcset ? ` srcset="${escapeHTML(srcset)}"` : ''} sizes="(max-width: 1680px) 100vw, 1536px" width="${dims.w}" height="${dims.h}" alt="${escapeHTML(item.alt)}" ${hero ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div></figure>`);
     }
     const html = renderGalleryItem(item, i, project);
-    return hero ? html.replace('loading="lazy"', 'fetchpriority="high"') : html;
+    return hero ? opening(html.replace('loading="lazy"', 'fetchpriority="high"')) : html;
 }
 
 // "More work" at the end of a project page: the next two projects as the same cards as the homepage
@@ -273,6 +288,8 @@ function buildProjectPage(project, index, projects, site, template) {
     COVER_WIDTH: String(imageSize(project.cover).w),
     COVER_HEIGHT: String(imageSize(project.cover).h),
     PROJECT_NUMBER: String(index + 1).padStart(2, '0'),
+    TINT_CLASS: TINTS[project.slug] ? ` has-tint tint-${project.slug}` : '',
+    PAGE_COLOR: TINTS[project.slug] || '#FFFFFF',
     PROJECT_TITLE: escapeHTML(project.title),
     OVERVIEW: escapeHTML(overview).replace(/\n/g, '<br>'),
     METADATA: renderMetadata(project),
@@ -311,7 +328,33 @@ function assertNoPlaceholders(html, page) {
 
 const ASSET_VERSION = Date.now().toString(36);
 // Redesign 2026-12-18 (owner: "like Apple, Figma, Notion and Airbnb designers built it"): one typeface, Inter.
-const headAssets = () => `<link rel="preconnect" href="https://fonts.googleapis.com">
+// A project's picture opens into its page and closes back into its card (owner 2026-12-23). The browser asks for it before
+// the page is first drawn, which is before site.js runs, so this one small script stands in the head. It only marks the
+// picture (.is-opening); the movement is in site.css, "Motion". Browsers without page transitions ignore it.
+// Its second line allows page transitions before any stylesheet is here: when Google's font file arrived before site.css, the
+// browser found no permission yet and skipped the movement, about every second time (measured 2026-12-23).
+const OPENING = `(()=>{
+if(!('onpagereveal' in window))return;
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)try{const s=new CSSStyleSheet();s.replaceSync('@view-transition{navigation:auto}');document.adoptedStyleSheets=[s]}catch(e){}
+const slug=(u)=>((String(u||'').match(/\\/projects\\/([^\\/?#]+)/)||[])[1]||'');
+const seen=(el)=>{if(!el)return null;const r=el.getBoundingClientRect();return r.width&&r.bottom>80&&r.top<innerHeight-20?el:null};
+const card=(s)=>s?seen([...document.querySelectorAll('[data-opens]')].find((el)=>el.dataset.opens===s)):null;
+const page=()=>seen(document.querySelector('#opening .gallery-media'));
+const clear=()=>document.querySelectorAll('.is-opening').forEach((el)=>el.classList.remove('is-opening'));
+const mark=(el,t)=>{clear();if(el)el.classList.add('is-opening');t.finished.finally(clear).catch(()=>{})};
+let last='';
+document.addEventListener('click',(e)=>{const a=e.target.closest&&e.target.closest('a[href]');if(a)last=slug(a.href)});
+addEventListener('pageswap',(e)=>{if(!e.viewTransition)return;const to=e.activation&&e.activation.entry?slug(e.activation.entry.url):last;mark(card(to)||page(),e.viewTransition)});
+addEventListener('pagereveal',(e)=>{if(!e.viewTransition)return;const n=window.navigation&&navigation.activation;const from=n&&n.from?slug(n.from.url):last;mark(card(from)||page(),e.viewTransition)});
+})();`;
+// Pages of this site are fetched when someone points at a link, so they open at once. Only fetched, not run: no visit is counted.
+const AHEAD = JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/assets/*' } }] }, eagerness: 'moderate' }] });
+// Each project's pale page colour (data/tints.json, slug to #RRGGBB), added to the end of the one stylesheet by the build.
+// A project without one stays white.
+const TINTS = Object.fromEntries(Object.entries(JSON.parse(read('data/tints.json'))).filter(([slug, hex]) => /^[a-z0-9-]+$/.test(slug) && /^#[0-9a-f]{6}$/i.test(hex)));
+const headAssets = () => `<script>${OPENING}</script>
+  <script type="speculationrules">${AHEAD}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..500&display=swap" rel="stylesheet">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
@@ -370,7 +413,7 @@ function renderFeature(project) {
     : heroItem && heroItem.type === 'video'
       ? `<video src="${esc(publicPath(gallerySource(heroItem)))}" poster="${esc(publicPath(still.src))}" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>`
       : imgTag(still.src, still.alt, sizes, { lazy: false, high: true });
-  return `<a class="feature-media" href="${href}" tabindex="-1" aria-hidden="true">${media}</a>
+  return `<a class="feature-media"${opensHTML(project)} href="${href}" tabindex="-1" aria-hidden="true">${media}</a>
         <div class="feature-caption">
           <div>
             <h2><span class="visually-hidden">Latest work: </span>${esc(project.title)}</h2>
@@ -451,7 +494,7 @@ function renderWorkTile(project, index) {
   const field = String(lineFor(project) || '').split(/\s*[·•]\s*/).filter(Boolean).join(', ');
   const image = stills.length ? imgTag(stills[0].src, stills[0].alt, sizes, index < 3 ? { lazy: false, high: index === 0 } : undefined) : '';
   return `<article class="work-card work-tile" data-category="${esc(project.category || 'other')}">
-          <a class="card-media" href="${href}" tabindex="-1" aria-hidden="true">${image}</a>
+          <a class="card-media"${opensHTML(project)} href="${href}" tabindex="-1" aria-hidden="true">${image}</a>
           <a class="work-link" href="${href}">
             <span class="work-meta"><h2 class="work-title">${esc(project.title)}</h2><span class="work-year">${esc([whose, project.year].filter(Boolean).join(', '))}</span></span>
             <span class="work-info"><span>${esc(field)}</span><span>${stills.length} ${stills.length === 1 ? 'image' : 'images'}</span></span>
@@ -474,7 +517,7 @@ function renderProjectCard(project, index, heading = 'h3', { eager = false, wide
     : imgTag(s.src, s.alt, sizes, eager && i === 0 ? { lazy: false, high: index === 0 } : undefined)));
   const many = slides.length > 1;
   return `<article class="work-card" data-category="${esc(project.category || 'other')}">
-          <div class="card-media"${many ? ' data-carousel' : ''}>
+          <div class="card-media"${opensHTML(project)}${many ? ' data-carousel' : ''}>
             <div class="card-track">${slides.map((m) => `<a class="card-slide" href="${href}" tabindex="-1" aria-hidden="true">${m}</a>`).join('')}</div>
             ${many ? `<button class="card-arrow card-arrow--prev" type="button" data-carousel-prev aria-label="Previous image of ${esc(project.title)}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
             <button class="card-arrow card-arrow--next" type="button" data-carousel-next aria-label="Next image of ${esc(project.title)}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
@@ -880,6 +923,7 @@ function main() {
   fs.mkdirSync(OUT, { recursive: true });
   // Copy the complete asset directory, including local font files.
   fs.cpSync(path.join(ROOT, 'assets'), path.join(OUT, 'assets'), { recursive: true });
+  fs.appendFileSync(path.join(OUT, 'assets', 'css', 'site.css'), `\n/* Project page colours (data/tints.json) */\n${Object.entries(TINTS).map(([slug, hex]) => `.tint-${slug}:not(.is-past-work){--paper:${hex}}`).join('\n')}\n`);
 
   const personLD = { '@context': 'https://schema.org', '@graph': [personNode(site), websiteNode()] };
   const out = (file, html) => { assertNoPlaceholders(html, file); write(file, html); };

@@ -278,6 +278,10 @@ This file is the permanent project memory for Claude on this repository. It hold
   - Fonts and icons (owner: "some fonts are way too bold on the mobile app… make all the 3 consistent"): the panel, the app and the sign-in page use the website's two weights, 400 and 500, and its icon family, Lucide. Phosphor is gone (`panel/phosphor-LICENSE.txt` deleted). The website itself didn't change.
   - Live (owner: "bring into one active, live eco system"): `GET /api/pulse`. Every open screen notices what changed on the website, the desktop or the phone. It only reads the existing D1 tables; no new table, binding or setting.
   - Sign-ins: `SESSION_ROUND` in `worker.src.js` went from the fixed `v1` to 2, which signs out every device once. No Cloudflare setting or secret changed.
+- 2026-12-23 (owner: "more apple smoothness, colors, animations on our website with bit of a modern twist", then "Yes, preview it"): **pictures open into their project, each project page has its own pale colour, movement follows the hand.** Previewed on `open-picture` (audit no issues). Published on "Yes, publish it"; the branch was deleted.
+  - Fewer fade-ups on purpose, no glass, gradients, parallax or custom scrolling. The slideshow is unchanged (owner: "dont touch it").
+  - Found on the way: the page fade of the live site was skipped about half the time (9 of 16 opens). Fixed; 32 of 32 opens moved in Edge and Chrome.
+  - Not tested on a real iPhone or in Firefox.
 ## Working agreement (from the owner)
 
 - **Start here.** Treat this file as the main reference. Continue the existing work; don't start over after a context reset.
@@ -330,6 +334,7 @@ This section is the authority on how the site looks and is built. Change logs be
 - `--paper` page, `--panel` boxes, tiles and quiet buttons, `--line` lines inside lists, `--text-2` **the one grey, only for text of 15px and under** (owner), `--field` form field edges and the recommended package, `--photo-dark` the photo viewer, `--ink` text, icons and main button, `--hover` the grey of links when pointed at, `--star` review stars only, `--dot:#F04E23` only the dot in the homepage's main button.
 - **Values (white since 2026-12-23):** `--paper:#FFFFFF`, `--panel:#F5F5F7`, `--line:#D2D2D7`, `--text-2:#6E6E73`, `--hover:#6E6E73`, `--ink:#1D1D1F`, `--field:#86868B`, `--star:#FFB800`, `--error:#C4271C`.
 - **Never green, gold or any other colour on hover (owner).** Dark links turn `--hover`, grey links turn `--ink`; `--hover` is also the keyboard focus ring. Never a background. `--error` is for form errors only. `--on-photo` / `--photo-dark` are for controls over photos and the photo viewer, the same in both modes.
+- **Project page colours (owner 2026-12-23), the only exception to the white page:** a very pale tone from the project's own pictures, in `data/tints.json` (slug to `#RRGGBB`; no entry = white): Formwork `#EBF0E6`, Aterra `#F8EBE4`, Gudfellas `#F8EDED`. The build adds them to the end of `site.css`, sets `theme-color` and the class `has-tint`. The page fades back to white where Details begins (`.is-past-work`). `--text-2` is `#636368` there (at least 5:1). Never on other pages, never strong, never a gradient. The panel doesn't edit this file yet.
 - `meta theme-color` is `#FFFFFF` (in the templates). There is no dark version and nothing is saved in the browser. Printing is always black on white.
 
 ### Type (1 family, 2 weights)
@@ -348,13 +353,16 @@ This section is the authority on how the site looks and is built. Change logs be
 
 ### Feedback
 - **Current page** in the navigation: a 2px line under it; every link is `--ink`. Same in the phone menu.
-- Hover: links and names turn `--hover` and the arrow beside a link moves 3px; buttons change tone slightly. Press: every button scales to 0.98. Keyboard focus: 2px `--hover` outline.
+- Hover: links and names turn `--hover` and the arrow beside a link moves 3px; buttons change tone slightly. Press: buttons scale to 0.96, pictures that open something to 0.985; down at once, back softly. Keyboard focus: 2px `--hover` outline.
 
 ### Motion (owner 2026-12-19: "can we try apple's smoothness")
-- One curve `--ease` (starts quickly, settles slowly) and three speeds: `--time` 200ms (hover, press), `--open` 320ms (menu, viewer, answers, page changes), `--settle` 650ms (content arriving); raised on 2026-12-23 when the owner asked for more smoothness. The slideshow fades in 0.6s. Quiet and slow-settling; nothing bounces, spins or loops.
-- **Arrivals:** `site.js` adds `.is-waiting` to pieces below the first screen; each fades and rises 14px once when scrolled to, neighbours 45ms apart. Never hidden without JavaScript, in print, with reduced motion or inside a frame (the site audit). New components: add their class to the `pieces` list.
-- **Pages** fade into each other with the header still (`@view-transition`), `/#work` scrolls smoothly, and questions open evenly (`::details-content`). Browsers without these features simply change at once.
-- `prefers-reduced-motion` turns all of it off. Test motion in a visible or headless browser at full speed: a hidden browser pane runs at one frame a second.
+- **Two curves.** `--ease` for things that change by themselves: `--time` 200ms (hover), `--open` 320ms (phone menu, answers, new words after a page change), `--settle` 450ms (arrivals), `--fade` 900ms (a project colour turning white). `--glide` for things that answer a hand: `--press` 90ms down, `--release` 420ms back (also the menu line), `--picture` 520ms (a picture opening or closing). The slideshow fades in 0.6s. Quiet and slow-settling; nothing bounces, spins or loops.
+- **Arrivals:** only `.designer` and `.praise` fade and rise 14px once when scrolled to (`.is-waiting`, `site.js`). Pictures, cards and lists are simply there (owner 2026-12-23: fade-ups felt slow). Don't add others. Never hidden without JavaScript, in print, with reduced motion or inside a frame.
+- **A picture opens into its project** and closes back into its card. Cards, tiles and the slideshow carry `data-opens` (slug) and `data-picture(s)` (the first picture, fetched when pointed at) from `opensHTML`; the first picture of a project page is `#opening`. The small head script `OPENING` in `build.js` marks both ends with `.is-opening` (one at a time, only when in view). It must stay in the head: the browser asks before `site.js` runs.
+- **`OPENING` also allows page transitions itself** (`adoptedStyleSheets`). Don't remove that line: when Google's font file arrived before `site.css`, the browser skipped the movement about every second time. `<link rel="expect">` in the templates waits for the picture's place before the page is first drawn.
+- **Photo viewer** (`morph` in `site.js`): a photo opens from its place and closes back into the place of the photo shown last; on touch screens it follows the finger, sideways for the next, down to close. `.is-viewing` on the root while it moves.
+- **Pages:** the header stays still, the line in the menu slides to the new page's name (`nav-line`; `aria-current` is written by the build), the old words leave first and then the new ones come, so two titles never overlap. `/#work` scrolls smoothly, questions open evenly (`::details-content`). Pages are fetched when a link is pointed at (`AHEAD`, speculation rules: fetched, not run, so no visit is counted). Browsers without these features simply change at once.
+- `prefers-reduced-motion` turns all of it off (the motion tokens become 0s). Test motion in a headless browser with slowed animations and pictures of each step: the built-in browser pane can't take pictures while a page changes.
 
 ### Brand mark
 - "Kasun Ranawake" in Inter 500, capital K and R, **or the owner's uploaded SVG** (`logoHTML` in `build.js`; `logo` in `site.json`: `src`, `width`, `height`, `flip`, optional `dark`, `darkWidth`, `darkHeight`; files in `assets/logo/`, named by content). It shows in the header (64px high) and phone menu at its own size, up to 200 × 32px, 160px wide up to 820px. The site is white, so it shows the file as uploaded (`src`); `dark` and `flip` are not used now. `/assets/logo/*` has its own headers (own styles allowed, sandboxed, cached a year). **Tab icon** (`assets/favicon.svg`, `favicon.ico`): the K of Instrument Sans 500, still light on `#161617` (offered to match to the white site), the same in light and dark browsers. **Share image** (`assets/og/og-image.png`, 1200×630): still `#161617`, the name centred in Instrument Sans 500 and "Brand identity and art direction" in `--text-2`, no lines.
@@ -407,7 +415,7 @@ This section is the authority on how the site looks and is built. Change logs be
 ### CSS conventions
 - One stylesheet, `assets/css/site.css`: tokens, then base, then one `/* ===== Name ===== */` section per component in page order. No `@layer`, no `!important`, no page-specific overrides of shared components; a page-only element gets its own class.
 - Use the tokens for every colour, size, space and radius.
-- `site.js` holds only live behaviour: phone menu, card swiping and paging, the photo viewer, the visit counter, current page, year, Contact email, reduced-motion videos.
+- `site.js` holds only live behaviour: phone menu, card swiping and paging, the photo viewer, fetching a project's first picture, project colours, the visit counter, year, Contact email, reduced-motion videos.
 
 ### Content and build conventions
 - Content comes only from `data/site.json` and `data/projects.json` (edited in the Studio panel). Templates hold structure; `build.js` renders: `index.html` (home), `project-template.html`, `services-template.html`, `about-template.html`, `contact-template.html`, `layout.html` (404).
