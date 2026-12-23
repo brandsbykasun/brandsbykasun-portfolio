@@ -250,20 +250,34 @@
   /* ----- The questions, one at a time ----- */
   const go = (box, title) => { title.focus({ preventScroll: true }); box.scrollIntoView({ behavior: smooth, block: 'start' }); };
   let step = 0;
+  /* The one question answered in their own words. */
+  const writeForm = (q) => {
+    const input = el('input'), next = el('button', 'btn btn-primary', 'Next'), f = el('form', 'form', el('label', 'field', el('span', '', q.write), input), next);
+    Object.assign(input, { type: 'text', maxLength: 90, placeholder: q.example, value: answers[q.id] || '', autocomplete: 'off' }); next.type = 'submit'; f.noValidate = true;
+    input.setAttribute('aria-describedby', 'quiz-title');
+    f.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const words = input.value.trim().replace(/\s+/g, ' ');
+      if (words.length < 3) { input.setAttribute('aria-invalid', 'true'); say($('quiz-wait'), `Write a few words, or choose "${q.skip}".`, true); input.focus(); return; }
+      answers[q.id] = words; step += 1; askNext();
+    });
+    return f;
+  };
   const askNext = () => {
     const list = window.BrandReport.asked(answers), q = list[step];
     if (!q) { finish(); return; }
     $('quiz-count').textContent = `Question ${step + 1} of ${list.length}`;
     $('quiz-title').textContent = q.ask;
-    $('quiz-options').replaceChildren(...q.options.map(([value, words]) => {
+    const option = ([value, words]) => {
       const b = el('button', 'check-option', words);
       b.type = 'button';
       b.setAttribute('aria-pressed', String(answers[q.id] === value));
       b.addEventListener('click', () => { answers[q.id] = value; step += 1; askNext(); });
       return b;
-    }));
+    };
+    $('quiz-options').replaceChildren(...(q.write ? [writeForm(q), option(['', q.skip])] : q.options.map(option)));
     $('quiz-back').hidden = false;
-    $('quiz-wait').textContent = '';
+    say($('quiz-wait'), '');
     go(quiz, $('quiz-title'));
   };
   $('quiz-back').addEventListener('click', () => { if (step) { step -= 1; askNext(); return; } run += 1; quiz.hidden = true; form.closest('section').hidden = false; intro.hidden = false; form.elements.brand.focus(); });
@@ -333,8 +347,8 @@
     link.hidden = !o;
     if (o) { link.href = `/services/#${o.p.id}`; link.textContent = `${o.p.name}, from ${o.p.price}`; }
     chosen = o ? o.p.name : '';
-    const said = window.BrandReport.asked(answers).map((q) => `- ${q.ask} ${(q.options.find(([v]) => v === answers[q.id]) || ['', 'No answer'])[1]}`);
-    note = `Please look at my brand: ${brand}${typed ? `\nWebsite: ${typed}` : ''}${other ? `\nLink: ${other}` : ''}\n\n${report.areas.map((a) => `${a.name}: ${report.level(a)}`).join('\n')}\n\n${said.join('\n')}${all.some((c) => c.state === 'fail') ? `\n\nWebsite, to fix:\n${all.filter((c) => c.state === 'fail').map((c) => `- ${c.title}: ${c.found}`).join('\n')}` : ''}`;
+    const said = window.BrandReport.asked(answers).map((q) => `- ${q.ask} ${q.write ? answers[q.id] || q.skip : (q.options.find(([v]) => v === answers[q.id]) || ['', 'No answer'])[1]}`);
+    note = `Please look at my brand: ${brand}${typed ? `\nWebsite: ${typed}` : ''}${other ? `\nLink: ${other}` : ''}${report.only ? `\nWhat makes them different: ${report.only}` : ''}\n\n${report.areas.map((a) => `${a.name}: ${report.level(a)}`).join('\n')}\n\n${said.join('\n')}${all.some((c) => c.state === 'fail') ? `\n\nWebsite, to fix:\n${all.filter((c) => c.state === 'fail').map((c) => `- ${c.title}: ${c.found}`).join('\n')}` : ''}`;
   }
 
   form.addEventListener('submit', (event) => {

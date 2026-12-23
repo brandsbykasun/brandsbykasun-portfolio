@@ -282,6 +282,10 @@ This file is the permanent project memory for Claude on this repository. It hold
   - Fewer fade-ups on purpose, no glass, gradients, parallax or custom scrolling. The slideshow is unchanged (owner: "dont touch it").
   - Found on the way: the page fade of the live site was skipped about half the time (9 of 16 opens). Fixed; 32 of 32 opens moved in Edge and Chrome.
   - Not tested on a real iPhone or in Firefox.
+- 2026-12-23 (owner: "check the our websites brand check tool ... improvements", then "Yes, preview it"): **Brand check: the brand comes first.** Two new questions: "What do you do that others don't?" (own words, up to 90 letters, can be skipped) and "Does your logo show what makes you different?"; "What's next" also has another location, and a new name or idea. 10 questions, 7 without a logo. Published 2026-12-23 ("Yes, publish it"); the branch `brand-first-check` was deleted. `panel/worker.js` was built again (only its copy of `brand-report.js` changed).
+  - Rules in `brand-report.js`: a logo that doesn't show what makes them different is never "in good shape" and is the first thing to fix. A template logo, or a homemade one that fails when tiny, comes before "write the rules". Their words are repeated, never scored. In the plan brand steps come first and website steps last. Nobody is told to ask "whoever made" a logo they made themselves.
+  - The request to the owner starts with what makes them different. No AI in this tool: visitors would use the free allowance the Lead Engine needs.
+  - A question with `write` is a text field (`writeForm` in `brand-check.js`), built from `.field`, `.btn` and `.check-option`; no new CSS. Every answer combination was tested (47,088 reports).
 ## Working agreement (from the owner)
 
 - **Start here.** Treat this file as the main reference. Continue the existing work; don't start over after a context reset.

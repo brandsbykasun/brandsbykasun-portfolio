@@ -10,8 +10,10 @@
     { id: 'written', ask: 'Are your brand colors and fonts written down?', options: [['yes', 'Yes, the exact colors and fonts'], ['some', 'Some of it'], ['no', 'No, we pick what looks good']] },
     { id: 'cover', ask: 'Cover the logo on your last three posts. Would people still know they\'re yours?', options: [['yes', 'Yes'], ['maybe', 'Maybe'], ['no', 'No'], ['none', 'We don\'t post']] },
     { id: 'clear', ask: 'How fast do new people understand what you do?', options: [['yes', 'Within a few seconds'], ['some', 'After some reading'], ['no', 'They often ask us']] },
+    { id: 'only', ask: 'What do you do that others don\'t?', write: 'In one short sentence', example: 'We repair what others replace', skip: 'I\'m not sure yet' },
+    { id: 'shows', ask: 'Does your logo show what makes you different?', needs: 'logo', options: [['yes', 'Yes'], ['no', 'Not really'], ['other', 'It shows something else'], ['unsure', 'I\'m not sure']] },
     { id: 'word', ask: 'Which word should people use about your brand?', options: [['trustworthy', 'Trustworthy'], ['premium', 'Premium'], ['friendly', 'Friendly'], ['bold', 'Bold'], ['simple', 'Simple'], ['creative', 'Creative']] },
-    { id: 'next', ask: 'What\'s next for your business?', options: [['launch', 'We\'re launching'], ['grow', 'We want new customers'], ['price', 'We want to charge more'], ['tidy', 'We want everything to match']] }
+    { id: 'next', ask: 'What\'s next for your business?', options: [['launch', 'We\'re launching'], ['grow', 'We want new customers'], ['price', 'We want to charge more'], ['place', 'We\'re opening another location'], ['change', 'We have a new name or idea'], ['tidy', 'We want everything to match']] }
   ];
   const asked = (answers) => QUESTIONS.filter((q) => q.needs !== 'logo' || answers.from !== 'none');
 
@@ -44,11 +46,22 @@
       no: ['know', 0, 'Without the logo, people wouldn\'t know your posts are yours.', 'Every post then has to introduce you from the beginning.', 'Choose one color and one way to place text, and keep both for your next ten posts.'],
       none: null
     },
+    shows: {
+      yes: ['know', 2, 'You say your logo shows what makes you different.', 'Then it works for you, even before anyone reads a word.', 'Show only your logo to three people who don\'t know you, and ask what they think you do.'],
+      no: ['know', 0, 'Your logo doesn\'t show what makes you different.', 'People see the logo first, so they miss the best thing about you.', 'Write down the one thing a stranger should understand from your logo.'],
+      other: ['know', 0, 'Your logo shows something else than what you do.', 'People believe what they see first, and then you have to correct it.', 'Write down the one thing a stranger should understand from your logo.'],
+      unsure: ['know', 1, 'You\'re not sure your logo shows what makes you different.', 'You know your business too well to see it like a stranger.', 'Show only your logo to three people who don\'t know you, and ask what they think you do.']
+    },
     clear: {
       yes: ['clear', 2, 'New people understand what you do within seconds.', 'They can decide quickly if you\'re right for them.', 'Use the same sentence on your website and in every profile.'],
       some: ['clear', 1, 'New people understand you after some reading.', 'Some won\'t read that far.', 'Start your website and profiles with one line: what you do, and for whom.'],
       no: ['clear', 0, 'New people often ask what you do.', 'Some people won\'t ask. They\'ll just leave.', 'Finish this line and put it first everywhere: we help (who) to (what).']
     }
+  };
+  /* Nobody can ask "whoever made it" for the files when they made it themselves. */
+  const FILES = {
+    self: 'Open the tool you made your logo in and export it as SVG or PDF.',
+    template: 'Look where you got the template. The SVG or PDF file is often part of the download.'
   };
   /* The same for what the website check found. Good results count too. */
   const TODO = { fonts: 'Decide which one or two fonts to keep on your website, and use only those.' };
@@ -85,6 +98,8 @@
   const NEXT = {
     launch: 'You\'re launching. It\'s cheaper to settle the logo, colors and fonts now than after everything is printed.',
     grow: 'You want new customers. They don\'t know you yet, so they can only go by what they see.',
+    place: 'You\'re opening another location. Decide what both should share before the new one gets its own look.',
+    change: 'You have a new name or idea. Change everything at the same time, or people will see two businesses.',
     price: 'You want to charge more. People see your brand before they see your price, so the two should match.',
     tidy: 'You want everything to match. That takes clear rules more than a new logo.'
   };
@@ -94,15 +109,18 @@
 
   /* answers + website cards (may be empty) = the report, as plain data */
   function write({ name, site, answers: given, cards = [], packages, logo = null }) {
-    const items = [];
+    const items = [], only = String(given.only || '').replace(/["\u201c\u201d]/g, '\'').replace(/[.\s]+$/, '');
     /* A file they added counts more than "I'm not sure": the report never sends them looking for what they just gave. */
     const proof = Boolean(logo && logo.own && logo.vector && given.files !== 'vector'), answers = proof ? { ...given, files: 'vector' } : given;
     Object.entries(SAID).forEach(([id, by]) => {
       const x = answers[id] && by[answers[id]];
       if (id === 'files' && proof) { items.push({ id, area: 'ready', points: 2, weight: 2, found: 'You have an SVG file of your logo.', why: 'It stays sharp on a business card and on a building.', todo: 'Keep it in one shared folder, so nobody copies the logo from your website.', by: 'Your file' }); return; }
       if (id === 'small' && logo && logo.tiny < 8 && answers.small === 'yes') { items.push({ id, area: 'know', points: 1, weight: 2, found: 'You said your logo works at a tiny size.', why: `The full version is only ${logo.tiny} pixels high in a small profile picture.`, todo: 'Use a symbol or one letter in small places, if you don\'t already.', by: 'Your logo' }); return; }
-      if (x) items.push({ id, area: x[0], points: x[1], weight: 2, found: x[2], why: x[3], todo: x[4], by: 'You said' });
+      if (x) items.push({ id, area: x[0], points: x[1], weight: 2, found: x[2], why: x[3], todo: (id === 'files' && x[1] < 2 && FILES[answers.from]) || x[4], by: 'You said' });
     });
+    /* What makes them different is theirs to say: it's repeated in their words and never scored. Not knowing it counts a little. */
+    if (only) items.push({ id: 'only', area: 'clear', points: 2, weight: 0, found: `What makes you different: "${only}".`, why: 'This is what your brand should show first.', todo: '', by: 'You said' });
+    else if (given.only === '') items.push({ id: 'only', area: 'clear', points: 1, weight: 1, found: 'You\'re not sure yet what makes you different.', why: 'A logo can\'t show something nobody has named.', todo: 'Ask three regular customers why they chose you. Write down the words they use.', by: 'You said' });
     cards.forEach((c) => {
       const id = c.id, rule = SITE[id];
       if (!rule || c.state === 'skip' || (id === 'logo' && answers.from === 'none')) return;
@@ -121,18 +139,22 @@
     if (none) areas.filter((a) => a.id === 'know').forEach((a) => { a.level = 0; a.says = AREAS[0].says[0]; });
     if (answers.cover === 'none') areas.filter((a) => a.id === 'know' && a.level === 2).forEach((a) => { a.says = 'Your logo does its job. You don\'t post, so nobody can test the rest yet.'; });
     if (answers.cover === 'yes') areas.filter((a) => a.id === 'know' && a.level < 2).forEach((a) => { a.says = 'People know your posts. Some other places don\'t look like you yet.'; });
-    const weakest = [...areas].sort((a, b) => a.level - b.level || a.got - b.got)[0];
+    /* The logo comes before the rules: a page of rules doesn't help a logo that says the wrong thing or isn't theirs alone. */
+    const miss = !none && (answers.shows === 'no' || answers.shows === 'other'), borrowed = answers.from === 'template' || (answers.from === 'self' && answers.small === 'no');
+    if (miss && answers.cover === 'yes') areas.filter((a) => a.id === 'know' && a.level < 2).forEach((a) => { a.says = 'People know your posts. Your logo doesn\'t show what makes you different.'; });
+    const weakest = ((miss || borrowed) && areas.find((a) => a.id === 'know' && a.level < 2)) || [...areas].sort((a, b) => a.level - b.level || a.got - b.got)[0];
     const strong = areas.every((a) => a.level === 2);
     const unused = weakest.id === 'ready' && answers.files === 'vector';   // the files are there, the website doesn't use them
     /* Never argue with their own answer: they said it works, so the first step is where it doesn't show yet. */
-    const agreed = weakest.id === 'know' && answers.cover === 'yes' ? { head: `${name} is easy to recognize. Not everywhere yet.`, title: 'Look like yourself everywhere', self: 'Check your profiles, your browser tab and your shared links, and use the same simple mark in all of them.', hard: 'If your logo doesn\'t work that small, it needs a simpler version. Drawing one that still looks like you is the hard part.' }
+    const agreed = miss ? { head: answers.shows === 'other' ? `${name} does one thing. Its logo shows another.` : `${name} is different. Its logo doesn't show it yet.`, title: 'Let your logo show what makes you different', self: `${only ? `You told me: "${only}". ` : ''}Write down the one thing a stranger should understand from your logo. Then show the logo to three people who don't know you, and ask what they see.`, hard: 'The hard part is showing it without explaining it: one simple mark that is true to you and hard to mix up with anyone else.' }
+      : weakest.id === 'know' && answers.cover === 'yes' ? { head: `${name} is easy to recognize. Not everywhere yet.`, title: 'Look like yourself everywhere', self: 'Check your profiles, your browser tab and your shared links, and use the same simple mark in all of them.', hard: 'If your logo doesn\'t work that small, it needs a simpler version. Drawing one that still looks like you is the hard part.' }
       : weakest.id === 'clear' && answers.clear === 'yes' ? { head: `People understand ${name}. Its website could say it sooner.`, title: 'Put your one line on the website', self: 'You already know how to explain what you do. Use that sentence as the main heading and the description of your homepage.', hard: 'The hard part is a design that says the same thing before anyone reads it.' } : null;
     const first = strong ? { title: 'Keep it the way it is', self: 'Write down why it works and share that page with everyone who makes something for you.', hard: 'What a check can\'t tell you is whether your design still suits where you\'re going. That needs a person.' }
-      : none ? { title: 'Decide what to be known for', self: 'Write down who you\'re for and the one thing they should remember. That\'s the start of every good logo.', hard: 'The hard part is turning that one thing into a mark that\'s simple and yours alone.' } : unused ? { title: 'Put the good logo file on your website', self: 'You have the original files. Send the SVG to whoever runs your website and ask them to use it.', hard: 'If it still looks weak at a small size, the drawing is the problem, not the file.' } : agreed || FIRST[weakest.id];
+      : none ? { title: 'Decide what to be known for', self: only ? `You told me: "${only}". Start there. Write down who it's for and why they should care. That's the start of every good logo.` : 'Write down who you\'re for and the one thing they should remember. That\'s the start of every good logo.', hard: 'The hard part is turning that one thing into a mark that\'s simple and yours alone.' } : unused ? { title: 'Put the good logo file on your website', self: 'You have the original files. Send the SVG to whoever runs your website and ask them to use it.', hard: 'If it still looks weak at a small size, the drawing is the problem, not the file.' } : agreed || (weakest.id === 'ready' && FILES[answers.from] ? { ...FIRST.ready, self: `${FILES[answers.from]} Keep everything in one shared folder.` } : FIRST[weakest.id]);
     const head = strong ? `${name} is in good shape. Keep it that way.` : none ? `${name} has a name. It needs a face.` : unused ? `The website doesn't use the best logo ${name} has.` : agreed ? agreed.head : FIRST[weakest.id].head(name, weakest.level);
     /* The package that fits, or none. Honest first: no logo project for someone who only needs a file or a sentence. */
     const same = areas.find((a) => a.id === 'same'), know = areas.find((a) => a.id === 'know');
-    const newLogo = none || answers.from === 'template' || know.level === 0 || (answers.from === 'self' && (weakest.id === 'know' || answers.files !== 'vector'));
+    const newLogo = none || miss || answers.from === 'template' || know.level === 0 || (answers.from === 'self' && (weakest.id === 'know' || answers.files !== 'vector'));
     let offer = null;
     if (!strong && newLogo && (none || (same && same.level < 2))) offer = { p: packages[1], why: none ? 'You\'re starting from the beginning, so it makes sense to do the logo, colors, fonts and rules together, once.' : 'Your logo and your rules both need attention, so it makes sense to do them together.' };
     else if (!strong && newLogo) offer = { p: packages[0], why: 'Your rules are in place. It\'s the logo that needs attention.' };
@@ -140,12 +162,13 @@
     else if (!strong && answers.files === 'unsure') offer = { p: packages[0], why: 'If the original files can\'t be found, this gives you a logo and every file to use it.' };
     if (offer && !offer.p) offer = null;
     const said = items.some((i) => i.id === 'clear' && i.points < 2);
-    const todo = items.filter((i) => i.todo && i.points < 2 && !(i.id === TWIN[weakest.id] && !strong && !none) && !(i.id === 'from' && none) && !(i.id === 'heading' && (said || weakest.id === 'clear')) && !(i.id === 'logo' && unused));
-    const week = [...todo.filter((i) => i.web), ...todo.filter((i) => !i.web)].slice(0, 3).map((i) => i.todo);
-    const month = [...todo.map((i) => i.todo).filter((x) => !week.includes(x)).slice(0, 2)];
-    if (answers.word) month.push(`Ask three customers for one word about ${name}. Don't tell them yours is "${answers.word}".`);
+    const todo = items.filter((i) => i.todo && i.points < 2 && !(i.id === (miss ? 'shows' : TWIN[weakest.id]) && !strong && !none) && !(i.id === 'from' && none) && !(i.id === 'heading' && (said || weakest.id === 'clear')) && !(i.id === 'logo' && unused));
+    /* Their brand first, the weakest part at the top. The website comes last, but it stays in the plan. */
+    const steps = [...todo.filter((i) => !i.web).sort((a, b) => (b.id === 'only') - (a.id === 'only') || a.points - b.points), ...todo.filter((i) => i.web)], week = steps.slice(0, 3).map((i) => i.todo), later = steps.slice(3);
+    const month = [...later.filter((i) => !i.web).slice(0, 2), ...later.filter((i) => i.web).slice(0, 2)].map((i) => i.todo);
+    if (answers.word && given.only !== '') month.push(`Ask three customers for one word about ${name}. Don't tell them yours is "${answers.word}".`);
     return {
-      asks: none ? ASKS_NEW : ASKS, name, site, head, areas, weakest, strong, first, offer, week, month, word: answers.word || '', wordText: WORD[answers.word] || '', next: NEXT[answers.next] || '',
+      asks: (([first, ...rest]) => [only && answers.shows !== 'yes' ? `How could your brand show this at first sight: "${only}"?` : first, ...rest])(none ? ASKS_NEW : ASKS), only, name, site, head, areas, weakest, strong, first, offer, week, month, word: answers.word || '', wordText: WORD[answers.word] || '', next: NEXT[answers.next] || '',
       date: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }), level: (a) => LEVEL[a.level], cap
     };
   }
