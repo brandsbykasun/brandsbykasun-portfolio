@@ -499,13 +499,62 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
 .chart .col:hover .vline,.chart .col:hover .pt{opacity:1}
 .legend i{border-top:1.75px solid var(--live)}
 .legend i.dash{border-top:1.25px dashed var(--muted)}
+/* ===== Leads: the list on the left, one place on the right; on a phone one at a time ===== */
+.ld{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start}
+.ld-find{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:0 12px}
+.ld-find .ld-act{grid-column:1/-1;margin:0}
+.ld-act{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.ld-end{margin-top:28px}
+.ld-say{margin:14px 0 18px;color:var(--ink-2);font-size:13.5px}
+.ld-say:empty{margin:0 0 20px}
+.ld-rows{list-style:none;margin:14px 0 0;padding:0;max-height:62vh;overflow:auto}
+.ld-rows a{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:12px;margin:0 -2px;border-radius:10px;color:var(--ink);text-decoration:none}
+.ld-rows a:hover{background:var(--surface-2)}
+.ld-rows [aria-current]{background:var(--raised)}
+.ld-rows span{min-width:0}
+.ld-rows b{display:block;font-size:14px;font-weight:500}
+.ld-rows small{flex:none;color:var(--muted);font-size:12.5px}
+.ld-rows span small{display:block;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ld-sub{margin:6px 0 0;color:var(--muted);font-size:13px;line-height:1.5}
+.ld-count{margin-top:16px}
+.ld-one h2{margin:0;font-size:22px;font-weight:600;letter-spacing:-.02em;overflow-wrap:anywhere}
+.ld-one h3{margin:28px 0 12px;font-size:15px;font-weight:600}
+.ld-one form{margin-top:20px}
+.ld-found{display:grid;gap:8px;margin:0;padding:0 0 0 18px;font-size:14px;line-height:1.5}
+.ld-warn{margin:14px 0 0;color:var(--ni);font-size:13.5px;line-height:1.5}
+.ld-ok{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.5}
+.ld-ok input{flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:var(--ink)}
+html[data-theme="light"] .ld-ok input{color-scheme:light}
+.ld :is(a,button,input,select,textarea):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (max-width:1100px){.ld{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:860px){
+  .ld .card{padding:0;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible}
+  .ld[data-open="1"] .ld-list,.ld[data-open="0"] .ld-one{display:none}
+  .ld .field :is(input,select){height:50px;border-radius:14px}
+  .ld .field textarea{border-radius:14px;field-sizing:content}
+  .ld .ld-name{display:none}
+  .ld .field label{font-size:15px}
+  .ld-find{grid-template-columns:minmax(0,1fr)}
+  .ld-find .ld-act .btn{flex:1}
+  .ld-say,.ld-sub,.ld-warn,.ld-ok,.ld .field .hint{font-size:15px}
+  .ld-rows{max-height:none;overflow:visible}
+  .ld-rows a{padding:14px 0;margin:0}
+  .ld-rows b{font-size:17px;font-weight:600}
+  .ld-rows small{font-size:14.5px}
+  .ld-one h2{font-size:30px;font-weight:700;letter-spacing:-.035em}
+  .ld-one h3{font-size:20px;font-weight:700}
+  .ld-found{font-size:16px}
+  .ld-ok{align-items:center;min-height:48px}
+  .ld-ok input{width:26px;height:26px}
+  .ld-main .btn.primary{flex:1 0 100%;min-height:56px}
+}
 /* ===== Smaller screens ===== */
 @media (max-width:1240px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:1100px){.g21,.g12{grid-template-columns:minmax(0,1fr)}}
 .m-only,.page[data-page="more"]{display:none}
 /* ===== The phone app (second design, 2026-12-20). Up to 860px the panel is its own app. The idea: one calm photo chosen by the
    owner carries the app (clients waiting, and the top of each client); controls float above on glass; everything else is
-   black, white and the yellow of the review stars (= "needs you"). Three tabs only: Clients, Insights, Site.
+   black, white and the yellow of the review stars (= "needs you"). Four tabs only: Clients, Leads, Insights, Site.
    Everything that edits the website is on the desktop, whose layout above is not touched. ===== */
 @media (max-width:860px){
   html[data-theme]{--tabs:62px;--safe:env(safe-area-inset-bottom,0px);--top:env(safe-area-inset-top,0px);--star:#ffcc00;
@@ -549,14 +598,14 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   .m-cover .mbar h1{opacity:0}
 
   /* floating menu: glass, with one highlight that slides; labels step aside while reading down */
-  .mtabs{position:fixed;left:50%;bottom:calc(var(--safe) + 14px);z-index:16;display:grid;grid-template-columns:repeat(3,1fr);width:min(300px,calc(100vw - 32px));height:var(--tabs);padding:5px;border:1px solid var(--edge);border-radius:999px;background:var(--glass);backdrop-filter:blur(24px) saturate(1.8);box-shadow:0 10px 34px rgba(0,0,0,.22);transform:translateX(-50%);transition:width .4s var(--ease),height .4s var(--ease)}
-  .mtabs::before{content:"";position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/3);border-radius:999px;background:color-mix(in srgb,var(--ink) 11%,transparent);transform:translateX(calc(var(--i,0)*100%));transition:transform .45s var(--ease),opacity .2s}
+  .mtabs{position:fixed;left:50%;bottom:calc(var(--safe) + 14px);z-index:16;display:grid;grid-template-columns:repeat(4,1fr);width:min(360px,calc(100vw - 32px));height:var(--tabs);padding:5px;border:1px solid var(--edge);border-radius:999px;background:var(--glass);backdrop-filter:blur(24px) saturate(1.8);box-shadow:0 10px 34px rgba(0,0,0,.22);transform:translateX(-50%);transition:width .4s var(--ease),height .4s var(--ease)}
+  .mtabs::before{content:"";position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/4);border-radius:999px;background:color-mix(in srgb,var(--ink) 11%,transparent);transform:translateX(calc(var(--i,0)*100%));transition:transform .45s var(--ease),opacity .2s}
   .mtabs.none::before{opacity:0}
   .mtabs a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;color:var(--ink);font-size:11.5px;font-weight:600;letter-spacing:-.01em;text-decoration:none}
   .mtabs a>span:not(.tag){max-height:16px;overflow:hidden;transition:max-height .3s var(--ease),opacity .2s}
   .mtabs a .fl,.mtabs a.active .rg{display:none}
   .mtabs a.active .fl{display:block}
-  .m-min .mtabs{width:200px;height:52px}
+  .m-min .mtabs{width:250px;height:52px}
   .m-min .mtabs a{gap:0}
   .m-min .mtabs a>span:not(.tag){max-height:0;opacity:0}
   .mtabs .tag{position:absolute;top:3px;left:calc(50% + 6px);display:grid;place-items:center;min-width:19px;height:19px;margin:0;padding:0 5px;border:0;border-radius:999px;background:var(--star);color:#000;font-size:11.5px;font-weight:700}
@@ -725,6 +774,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
       <div class="group">Portfolio site</div>
       <a href="#dashboard" data-page="dashboard"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Dashboard</a>
       <a href="#messages" data-page="messages"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>Messages<span class="tag" id="msgTag" hidden></span></a>
+      <a href="#leads" data-page="leads"><svg class="i" viewBox="0 0 24 24"><path d="M4 10v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9"/><path d="M3 9l2-5h14l2 5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M10 20v-5h4v5"/></svg>Leads<span class="tag" id="ldTag" hidden></span></a>
       <a href="#analytics" data-page="analytics"><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>Analytics</a>
       <a href="#search" data-page="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M8 12l2-2 1.5 1.5L14 9"/></svg>Google search</a>
       <a href="#projects" data-page="projects"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>Projects</a>
@@ -815,6 +865,23 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
         <ul class="msgs" id="msgList"></ul>
       </div>
       <p class="hint" style="margin-top:14px">Every message is saved here and also emailed to you. "Reply in Gmail" opens a new email to the client, with their message below it. Messages stay until you delete them.</p>
+    </section>
+    <!-- ============ LEADS (new places to write to; one layout for desktop and phone) ============ -->
+    <section class="page" data-page="leads">
+      <div class="ld" id="ldPage" data-open="0">
+        <div class="card ld-list">
+          <div class="ld-find">
+            <div class="field"><label for="ldSource">Where to look</label><select id="ldSource"></select></div>
+            <div class="field"><label for="ldMany">How many</label><select id="ldMany"><option value="10">10 places</option><option value="25" selected>25 places</option><option value="50">50 places</option></select></div>
+            <div class="ld-act"><button class="btn primary" type="button" id="ldGo">Find new places</button><button class="btn" type="button" id="ldNew">Add a place</button></div>
+          </div>
+          <p class="ld-say" id="ldSay" role="status"></p>
+          <div class="chipset" id="ldTabs" role="group" aria-label="Which places to show"></div>
+          <ul class="ld-rows" id="ldRows"></ul>
+          <p class="ld-sub ld-count" id="ldCount"></p>
+        </div>
+        <div class="card ld-one" id="ldCard"></div>
+      </div>
     </section>
     <!-- ============ 02 ANALYTICS ============ -->
     <section class="page" data-page="analytics">
@@ -1948,7 +2015,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   });
 
   // ================= ROUTER & HEADER =================
-  const TITLES = { more: 'More', messages: 'Messages', dashboard: 'Dashboard', analytics: 'Analytics', search: 'Google search', projects: 'Projects', health: 'Health', files: 'File server', drive: 'Drive sync', editor: 'Upload project', sitetext: 'Site text', trash: 'Trash', performance: 'Performance' };
+  const TITLES = { more: 'More', messages: 'Messages', leads: 'Leads', dashboard: 'Dashboard', analytics: 'Analytics', search: 'Google search', projects: 'Projects', health: 'Health', files: 'File server', drive: 'Drive sync', editor: 'Upload project', sitetext: 'Site text', trash: 'Trash', performance: 'Performance' };
   // Greeting by the time of day, with a small colourful picture for each part of the day.
   const GREET_ICONS = {
     morning: '<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="gm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd36b"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient></defs><g stroke="#ffb547" stroke-width="2.6" stroke-linecap="round"><path d="M24 8v5M10.5 14.5l3.5 3.5M37.5 14.5 34 18M5 28h5M38 28h5"/></g><path d="M12 32a12 12 0 0 1 24 0z" fill="url(#gm)"/><path d="M6 35h36" stroke="#7aa7ff" stroke-width="2.6" stroke-linecap="round"/><path d="M12 40h24" stroke="#7aa7ff" stroke-width="2.6" stroke-linecap="round" opacity=".6"/></svg>',
@@ -1960,11 +2027,11 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   const greetingHTML = () => { const p = partOfDay(); return `<span class="greet-ico">${GREET_ICONS[p]}</span>Good ${p}, Kasun`; };
   setInterval(() => { if (document.querySelector('.page.on')?.dataset.page === 'dashboard') $('title').innerHTML = greetingHTML(); }, 5 * 60 * 1000);
   const drawn = {};
-  const DRAW = { messages: () => drawMessages(), dashboard: drawDashboard, analytics: drawAnalytics, search: () => drawSeo(), projects: drawProjects, files: drawFiles, drive: drawDrive, health: drawHealth, editor: () => {}, sitetext: () => drawSite(), trash: () => drawTrash(), performance: drawPerformance };
-  // ---------- The phone app (styles: "The phone app"). Three tabs: Clients, Insights, Site. Editing is on the desktop ----------
+  const DRAW = { messages: () => drawMessages(), leads: () => drawLeads(), dashboard: drawDashboard, analytics: drawAnalytics, search: () => drawSeo(), projects: drawProjects, files: drawFiles, drive: drawDrive, health: drawHealth, editor: () => {}, sitetext: () => drawSite(), trash: () => drawTrash(), performance: drawPerformance };
+  // ---------- The phone app (styles: "The phone app"). Four tabs: Clients, Leads, Insights, Site. Editing is on the desktop ----------
   const PHONE = window.matchMedia('(max-width:860px)');
   // Icons: Phosphor (MIT), https://phosphoricons.com
-  const PH = { 'arrow-left': '<path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/>', 'arrow-up-right': '<path d="M200,64V168a8,8,0,0,1-16,0V83.31L69.66,197.66a8,8,0,0,1-11.32-11.32L172.69,72H88a8,8,0,0,1,0-16H192A8,8,0,0,1,200,64Z"/>', 'bell': '<path d="M221.8,175.94C216.25,166.38,208,139.33,208,104a80,80,0,1,0-160,0c0,35.34-8.26,62.38-13.81,71.94A16,16,0,0,0,48,200H88.81a40,40,0,0,0,78.38,0H208a16,16,0,0,0,13.8-24.06ZM128,216a24,24,0,0,1-22.62-16h45.24A24,24,0,0,1,128,216ZM48,184c7.7-13.24,16-43.92,16-80a64,64,0,1,1,128,0c0,36.05,8.28,66.73,16,80Z"/>', 'caret-right': '<path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/>', 'chart-bar': '<path d="M224,200h-8V40a8,8,0,0,0-8-8H152a8,8,0,0,0-8,8V80H96a8,8,0,0,0-8,8v40H48a8,8,0,0,0-8,8v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16ZM160,48h40V200H160ZM104,96h40V200H104ZM56,144H88v56H56Z"/>', 'chart-bar-fill': '<path d="M232,208a8,8,0,0,1-8,8H32a8,8,0,0,1,0-16h8V136a8,8,0,0,1,8-8H72a8,8,0,0,1,8,8v64H96V88a8,8,0,0,1,8-8h32a8,8,0,0,1,8,8V200h16V40a8,8,0,0,1,8-8h40a8,8,0,0,1,8,8V200h8A8,8,0,0,1,232,208Z"/>', 'check': '<path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/>', 'dots-three': '<path d="M140,128a12,12,0,1,1-12-12A12,12,0,0,1,140,128Zm56-12a12,12,0,1,0,12,12A12,12,0,0,0,196,116ZM60,116a12,12,0,1,0,12,12A12,12,0,0,0,60,116Z"/>', 'gauge': '<path d="M207.06,72.67A111.24,111.24,0,0,0,128,40h-.4C66.07,40.21,16,91,16,153.13V176a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V152A111.25,111.25,0,0,0,207.06,72.67ZM224,176H119.71l54.76-75.3a8,8,0,0,0-12.94-9.42L99.92,176H32V153.13c0-3.08.15-6.12.43-9.13H56a8,8,0,0,0,0-16H35.27c10.32-38.86,44-68.24,84.73-71.66V80a8,8,0,0,0,16,0V56.33A96.14,96.14,0,0,1,221,128H200a8,8,0,0,0,0,16h23.67c.21,2.65.33,5.31.33,8Z"/>', 'globe-simple': '<path d="M128,24h0A104,104,0,1,0,232,128,104.12,104.12,0,0,0,128,24Zm87.62,96H175.79C174,83.49,159.94,57.67,148.41,42.4A88.19,88.19,0,0,1,215.63,120ZM96.23,136h63.54c-2.31,41.61-22.23,67.11-31.77,77C118.45,203.1,98.54,177.6,96.23,136Zm0-16C98.54,78.39,118.46,52.89,128,43c9.55,9.93,29.46,35.43,31.77,77Zm11.36-77.6C96.06,57.67,82,83.49,80.21,120H40.37A88.19,88.19,0,0,1,107.59,42.4ZM40.37,136H80.21c1.82,36.51,15.85,62.33,27.38,77.6A88.19,88.19,0,0,1,40.37,136Zm108,77.6c11.53-15.27,25.56-41.09,27.38-77.6h39.84A88.19,88.19,0,0,1,148.41,213.6Z"/>', 'globe-simple-fill': '<path d="M128,24h0A104,104,0,1,0,232,128,104.12,104.12,0,0,0,128,24Zm87.62,96H175.79C174,83.49,159.94,57.67,148.41,42.4A88.19,88.19,0,0,1,215.63,120ZM96.23,136h63.54c-2.31,41.61-22.23,67.11-31.77,77C118.45,203.1,98.54,177.6,96.23,136Zm0-16C98.54,78.39,118.46,52.89,128,43c9.55,9.93,29.46,35.43,31.77,77Zm52.18,93.6c11.53-15.27,25.56-41.09,27.38-77.6h39.84A88.19,88.19,0,0,1,148.41,213.6Z"/>', 'hard-drives': '<path d="M208,136H48a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V152A16,16,0,0,0,208,136Zm0,64H48V152H208v48Zm0-160H48A16,16,0,0,0,32,56v48a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V56A16,16,0,0,0,208,40Zm0,64H48V56H208v48ZM192,80a12,12,0,1,1-12-12A12,12,0,0,1,192,80Zm0,96a12,12,0,1,1-12-12A12,12,0,0,1,192,176Z"/>', 'magnifying-glass': '<path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/>', 'note-pencil': '<path d="M229.66,58.34l-32-32a8,8,0,0,0-11.32,0l-96,96A8,8,0,0,0,88,128v32a8,8,0,0,0,8,8h32a8,8,0,0,0,5.66-2.34l96-96A8,8,0,0,0,229.66,58.34ZM124.69,152H104V131.31l64-64L188.69,88ZM200,76.69,179.31,56,192,43.31,212.69,64ZM224,128v80a16,16,0,0,1-16,16H48a16,16,0,0,1-16-16V48A16,16,0,0,1,48,32h80a8,8,0,0,1,0,16H48V208H208V128a8,8,0,0,1,16,0Z"/>', 'paper-plane-tilt': '<path d="M227.32,28.68a16,16,0,0,0-15.66-4.08l-.15,0L19.57,82.84a16,16,0,0,0-2.49,29.8L102,154l41.3,84.87A15.86,15.86,0,0,0,157.74,248q.69,0,1.38-.06a15.88,15.88,0,0,0,14-11.51l58.2-191.94c0-.05,0-.1,0-.15A16,16,0,0,0,227.32,28.68ZM157.83,231.85l-.05.14,0-.07-40.06-82.3,48-48a8,8,0,0,0-11.31-11.31l-48,48L24.08,98.25l-.07,0,.14,0L216,40Z"/>', 'shield-check': '<path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/>', 'sign-out': '<path d="M120,216a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V40a8,8,0,0,1,8-8h64a8,8,0,0,1,0,16H56V208h56A8,8,0,0,1,120,216Zm109.66-93.66-40-40a8,8,0,0,0-11.32,11.32L204.69,120H112a8,8,0,0,0,0,16h92.69l-26.35,26.34a8,8,0,0,0,11.32,11.32l40-40A8,8,0,0,0,229.66,122.34Z"/>', 'users': '<path d="M117.25,157.92a60,60,0,1,0-66.5,0A95.83,95.83,0,0,0,3.53,195.63a8,8,0,1,0,13.4,8.74,80,80,0,0,1,134.14,0,8,8,0,0,0,13.4-8.74A95.83,95.83,0,0,0,117.25,157.92ZM40,108a44,44,0,1,1,44,44A44.05,44.05,0,0,1,40,108Zm210.14,98.7a8,8,0,0,1-11.07-2.33A79.83,79.83,0,0,0,172,168a8,8,0,0,1,0-16,44,44,0,1,0-16.34-84.87,8,8,0,1,1-5.94-14.85,60,60,0,0,1,55.53,105.64,95.83,95.83,0,0,1,47.22,37.71A8,8,0,0,1,250.14,206.7Z"/>', 'users-fill': '<path d="M164.47,195.63a8,8,0,0,1-6.7,12.37H10.23a8,8,0,0,1-6.7-12.37,95.83,95.83,0,0,1,47.22-37.71,60,60,0,1,1,66.5,0A95.83,95.83,0,0,1,164.47,195.63Zm87.91-.15a95.87,95.87,0,0,0-47.13-37.56A60,60,0,0,0,144.7,54.59a4,4,0,0,0-1.33,6A75.83,75.83,0,0,1,147,150.53a4,4,0,0,0,1.07,5.53,112.32,112.32,0,0,1,29.85,30.83,23.92,23.92,0,0,1,3.65,16.47,4,4,0,0,0,3.95,4.64h60.3a8,8,0,0,0,7.73-5.93A8.22,8.22,0,0,0,252.38,195.48Z"/>' };
+  const PH = { 'storefront': '<path d="M232,96a7.89,7.89,0,0,0-.3-2.2L217.35,43.6A16.07,16.07,0,0,0,202,32H54A16.07,16.07,0,0,0,38.65,43.6L24.31,93.8A7.89,7.89,0,0,0,24,96h0v16a40,40,0,0,0,16,32v72a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8V144a40,40,0,0,0,16-32V96ZM54,48H202l11.42,40H42.61Zm50,56h48v8a24,24,0,0,1-48,0Zm-16,0v8a24,24,0,0,1-35.12,21.26,7.88,7.88,0,0,0-1.82-1.06A24,24,0,0,1,40,112v-8ZM200,208H56V151.2a40.57,40.57,0,0,0,8,.8,40,40,0,0,0,32-16,40,40,0,0,0,64,0,40,40,0,0,0,32,16,40.57,40.57,0,0,0,8-.8Zm4.93-75.8a8.08,8.08,0,0,0-1.8,1.05A24,24,0,0,1,168,112v-8h48v8A24,24,0,0,1,204.93,132.2Z"/>', 'storefront-fill': '<path d="M231.69,93.81,217.35,43.6A16.07,16.07,0,0,0,202,32H54A16.07,16.07,0,0,0,38.65,43.6L24.31,93.81A7.94,7.94,0,0,0,24,96v16a40,40,0,0,0,16,32v72a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8V144a40,40,0,0,0,16-32V96A7.94,7.94,0,0,0,231.69,93.81ZM88,112a24,24,0,0,1-35.12,21.26,7.88,7.88,0,0,0-1.82-1.06A24,24,0,0,1,40,112v-8H88Zm64,0a24,24,0,0,1-48,0v-8h48Zm64,0a24,24,0,0,1-11.07,20.2,8.08,8.08,0,0,0-1.8,1.05A24,24,0,0,1,168,112v-8h48Z"/>', 'arrow-left': '<path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/>', 'arrow-up-right': '<path d="M200,64V168a8,8,0,0,1-16,0V83.31L69.66,197.66a8,8,0,0,1-11.32-11.32L172.69,72H88a8,8,0,0,1,0-16H192A8,8,0,0,1,200,64Z"/>', 'bell': '<path d="M221.8,175.94C216.25,166.38,208,139.33,208,104a80,80,0,1,0-160,0c0,35.34-8.26,62.38-13.81,71.94A16,16,0,0,0,48,200H88.81a40,40,0,0,0,78.38,0H208a16,16,0,0,0,13.8-24.06ZM128,216a24,24,0,0,1-22.62-16h45.24A24,24,0,0,1,128,216ZM48,184c7.7-13.24,16-43.92,16-80a64,64,0,1,1,128,0c0,36.05,8.28,66.73,16,80Z"/>', 'caret-right': '<path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/>', 'chart-bar': '<path d="M224,200h-8V40a8,8,0,0,0-8-8H152a8,8,0,0,0-8,8V80H96a8,8,0,0,0-8,8v40H48a8,8,0,0,0-8,8v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16ZM160,48h40V200H160ZM104,96h40V200H104ZM56,144H88v56H56Z"/>', 'chart-bar-fill': '<path d="M232,208a8,8,0,0,1-8,8H32a8,8,0,0,1,0-16h8V136a8,8,0,0,1,8-8H72a8,8,0,0,1,8,8v64H96V88a8,8,0,0,1,8-8h32a8,8,0,0,1,8,8V200h16V40a8,8,0,0,1,8-8h40a8,8,0,0,1,8,8V200h8A8,8,0,0,1,232,208Z"/>', 'check': '<path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/>', 'dots-three': '<path d="M140,128a12,12,0,1,1-12-12A12,12,0,0,1,140,128Zm56-12a12,12,0,1,0,12,12A12,12,0,0,0,196,116ZM60,116a12,12,0,1,0,12,12A12,12,0,0,0,60,116Z"/>', 'gauge': '<path d="M207.06,72.67A111.24,111.24,0,0,0,128,40h-.4C66.07,40.21,16,91,16,153.13V176a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V152A111.25,111.25,0,0,0,207.06,72.67ZM224,176H119.71l54.76-75.3a8,8,0,0,0-12.94-9.42L99.92,176H32V153.13c0-3.08.15-6.12.43-9.13H56a8,8,0,0,0,0-16H35.27c10.32-38.86,44-68.24,84.73-71.66V80a8,8,0,0,0,16,0V56.33A96.14,96.14,0,0,1,221,128H200a8,8,0,0,0,0,16h23.67c.21,2.65.33,5.31.33,8Z"/>', 'globe-simple': '<path d="M128,24h0A104,104,0,1,0,232,128,104.12,104.12,0,0,0,128,24Zm87.62,96H175.79C174,83.49,159.94,57.67,148.41,42.4A88.19,88.19,0,0,1,215.63,120ZM96.23,136h63.54c-2.31,41.61-22.23,67.11-31.77,77C118.45,203.1,98.54,177.6,96.23,136Zm0-16C98.54,78.39,118.46,52.89,128,43c9.55,9.93,29.46,35.43,31.77,77Zm11.36-77.6C96.06,57.67,82,83.49,80.21,120H40.37A88.19,88.19,0,0,1,107.59,42.4ZM40.37,136H80.21c1.82,36.51,15.85,62.33,27.38,77.6A88.19,88.19,0,0,1,40.37,136Zm108,77.6c11.53-15.27,25.56-41.09,27.38-77.6h39.84A88.19,88.19,0,0,1,148.41,213.6Z"/>', 'globe-simple-fill': '<path d="M128,24h0A104,104,0,1,0,232,128,104.12,104.12,0,0,0,128,24Zm87.62,96H175.79C174,83.49,159.94,57.67,148.41,42.4A88.19,88.19,0,0,1,215.63,120ZM96.23,136h63.54c-2.31,41.61-22.23,67.11-31.77,77C118.45,203.1,98.54,177.6,96.23,136Zm0-16C98.54,78.39,118.46,52.89,128,43c9.55,9.93,29.46,35.43,31.77,77Zm52.18,93.6c11.53-15.27,25.56-41.09,27.38-77.6h39.84A88.19,88.19,0,0,1,148.41,213.6Z"/>', 'hard-drives': '<path d="M208,136H48a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V152A16,16,0,0,0,208,136Zm0,64H48V152H208v48Zm0-160H48A16,16,0,0,0,32,56v48a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V56A16,16,0,0,0,208,40Zm0,64H48V56H208v48ZM192,80a12,12,0,1,1-12-12A12,12,0,0,1,192,80Zm0,96a12,12,0,1,1-12-12A12,12,0,0,1,192,176Z"/>', 'magnifying-glass': '<path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/>', 'note-pencil': '<path d="M229.66,58.34l-32-32a8,8,0,0,0-11.32,0l-96,96A8,8,0,0,0,88,128v32a8,8,0,0,0,8,8h32a8,8,0,0,0,5.66-2.34l96-96A8,8,0,0,0,229.66,58.34ZM124.69,152H104V131.31l64-64L188.69,88ZM200,76.69,179.31,56,192,43.31,212.69,64ZM224,128v80a16,16,0,0,1-16,16H48a16,16,0,0,1-16-16V48A16,16,0,0,1,48,32h80a8,8,0,0,1,0,16H48V208H208V128a8,8,0,0,1,16,0Z"/>', 'paper-plane-tilt': '<path d="M227.32,28.68a16,16,0,0,0-15.66-4.08l-.15,0L19.57,82.84a16,16,0,0,0-2.49,29.8L102,154l41.3,84.87A15.86,15.86,0,0,0,157.74,248q.69,0,1.38-.06a15.88,15.88,0,0,0,14-11.51l58.2-191.94c0-.05,0-.1,0-.15A16,16,0,0,0,227.32,28.68ZM157.83,231.85l-.05.14,0-.07-40.06-82.3,48-48a8,8,0,0,0-11.31-11.31l-48,48L24.08,98.25l-.07,0,.14,0L216,40Z"/>', 'shield-check': '<path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/>', 'sign-out': '<path d="M120,216a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V40a8,8,0,0,1,8-8h64a8,8,0,0,1,0,16H56V208h56A8,8,0,0,1,120,216Zm109.66-93.66-40-40a8,8,0,0,0-11.32,11.32L204.69,120H112a8,8,0,0,0,0,16h92.69l-26.35,26.34a8,8,0,0,0,11.32,11.32l40-40A8,8,0,0,0,229.66,122.34Z"/>', 'users': '<path d="M117.25,157.92a60,60,0,1,0-66.5,0A95.83,95.83,0,0,0,3.53,195.63a8,8,0,1,0,13.4,8.74,80,80,0,0,1,134.14,0,8,8,0,0,0,13.4-8.74A95.83,95.83,0,0,0,117.25,157.92ZM40,108a44,44,0,1,1,44,44A44.05,44.05,0,0,1,40,108Zm210.14,98.7a8,8,0,0,1-11.07-2.33A79.83,79.83,0,0,0,172,168a8,8,0,0,1,0-16,44,44,0,1,0-16.34-84.87,8,8,0,1,1-5.94-14.85,60,60,0,0,1,55.53,105.64,95.83,95.83,0,0,1,47.22,37.71A8,8,0,0,1,250.14,206.7Z"/>', 'users-fill': '<path d="M164.47,195.63a8,8,0,0,1-6.7,12.37H10.23a8,8,0,0,1-6.7-12.37,95.83,95.83,0,0,1,47.22-37.71,60,60,0,1,1,66.5,0A95.83,95.83,0,0,1,164.47,195.63Zm87.91-.15a95.87,95.87,0,0,0-47.13-37.56A60,60,0,0,0,144.7,54.59a4,4,0,0,0-1.33,6A75.83,75.83,0,0,1,147,150.53a4,4,0,0,0,1.07,5.53,112.32,112.32,0,0,1,29.85,30.83,23.92,23.92,0,0,1,3.65,16.47,4,4,0,0,0,3.95,4.64h60.3a8,8,0,0,0,7.73-5.93A8.22,8.22,0,0,0,252.38,195.48Z"/>' };
   const ic = (n, cls = '') => `<svg class="ph${cls ? ` ${cls}` : ''}" viewBox="0 0 256 256" aria-hidden="true">${PH[n]}</svg>`;
   const scrollAt = {};
   let mFrom = '', mBackTo = false, lastY = 0;
@@ -1973,12 +2040,12 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     if (Math.abs(y - lastY) > 6) { document.body.classList.toggle('m-min', y > lastY && y > 90); lastY = y; }
   }, { passive: true });
   PHONE.addEventListener('change', () => { route(); if (MSG) drawMessages(); });
-  const M_TABS = [['messages', 'Clients', 'users'], ['analytics', 'Insights', 'chart-bar'], ['more', 'Site', 'globe-simple']];
-  const PHONE_PAGES = ['messages', 'analytics', 'more', 'health', 'performance', 'search', 'files'];
+  const M_TABS = [['messages', 'Clients', 'users'], ['leads', 'Leads', 'storefront'], ['analytics', 'Insights', 'chart-bar'], ['more', 'Site', 'globe-simple']];
+  const PHONE_PAGES = ['messages', 'leads', 'analytics', 'more', 'health', 'performance', 'search', 'files'];
   $('mTabs').innerHTML = M_TABS.map(([p, label, icon]) => `<a href="#${p}" data-tab="${p}">${ic(icon, 'rg')}${ic(`${icon}-fill`, 'fl')}<span>${label}</span>${p === 'messages' ? '<span class="tag" id="mMsgTag" hidden></span>' : ''}</a>`).join('');
   $('mBack').innerHTML = ic('arrow-left');
-  const mParent = (name, arg) => (name === 'messages' && arg ? '#messages' : ['health', 'performance', 'search', 'files'].includes(name) ? '#more' : '');
-  // The phone has three tabs; the rest is desktop work. A page with unsaved changes stays (a computer window made narrow).
+  const mParent = (name, arg) => ((name === 'messages' || name === 'leads') && arg ? `#${name}` : ['health', 'performance', 'search', 'files'].includes(name) ? '#more' : '');
+  // The phone has four tabs; the rest is desktop work. A page with unsaved changes stays (a computer window made narrow).
   function phonePage(name) {
     if (PHONE_PAGES.includes(name) || (name === 'editor' && editorUnsaved()) || (name === 'sitetext' && siteDirty)) return name;
     if (name !== 'dashboard') setTimeout(() => toast('That page is in the desktop panel.'), 300);
@@ -1993,13 +2060,13 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
   $('mBack').addEventListener('click', mGoBack);
   function phoneRoute(name, arg) {
     const up = mParent(name, arg), msg = name === 'messages' && Number(arg) && MSG && MSG.messages.find((m) => m.id === Number(arg));
-    const tab = up === '#more' ? 'more' : name, at = M_TABS.findIndex(([p]) => p === tab), site = M_SITE.find(([p]) => p === name), root = M_TABS.find(([p]) => p === name);
+    const tab = up === '#more' ? 'more' : name, spot = name === 'leads' && Number(arg) && LEADS && LEADS.leads.find((l) => l.id === Number(arg)), at = M_TABS.findIndex(([p]) => p === tab), site = M_SITE.find(([p]) => p === name), root = M_TABS.find(([p]) => p === name);
     $('mTabs').classList.toggle('none', at < 0); if (at >= 0) $('mTabs').style.setProperty('--i', at);
     document.querySelectorAll('#mTabs a').forEach((a) => { const on = a.dataset.tab === tab; a.classList.toggle('active', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     document.body.classList.toggle('m-cover', PHONE.matches && !!msg);
     document.body.classList.toggle('m-edit', PHONE.matches && (name === 'editor' || name === 'sitetext'));
     $('mBack').hidden = !up; $('mBar').classList.toggle('sub', !!up);
-    $('mTitle').textContent = msg ? msg.name : arg && name === 'messages' ? { archived: 'Archived', spam: 'Possible spam' }[arg] || 'Clients' : site ? site[1] : root ? root[1] : TITLES[name];
+    $('mTitle').textContent = msg ? msg.name : spot ? spot.name : arg && name === 'messages' ? { archived: 'Archived', spam: 'Possible spam' }[arg] || 'Clients' : site ? site[1] : root ? root[1] : TITLES[name];
     if (!PHONE.matches) return;
     if (name === 'more') drawMore();
     if (name === 'analytics') drawStats();
@@ -2320,7 +2387,7 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     $('crumb').textContent = label;
     document.title = `${label} · Studio`;
     if (name === 'editor') drawEditor(decodeURIComponent(arg || ''));
-    if (DRAW[name] && (!drawn[name] || name === 'dashboard' || name === 'search' || name === 'analytics' || name === 'drive' || name === 'health' || name === 'sitetext' || name === 'trash' || name === 'messages')) { DRAW[name](); drawn[name] = true; }
+    if (DRAW[name] && (!drawn[name] || name === 'dashboard' || name === 'search' || name === 'analytics' || name === 'drive' || name === 'health' || name === 'sitetext' || name === 'trash' || name === 'messages' || name === 'leads')) { DRAW[name](); drawn[name] = true; }
     markLive();
     phoneRoute(name, arg);
     window.scrollTo(0, PHONE.matches && scrollAt[location.hash] && mBackTo ? scrollAt[location.hash] : 0);
@@ -3603,6 +3670,324 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
     box.addEventListener('drop', (e) => { e.preventDefault(); chooseLogo(box.dataset.lgdrop, e.dataTransfer.files[0]); });
   });
   window.addEventListener('beforeunload', (e) => { if (LOGO_NEW.main || LOGO_NEW.dark) { e.preventDefault(); e.returnValue = ''; } });
+
+  // ---------- Leads: find new places, check their website, write to them. Nothing is sent from here: the owner sends each email. ----------
+  const LD_DAY = 10, LD_WAIT = [0, 5, 7];   // first emails a day; days before the next follow-up
+  const LD_SOURCES = {
+    'gb-food': { label: 'UK, cafes and restaurants', country: 'GB', list: () => ldUK(1, 'Cafe or restaurant') },
+    'gb-hotel': { label: 'UK, hotels and B&Bs', country: 'GB', list: () => ldUK(7842, 'Hotel') },
+    'us-nyc': { label: 'New York, restaurants and cafes', country: 'US', list: ldNYC },
+    'us-chi': { label: 'Chicago, restaurants and cafes', country: 'US', list: ldChicago },
+  };
+  const LD_COUNTRY = { GB: 'United Kingdom', US: 'United States', AU: 'Australia', other: 'Another country' };
+  // Chains, canteens, takeaways and places that don't choose their own brand.
+  const LD_OUT = /take ?-?away|kebab|fried|peri|chippy|fish bar|fish (&|and) chip|school|academy|college|university|nursery|church|mosque|temple|hospital|care home|canteen|staff|mobile|\bvan\b|trailer|cater(ing|er)|sports?\b|football|cricket|golf|rugby|\bgym\b|leisure|bowl|club|community|voluntary|charity|c\.?i\.?c\b|library|museum|council|cinema|theatre bar|bingo|snooker|garden cent|soft play|play\b|events?\b|\bat home\b|home bak|stall|market|vending|shisha|ocado|costa\b|starbucks|greggs|subway|mcdonald|burger king|\bkfc\b|nando|\bpret\b|caffe nero|domino|pizza hut|papa john|wagamama|tesco|asda|sainsbury|morrison|aldi|lidl|waitrose|premier inn|travelodge|holiday inn|\bibis\b|hilton|marriott|hyatt|radisson|garner|tim hortons|dunkin|popeyes|wingstop|taco bell|chipotle|wendy|five guys|shake shack|panera|chick-fil|sweetgreen|7-eleven|wetherspoon|compass|aramark|sodexo|boxpark|airport|railway/i;
+  const ldPlain = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  const ldName = (s) => {
+    let n = String(s || '').split(/\s*\/\s*|\s+t\/a\s+/i)[0].replace(/[\s,]+(ltd|limited|llc|inc|corp|plc|llp)\.?$/i, '').replace(/\s+/g, ' ').trim();
+    if (n === n.toUpperCase() && /[A-Z]{4}/.test(n)) n = n.toLowerCase().replace(/(^|[\s(-])([a-z])/g, (m, a, b) => a + b.toUpperCase()).replace(/\b(And|Of|The|At|By)\b(?!^)/g, (w, x, i) => (i ? w.toLowerCase() : w));
+    return n;
+  };
+  function ldTidy(list) {
+    const count = {}; list.forEach((x) => { const k = ldPlain(x.name); count[k] = (count[k] || 0) + 1; });
+    return list.filter((x) => ldPlain(x.name).length > 4 && count[ldPlain(x.name)] === 1 && !LD_OUT.test(x.raw));
+  }
+  const ldGet = async (url, headers) => { const r = await fetch(url, { headers: headers || {}, signal: AbortSignal.timeout(45000) }); if (!r.ok) throw new Error('list'); return r.json(); };
+  async function ldUK(type, kind) {
+    const d = await ldGet(`https://api.ratings.food.gov.uk/Establishments?businessTypeId=${type}&ratingKey=AwaitingInspection&schemeTypeKey=FHRS&pageSize=5000&pageNumber=1`, { 'x-api-version': '2', accept: 'application/json' });
+    return ldTidy(d.establishments.sort((a, b) => b.FHRSID - a.FHRSID).map((e) => ({ key: `gb:${e.FHRSID}`, country: 'GB', source: 'UK food hygiene register', raw: `${e.BusinessName} ${e.AddressLine1 || ''}`, name: ldName(e.BusinessName), kind, place: String(e.LocalAuthorityName || '').replace(/ City$/, ''), address: [e.AddressLine1, e.AddressLine2, e.AddressLine3, e.AddressLine4, e.PostCode].filter(Boolean).join(', '), code: String(e.PostCode || '').length > 4 ? e.PostCode : '', company: /\b(ltd|limited|llp|plc)\b/i.test(e.BusinessName) ? e.BusinessName : '' })));
+  }
+  async function ldNYC() {
+    const d = await ldGet(`https://data.cityofnewyork.us/resource/43nn-pn8j.json?$limit=900&$order=${encodeURIComponent('camis DESC')}&$where=${encodeURIComponent("inspection_date='1900-01-01T00:00:00'")}`);
+    return ldTidy(d.filter((e) => e.dba).map((e) => ({ key: `us-nyc:${e.camis}`, country: 'US', source: 'New York City restaurant list', raw: e.dba, name: ldName(e.dba), kind: 'Restaurant or cafe', place: 'New York', address: [`${e.building || ''} ${e.street || ''}`.trim(), e.boro, e.zipcode].filter(Boolean).join(', '), code: e.zipcode || '', street: e.building || '', phone: e.phone || '', suffix: 'nyc' })));
+  }
+  async function ldChicago() {
+    const d = await ldGet(`https://data.cityofchicago.org/resource/r5kz-chrr.json?$limit=400&$order=${encodeURIComponent('date_issued DESC')}&$where=${encodeURIComponent("application_type='ISSUE' AND license_description='Retail Food Establishment' AND business_activity like '%Seating%'")}`);
+    return ldTidy(d.map((e) => ({ key: `us-chi:${e.license_id}`, country: 'US', source: 'Chicago business licenses', raw: e.doing_business_as_name || e.legal_name, name: ldName(e.doing_business_as_name || e.legal_name), kind: 'Restaurant or cafe', place: 'Chicago', address: [e.address, e.zip_code].filter(Boolean).join(', '), code: e.zip_code || '', street: String(e.address || '').split(' ')[0], company: e.legal_name || '', suffix: 'chicago' })));
+  }
+
+  // ---- Their website: addresses made from the name, kept only when the page itself shows it's the same place. ----
+  async function ldOpen(url) {
+    try {
+      const r = await fetch('/api/brand-check', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ get: url, as: 'page' }), signal: AbortSignal.timeout(20000) });
+      const at = r.headers.get('x-site-url'), st = Number(r.headers.get('x-site-status'));
+      return at && st >= 200 && st < 300 ? { url: at, html: (await r.text()).slice(0, 1500000) } : null;
+    } catch (e) { return null; }
+  }
+  const ldText = (html) => html.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<(script|style|noscript|template)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]*>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/&amp;/g, '&').replace(/&#0?39;|&rsquo;/g, '\'').replace(/\s+/g, ' ');
+  async function ldPages(first) {
+    const pages = [first], host = new URL(first.url).hostname, links = new Set();
+    for (const m of first.html.matchAll(/href\s*=\s*["']([^"'#]+)["']/gi)) { try { const u = new URL(m[1].replace(/&amp;/g, '&'), first.url); if (u.hostname === host && u.pathname !== new URL(first.url).pathname && /contact|about|find|visit|location|terms|privacy/i.test(u.pathname) && !/\.\w{2,4}$/.test(u.pathname)) links.add(u.origin + u.pathname); } catch (e) { /* not an address */ } }
+    const rank = (u) => (/contact/i.test(u) ? 0 : /find|visit|location/i.test(u) ? 1 : /about/i.test(u) ? 2 : 3);
+    pages.push(...(await Promise.all([...links].sort((a, b) => rank(a) - rank(b)).slice(0, 3).map(ldOpen))).filter(Boolean));
+    return pages;
+  }
+  // Only addresses written openly on the page. One the site hides from collectors stays hidden.
+  function ldEmail(pages, site) {
+    const own = new URL(site).hostname.replace(/^www\./, ''), all = new Set();
+    pages.forEach((p) => { for (const m of `${[...p.html.matchAll(/mailto:([^"'?>\s]+)/gi)].map((x) => { try { return decodeURIComponent(x[1]); } catch (e) { return ''; } }).join(' ')} ${ldText(p.html)}`.matchAll(/[a-z0-9][a-z0-9._+-]*@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,10}\b/gi)) all.add(m[0].toLowerCase()); });
+    const score = (e) => (e.endsWith(`@${own}`) ? 0 : /@(gmail|outlook|hotmail|yahoo|icloud|btinternet)\./.test(e) ? 1 : 9) + (/^(info|hello|hi|contact|enquir|inquir|reservations?|bookings?|reception|stay|office|team|cafe|eat|admin)/.test(e) ? 0 : 0.5) + (/^(privacy|dpo|jobs|careers|press|noreply|no-reply|support)/.test(e) ? 5 : 0);
+    return [...all].filter((e) => !/\.(png|jpe?g|webp|svg|gif)$|sentry|wixpress|example|yourdomain|domain\.com|godaddy|email\.com/.test(e) && score(e) < 5).sort((a, b) => score(a) - score(b))[0] || '';
+  }
+  function ldCompany(pages) {
+    for (const p of pages) {
+      const t = ldText(p.html);
+      const m = t.match(/(?:©|copyright|company|trading (?:name|style) of|operated by|owned by)[^.]{0,40}?((?:[A-Z][\w&'’.-]*\s+){1,5}(?:Ltd|Limited|LLP|LTD|LIMITED))\b/) || t.match(/((?:[A-Z][\w&'’.-]*\s+){1,5}(?:Ltd|Limited|LLP))\b[^.]{0,60}(?:registered|company)/);
+      if (m) return m[1].trim();
+    }
+    return '';
+  }
+  // Does this address exist? Cloudflare's public address lookup answers in a moment, so only real ones are opened.
+  const ldExists = (host) => fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(host)}&type=A`, { headers: { accept: 'application/dns-json' }, signal: AbortSignal.timeout(6000) }).then((r) => r.json()).then((d) => d.Status === 0 && (d.Answer || []).some((x) => x.type === 1)).catch(() => false);  async function ldSite(x) {
+    const words = ldPlain(x.name).split(' ').filter(Boolean), join = (l) => l.join(''), noThe = words[0] === 'the' ? words.slice(1) : words, noAnd = words.filter((w) => w !== 'and');
+    const core = noThe.filter((w) => !/^(cafe|coffee|restaurant|bar|kitchen|hotel|house|shop|and|b|the)$/.test(w)), town = ldPlain(x.place).replace(/ /g, ''), hotel = x.kind === 'Hotel';
+    const names = [...new Set([join(words), join(noThe), join(noAnd), words.length > 1 ? words.join('-') : '', noThe.length > 1 ? noThe.join('-') : '', join(noThe) + (x.suffix || town), ...(hotel ? ['hotel'] : ['cafe', 'restaurant', 'coffee']).map((w) => (words.includes(w) ? '' : join(noThe) + w)), core.length > 1 || join(core).length > 7 ? join(core) : '', `the${join(noThe)}`])].filter((n) => n.length > 4 && n.length < 40);
+    const ends = x.country === 'US' ? ['com', 'co'] : ['co.uk', 'com', 'uk'], hosts = names.flatMap((n) => ends.map((e) => `${n}.${e}`));
+    const real = await Promise.all(hosts.map(ldExists)), got = (await Promise.all(hosts.filter((h, i) => real[i]).slice(0, 10).map((h) => ldOpen(`https://${h}/`)))).filter(Boolean);
+    const seen = new Set(); let maybe = null;
+    for (const first of got) {
+      const host = new URL(first.url).hostname; if (seen.has(host)) continue; seen.add(host);
+      const text = ldText(first.html);
+      if (text.length < 1500 && /domain (name )?(is )?(for sale|parked)|buy this domain|parked free|coming soon to a domain/i.test(text)) continue;
+      if (!ldPlain(`${host} ${(first.html.match(/<title[^>]*>([^<]*)/i) || [])[1] || ''} ${text.slice(0, 4000)}`).replace(/ /g, '').includes(join(noThe).slice(0, 14))) continue;
+      const pages = await ldPages(first), all = pages.map((p) => `${ldText(p.html)} ${p.html.length < 9e5 ? p.html : ''}`).join(' '), flat = all.replace(/\s/g, '').toUpperCase();
+      const phone = x.phone && flat.replace(/[^\d]/g, '').includes(String(x.phone).replace(/\D/g, ''));
+      const code = x.code && (x.country === 'GB' ? flat.includes(x.code.replace(/\s/g, '').toUpperCase()) : new RegExp(`\\b${x.code}\\b`).test(all) && (!x.street || new RegExp(`\\b${String(x.street).replace(/[^\w-]/g, '')}\\b`).test(all)));
+      if (phone || code) return { url: first.url, pages, sure: true };
+      // Without the address, more is needed: the town as a whole word, a sign of the right country, and a name that isn't one ordinary word.
+      const here = x.country === 'GB' ? /\.uk$/.test(host) || /\b[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}\b/.test(all) : /\b[A-Z]{2} \d{5}\b/.test(all);
+      if (!maybe && here && noThe.length > 1 && x.place && ` ${ldPlain(all.slice(0, 400000)).replace(/new york/g, x.country === 'US' ? 'new york' : '')} `.includes(` ${ldPlain(x.place)} `) && /menu|room|book|coffee|cafe|restaurant|hotel|table|breakfast/i.test(text)) maybe = { url: first.url, pages, sure: false };
+    }
+    return maybe;
+  }
+  let ldReader = null;
+  const ldBrand = () => (ldReader = ldReader || new Promise((done, bad) => { const s = document.createElement('script'); s.src = '/brand-read.js'; s.onload = () => (window.BrandRead ? done(window.BrandRead) : bad(new Error('reader'))); s.onerror = () => { ldReader = null; bad(new Error('reader')); }; document.head.appendChild(s); }));
+  const LD_CLOSED = { place: 'This is a profile or listing, not their own website.', parked: 'The address shows a parked page.', blocked: 'Their website doesn\'t allow automatic checks. Open it and look yourself.', empty: 'There was almost nothing on the page to read.', closed: 'Their website didn\'t open.' };
+  async function ldCheck(url, name) {
+    const out = await (await ldBrand()).website(url, name);
+    return out.ok ? { why: '', findings: out.checks.filter((c) => c.state === 'fail' || c.state === 'look').map((c) => ({ id: c.id, state: c.state, found: c.found })) } : { why: LD_CLOSED[out.reason] || LD_CLOSED.closed, findings: [] };
+  }
+  // Everything about one place. Outside the UK and US no address is collected: the owner adds it.
+  async function ldStudy(x, site) {
+    const s = site || await ldSite(x);
+    if (!s) return { website: '', email: '', why: 'I couldn\'t find their website.', findings: [], sure: false };
+    const url = new URL(s.url), home = `${url.origin}/`, email = ['GB', 'US'].includes(x.country) ? ldEmail(s.pages, home) : '';
+    return { website: home, email, company: x.company || ldCompany(s.pages), sure: s.sure, ...(await ldCheck(home, x.name)) };
+  }
+
+  // ---- The email. Every sentence comes from a check that failed; anything uncertain stays on the screen and out of the email. ----
+  function ldHook(f, l) {
+    const t = f.found, hotel = /hotel|b&b/i.test(l.kind), who = hotel ? 'guests' : 'customers', n = (t.match(/only (\d+) pixels/) || [])[1];
+    const h = (weight, subject, say, fix) => ({ weight, subject, say, fix });
+    const name = l.name;
+    if (f.id === 'phone') return h(10, `${name} on a phone`, `Your website isn't set up for phone screens, so people see a tiny version of the computer page. Most ${who} will look you up on a phone.`, 'If someone else built the website, ask them to "add the viewport setting and check it on a phone". They\'ll know what it means.');
+    if (f.id === 'social') { const at = (t.match(/The (\w+) link/) || [])[1] || 'Instagram'; return h(9, `Your ${at} link`, `The ${at} button on your website opens ${at}'s own homepage, not your profile. Anyone who taps it to see your ${hotel ? 'rooms' : 'food'} never reaches you.`, 'It\'s a two-minute fix: paste your full profile address into that button.'); }
+    if (f.id === 'logo') return /missing/.test(t) ? h(9, `The logo on your website`, 'The logo at the top of your website doesn\'t load, so there\'s an empty space where your name should be.', 'Uploading the file again usually fixes it. An SVG file is best, because it stays sharp at any size.') : n ? h(7, `The logo on your website`, `The logo file on your website is only ${n} pixels wide, so it can look blurry on newer phones.`, 'Ask whoever made your logo for the SVG file. It stays sharp at any size, on a screen and on a sign.') : null;
+    if (f.id === 'name') return /two names/.test(t) ? h(8, `Which name is right, ${name}?`, `${t.replace(/^Your pages give/, 'Your website uses')} A new visitor can't tell which one to search for or tell a friend.`, 'Pick one and use it everywhere: website, Instagram, Google and the sign outside.') : null;
+    if (f.id === 'tab') return /WordPress/.test(t) ? h(8, 'The icon in your browser tab', 'The browser tab of your website shows the WordPress logo instead of yours.', 'You can change it in WordPress under Settings, General, Site Icon. A simple square version of your logo works best.') : /missing|no tab icon/.test(t) ? h(3, 'The icon in your browser tab', 'Your website has no icon in the browser tab, so it shows a blank symbol beside your name.', 'A simple square version of your logo, 48 by 48 pixels or larger, fixes it.') : null;
+    if (f.id === 'secure') return h(7, `Opening ${name}'s website`, 'Your website opens without a secure connection, and browsers can show "Not secure" beside your address.', 'Your website host can usually turn this on for free. Ask them for "https on every page".');
+    if (f.id === 'share-image') return h(6, `When someone shares ${name}`, `When someone sends your website to a friend, ${/missing|doesn't work/.test(t) ? 'the picture that should appear with it is broken' : 'no picture is set to appear with it'}. ${hotel ? 'Couples and friends' : 'Friends'} often choose where to ${hotel ? 'stay' : 'eat'} in a group chat, so that small preview matters.`, 'Set one good photo, 1200 by 630 pixels, as the share image of your homepage.');
+    if (f.id === 'share-text') return /WordPress site/.test(t) ? h(8, `${name} on Google`, 'Your website still describes itself as "Just another WordPress site", and that can show up in Google.', 'You can change it in WordPress under Settings, General, Tagline.') : /sample text/.test(t) ? h(8, `${name} on Google`, 'The description Google reads on your website is still the sample text from the template.', 'Replace it with two sentences: what you serve or offer, and where you are.') : /title only says/.test(t) ? h(7, `${name} on Google`, `${t.replace(/^The title only says/, 'The title of your homepage only says')} That's the big blue line people see in Google.`, 'Change it to your name, what you do and your town.') : /no description/.test(t) ? h(5, `${name} on Google`, 'Your homepage has no description, so Google picks the words under your name itself.', 'Write two sentences: what makes the place worth visiting, and where you are.') : null;
+    if (f.id === 'heading') return /doesn't say what you do/.test(t) ? h(4, `The first line on your website`, 'The main heading on your homepage doesn\'t say what you offer. A first-time visitor has to work it out.', `One short line is enough: what you are, where you are, and what ${who} come for.`) : null;
+    if (f.id === 'phone-icon') return h(1, `${name} on a phone screen`, 'If someone saves your website to their phone, there\'s no icon set for it.', 'Add a square picture of your logo, 180 by 180 pixels, as the Apple touch icon.');
+    return null;
+  }
+  const ldHooks = (l) => l.findings.map((f) => { const h = ldHook(f, l); return h && { ...h, found: f.found }; }).filter(Boolean).sort((a, b) => b.weight - a.weight);
+  const LD_FROM = { 'UK food hygiene register': (l) => `I saw ${l.name} on the public list of newly registered food businesses in ${l.place}`, 'New York City restaurant list': (l) => `I saw ${l.name} on New York City's public list of new restaurants`, 'Chicago business licenses': (l) => `I saw ${l.name} on Chicago's public list of new food licenses` };
+  function ldDraft(l) {
+    const hooks = ldHooks(l), h = hooks[0], more = hooks.length - 1, intro = `${(LD_FROM[l.source] || (() => `I came across ${l.name}`))(l)} and looked at your website.`;
+    const end = `\n\nKasun Ranawake\nBrand designer\nhttps://brandsbykasun.com\n\nIf you'd rather not hear from me, reply "no" and I won't write again.${l.country === 'US' && LEADS.postal ? `\n${LEADS.postal}` : ''}`;
+    if (l.sent === 0) {
+      if (!h) return { subject: `A question about ${l.name}`, body: `Hi ${l.name.replace(/^the /i, '')} team,\n\n${intro}\n\n[Write one true thing you noticed about their brand, and how to fix it.]\n\nI'm a brand designer. Would it help if I sent you a short list of what I'd improve first? There's no charge for that.${end}` };
+      return { subject: h.subject, body: `Hi ${l.name.replace(/^the /i, '')} team,\n\n${intro} One thing stood out.\n\n${h.say}\n\n${h.fix}\n\nI'm a brand designer, and ${more > 0 ? `I noticed ${more === 1 ? 'one more thing' : `${more} more things`} like this. Would you like me to send ${more === 1 ? 'it' : 'them'}?` : 'I can check how your logo works as a profile picture, on a menu and on a sign. Would you like me to?'} There's no charge for that.${end}` };
+    }
+    const re = `Re: ${h ? h.subject : `A question about ${l.name}`}`, next = hooks[1];
+    if (l.sent === 1) return { subject: re, body: `Hi ${l.name.replace(/^the /i, '')} team,\n\nI wrote a few days ago about your website. ${next ? `Here's one more thing I noticed.\n\n${next.say}\n\n${next.fix}\n\nIs your brand something you'd like help with, or is the timing wrong?` : 'Did you have a chance to look at it?\n\nIf someone else looks after your website, feel free to pass it on to them.'}${end}` };
+    return { subject: re, body: `Hi ${l.name.replace(/^the /i, '')} team,\n\nThis is my last email, so I don't fill your inbox.\n\nIf you'd like to look at your brand later, you can check it yourself for free here: https://brandsbykasun.com/brand-check/\n\nI hope ${l.name} does well.${end}` };
+  }
+  const ldMail = (l) => { const d = ldDraft(l); return { subject: l.subject || d.subject, body: l.body || d.body }; };
+
+  // ---- Where each place stands ----
+  let LEADS = null, ldView = 'ready', ldBusy = false, ldStop = false, ldSay = '', ldAsk = null, ldAdding = false;
+  const ldDays = (l) => Math.floor((Date.now() - (l.stage_at || l.at)) / 864e5);
+  function ldState(l) {
+    if (l.stage === 'no' || l.stage === 'skip') return 'closed';
+    if (l.stage === 'replied' || l.stage === 'won') return 'talk';
+    if (l.sent) return l.sent >= 3 ? 'closed' : ldDays(l) >= LD_WAIT[l.sent] ? 'follow' : 'wait';
+    return l.website && l.email && ldHooks(l).length ? 'ready' : 'look';
+  }
+  const LD_VIEWS = { ready: 'Ready to write', follow: 'Follow up', wait: 'Waiting', talk: 'Replied', look: 'Needs details', closed: 'Closed' };
+  const LD_EMPTY = { ready: 'Nobody is ready to write to yet. Find new places to fill this list.', follow: 'No follow-ups are due today.', wait: 'Places you wrote to wait here until it\'s time to follow up.', talk: 'When someone answers, mark it on their page and they move here.', look: 'Places without a website, an email address or a clear problem show here.', closed: 'Nothing here.' };
+  const ldIn = (v) => LEADS.leads.filter((l) => ldState(l) === v).sort((a, b) => (v === 'ready' ? (ldHooks(b)[0].weight + b.sure * 3) - (ldHooks(a)[0].weight + a.sure * 3) : v === 'look' ? Number(!!b.website) - Number(!!a.website) || b.at - a.at : (a.stage_at || a.at) - (b.stage_at || b.at)));
+  const ldToday = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return LEADS.leads.filter((l) => l.first_at >= d.getTime()).length; };
+  const ldOne = () => LEADS && LEADS.leads.find((l) => l.id === Number(location.hash.split('/')[1]));
+  // What stops an email, in the owner's words. Empty = it may go out.
+  function ldBlocked(l) {
+    if (!l.email) return 'Add their email address first.';
+    if (l.country === 'GB' && !l.ok) return 'Confirm above that it\'s a limited company. UK law doesn\'t allow cold emails to sole traders.';
+    if (l.country === 'US' && !LEADS.postal) return 'US law asks for a postal address in every email. Add yours above.';
+    if (l.country === 'AU' && !l.ok) return 'Confirm above that they publish this address themselves.';
+    if (!['GB', 'US', 'AU'].includes(l.country)) return 'The email rules for this country haven\'t been checked. Call them, or use the form on their website.';
+    if (/\[Write one true thing/.test(ldMail(l).body)) return 'Write what you noticed in the email first.';
+    if (!l.sent && ldToday() >= LD_DAY) return `You've written to ${LD_DAY} new places today. More than that can get your email marked as spam. Carry on tomorrow.`;
+    return '';
+  }
+  const ldLine = (l) => { const s = ldState(l), h = ldHooks(l)[0]; return s === 'follow' ? `No answer for ${n1(ldDays(l), 'day')}` : s === 'wait' ? `${l.sent === 1 ? 'You wrote' : 'You followed up'} ${since(l.stage_at)}` : s === 'talk' ? (l.stage === 'won' ? 'Your client' : 'They replied') : s === 'closed' ? (l.stage === 'no' ? 'Never contact' : l.stage === 'skip' ? 'Skipped' : 'No answer after three emails') : h ? h.found.replace(/\.$/, '') : l.why || (l.findings.length ? 'Nothing certain enough to write about' : 'No problems found'); };
+
+  async function ldPost(body) {
+    const r = await fetch('/api/leads', { method: 'POST', credentials: 'same-origin', headers: { 'x-panel': '1', 'content-type': 'application/json' }, body: JSON.stringify(body) }).then((x) => x.json()).catch(() => null);
+    return r || { ok: false, error: 'That didn\'t save. Check your connection and try again.' };
+  }
+  async function ldChange(l, body, fields) {
+    const r = await ldPost({ id: l.id, ...body }); if (!r.ok) { toast(r.error); return false; }
+    Object.assign(l, fields || {}); drawLeads(); return true;
+  }
+  let ldLoading = false;
+  async function loadLeads() {
+    if (!ONLINE || ldLoading) return;
+    ldLoading = true;
+    const r = await fetch('/api/leads', { credentials: 'same-origin' }).then((x) => x.json()).catch(() => null);
+    ldLoading = false;
+    LEADS = r && r.ok ? r : { error: (r && r.error) || 'Your leads didn\'t load. Check your connection.', leads: LEADS ? LEADS.leads : [], stop: [], postal: '' };
+    drawLeads(); if (PHONE.matches) phoneRoute(document.querySelector('.page.on')?.dataset.page || 'messages', location.hash.split('/')[1] || '');
+  }
+
+  async function ldFind() {
+    if (ldBusy) { ldStop = true; ldTell('Stopping after these places…'); return; }
+    if (!LEADS || LEADS.error) { loadLeads(); return; }
+    const src = LD_SOURCES[$('ldSource').value], many = Number($('ldMany').value), before = ldIn('ready').length;
+    ldBusy = true; ldStop = false; ldTell('Opening the official list…'); drawLeads();
+    let lock = null; try { lock = await navigator.wakeLock.request('screen'); } catch (e) { /* the phone may refuse */ }
+    let done = 0, failed = '';
+    try {
+      await ldBrand();
+      const known = new Set([...LEADS.leads.map((l) => l.key), ...LEADS.stop]), list = (await src.list()).filter((x) => !known.has(x.key)).slice(0, many);
+      if (!list.length) failed = 'Nothing new on this list since last time. Try another list.';
+      let next = 0;
+      const lane = async () => {
+        while (next < list.length && !ldStop) {
+          const x = list[next]; next += 1;
+          ldTell(`Checking ${next} of ${list.length}: ${x.name}`);
+          const got = await ldStudy(x).catch(() => ({ website: '', email: '', why: 'The check didn\'t finish.', findings: [], sure: false }));
+          const lead = { key: x.key, country: x.country, source: x.source, name: x.name, kind: x.kind, place: x.place, address: x.address, company: x.company || '', ...got };
+          const r = await ldPost({ action: 'add', ...lead });
+          if (r.ok) { LEADS.leads.unshift({ subject: '', body: '', stage: '', stage_at: null, first_at: null, sent: 0, ok: 0, ...lead, sure: got.sure ? 1 : 0, id: r.id, at: r.at }); done += 1; drawLeads(); } else if (!r.stopped) { failed = r.error; ldStop = !/already/.test(r.error); }
+        }
+      };
+      await Promise.all([lane(), lane(), lane()]);
+    } catch (e) { failed = e.message === 'reader' ? 'The brand check didn\'t load. Reload the page and try again.' : 'The official list didn\'t open. Try again in a few minutes.'; }
+    if (lock) lock.release().catch(() => {});
+    ldBusy = false;
+    const ready = ldIn('ready').length - before;
+    ldTell(done ? `Checked ${n1(done, 'place')}. ${ready ? `${ready} ready to write to.` : 'None are ready to write to yet. Look under Needs details, or check more places.'}` : failed);
+    drawLeads();
+  }
+  function ldTell(t) { ldSay = t; $('ldSay').textContent = t; }
+
+  function drawLeads() {
+    const box = $('ldPage'), one = ldOne();
+    box.dataset.open = one || ldAdding ? '1' : '0';
+    $('ldGo').textContent = ldBusy ? 'Stop' : 'Find new places'; $('ldSay').textContent = ldSay;
+    if (!ONLINE || !LEADS || LEADS.error) { $('ldTabs').innerHTML = ''; $('ldRows').innerHTML = `<li><div class="empty">${!ONLINE ? 'Leads show when the panel is online.' : LEADS ? `${esc(LEADS.error)} <button class="btn small" type="button" data-ld="reload">Try again</button>` : 'Loading…'}</div></li>`; $('ldCard').innerHTML = ''; if (ONLINE && !LEADS) loadLeads(); return; }
+    const due = ldIn('ready').length + ldIn('follow').length; $('ldTag').hidden = !due; $('ldTag').textContent = String(due);
+    $('ldTabs').innerHTML = Object.entries(LD_VIEWS).map(([k, t]) => `<button type="button" data-ldview="${k}" aria-pressed="${ldView === k}">${t} ${ldIn(k).length}</button>`).join('');
+    const rows = ldIn(ldView);
+    $('ldRows').innerHTML = rows.length ? rows.map((l) => `<li><a href="#leads/${l.id}"${one === l ? ' aria-current="true"' : ''}><span><b>${esc(l.name)}</b><small>${esc(ldLine(l))}</small></span><small>${esc(l.place)}</small></a></li>`).join('') : `<li><div class="empty">${LD_EMPTY[ldView]}</div></li>`;
+    $('ldCount').textContent = ldToday() ? `${ldToday()} of ${LD_DAY} new emails today` : `Up to ${LD_DAY} new emails a day`;
+    if ($('ldCard').contains(document.activeElement) && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && $('ldCard').dataset.id === String(one ? one.id : 'add')) return;   // being typed in: leave it alone
+    $('ldCard').dataset.id = one ? one.id : 'add';
+    $('ldCard').innerHTML = one ? ldCardHTML(one) : ldAdding ? ldAddHTML() : '<div class="empty">Choose a place to see what I found and the email.</div>';
+  }
+  const ldField = (id, label, input, hint = '') => `<div class="field"><label for="${id}">${label}</label>${input}${hint ? `<div class="hint">${hint}</div>` : ''}</div>`;
+  function ldAddHTML() {
+    return `<h2>Add a place</h2><p class="ld-sub">A hotel, cafe or restaurant you found yourself, anywhere in the world.</p><form id="ldAdd">${ldField('ldaName', 'Name', '<input id="ldaName" maxlength="120" required autocomplete="off">')}${ldField('ldaSite', 'Website', '<input id="ldaSite" maxlength="300" inputmode="url" autocapitalize="off" placeholder="theirname.com" required autocomplete="off">')}${ldField('ldaPlace', 'Town or city', '<input id="ldaPlace" maxlength="80" autocomplete="off">')}${ldField('ldaKind', 'What is it?', '<select id="ldaKind"><option>Hotel</option><option>Cafe or restaurant</option></select>')}${ldField('ldaCountry', 'Country', `<select id="ldaCountry">${Object.entries(LD_COUNTRY).map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}</select>`)}<div class="ld-act"><button class="btn primary" type="submit">Check their brand</button><button class="btn" type="button" data-ld="cancel">Cancel</button></div></form>`;
+  }
+  function ldCardHTML(l) {
+    const s = ldState(l), mail = ldMail(l), stop = ldBlocked(l), hooks = ldHooks(l), writes = ['ready', 'look', 'follow'].includes(s), google = `https://www.google.com/search?q=${encodeURIComponent(`${l.name} ${l.place}`)}`;
+    const btn = (k, t, cls = '') => `<button class="btn${cls}" type="button" data-ld="${k}">${t}</button>`;
+    const confirm = l.country === 'GB' ? `<label class="ld-ok"><input type="checkbox" data-ldok${l.ok ? ' checked' : ''}><span>It's a limited company or LLP${l.company ? ` (I saw "${esc(l.company)}")` : ''}. <a href="https://find-and-update.company-information.service.gov.uk/search/companies?q=${encodeURIComponent(l.company || l.name)}" target="_blank" rel="noopener noreferrer">Check on Companies House</a></span></label>`
+      : l.country === 'AU' ? `<label class="ld-ok"><input type="checkbox" data-ldok${l.ok ? ' checked' : ''}><span>They publish this address themselves, with no note against marketing emails.</span></label>` : '';
+    return `<h2 class="ld-name">${esc(l.name)}</h2><p class="ld-sub">${esc([l.kind, l.place].filter(Boolean).join(' in '))}. ${esc(ldLine(l).replace(/\.$/, ''))}.</p>
+      <div class="ld-act">${l.website ? `<a class="btn small" href="${esc(l.website)}" target="_blank" rel="noopener noreferrer">Open their website</a>` : ''}<a class="btn small" href="${esc(google)}" target="_blank" rel="noopener noreferrer">Search on Google</a></div>
+      ${l.website && !l.sure && !l.sent ? '<p class="ld-warn">Open the website first. I matched the name and town, but not the address.</p>' : ''}
+      ${l.findings.length ? `<h3>What I found</h3><ul class="ld-found">${l.findings.map((f) => `<li>${esc(f.found)}</li>`).join('')}</ul>` : l.website ? `<p class="ld-sub">${esc(l.why || 'I found no problems on their website.')}</p>` : ''}
+      ${writes ? `<h3>Their details</h3>${ldField('ldSite', 'Website', `<input id="ldSite" data-ldset="website" maxlength="300" inputmode="url" autocapitalize="off" autocomplete="off" value="${esc(l.website)}">`, l.website ? '' : 'Search on Google. If they have a website, paste its address here and I\'ll check it.')}${ldField('ldMailTo', 'Email address', `<input id="ldMailTo" data-ldset="email" type="email" maxlength="160" autocomplete="off" value="${esc(l.email)}">`, !l.email && l.website ? 'I found none written on their website. Look on their contact page.' : '')}${confirm}
+        ${l.country === 'US' && !LEADS.postal ? ldField('ldPostal', 'Your postal address for US emails', '<input id="ldPostal" maxlength="200" autocomplete="off">', 'Use a registered mailbox, not your home. It\'s added to the end of every US email.') : ''}` : ''}
+      ${writes && (hooks.length || l.sent || l.website) ? `<h3>${l.sent === 1 ? 'Follow-up' : l.sent === 2 ? 'Last email' : 'The email'}</h3>${ldField('ldSubject', 'Subject', `<input id="ldSubject" data-ldset="subject" maxlength="160" value="${esc(mail.subject)}">`)}${ldField('ldBody', 'Message', `<textarea id="ldBody" data-ldset="body" maxlength="4000" rows="17">${esc(mail.body)}</textarea>`)}
+        ${stop ? `<p class="ld-warn" id="ldWhy">${esc(stop)}</p>` : ''}<div class="ld-act ld-main">${`<button class="btn primary" type="button" data-ld="open"${stop ? ' disabled aria-describedby="ldWhy"' : ''}>${PHONE.matches ? 'Open in your mail app' : 'Open in Gmail'}</button>`}${l.sent ? btn('replied', 'They replied') + btn('no', 'They said no') : btn('skip', 'Skip')}</div><p class="ld-sub">Nothing is sent until you press Send in your email.</p>` : ''}
+      ${s === 'wait' ? `<div class="ld-act">${btn('replied', 'They replied', ' primary')}${btn('no', 'They said no')}</div>` : ''}
+      ${s === 'talk' ? `<div class="ld-act">${l.stage === 'won' ? '' : btn('won', 'They\'re a client now', ' primary')}${btn('no', 'They said no')}</div>` : ''}
+      ${s === 'closed' && l.stage === 'skip' ? `<div class="ld-act">${btn('back', 'Put it back')}</div>` : ''}
+      <div class="ld-act ld-end">${btn('delete', 'Delete', ' small')}</div>`;
+  }
+  async function ldWebsite(l, typed) {
+    const url = /^https?:\/\//i.test(typed) ? typed : `https://${typed}`;
+    ldTell(`Checking ${l.name}…`);
+    const first = await ldOpen(url), got = first ? await ldStudy(l, { url: first.url, pages: await ldPages(first), sure: true }).catch(() => null) : null;
+    ldTell('');
+    if (!got) { toast('That website didn\'t open. Check the address.'); return false; }
+    const next = { ...got, email: l.email || got.email, company: l.company || got.company || '', subject: '', body: '' };
+    if (l.id) { document.activeElement.blur(); return ldChange(l, { action: 'save', ...next }, { ...next, sure: 1 }); }
+    return next;
+  }
+  const ldGone = () => { if (PHONE.matches) mGoBack(); else location.hash = '#leads'; };
+  $('ldGo').addEventListener('click', ldFind);
+  $('ldNew').addEventListener('click', () => { ldAdding = true; if (location.hash !== '#leads') location.hash = '#leads'; drawLeads(); $('ldaName')?.focus(); });
+  $('ldSource').innerHTML = Object.entries(LD_SOURCES).map(([k, s]) => `<option value="${k}">${esc(s.label)}</option>`).join('');
+  $('ldPage').addEventListener('click', async (e) => {
+    const v = e.target.closest('[data-ldview]'), b = e.target.closest('[data-ld]'), l = ldOne();
+    if (v) { ldView = v.dataset.ldview; drawLeads(); return; }
+    if (e.target.closest('#ldRows a')) { ldAdding = false; return; }
+    if (!b) return;
+    const k = b.dataset.ld;
+    if (k === 'reload') { LEADS = null; drawLeads(); return; }
+    if (k === 'cancel') { ldAdding = false; drawLeads(); return; }
+    if (!l) return;
+    if (k === 'open') {
+      const m = ldMail(l), q = (s) => encodeURIComponent(s); ldAsk = { id: l.id, at: Date.now() };
+      if (PHONE.matches) location.href = `mailto:${q(l.email).replace(/%40/g, '@')}?subject=${q(m.subject)}&body=${q(m.body.replace(/\n/g, '\r\n'))}`;
+      else window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${q(l.email)}&su=${q(m.subject)}&body=${q(m.body)}`, '_blank', 'noopener,noreferrer');
+    } else if (k === 'delete') {
+      if (!(await askConfirm('Delete this place?', `${l.name} is removed from your list for good, and it won't be found again.`, 'Delete'))) return;
+      const r = await ldPost({ id: l.id, action: 'delete' }); if (!r.ok) { toast(r.error); return; }
+      LEADS.leads = LEADS.leads.filter((x) => x !== l); LEADS.stop.push(l.key); toast('Deleted.'); ldGone();
+    } else {
+      if (k === 'no' && !(await askConfirm('Never contact them again?', `${l.name}, their email address and their website go on your never-contact list.`, 'Never contact'))) return;
+      const stage = k === 'back' ? '' : k;
+      if (await ldChange(l, { action: 'stage', stage }, { stage, stage_at: Date.now() })) { toast({ replied: 'Good news. Answer them from your email.', won: `${l.name} is now your client.`, no: 'You won\'t be shown this place again.', skip: 'Skipped.', back: 'It\'s back in your list.' }[k]); if (k === 'skip' || k === 'no') ldGone(); }
+    }
+  });
+  $('ldPage').addEventListener('change', async (e) => {
+    const t = e.target, l = ldOne(), v = String(t.value || '').trim();
+    if (t.id === 'ldPostal') { const r = await ldPost({ action: 'postal', postal: v }); if (!r.ok) { toast(r.error); return; } LEADS.postal = v; t.blur(); drawLeads(); toast('Address saved.'); return; }
+    if (!l) return;
+    if ('ldok' in t.dataset) { const ok = t.checked ? 1 : 0; t.blur(); if (!(await ldChange(l, { action: 'save', ok }, { ok }))) t.checked = !ok; return; }
+    const f = t.dataset.ldset; if (!f) return;
+    if (f === 'website' && v) { await ldWebsite(l, v); return; }
+    if (await ldChange(l, { action: 'save', [f]: v }, { [f]: f === 'email' ? v.toLowerCase() : v })) { if (document.activeElement === t) t.blur(); drawLeads(); }
+  });
+  $('ldPage').addEventListener('submit', async (e) => {
+    e.preventDefault(); if (e.target.id !== 'ldAdd') return;
+    const b = e.target.querySelector('[type=submit]'); if (b.disabled) return;
+    const x = { country: $('ldaCountry').value, source: 'Added by you', name: $('ldaName').value.trim(), kind: $('ldaKind').value, place: $('ldaPlace').value.trim(), address: '', company: '', email: '' };
+    b.disabled = true; b.textContent = 'Checking…';
+    const got = await ldWebsite(x, $('ldaSite').value.trim());
+    if (got) {
+      const lead = { ...x, ...got, key: `own:${new URL(got.website).hostname.replace(/^www\./, '')}` }, r = await ldPost({ action: 'add', ...lead });
+      if (r.ok) { LEADS.leads.unshift({ stage: '', stage_at: null, first_at: null, sent: 0, ok: 0, ...lead, sure: 1, id: r.id, at: r.at }); ldAdding = false; ldView = ldState(LEADS.leads[0]); location.hash = `#leads/${r.id}`; return; }
+      toast(r.error);
+    }
+    b.disabled = false; b.textContent = 'Check their brand';
+  });
+  // The panel can't see the mailbox, so it asks once when the owner comes back.
+  async function ldSent() {
+    const w = ldAsk; if (!w || document.hidden || Date.now() - w.at < 1500 || $('confirmDlg').open) return;
+    ldAsk = null; const l = LEADS && LEADS.leads.find((x) => x.id === w.id); if (!l) return;
+    if (!(await askConfirm(`Did you send it to ${l.name}?`, 'If you did, I\'ll remind you when it\'s time to follow up.', 'Yes, it\'s sent', 'Not yet'))) return;
+    const now = Date.now();
+    if (await ldChange(l, { action: 'sent' }, { sent: l.sent + 1, stage: 'sent', stage_at: now, first_at: l.first_at || now, subject: '', body: '' })) { toast(l.sent >= 3 ? 'That was the last one. This place is closed now.' : `I'll remind you in ${LD_WAIT[l.sent]} days.`); ldGone(); }
+  }
+  document.addEventListener('visibilitychange', ldSent); window.addEventListener('focus', ldSent);
 
   // ---------- Messages: a record of every enquiry. Answers go out from Gmail. ----------
   let MSG = null, msgFilter = 'inbox', msgOpen = 0, msgLoading = false;

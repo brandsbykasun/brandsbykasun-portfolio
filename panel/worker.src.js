@@ -13,7 +13,7 @@
 //   ACCOUNT_ID            text    Cloudflare account ID
 //   SITE_TAG              text    Web Analytics site tag for brandsbykasun.com
 //   DRIVE_KV              KV      (binding in wrangler.toml) Drive connection + sync progress, health history
-//   VISITS                D1      (binding in wrangler.toml) visits for the Visitor quality cards, 90 days; enquiries (table messages)
+//   VISITS                D1      (binding in wrangler.toml) visits for the Visitor quality cards, 90 days; enquiries (table messages); leads (leads, lead_stop)
 //   GITHUB_TOKEN          secret  fine-grained GitHub token, this repository only, Contents: read and write
 //                                 (lets the panel upload, edit and trash Work page projects)
 //
@@ -104,6 +104,9 @@ async function handle(request, env, ctx) {
   if (url.pathname === '/api/visitors') return json(await visitorStats(env));
   if (url.pathname === '/api/messages') return messagesRoute(request, env);
   if (url.pathname === '/api/push') return pushRoute(request, env);
+  if (url.pathname === '/api/leads') return leadsRoute(request, env);
+  if (url.pathname === '/api/brand-check') return siteFile(request, url);
+  if (url.pathname === '/brand-read.js') return siteReader();
   // A test of the email alerts (signed-in, the panel's own header only).
   if (url.pathname === '/api/alert/test' && request.method === 'POST') {
     if (request.headers.get('x-panel') !== '1') return json({ ok: false, error: 'not allowed' }, 403);
@@ -323,6 +326,104 @@ async function messagesRoute(request, env) {
     else return json({ ok: false, error: 'Unknown action' }, 400);
     return json({ ok: true });
   } catch (err) { return json({ connected: false, ok: false, error: clip(String(err.message || err), 200), messages: [] }, 500); }
+}
+
+// ---------- Leads (new places to write to, 2026-12-23) ----------
+// Table leads in the D1 database VISITS. Private: never in the log archive or the repository, which is public.
+// The owner's browser reads the official lists and the websites (Cloudflare's free plan allows 10 ms of work a request);
+// the Worker only passes public website files on and keeps the records. Nothing here sends email: each one is opened as a
+// draft in the owner's mail app. Places never written to are deleted after 90 days. lead_stop is the never-contact list.
+const LEAD_TABLES = [
+  "CREATE TABLE IF NOT EXISTS leads (id INTEGER PRIMARY KEY AUTOINCREMENT, key TEXT NOT NULL UNIQUE, at INTEGER NOT NULL, country TEXT NOT NULL DEFAULT '', source TEXT NOT NULL DEFAULT '', name TEXT NOT NULL, kind TEXT NOT NULL DEFAULT '', place TEXT NOT NULL DEFAULT '', address TEXT NOT NULL DEFAULT '', website TEXT NOT NULL DEFAULT '', email TEXT NOT NULL DEFAULT '', company TEXT NOT NULL DEFAULT '', sure INTEGER NOT NULL DEFAULT 0, ok INTEGER NOT NULL DEFAULT 0, why TEXT NOT NULL DEFAULT '', findings TEXT NOT NULL DEFAULT '[]', subject TEXT NOT NULL DEFAULT '', body TEXT NOT NULL DEFAULT '', stage TEXT NOT NULL DEFAULT '', stage_at INTEGER, first_at INTEGER, sent INTEGER NOT NULL DEFAULT 0)",
+  'CREATE TABLE IF NOT EXISTS lead_stop (key TEXT PRIMARY KEY, at INTEGER NOT NULL)',
+];
+const LEAD_TEXT = { name: 120, kind: 40, place: 80, address: 240, website: 300, email: 160, company: 120, why: 240, subject: 160, body: 4000 };
+const LEAD_STAGES = ['', 'skip', 'replied', 'won', 'no'];
+const LEAD_KEEP = 90 * 864e5;
+const leadHost = (u) => { try { return new URL(u).hostname.replace(/^www\./, '').toLowerCase(); } catch (e) { return ''; } };
+const leadFindings = (v) => JSON.stringify((Array.isArray(v) ? v : []).slice(0, 14).map((f) => ({ id: str(f && f.id, 20), state: str(f && f.state, 6), found: str(f && f.found, 300) })));
+function leadFields(b) {
+  const out = {};
+  for (const [k, max] of Object.entries(LEAD_TEXT)) if (typeof b[k] === 'string') out[k] = str(b[k], max);
+  if ('email' in out) { out.email = out.email.toLowerCase(); if (out.email && !/^[^\s@<>"',;]+@[^\s@<>"',;]+\.[a-z]{2,}$/.test(out.email)) throw new Error('Check the email address.'); }
+  if (out.website && !siteAddress(out.website)) throw new Error('Check the website address.');
+  if ('findings' in b) out.findings = leadFindings(b.findings);
+  for (const k of ['sure', 'ok']) if (k in b) out[k] = b[k] ? 1 : 0;
+  return out;
+}
+async function leadsRoute(request, env) {
+  if (!env.VISITS) return json({ ok: false, error: 'Leads need the panel\'s database.' }, 503);
+  const db = env.VISITS, run = (sql, ...v) => db.prepare(sql).bind(...v).run();
+  try {
+    for (const t of LEAD_TABLES) await db.prepare(t).run();
+    if (request.method === 'GET') {
+      await run("DELETE FROM leads WHERE sent = 0 AND stage IN ('', 'skip') AND at < ?", Date.now() - LEAD_KEEP);
+      const [l, s] = [await db.prepare('SELECT * FROM leads ORDER BY at DESC, id DESC LIMIT 3000').all(), await db.prepare('SELECT key FROM lead_stop').all()];
+      return json({ ok: true, leads: (l.results || []).map((x) => ({ ...x, findings: JSON.parse(x.findings || '[]') })), stop: (s.results || []).map((x) => x.key), postal: (env.DRIVE_KV && (await kvGet(env, 'leads:postal'))) || '' });
+    }
+    if (request.method !== 'POST' || request.headers.get('x-panel') !== '1') return json({ ok: false, error: 'not allowed' }, 403);
+    const b = (await request.json().catch(() => null)) || {}, now = Date.now();
+    if (b.action === 'postal') { await kvPut(env, 'leads:postal', str(b.postal, 200)); return json({ ok: true }); }
+    if (b.action === 'add') {
+      const key = str(b.key, 160), f = leadFields(b);
+      if (!key || !f.name) return json({ ok: false, error: 'Add a name.' }, 400);
+      for (const k of [key, f.email, leadHost(f.website)].filter(Boolean)) if (await db.prepare('SELECT key FROM lead_stop WHERE key = ?').bind(k).first()) return json({ ok: false, stopped: true, error: 'This place is on your never-contact list.' }, 409);
+      const all = { key, at: now, country: str(b.country, 40), source: str(b.source, 40), ...f }, names = Object.keys(all);
+      const r = await db.prepare(`INSERT INTO leads (${names.join(', ')}) VALUES (${names.map(() => '?').join(', ')}) ON CONFLICT(key) DO NOTHING RETURNING id`).bind(...Object.values(all)).first();
+      return r ? json({ ok: true, id: r.id, at: now }) : json({ ok: false, error: 'This place is already in your list.' }, 409);
+    }
+    const id = Number(b.id), lead = Number.isInteger(id) && id > 0 ? await db.prepare('SELECT * FROM leads WHERE id = ?').bind(id).first() : null;
+    if (!lead) return json({ ok: false, error: 'That place is no longer in your list.' }, 404);
+    if (b.action === 'save') {
+      const f = leadFields(b), names = Object.keys(f);
+      if (names.length) await run(`UPDATE leads SET ${names.map((n) => `${n} = ?`).join(', ')} WHERE id = ?`, ...Object.values(f), id);
+    } else if (b.action === 'sent') {
+      await run("UPDATE leads SET sent = sent + 1, stage = 'sent', stage_at = ?, first_at = COALESCE(first_at, ?), subject = '', body = '' WHERE id = ?", now, now, id);
+    } else if (b.action === 'stage' && LEAD_STAGES.includes(b.stage)) {
+      await run('UPDATE leads SET stage = ?, stage_at = ? WHERE id = ?', b.stage === '' && lead.sent ? 'sent' : b.stage, now, id);
+      if (b.stage === 'no') for (const k of [lead.key, lead.email, leadHost(lead.website)].filter(Boolean)) await run('INSERT OR IGNORE INTO lead_stop (key, at) VALUES (?, ?)', k, now);
+    } else if (b.action === 'delete') {
+      await run('INSERT OR IGNORE INTO lead_stop (key, at) VALUES (?, ?)', lead.key, now);   // so the same place isn't found again
+      await run('DELETE FROM leads WHERE id = ?', id);
+    } else return json({ ok: false, error: 'Unknown action' }, 400);
+    return json({ ok: true, at: now });
+  } catch (err) { return json({ ok: false, error: clip(String(err.message || err), 200) }, 400); }
+}
+
+// One public file of a website for the panel's own reader. The same contract as the site's /api/brand-check, so the
+// reader (assets/js/brand-read.js on the site, passed on at /brand-read.js) works here unchanged: one brand check, one source.
+const SITE_AGENT = 'Mozilla/5.0 (compatible; BrandCheck/1.0; +https://brandsbykasun.com/brand-check/)';
+const SITE_ACCEPT = { page: 'text/html,application/xhtml+xml', css: 'text/css,*/*;q=0.1', image: 'image/*,*/*;q=0.5' };
+function siteAddress(value, base) {
+  let u;
+  try { u = new URL(value, base); } catch (e) { return null; }
+  const host = u.hostname.toLowerCase().replace(/\.$/, '');
+  if (!/^https?:$/.test(u.protocol) || u.username || u.password || u.port) return null;
+  if (!/^([a-z0-9_]([a-z0-9_-]*[a-z0-9_])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/.test(host) || /(^|\.)(localhost|local|internal|intranet|lan|home|corp|test|example|invalid|onion|arpa)$/.test(host)) return null;
+  return host === 'admin.brandsbykasun.com' ? null : u;
+}
+async function siteFile(request, url) {
+  if (request.method !== 'POST' || request.headers.get('origin') !== url.origin) return json({ ok: false, reason: 'refused' }, 403);
+  const sent = (await request.json().catch(() => null)) || {}, as = Object.hasOwn(SITE_ACCEPT, sent.as) ? sent.as : '';
+  let at = siteAddress(String(sent.get || '').slice(0, 3000)), res = null;
+  if (!as || !at) return json({ ok: false, reason: 'address' }, 400);
+  for (let step = 0; at && step < 6; step += 1) {   // every step of a redirect must be a public address too
+    try { res = await fetch(at.href, { redirect: 'manual', headers: { 'user-agent': SITE_AGENT, accept: SITE_ACCEPT[as], 'accept-language': 'en' }, signal: AbortSignal.timeout(8000) }); } catch (e) { return json({ ok: false, reason: 'closed' }); }
+    const to = res.status >= 300 && res.status < 400 && res.headers.get('location');
+    if (!to) break;
+    if (res.body) res.body.cancel().catch(() => {});
+    at = siteAddress(to, at); res = null;
+  }
+  if (!res || !at) return json({ ok: false, reason: 'closed' });
+  const type = (res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+  const fits = as === 'page' ? !type || /^(text\/html|application\/xhtml\+xml)$/.test(type) : as === 'css' ? type !== 'text/html' && /^(text\/|application\/octet-stream|$)/.test(type) : Number(res.headers.get('content-length')) <= 4000000 && !/html/.test(type) && (/^image\//.test(type) || /\.(ico|svg|png|jpe?g|webp|gif)$/i.test(at.pathname));
+  const give = fits && res.body && (res.ok || as === 'page');
+  if (!give && res.body) res.body.cancel().catch(() => {});
+  return new Response(give ? res.body : null, { headers: { 'content-type': as === 'image' ? 'application/octet-stream' : 'text/plain', 'x-site-status': String(res.status), 'x-site-url': at.href, 'x-site-type': type.replace(/[^\w/.+-]/g, '').slice(0, 80), 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'content-disposition': 'attachment', 'content-security-policy': "default-src 'none'; sandbox" } });
+}
+async function siteReader() {
+  const res = await fetch(`${SITE}/assets/js/brand-read.js`, { cf: { cacheTtl: 300 } });
+  return new Response(res.ok ? res.body : 'window.BrandRead = null;', { headers: headers('text/javascript') });
 }
 
 // ---------- Visitor quality (public beacon from brandsbykasun.com, 2026-12-19) ----------
