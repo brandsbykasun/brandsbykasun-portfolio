@@ -282,22 +282,22 @@ main > #work{padding-bottom:var(--space-title)}   /* the other projects follow c
   .studio-top{flex-direction:column;align-items:flex-start;gap:var(--space-5)}
   .studio-top > div:first-child{max-width:none}
 }
-/* Homepage: the sentence is the big text across two columns, signed with the name and role; the photo stands beside it
-   in the third column (owner: too much space between small pieces, no background colour). */
+/* Homepage: the sentence is the big text across two columns, signed with the name and role; the photo stands on the
+   right edge (owner: too much space between small pieces, no background colour). */
 .designer{display:grid;grid-template-columns:minmax(0,1fr) var(--third);grid-template-rows:1fr auto auto auto 1fr;column-gap:var(--unit)}
 .designer-text{display:contents}
 .designer .lead{grid-area:2/1;max-width:20em;margin:0;font-size:var(--size-say);line-height:1.2;letter-spacing:var(--track-large);text-wrap:balance}
 .designer h2{grid-area:3/1;margin-top:var(--space-4);font-size:var(--size-4);font-weight:var(--strong);line-height:var(--lead-text);letter-spacing:var(--track-text)}
 .designer .soft{display:block;font-weight:var(--regular);color:var(--text-2)}
 .designer .actions{grid-area:4/1;margin-top:var(--space-4)}
-.designer .portrait{grid-area:1/2/-1;place-self:center start}
+.designer .portrait{grid-area:1/2/-1;place-self:center end}   /* ends on the page's right edge, like the projects and price cards */
 @media(max-width:980px){
   .designer{grid-template-columns:minmax(0,1fr) auto}
   .designer .designer-photo{width:160px}
 }
 @media(max-width:640px){
   .designer{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
-  .designer .portrait{grid-area:5/1;margin-top:var(--space-5)}
+  .designer .portrait{grid-area:5/1;justify-self:start;margin-top:var(--space-5)}
 }
 /* ===== About page lists ===== */
 /* The owner's PDF (2026-12-23): a line under every entry. */
