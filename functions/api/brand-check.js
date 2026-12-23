@@ -75,7 +75,7 @@ export async function onRequestPost({ request }) {
   const address = String(sent.get || '').slice(0, 3000);
   if (!Object.hasOwn(ACCEPT, sent.as) || !publicURL(address)) return json({ ok: false, reason: 'address' }, 400);
   const now = new Date().toISOString();
-  if (sent.start && await tooMany(request, 'sites', SITES_A_DAY, now.slice(0, 10), 86400)) return json({ ok: false, reason: 'limit' }, 429);
+  if (sent.start && await tooMany(request, 'sites', new URL(request.url).hostname.startsWith('brand-app.') ? 60 : SITES_A_DAY, now.slice(0, 10), 86400)) return json({ ok: false, reason: 'limit' }, 429);
   if (await tooMany(request, 'files', FILES_AN_HOUR, now.slice(0, 13), 3600)) return json({ ok: false, reason: 'busy' }, 429);
   try { return await passOn(address, sent.as); } catch (e) { return json({ ok: false, reason: 'closed' }); }
 }

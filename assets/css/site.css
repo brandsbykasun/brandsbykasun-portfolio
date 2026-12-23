@@ -539,7 +539,7 @@ body.lightbox-open{overflow:hidden}
 .check-result .split{margin-top:var(--section)}
 .check-card{min-width:0;overflow-wrap:anywhere}
 .check-card .note{margin-top:var(--space-2)}
-.check-view{display:grid;place-items:center;aspect-ratio:4/3;margin-bottom:var(--space-3);padding:var(--space-4);overflow:hidden;border-radius:var(--corner-box);background:var(--panel)}
+.check-view{display:grid;grid-template-rows:minmax(0,1fr);place-items:center;aspect-ratio:4/3;margin-bottom:var(--space-3);padding:var(--space-4);overflow:hidden;border-radius:var(--corner-box);background:var(--panel)}
 .check-view > *{min-width:0;max-width:100%}
 .check-state{display:flex;align-items:center;gap:6px;margin-bottom:var(--space-1);font-size:var(--size-5);color:var(--text-2)}
 .check-state--fail{color:var(--error)}
@@ -575,6 +575,33 @@ body.lightbox-open{overflow:hidden}
 .check-colors{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-3);margin-top:var(--space-2);font-size:var(--size-5);color:var(--text-2)}
 .check-colors > span{display:inline-flex;align-items:center;gap:6px}
 .check-dot{width:16px;height:16px;border:var(--border);border-radius:50%}
+/* The logo in real places. .is-dark is the ground for logos that are nearly white. */
+.check-head{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-title) var(--unit);align-items:start}
+.check-cover{display:grid;place-items:center;aspect-ratio:16/9;padding:12%;border-radius:var(--corner-box);background:var(--panel)}
+.check-cover.is-dark,.check-circles .is-dark,.check-paper.is-dark,.check-app.is-dark,.check-size .is-dark{background:var(--ink)}
+.check-cover img{width:100%;height:100%;min-height:0;object-fit:contain}
+.check-circles{display:flex;align-items:flex-end;justify-content:center;gap:var(--space-3)}
+.check-circles span{display:grid;place-items:center;flex:none;width:112px;height:112px;border-radius:50%;background:var(--paper)}
+.check-circles span:nth-child(2){width:40px;height:40px}
+.check-circles span:nth-child(3){width:24px;height:24px}
+.check-circles img,.check-app img{width:70%;height:70%;object-fit:contain}
+.check-paper{display:grid;grid-template-rows:1fr auto auto;justify-items:start;gap:6px;width:min(100%,260px);aspect-ratio:1.75;padding:var(--space-4);border-radius:4px;background:var(--paper)}
+.check-paper img{width:100px;height:44px;object-fit:contain;object-position:left top}
+.check-paper span{width:72px;height:3px;border-radius:2px;background:var(--line)}
+.check-paper span:last-child{width:48px}
+.check-app{display:grid;place-items:center;width:88px;height:88px;border-radius:20px;background:var(--paper)}
+.check-size{grid-template-rows:minmax(0,1fr) auto;gap:var(--space-3)}
+.check-size > div{display:grid;place-items:center;width:100%;height:100%;min-height:0;overflow:hidden;border-radius:var(--corner-small);background:var(--paper)}
+.check-size img{max-width:92%;max-height:92%;object-fit:contain}
+.check-size input{width:100%;height:24px;margin:0;accent-color:var(--ink);cursor:pointer}
+.check-add{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);margin-top:var(--space-title)}
+.check-add.is-empty{justify-content:center;padding:var(--space-6) var(--space-4);margin-top:0;border-radius:var(--corner-box);background:var(--panel)}
+.check-add.is-empty .btn{background:var(--ink);color:var(--paper)}
+.check-add .form-status:empty{display:none}
+.check-why{margin-top:var(--space-3);font-size:var(--size-5)}
+.check-why summary{width:fit-content;color:var(--text-2);cursor:pointer;transition:color var(--time) var(--ease)}
+.check-why summary:hover{color:var(--ink)}
+.check-why ul{display:grid;gap:var(--space-3);margin-top:var(--space-3)}
 .check-next strong{font-weight:var(--strong);overflow-wrap:anywhere}
 .check-next{display:grid;justify-items:start;gap:var(--space-4)}
 .check-next .form{width:100%;max-width:44em;margin-top:var(--space-4)}
@@ -582,6 +609,7 @@ body.lightbox-open{overflow:hidden}
 @media(max-width:980px){
   .check-intro,.check-cards,.check-areas{grid-template-columns:repeat(2,minmax(0,1fr))}
   .check-form{grid-template-columns:minmax(0,1fr);justify-content:stretch;max-width:32em}
+  .check-head{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:640px){
   .check-intro,.check-cards,.check-areas{grid-template-columns:minmax(0,1fr)}

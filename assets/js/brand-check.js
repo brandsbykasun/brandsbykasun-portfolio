@@ -45,7 +45,7 @@
   const smooth = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
   const opened = Date.now();
   const quote = JSON.parse(result.dataset.quote || 'null');
-  let busy = false, note = '', chosen = '', run = 0, seen = {}, report = null, answers = {}, reading = null, brand = '', typed = '', other = '';
+  let busy = false, note = '', chosen = '', run = 0, seen = {}, report = null, answers = {}, reading = null, site = null, brand = '', typed = '', other = '';
 
   /* Three finished reports a day for each visitor. Only the date and the number are kept, in the visitor's own browser.
      The function has its own limit for each internet connection, because this one can be cleared. */
@@ -84,7 +84,7 @@
   };
   /* What the logo file really contains: is it empty, see-through, and which colors fill most of it. */
   const inspect = (img) => {
-    const w = 120, h = Math.max(1, Math.min(240, Math.round(w * (img.naturalHeight || 60) / (img.naturalWidth || 120))));
+    const w = 120, h = Math.max(1, Math.min(240, Math.round(w * (img.naturalHeight || img.height || 60) / (img.naturalWidth || img.width || 120))));
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     const x = c.getContext('2d', { willReadFrequently: true });
     let d;
@@ -99,10 +99,87 @@
     }
     const clear = solid < w * h * 0.97;
     const colors = found.filter((f) => f.n > solid * 0.08).sort((a, b) => b.n - a.n).slice(0, 4).map((f) => `#${[f.r, f.g, f.b].map((v) => v.toString(16).padStart(2, '0')).join('')}`.toUpperCase());
-    /* How bright the drawing is on average: 0 is black, 1 is white. */
-    const light = found.reduce((a, f) => a + f.n * (0.299 * f.r + 0.587 * f.g + 0.114 * f.b) / 255, 0) / (found.reduce((a, f) => a + f.n, 0) || 1);
-    return { empty: !solid, clear, colors, light, plain: colors.length < 2 };
+    /* How much of the drawing is too close to the background to see: 0 is nothing, 1 is all of it. */
+    const shine = (r, g, b) => [r, g, b].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const all = found.reduce((a, f) => a + f.n, 0) || 1;
+    const lost = (ground) => found.reduce((a, f) => { const v = shine(f.r, f.g, f.b); return a + ((Math.max(v, ground) + 0.05) / (Math.min(v, ground) + 0.05) < 1.7 ? f.n : 0); }, 0) / all;
+    return { empty: !solid, clear, colors, black: lost(shine(29, 29, 31)), white: lost(1) };
   };
+
+  /* ----- The logo in real places: from the website or from a file the visitor adds. Every sentence is measured, not guessed ----- */
+  const study = (img, { own = false, mono = false, vector = false } = {}) => {
+    const nw = img.naturalWidth || 300, nh = img.naturalHeight || 150, k = vector ? 1200 / Math.max(nw, nh) : Math.min(1, 1200 / Math.max(nw, nh));
+    const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(nw * k)); c.height = Math.max(1, Math.round(nh * k));
+    const x = c.getContext('2d', { willReadFrequently: true });
+    let d;
+    try { x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, c.width, c.height); d = x.getImageData(0, 0, c.width, c.height).data; } catch (err) { return null; }
+    let l = c.width, r = -1, t = c.height, b = -1;   // the drawing itself, without the empty space around it
+    for (let i = 3, n = 0; i < d.length; i += 4, n += 1) if (d[i] > 16) { const px = n % c.width, py = (n - px) / c.width; if (px < l) l = px; if (px > r) r = px; if (py < t) t = py; if (py > b) b = py; }
+    if (r < l) return null;
+    const art = document.createElement('canvas'); art.width = r - l + 1; art.height = b - t + 1; art.getContext('2d').drawImage(c, -l, -t);
+    const look = inspect(art);
+    if (!look) return null;
+    const wide = Math.round(art.width / k), ratio = art.width / art.height, tiny = Math.round(28 / Math.max(ratio, 1)), dark = look.clear && look.white > 0.5 && !mono;
+    const corner = [0, art.width - 1].map((px) => art.getContext('2d').getImageData(px, 0, 1, 1).data[3] > 200).every(Boolean);
+    return {
+      art, own, mono, dark, vector, tiny, colors: mono ? [] : look.colors, src: art.toDataURL('image/png'),
+      says: {
+        ground: mono ? 'Your website adds the color, so this only shows the shape.' : !look.clear && corner ? 'The file has its own background, so it shows as a box on other colors. Ask for one with a see-through background.'
+          : look.black > 0.5 ? 'Most of it disappears on black, so you need a light version too.' : dark ? 'Most of it disappears on white, so you need a dark version too.'
+            : look.black > 0.1 ? 'Part of it is hard to see on black. A light version would fix that.' : look.white > 0.1 ? 'Part of it is hard to see on white. A dark version would fix that.' : 'It shows up well on both.',
+        small: tiny < 12 ? `Your logo is wide. In a 40-pixel profile picture it's only ${tiny} pixels high. Use a symbol or one letter there.` : ratio < 0.5 ? 'Your logo is tall and narrow, so it gets thin in a small circle. Use a symbol or one letter there.' : 'It fits a small circle. Check if you still recognize it in the smallest one.',
+        file: vector ? 'This file stays sharp at any size, in print too.' : `This file is ${wide} pixels wide. ${wide >= 600 ? 'That\'s enough for a card, but not for a sign.' : 'That gets blurry in print.'} For print, use SVG or PDF.`
+      }
+    };
+  };
+  const shot = (alt) => { const i = el('img'); i.src = seen.logo.src; i.alt = alt || ''; return i; };
+  const tile = (title, words, ...view) => el('article', 'check-card', el('div', 'check-view', ...view), el('h3', '', title), el('p', '', words));
+  const showPlaces = () => {
+    const logo = seen.logo, on = logo && logo.dark ? 'is-dark' : '';
+    $('cover').hidden = !logo;
+    $('cover').className = `check-cover ${on}`;
+    $('cover').replaceChildren(...(logo ? [shot('Your logo')] : []));
+    $('places').hidden = answers.from === 'none' && !logo;
+    $('logo-label').textContent = logo ? 'Use another file' : 'Add your logo';
+    $('add-box').classList.toggle('is-empty', !logo);
+    if (!logo) { $('place-cards').replaceChildren(); return; }
+    const range = el('input'), test = shot(), size = el('p');
+    Object.assign(range, { type: 'range', min: 16, max: 220, value: 120 }); range.setAttribute('aria-label', 'Logo width in pixels');
+    const drag = () => { test.style.width = `${range.value}px`; size.textContent = `Now ${range.value} pixels wide. Drag until you can't recognize it. Below that size, use a simpler version.`; };
+    range.addEventListener('input', drag); drag();
+    const slide = el('article', 'check-card', el('div', 'check-view check-size', el('div', on, test), range), el('h3', '', 'How small can it go?'), size);
+    $('place-cards').replaceChildren(
+      slide,
+      tile('Profile picture', logo.says.small, el('div', 'check-circles', ...[0, 1, 2].map(() => el('span', on, shot())))),
+      tile('Business card', logo.says.file, el('div', `check-paper ${on}`, shot(), el('span'), el('span'))),
+      ...(logo.own ? [
+        tile('On white and on black', logo.says.ground, el('div', 'check-logo', el('div', '', shot()), el('div', 'is-dark', shot()))),
+        tile('On a phone', 'Phones show it in a small square with your name under it.', el('div', 'check-phone', el('span', `check-app ${on}`, shot()), el('span', '', brand))),
+        tile('In a browser tab', 'Tabs are tiny. A symbol or one letter works best.', el('div', 'check-tab', shot(), el('span', '', brand)))
+      ] : []));
+  };
+  /* The file stays in the browser. An SVG without a size gets one, or some browsers draw nothing. */
+  const picker = $('logo-file');
+  const readLogo = async (file) => {
+    let vector = /svg/.test(file.type) || /\.svg$/i.test(file.name);
+    if (!vector && !/^image\/(png|jpeg|webp)$/.test(file.type)) return 'Choose an SVG, PNG or JPG file.';
+    if (file.size > 8e6) return 'That file is over 8 MB. Choose a smaller one.';
+    let img = null;
+    if (vector) {
+      const svg = new DOMParser().parseFromString(await file.text(), 'image/svg+xml').documentElement, v = (svg.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+      if (svg.nodeName.toLowerCase() === 'svg' && v.length === 4 && v[2] > 0 && v[3] > 0) { svg.setAttribute('width', v[2]); svg.setAttribute('height', v[3]); }
+      if (svg.querySelector('image')) vector = false;   // a photo or PNG saved inside an SVG isn't a drawing
+      img = await load(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}`);
+    } else img = await load(await asData(file));
+    const logo = img && study(img, { own: true, vector });
+    if (!logo) return 'I couldn\'t open that file. Try another one.';
+    seen.logo = logo;
+    return '';
+  };
+  let picked = null;
+  const pick = (then) => { picked = then; picker.value = ''; picker.click(); };
+  picker.addEventListener('change', async () => { const f = picker.files[0], then = picked; if (f && then) then(await readLogo(f)); });
+  $('add-logo').addEventListener('click', () => pick((bad) => { say($('logo-status'), bad, Boolean(bad)); if (!bad) draw(); }));
 
   /* ----- The view on each card ----- */
   const plainText = (text, cls) => el('p', cls || 'check-words', text);
@@ -122,13 +199,13 @@
       const img = await picture(c.show), look = img && inspect(img);
       if (!img || (look && look.empty)) return null;
       img.alt = 'Your logo';
-      Object.assign(seen, { logo: img, mono: c.show.mono, clear: Boolean(look && look.clear), colors: look && !c.show.mono ? look.colors : [] });
+      seen.logo = study(img, { mono: Boolean(c.show.mono), vector: Boolean(c.show.svg) || /^data:image\/svg/.test(img.src) });
       if (c.show.mono) { c.found += ' Shown here in black, without the colors of your website.'; return el('div', 'check-logo', el('div', '', img)); }
       const dark = look && look.clear ? el('div', 'is-dark', img.cloneNode()) : '';
       if (dark) dark.firstChild.alt = 'Your logo on black';
       if (look && look.colors.length) c.colors = look.colors;
-      if (dark && look.plain && look.light < 0.2) c.found += ' It nearly disappears on black, so keep a light version too.';
-      if (dark && look.plain && look.light > 0.85) c.found += ' It nearly disappears on white, so keep a dark version too.';
+      if (dark && look.black > 0.5) c.found += ' Most of it disappears on black, so keep a light version too.';
+      if (dark && look.white > 0.5) c.found += ' Most of it disappears on white, so keep a dark version too.';
       return el('div', 'check-logo', el('div', '', img), dark);
     },
     tab: async (c, out) => {
@@ -164,7 +241,6 @@
 
   /* ----- The website, read while the questions are answered ----- */
   const readSite = async (address) => {
-    seen = {};
     const out = await window.BrandRead.website(address, brand);
     if (!out.ok) return { out, list: [] };
     const list = (await Promise.all(CARDS.map((card) => makeCard(card, out)))).map((c, i) => ({ ...c, i })).sort((a, b) => STATE[a.state][1] - STATE[b.state][1] || a.i - b.i);
@@ -193,7 +269,22 @@
   $('quiz-back').addEventListener('click', () => { if (step) { step -= 1; askNext(); return; } run += 1; quiz.hidden = true; form.closest('section').hidden = false; intro.hidden = false; form.elements.brand.focus(); });
 
   /* ----- The report ----- */
-  const areaCard = (a) => el('article', 'check-area', el('div', 'check-bars', ...[0, 1, 2].map((i) => el('span', i <= a.level ? 'is-on' : ''))), el('p', 'check-state', report.level(a)), el('h3', '', a.name), el('p', '', a.says));
+  const areaCard = (a) => el('article', 'check-area', el('div', 'check-bars', ...[0, 1, 2].map((i) => el('span', i <= a.level ? 'is-on' : ''))), el('p', 'check-state', report.level(a)), el('h3', '', a.name), el('p', '', a.says),
+    el('details', 'check-why', el('summary', '', 'See why'), el('ul', '', ...a.items.map((i) => el('li', '', el('p', 'check-strong', i.found), el('p', 'check-soft', i.why), i.todo ? el('p', '', i.todo) : '')))));
+  const whyNot = (out) => (out.reason === 'place' ? `It opens a page on ${out.place}, which isn't a website of your own.` : CLOSED[out.reason] || PROBLEM[out.reason] || CLOSED.blocked);
+  /* The last step, only when the website didn't give a logo: without it the report has nothing to show. */
+  const askLogo = (got) => new Promise((done) => {
+    const add = el('button', 'check-option', 'Choose a file'), skip = el('button', 'check-option', 'Skip this');
+    [add, skip].forEach((b) => { b.type = 'button'; });
+    $('quiz-count').textContent = 'Last step';
+    $('quiz-title').textContent = 'Add your logo to see it in real places';
+    const why = got && !got.out.ok ? `I couldn't read ${typed}, so I don't have your logo. ` : got ? 'I couldn\'t find your logo on your website. ' : '';
+    say($('quiz-wait'), `${why}SVG, PNG or JPG. It stays on your device.`);
+    add.addEventListener('click', () => pick((bad) => { if (bad) say($('quiz-wait'), bad, true); else done(); }));
+    skip.addEventListener('click', () => done());
+    $('quiz-options').replaceChildren(add, skip);
+    go(quiz, $('quiz-title'));
+  });
   async function finish() {
     const mine = run;
     $('quiz-count').textContent = 'Almost done';
@@ -204,9 +295,19 @@
     $('quiz-title').focus({ preventScroll: true });
     const got = reading ? await reading : null;
     if (mine !== run) return;
-    const ok = got && got.out.ok, all = ok ? got.list : [];
-    if (ok || !got) count();   // a website that couldn't be read doesn't use up a check
-    report = window.BrandReport.write({ name: brand, site: ok ? got.out.site : '', answers, cards: all, packages });
+    if (answers.from !== 'none' && !seen.logo) { await askLogo(got); if (mine !== run) return; }
+    if (!got || got.out.ok) count();   // a website that couldn't be read doesn't use up a check
+    site = got;
+    draw();
+    ask.hidden = false; sent.hidden = true;
+    say(askStatus, ''); say($('save-status'), ''); say($('logo-status'), '');
+    quiz.hidden = true; result.hidden = false;
+    go(result, $('result-title'));
+  }
+  /* Everything on the report. Runs again when the visitor adds another logo file. */
+  function draw() {
+    const got = site, ok = got && got.out.ok, all = ok ? got.list : [];
+    report = window.BrandReport.write({ name: brand, site: ok ? got.out.site : '', answers, cards: all, packages, logo: seen.logo });
     $('result-title').textContent = report.head;
     $('result-site').textContent = report.next || '';
     $('areas').replaceChildren(...report.areas.map(areaCard));
@@ -215,12 +316,14 @@
     $('first-hard').textContent = report.first.hard;
     $('week-box').hidden = !report.week.length;
     $('week').replaceChildren(...report.week.map((x, i) => el('li', '', el('span', '', String(i + 1)), el('p', '', x))));
-    online.hidden = !got;
+    showPlaces();
+    const failed = got && !ok ? `I couldn't read ${typed}. ${whyNot(got.out)} Your report uses your answers${seen.logo ? ' and your logo' : ' only'}.` : '';
+    $('places-note').textContent = `${failed ? `${failed} ` : ''}${seen.logo && !seen.logo.own ? 'Made from the logo on your website. If it\'s the wrong one, add the right file.' : seen.logo ? 'Your logo stays on your device.' : 'Add your logo to see it here. It stays on your device.'}`;
+    online.hidden = !got || (!ok && !$('places').hidden);
     if (got) {
       const fix = all.filter((c) => c.state === 'fail').length, looks = all.filter((c) => c.state === 'look').length;
       const total = [fix ? `${fix} to fix` : '', looks ? `${looks} to look at` : ''].filter(Boolean).join(', ') || 'Nothing to fix';
-      const why = got.out.reason === 'place' ? `It opens a page on ${got.out.place}, which isn't a website of your own.` : CLOSED[got.out.reason] || PROBLEM[got.out.reason] || CLOSED.blocked;
-      $('online-note').textContent = ok ? `${got.out.site}, ${got.out.pages === 1 ? '1 page' : `${got.out.pages} pages`} read. ${total}.` : `I couldn't read ${typed}. ${why} Your report uses your answers only.`;
+      $('online-note').textContent = ok ? `${got.out.site}, ${got.out.pages === 1 ? '1 page' : `${got.out.pages} pages`} read. ${total}.` : failed;
       cards.replaceChildren(...all.map((c) => c.node));
     }
     const o = report.offer;
@@ -232,10 +335,6 @@
     chosen = o ? o.p.name : '';
     const said = window.BrandReport.asked(answers).map((q) => `- ${q.ask} ${(q.options.find(([v]) => v === answers[q.id]) || ['', 'No answer'])[1]}`);
     note = `Please look at my brand: ${brand}${typed ? `\nWebsite: ${typed}` : ''}${other ? `\nLink: ${other}` : ''}\n\n${report.areas.map((a) => `${a.name}: ${report.level(a)}`).join('\n')}\n\n${said.join('\n')}${all.some((c) => c.state === 'fail') ? `\n\nWebsite, to fix:\n${all.filter((c) => c.state === 'fail').map((c) => `- ${c.title}: ${c.found}`).join('\n')}` : ''}`;
-    ask.hidden = false; sent.hidden = true;
-    say(askStatus, ''); say($('save-status'), '');
-    quiz.hidden = true; result.hidden = false;
-    go(result, $('result-title'));
   }
 
   form.addEventListener('submit', (event) => {
@@ -274,7 +373,7 @@
   function start() {
     choices.replaceChildren(); form.elements.url.removeAttribute('aria-invalid');
     say(status, '');
-    run += 1; step = 0; answers = {};
+    run += 1; step = 0; answers = {}; seen = {};
     reading = typed ? readSite(typed) : null;
     result.hidden = true; intro.hidden = true; form.closest('section').hidden = true; quiz.hidden = false;
     askNext();
@@ -285,12 +384,12 @@
     const words = save.querySelector('span');
     busy = true; save.setAttribute('aria-disabled', 'true'); words.textContent = 'Making your PDF';
     try {
-      const url = URL.createObjectURL(await window.BrandReport.pdf(report, report.site ? seen : null, quote));
+      const url = URL.createObjectURL(await window.BrandReport.pdf(report, seen, quote));
       const a = el('a'); a.href = url; a.download = `${brand.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'my'}-brand-report.pdf`;
       document.body.append(a); a.click(); a.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 60000);
       say($('save-status'), 'Your report is in your downloads.');
-    } catch (err) { say($('save-status'), 'The PDF couldn\'t be made on this device. Try another browser.', true); }
+    } catch (err) { say($('save-status'), 'The PDF couldn\'t be made. Check your connection, or try another browser.', true); }
     busy = false; save.removeAttribute('aria-disabled'); words.textContent = 'Download the report';
   });
   $('again').addEventListener('click', () => { run += 1; result.hidden = true; form.closest('section').hidden = false; intro.hidden = false; form.scrollIntoView({ behavior: smooth, block: 'center' }); form.elements.brand.focus({ preventScroll: true }); });

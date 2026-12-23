@@ -36,7 +36,7 @@
           <p class="form-status" data-check-status role="status" aria-live="polite"></p>
           <div class="check-choices" data-check-choices></div>
         </form>
-        <p class="note">Takes about two minutes. You get 3 free checks a day. I don't save your answers, your website or the report.</p>
+        <p class="note">Takes about two minutes. You get 3 free checks a day. I don't save your answers, your logo, your website or the report.</p>
       </div>
     </section>
     <section data-intro aria-labelledby="intro-title">
@@ -45,7 +45,7 @@
         <ul class="check-intro">
           <li><h3>Your brand in four areas</h3><p class="note">Recognition, consistency, clarity, and the files you need.</p></li>
           <li><h3>What to fix first</h3><p class="note">The one thing that will help most, and why.</p></li>
-          <li><h3>How people see you online</h3><p class="note">Your real logo, icon, shared link and fonts, taken from your website.</p></li>
+          <li><h3>How people see you online</h3><p class="note">Your logo in real places, your icon, your shared link and your fonts.</p></li>
           <li><h3>A plan</h3><p class="note">What to do this week and this month, most of it free.</p></li>
           <li><h3>Honest advice</h3><p class="note">If you don't need a new logo, the report says so.</p></li>
           <li><h3>A PDF to keep</h3><p class="note">Download it, print it or share it with your team.</p></li>
@@ -59,17 +59,26 @@
         <div class="check-options" data-quiz-options></div>
         <p class="note" data-quiz-wait role="status" aria-live="polite"></p>
         <button class="inline-button" type="button" data-quiz-back>Back</button>
+        <input class="visually-hidden" type="file" accept=".svg,.png,.jpg,.jpeg,.webp,image/svg+xml,image/png,image/jpeg,image/webp" tabindex="-1" aria-label="Your logo file" data-logo-file>
       </div>
     </section>
     <section class="page-top check-result" data-result data-packages="{{CHECK_PACKAGES}}" data-quote="{{CHECK_QUOTE}}" aria-labelledby="result-title" hidden>
       <div class="wrap">
         <div class="check-head">
+          <div>
           <h2 id="result-title" data-result-title tabindex="-1">Your report</h2>
           <p class="lead" data-result-site></p>
           <div class="actions"><button class="btn btn-primary" type="button" data-save><span>Download the report</span></button><button class="btn btn-secondary" type="button" data-again>Start again</button></div>
           <p class="form-status" data-save-status role="status" aria-live="polite"></p>
+          </div>
+          <div class="check-cover" data-cover hidden></div>
         </div>
         <div class="check-areas" data-areas></div>
+        <div class="check-online" data-places>
+          <div class="section-head"><h2 class="section-title">Your logo in real places</h2><p class="note" data-places-note></p></div>
+          <div class="check-cards" data-place-cards></div>
+          <div class="check-add" data-add-box><button class="btn btn-secondary" type="button" data-add-logo><span data-logo-label>Add your logo</span></button><p class="form-status" data-logo-status role="status" aria-live="polite"></p></div>
+        </div>
         <div class="split">
           <h2 class="section-title">Fix this first</h2>
           <div class="check-first">
