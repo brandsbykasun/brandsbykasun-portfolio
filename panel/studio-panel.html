@@ -437,167 +437,180 @@ html[data-theme="light"] :is(.ld-ok,.stexp,#orderNote) input{color-scheme:light}
 .ld-inline input{flex:1;min-width:0}
 .ld-hide{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 body [hidden]:not(.mbar *){display:none}
-.m-only,.page[data-page="more"]{display:none}
+.m-only,.page:is([data-page="more"],[data-page="settings"]){display:none}
 @media (max-width:1180px){.cols:not(.even),.cols.ed{grid-template-columns:minmax(0,1fr)}.cols.three{grid-template-columns:repeat(2,minmax(0,1fr))}.ld{gap:40px}}
 @media (min-width:861px) and (max-width:1060px){.app{grid-template-columns:210px minmax(0,1fr)}.main{padding:0 24px 80px}.top{margin:0 -24px;padding:0 24px}.acts,.ed-top{right:24px}.ld{grid-template-columns:minmax(0,1fr)}.ld-list{position:static;max-height:none}.ld[data-open="1"] .ld-list{display:none}.checks summary{grid-template-columns:120px minmax(0,1fr) 120px}}
-/* ===== The phone app (second design, 2026-12-20). Up to 860px the panel is its own app. The idea: one calm photo chosen by the
-   owner carries the app (clients waiting, and the top of each client); controls float above on glass; everything else is
-   black, white and the yellow of the review stars (= "needs you"). Four tabs only: Clients, Leads, Insights, Site.
-   Everything that edits the website is on the desktop. ===== */
+/* ===== The phone app (third design, 2026-12-23). Up to 860px the panel is its own app. It opens on Home, which answers one question:
+   what needs me now? The owner's photo has a meaning: a short strip while things wait, large when nothing does. It is only on Home.
+   Everything else is grouped rows on two layers of grey; yellow (the review stars) only ever means "needs you".
+   Four tabs: Home, Clients, Leads, Website. Settings is behind the gear on Home. Editing the website is on the desktop. ===== */
 @media (max-width:860px){
   html[data-theme]{--tabs:62px;--safe:env(safe-area-inset-bottom,0px);--top:env(safe-area-inset-top,0px);--star:#ffcc00;
     --sans:"Inter",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
-    --bg:#000;--side:#000;--surface:#161618;--surface-2:#202023;--raised:#2a2a2e;--line:#262629;--line-2:#333338;--ink:#fff;--ink-2:#dcdce0;--muted:#a0a0a8;--faint:#85858e;
-    --glass:rgba(38,38,42,.72);--edge:rgba(255,255,255,.14);--primary:#fff;--primary-ink:#000;--ease:cubic-bezier(.3,.9,.3,1)}
-  html[data-theme="light"]{--star:#ffc400;--bg:#fff;--side:#fff;--surface:#f4f4f5;--surface-2:#eaeaec;--raised:#dedee2;--line:#e6e6e9;--line-2:#d6d6da;--ink:#000;--ink-2:#2f2f34;--muted:#62626a;--faint:#6a6a73;--field:#7e7e87;
-    --glass:rgba(255,255,255,.76);--edge:rgba(0,0,0,.08);--primary:#000;--primary-ink:#fff}
+    --bg:#000;--side:#000;--surface:#1c1c1e;--surface-2:#2c2c2e;--raised:#3a3a3d;--line:#303033;--line-2:#48484c;--ink:#fff;--ink-2:#dcdce0;--muted:#a6a6ae;--faint:#8e8e97;
+    --glass:rgba(44,44,47,.8);--edge:rgba(255,255,255,.12);--primary:#fff;--primary-ink:#000;--ease:cubic-bezier(.32,.72,0,1)}
+  html[data-theme="light"]{--star:#ffc400;--bg:#f2f2f6;--side:#f2f2f6;--surface:#fff;--surface-2:#e8e8ed;--raised:#dadae0;--line:#e5e5ea;--line-2:#d0d0d6;--ink:#000;--ink-2:#2f2f34;--muted:#5f5f67;--faint:#6a6a73;--field:#7e7e87;
+    --glass:rgba(255,255,255,.84);--edge:rgba(0,0,0,.07);--primary:#000;--primary-ink:#fff}
   html{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:contain}
   body{font-size:16px;letter-spacing:-.011em;overflow-x:hidden}
   .app{display:block}
-  .side,.top{display:none}
+  .side,header.top{display:none}
   .page{padding-top:0}
-  .main{position:relative;padding:0 20px calc(var(--tabs) + var(--safe) + 56px)}
+  .main{position:relative;isolation:isolate;min-height:100svh;padding:0 16px calc(var(--tabs) + var(--safe) + 56px)}
   .m-only{display:block}
-  svg.ph{display:block;width:24px;height:24px;fill:currentColor}
-  .btn{min-height:48px;border-radius:999px;padding:0 20px;font-size:16px;font-weight:600}
+  .page:has(>.m-only)>:not(.m-only){display:none}
+  svg.ph{display:block;flex:none;width:24px;height:24px;fill:currentColor}
+  .btn{min-height:48px;border-radius:999px;padding:0 20px;background:var(--surface-2);font-size:16px;font-weight:600}
   .btn.small{min-height:44px;height:auto;padding:0 16px;font-size:15px}
-  .btn:active,.mtap:active{transform:scale(.97)}
-  .btn,.mtap{transition:transform .25s var(--ease)}
-  .chipset{flex-wrap:nowrap;overflow-x:auto;margin:0 -20px;padding:0 20px;scrollbar-width:none}
+  .btn{transition:transform .3s var(--ease)}
+  .btn:active{transform:scale(.97)}
+  .chipset{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:none}
   .chipset button,.seg button{flex:none;height:40px;padding:0 16px;font-size:14px}
   input,select,textarea{font-size:16px!important}
   .list li{min-height:52px}
   .again{min-height:44px}
   #toast{bottom:calc(var(--tabs) + var(--safe) + 28px);max-width:calc(100vw - 40px);width:max-content;border-radius:999px;padding:13px 20px;font-size:15px}
 
-  /* title bar: large and part of the page on the four main screens, small and fixed above the rest */
-  .mbar{position:relative;z-index:15;display:flex;align-items:center;gap:8px;min-height:76px;padding-top:calc(var(--top) + 8px)}
-  .mbar h1{flex:1;min-width:0;margin:0;font-size:36px;font-weight:700;letter-spacing:-.04em;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .mbar button,.mbar a{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--surface-2);color:var(--ink);font:600 16px var(--sans);text-decoration:none;cursor:pointer}
-  .mbar [hidden]{display:none}
-  .mbar.sub{position:sticky;top:0;min-height:64px;margin:0 -20px 8px;padding:calc(var(--top) + 8px) 12px 8px;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(20px) saturate(1.8)}
-  .mbar.sub h1{font-size:18px;font-weight:600;letter-spacing:-.02em;text-align:center}
-  .mbar.sub h1+[hidden]{display:block;visibility:hidden}
-  .m-cover .mbar{position:fixed;inset:0 0 auto;margin:0;background:none;backdrop-filter:none;pointer-events:none}
-  .m-cover .mbar button{pointer-events:auto;background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(20px) saturate(1.8)}
-  .m-cover .mbar h1{opacity:0}
+  /* title bar: large and part of the page on the four tabs, small and fixed above the rest */
+  .mbar{position:relative;z-index:15;display:flex;align-items:center;gap:8px;min-height:72px;padding:calc(var(--top) + 8px) 4px 0}
+  .mbar h1{flex:1;min-width:0;margin:0;font-size:34px;font-weight:700;letter-spacing:-.035em;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mbar button{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer}
+  .mbar button[hidden]{display:none}
+  .mbar.sub{position:sticky;top:0;min-height:60px;margin:0 -16px 8px;padding:calc(var(--top) + 8px) 8px 8px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(20px) saturate(1.8)}
+  .mbar.sub h1{font-size:17px;font-weight:600;letter-spacing:-.02em;text-align:center}
+  .mbar.sub button[hidden]{display:block;visibility:hidden}
+  .mbar button:active{background:var(--surface-2)}
+  /* the small title that takes over once the large one has scrolled away */
+  .mmini{position:fixed;inset:0 0 auto;z-index:14;padding:calc(var(--top) + 14px) 60px 14px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(20px) saturate(1.8);font-size:17px;font-weight:600;letter-spacing:-.02em;line-height:20px;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
+  .m-down .mmini{opacity:1}
+  .m-one .mmini{display:none}
+  .m-one .mbar h1{opacity:0;transition:opacity .2s}
+  .m-one.m-down .mbar h1{opacity:1}
 
-  /* floating menu: glass, with one highlight that slides; labels step aside while reading down */
-  .mtabs{position:fixed;left:50%;bottom:calc(var(--safe) + 14px);z-index:16;display:grid;grid-template-columns:repeat(4,1fr);width:min(360px,calc(100vw - 32px));height:var(--tabs);padding:5px;border:1px solid var(--edge);border-radius:999px;background:var(--glass);backdrop-filter:blur(24px) saturate(1.8);box-shadow:0 10px 34px rgba(0,0,0,.22);transform:translateX(-50%);transition:width .4s var(--ease),height .4s var(--ease)}
-  .mtabs::before{content:"";position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/4);border-radius:999px;background:color-mix(in srgb,var(--ink) 11%,transparent);transform:translateX(calc(var(--i,0)*100%));transition:transform .45s var(--ease),opacity .2s}
+  /* the menu: floats on glass over a soft fade, with one highlight that slides */
+  .mtabs{position:fixed;left:50%;bottom:calc(var(--safe) + 14px);z-index:16;display:grid;grid-template-columns:repeat(4,1fr);width:min(372px,calc(100vw - 32px));height:var(--tabs);padding:5px;border:1px solid var(--edge);border-radius:999px;background:var(--glass);backdrop-filter:blur(24px) saturate(1.8);box-shadow:0 8px 28px rgba(0,0,0,.16);transform:translateX(-50%)}
+  .mtabs::before{content:"";position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/4);border-radius:999px;background:color-mix(in srgb,var(--ink) 10%,transparent);transform:translateX(calc(var(--i,0)*100%));transition:transform .45s var(--ease),opacity .2s}
   .mtabs.none::before{opacity:0}
-  .mtabs a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;color:var(--ink);font-size:11.5px;font-weight:600;letter-spacing:-.01em;text-decoration:none}
-  .mtabs a>span:not(.tag){max-height:16px;overflow:hidden;transition:max-height .3s var(--ease),opacity .2s}
+  .mtabs a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;border-radius:999px;color:var(--ink);font-size:11.5px;font-weight:600;letter-spacing:-.01em;text-decoration:none}
+  .mtabs a svg{transition:transform .3s var(--ease)}
+  .mtabs a:active svg{transform:scale(.88)}
   .mtabs a .fl,.mtabs a.active .rg{display:none}
   .mtabs a.active .fl{display:block}
-  .m-min .mtabs{width:250px;height:52px}
-  .m-min .mtabs a{gap:0}
-  .m-min .mtabs a>span:not(.tag){max-height:0;opacity:0}
-  .mtabs .tag{position:absolute;top:3px;left:calc(50% + 6px);display:grid;place-items:center;min-width:19px;height:19px;margin:0;padding:0 5px;border:0;border-radius:999px;background:var(--star);color:#000;font-size:11.5px;font-weight:700}
+  .mtabs .tag{position:absolute;top:2px;left:calc(50% + 9px);display:grid;place-items:center;min-width:19px;height:19px;margin:0;padding:0 5px;border:0;border-radius:999px;background:var(--star);color:#000;font-size:11.5px;font-weight:700}
   .mtabs .tag[hidden]{display:none}
+  body::after{content:"";position:fixed;inset:auto 0 0;z-index:13;height:calc(var(--safe) + 96px);background:linear-gradient(transparent,var(--bg) 78%);pointer-events:none}
+  .m-one .mtabs,.m-edit .mtabs,.m-one::after,.m-edit::after{display:none}
 
-  /* a cover: artwork with words on it */
-  .page:has(>.m-only)>:not(.m-only){display:none}
-  .amb{position:absolute;z-index:-1;inset:0 0 auto;height:640px;overflow:hidden;pointer-events:none;-webkit-mask:linear-gradient(#000 45%,transparent);mask:linear-gradient(#000 45%,transparent)}
-  .main{isolation:isolate}
-  .amb img{width:100%;height:100%;object-fit:cover;filter:blur(56px) saturate(1.5);transform:scale(1.3);opacity:.5}
-  html[data-theme="light"] .amb img{opacity:.34}
-  .deck{display:flex;gap:12px;margin:4px -20px 0;padding:0 20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;scrollbar-width:none}
-  .cov{position:relative;flex:0 0 100%;display:flex;align-items:flex-end;min-height:clamp(380px,58svh,520px);border:0;border-radius:32px;overflow:hidden;background:#161618;color:#fff;text-align:left;text-decoration:none;scroll-snap-align:start;isolation:isolate;-webkit-touch-callout:none}
-  .deck.many .cov{flex-basis:calc(100% - 28px)}
-  .cov>.art{object-position:38% 50%;position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}
-  .cov::after{content:"";position:absolute;inset:25% 0 0;z-index:-1;background:linear-gradient(transparent,rgba(0,0,0,.62) 48%,rgba(0,0,0,.86));backdrop-filter:blur(14px);-webkit-mask:linear-gradient(transparent,#000 55%);mask:linear-gradient(transparent,#000 55%)}
-  .cov.calm{min-height:300px}
-  .cov-t{width:100%;padding:24px}
-  .cov h2{margin:0;font-size:32px;font-weight:700;letter-spacing:-.04em;line-height:1.06;text-wrap:balance;overflow-wrap:anywhere}
-  .cov p{display:-webkit-box;margin:10px 0 0;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;color:rgba(255,255,255,.86);font-size:16px;line-height:1.42;overflow-wrap:anywhere}
-  .cov .go{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:20px;border:0;border-radius:999px;background:#fff;color:#000;font:600 17px var(--sans);letter-spacing:-.015em;text-decoration:none;cursor:pointer}
-  .cov .when{position:absolute;top:18px;left:18px;display:flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:999px;background:rgba(0,0,0,.5);backdrop-filter:blur(18px);font-size:14px;font-weight:600}
-  .cov .when::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--star)}
+  /* pull down to look for anything new */
+  .pull{position:fixed;top:calc(var(--top) + 8px);left:50%;z-index:20;display:grid;place-items:center;width:44px;height:44px;margin-left:-22px;border:1px solid var(--edge);border-radius:50%;background:var(--glass);backdrop-filter:blur(20px);opacity:0;transform:translateY(-60px);pointer-events:none}
+  .pull:not(.drag){transition:transform .35s var(--ease),opacity .25s}
+  .pull.busy{opacity:1;transform:translateY(8px)}
+  .pull.busy svg{animation:turn .8s linear infinite}
 
-  .mh{margin:38px 0 8px;font-size:22px;font-weight:700;letter-spacing:-.03em;line-height:1.2}
+  /* groups: related rows share one surface */
+  .mh{margin:32px 4px 10px;font-size:20px;font-weight:700;letter-spacing:-.025em;line-height:1.2}
   .mnote{margin:0;color:var(--muted);font-size:15px;line-height:1.5}
-
-  /* people */
-  .ppl{margin:0;padding:0;list-style:none}
-  .ppl a{display:grid;grid-template-columns:60px minmax(0,1fr) auto;align-items:center;gap:14px;padding:10px 0;color:var(--ink);text-decoration:none}
-  .ava{position:relative;display:grid;place-items:center;width:60px;height:60px;border-radius:18px;overflow:hidden;background:var(--surface-2);font-size:19px;font-weight:700;letter-spacing:-.03em}
-  .ava .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .ppl b{display:block;font-size:17px;font-weight:600;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .ppl small{display:block;margin-top:2px;color:var(--muted);font-size:14.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .ppl .dot{width:10px;height:10px;border-radius:50%;background:var(--star)}
-  .ppl time{color:var(--muted);font-size:13.5px}
-
-  /* plain rows that open something */
-  .mrows{margin:0;padding:0;list-style:none}
-  .mrows li+li{border-top:1px solid var(--line)}
-  .mrows a,.mrows button{display:flex;align-items:center;gap:16px;width:100%;min-height:62px;padding:10px 0;border:0;background:none;color:var(--ink);font:500 16.5px var(--sans);letter-spacing:-.015em;text-align:left;text-decoration:none;cursor:pointer}
-  .mrows svg.ph{flex:none}
-  .mrows svg.ph:last-child{width:16px;height:16px;color:var(--faint)}
-  .mrows .r{flex:1;min-width:0}
+  .mpad{margin:0 4px}
+  .mrows,.ppl,.facts,.issues,.ld-rows,.card{margin:0;padding:0 16px;border-radius:24px;background:var(--surface);list-style:none;overflow:hidden}
+  .mrows+.mrows,.card+.mrows{margin-top:16px}
+  .mrows :is(a,button),.ppl a{position:relative;display:flex;align-items:center;gap:14px;width:auto;min-height:64px;margin:0 -16px;padding:10px 16px;border:0;border-radius:0;background:none;color:var(--ink);font:500 16.5px/1.3 var(--sans);letter-spacing:-.015em;text-align:left;text-decoration:none;cursor:pointer}
+  .mrows button{width:calc(100% + 32px)}
+  .mrows :is(a,button):active,.ppl a:active,.tile:active{background:var(--surface-2)}
+  .mrows li+li>*::before,.ppl li+li>a::before{content:"";position:absolute;top:0;right:0;left:70px;height:1px;background:var(--line)}
+  .mrows.text li+li>*::before{left:16px}
+  .r{flex:1;min-width:0}
+  .r b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mrows small,.ppl small{display:block;margin-top:2px;color:var(--muted);font-size:14.5px;font-weight:400;line-height:1.35}
+  .ppl small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mrows .one{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+  svg.ph.go{width:15px;height:15px;color:var(--faint)}
+  .dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--star)}
+  .ti,.ava{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--surface-2);color:var(--ink)}
+  .ti svg.ph{width:22px;height:22px}
+  .ti.you{background:var(--star);color:#000}
+  .ava{border-radius:50%;font-size:14.5px;font-weight:600;letter-spacing:-.02em}
   .mrows button:disabled{color:var(--ink);opacity:.6}
-  .sw{flex:none;width:54px;height:32px;padding:3px;border-radius:999px;background:var(--raised);transition:background .25s}
+  .sw{flex:none;width:52px;height:32px;padding:3px;border-radius:999px;background:var(--raised);transition:background .25s}
   .sw::before{content:"";display:block;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:transform .35s var(--ease)}
   [aria-checked="true"] .sw{background:var(--ink)}
-  [aria-checked="true"] .sw::before{background:var(--bg);transform:translateX(22px)}
-  .mrows small{display:block;margin-top:2px;color:var(--muted);font-size:14.5px;font-weight:400;line-height:1.35}
-  .mrows .bad{color:var(--poor)}
+  [aria-checked="true"] .sw::before{background:var(--bg);transform:translateX(20px)}
 
-  /* one client, one project: the artwork opens to the full width */
-  .dhero{position:relative;display:grid;place-items:center;margin:0 -20px;height:46svh;min-height:300px;max-height:440px;overflow:hidden;border-radius:0 0 36px 36px;background:var(--surface-2);font-size:104px;font-weight:700;letter-spacing:-.06em}
-  .dhero .art{object-position:50% 30%;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .dtitle{margin:26px 0 0;font-size:36px;font-weight:700;letter-spacing:-.04em;line-height:1.06;overflow-wrap:anywhere}
-  .dsub{margin:8px 0 0;color:var(--muted);font-size:16px;line-height:1.45}
-  .steps{display:grid;align-items:start;grid-template-columns:repeat(4,1fr);gap:6px;margin:26px 0 0}
-  .steps button{display:flex;flex-direction:column;min-height:52px;padding:0;border:0;background:none;color:var(--muted);font:600 14px var(--sans);letter-spacing:-.01em;text-align:left;cursor:pointer}
-  .steps button::before{content:"";display:block;height:6px;margin-bottom:10px;border-radius:999px;background:var(--raised);transition:background .35s}
+  /* Home: the photo and one sentence, then what to do, then how the website is */
+  .sky{position:absolute;inset:0 0 auto;z-index:-1;height:calc(var(--top) + 212px);overflow:hidden;border-radius:0 0 32px 32px;background:#20303a}
+  .sky img{display:block;width:100%;height:100%;object-fit:cover;object-position:40% 34%}
+  .sky::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.18),transparent 34%,rgba(0,0,0,.68))}
+  .m-home .mbar{align-items:flex-end;min-height:calc(var(--top) + 212px);margin-bottom:16px;padding:0 6px 22px;color:#fff}
+  .m-home .mbar h1{overflow:visible;font-size:36px;line-height:1.04;white-space:normal;text-wrap:balance}
+  .m-home .mbar #mAct{position:absolute;top:calc(var(--top) + 10px);right:-4px;background:rgba(0,0,0,.42);backdrop-filter:blur(18px);color:#fff}
+  .m-clear .sky{height:calc(var(--top) + 46svh)}
+  .m-clear .mbar{min-height:calc(var(--top) + 46svh)}
+  .next-card{padding:16px}
+  .next a{display:flex;align-items:center;gap:14px;color:var(--ink);font-size:18px;letter-spacing:-.02em;text-decoration:none}
+  .next small{display:block;margin-top:1px;color:var(--muted);font-size:14.5px;line-height:1.35;letter-spacing:-.01em}
+  .next p{display:-webkit-box;margin:14px 0 16px;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:3;font-size:17px;line-height:1.45;overflow-wrap:anywhere}
+  .next .btn{width:100%;min-height:52px;font-size:17px}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .tile{display:flex;flex-direction:column;gap:18px;min-width:0;padding:16px;border-radius:24px;background:var(--surface);color:var(--ink);text-decoration:none}
+  .tile b{display:block;white-space:normal;font-size:17px;font-weight:600;letter-spacing:-.02em;line-height:1.25}
+  .tile small{display:block;margin-top:2px;color:var(--muted);font-size:14.5px;line-height:1.35}
+  .tile.wide{grid-column:1/-1;flex-direction:row;align-items:flex-end;padding:18px}
+  .tile.wide b{font-size:22px;font-weight:700;letter-spacing:-.03em;line-height:1.15}
+  .tile .ti{width:36px;height:36px;border-radius:11px}
+  .spark{flex:none;display:flex;align-items:flex-end;gap:5px;width:112px;height:60px}
+  .spark i{flex:1;min-height:4px;border-radius:4px;background:var(--raised)}
+  .spark i:last-child{background:var(--ink)}
+
+  /* one client */
+  .who{display:flex;align-items:center;gap:16px;margin:8px 4px 0}
+  .who .ava{width:64px;height:64px;font-size:22px}
+  .who .dtitle{margin:0;font-size:26px}
+  .who .dsub{margin-top:3px}
+  .dtitle{margin:12px 4px 0;font-size:30px;font-weight:700;letter-spacing:-.035em;line-height:1.1;overflow-wrap:anywhere}
+  .dsub{margin:8px 4px 0;color:var(--muted);font-size:15.5px;line-height:1.4}
+  .who :is(.dtitle,.dsub){margin-inline:0}
+  .steps{display:grid;align-items:start;grid-template-columns:repeat(4,1fr);gap:6px;margin:24px 4px 0}
+  .steps button{display:flex;flex-direction:column;min-height:48px;padding:0;border:0;background:none;color:var(--muted);font:600 14px var(--sans);letter-spacing:-.01em;text-align:left;cursor:pointer}
+  .steps button::before{content:"";display:block;height:6px;margin-bottom:9px;border-radius:999px;background:var(--raised);transition:background .35s}
   .steps .done::before{background:var(--ink)}
   .steps .now{color:var(--ink)}
   .steps .now.wait::before{background:var(--star)}
-  .said{margin:28px 0 0;font-size:20px;font-weight:500;letter-spacing:-.02em;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
-  .facts{display:grid;gap:0;margin:28px 0 0}
-  .facts div{display:flex;justify-content:space-between;gap:20px;padding:14px 0;border-top:1px solid var(--line);font-size:16px}
+  .said{margin:14px 0 16px;padding:18px;border-radius:24px;background:var(--surface);font-size:17.5px;font-weight:450;letter-spacing:-.015em;line-height:1.48;white-space:pre-wrap;overflow-wrap:anywhere}
+  .facts{display:grid;gap:0}
+  .facts div{display:flex;justify-content:space-between;gap:20px;padding:14px 0;font-size:16px}
+  .facts div+div{border-top:1px solid var(--line)}
   .facts dt{color:var(--muted)}
   .facts dd{margin:0;text-align:right;font-weight:500;overflow-wrap:anywhere}
   .facts a{margin:-14px 0;padding:14px 0;display:inline-block;color:var(--ink);text-underline-offset:3px}
-  .mnotebox{width:100%;min-height:96px;margin-top:20px;padding:16px 18px;border:1px solid var(--field);border-radius:22px;background:var(--surface);color:var(--ink);font:400 16px/1.5 var(--sans);resize:none;field-sizing:content}
+  .mnotebox{width:100%;min-height:96px;margin-top:16px;padding:16px 18px;border:1px solid var(--field);border-radius:24px;background:var(--surface);color:var(--ink);font:400 16px/1.5 var(--sans);resize:none;field-sizing:content}
   .mnotebox:focus{outline:2px solid var(--ink);outline-offset:0}
-  .dock{position:fixed;inset:auto 0 0;z-index:16;display:flex;gap:10px;padding:34px 20px calc(16px + var(--safe));background:linear-gradient(transparent,var(--bg) 46%);pointer-events:none}
-  .dock>*{pointer-events:auto}
-  .dock .primary{flex:1;min-height:56px;border:0;border-radius:999px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px}
-  .dock .rnd{flex:none;display:grid;place-items:center;width:56px;height:56px;border:1px solid var(--edge);border-radius:50%;background:var(--glass);backdrop-filter:blur(20px) saturate(1.8);color:var(--ink);cursor:pointer}
-  .m-cover .mtabs,.m-edit .mtabs{display:none}
+  .dock{position:fixed;inset:auto 0 0;z-index:16;padding:36px 16px calc(16px + var(--safe));background:linear-gradient(transparent,var(--bg) 56%);pointer-events:none}
+  .dock .primary{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;font-size:17px;pointer-events:auto}
 
-  /* insights */
-  .big{margin:10px 0 0;font-size:72px;font-weight:700;letter-spacing:-.06em;line-height:1;font-variant-numeric:tabular-nums}
-  .lead{margin-top:8px;font-size:17px}
-  .bars{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;height:168px;margin:24px 0 0}
+  /* the website: visitors you can touch, then one line per thing */
+  .card{padding:18px 16px 16px}
+  .big{margin:0;font-size:52px;font-weight:700;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
+  .lead{margin-top:6px;font-size:16px}
+  .bars{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;height:148px;margin:18px 0 0}
   .bars button{display:flex;flex-direction:column;justify-content:flex-end;gap:9px;min-width:0;height:100%;padding:0;border:0;background:none;color:var(--muted);font:500 12px var(--sans);text-align:center;cursor:pointer}
-  .bars i{display:block;min-height:5px;border-radius:8px;background:var(--raised);transition:background .2s}
+  .bars i{display:block;min-height:5px;border-radius:7px;background:var(--raised);transition:background .2s}
   .bars [aria-pressed="true"]{color:var(--ink);font-weight:700}
   .bars [aria-pressed="true"] i{background:var(--ink)}
-  .split{display:grid;gap:14px;margin:14px 0 0;padding:0;list-style:none}
-  .split li{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px;padding:0 16px;border-radius:16px;overflow:hidden;background:var(--surface);font-size:16px;font-weight:500;isolation:isolate}
-  .split li::before{content:"";position:absolute;inset:0 auto 0 0;z-index:-1;width:var(--w);background:var(--raised)}
-  .split{gap:6px}
+  .split{display:grid;gap:4px;margin:0;padding:6px;border-radius:24px;background:var(--surface);list-style:none}
+  .split li{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:46px;padding:0 12px;border-radius:18px;overflow:hidden;font-size:16px;font-weight:500;isolation:isolate}
+  .split li::before{content:"";position:absolute;inset:0 auto 0 0;z-index:-1;width:var(--w);border-radius:18px;background:var(--surface-2)}
   .split span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-
-  /* site: four lines, four simple pages */
-  .mrows.tall a{min-height:78px;font-size:18px;font-weight:600}
-  .mrows.tall small{font-size:15.5px}
-  .mrows .dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--star)}
-  .sub+* .dtitle,.page[data-page="health"] .dtitle,.page[data-page="performance"] .dtitle,.page[data-page="search"] .dtitle{margin-top:12px}
-  .wide{width:100%;min-height:56px;margin-top:22px;border:0;background:var(--surface-2);font-size:17px}
-  .issues{margin:30px 0 0;padding:0;list-style:none}
-  .issues li{padding:18px 0;border-top:1px solid var(--line)}
-  .issues b{font-size:18px;font-weight:600;letter-spacing:-.02em}
+  .wide.btn{width:100%;min-height:52px;margin-top:20px;font-size:17px}
+  .issues{margin-top:20px}
+  .issues li{padding:16px 0}
+  .issues li+li{border-top:1px solid var(--line)}
+  .issues b{font-size:17px;font-weight:600;letter-spacing:-.02em}
   .issues .bad{color:var(--bad)}
-  .issues p{margin:4px 0 0;color:var(--muted);font-size:16px;line-height:1.45;overflow-wrap:anywhere}
+  .issues p{margin:4px 0 0;color:var(--muted);font-size:15.5px;line-height:1.45;overflow-wrap:anywhere}
   .issues .fix{color:var(--ink)}
   .m-only .list .btn{display:none}
   .m-only .list{font-size:16px}
-  .page[data-page="more"].on{display:block}
-  .choose{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:14px 0 0;padding:4px;border-radius:999px;background:var(--surface)}
+  .page:is([data-page="more"],[data-page="settings"]).on{display:block}
+  .choose{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:999px;background:var(--surface)}
   .choose button{min-height:44px;border:0;border-radius:999px;background:none;color:var(--ink);font:600 15px var(--sans);cursor:pointer}
   .choose [aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 
@@ -615,26 +628,43 @@ body [hidden]:not(.mbar *){display:none}
   .ed-top-r{width:100%}
   .ed-top-r .chip{flex:1;min-width:0;border:0;padding:0;background:none;font-size:14px;white-space:normal}
 
-  /* the sheet: a card that floats up from the bottom */
-  .msheet{width:calc(100% - 16px);max-width:520px;margin:auto auto calc(8px + var(--safe));padding:10px 10px 12px;border:1px solid var(--edge);border-radius:36px;background:var(--surface);color:var(--ink)}
+  /* the sheet: a card that floats up from the bottom, and goes back down when it is dragged or closed */
+  .msheet{width:calc(100% - 16px);max-width:520px;margin:auto auto calc(8px + var(--safe));padding:10px 10px 12px;border:1px solid var(--edge);border-radius:36px;background:var(--surface);color:var(--ink);transform:translateY(calc(100% + 24px));transition:transform .4s var(--ease),overlay .4s allow-discrete,display .4s allow-discrete}
+  .msheet[open]{transform:none}
+  .msheet.drag{transition:none}
+  @starting-style{.msheet[open]{transform:translateY(calc(100% + 24px))}}
   html[data-theme="light"] .msheet,html[data-theme="light"] #confirmDlg{background:#fff}
   .msheet::before{content:"";display:block;width:38px;height:5px;margin:0 auto 10px;border-radius:999px;background:var(--line-2)}
-  .msheet[open]{animation:sheet .42s var(--ease)}
-  .msheet::backdrop,#confirmDlg::backdrop{background:rgba(0,0,0,.45);backdrop-filter:blur(3px)}
-  .msheet h2{margin:8px 14px 8px;font-size:24px;font-weight:700;letter-spacing:-.035em;line-height:1.15}
-  .msheet button,.msheet a{display:block;width:100%;min-height:56px;padding:12px 14px;border:0;border-radius:20px;background:none;color:var(--ink);font:500 17px/1.35 var(--sans);letter-spacing:-.015em;text-align:left;text-decoration:none;cursor:pointer}
+  .msheet::backdrop,#confirmDlg::backdrop{background:rgba(0,0,0,.45);transition:opacity .3s,overlay .3s allow-discrete,display .3s allow-discrete}
+  .msheet:not([open])::backdrop{opacity:0}
+  @starting-style{.msheet[open]::backdrop{opacity:0}}
+  .msheet h2{margin:8px 14px 8px;padding:0;font-size:22px;font-weight:700;letter-spacing:-.03em;line-height:1.15}
+  .msheet :is(button,a){display:flex;align-items:center;gap:14px;width:100%;min-height:58px;padding:8px 10px;border:0;border-radius:20px;background:none;color:var(--ink);font:500 17px/1.3 var(--sans);letter-spacing:-.015em;text-align:left;text-decoration:none;cursor:pointer}
   .msheet small{display:block;margin-top:1px;color:var(--muted);font-size:14.5px;font-weight:400}
-  .msheet button:active,.msheet a:active{background:var(--surface-2)}
+  .msheet :is(button,a):active{background:var(--surface-2)}
   .msheet .danger{color:var(--bad)}
-  .msheet [data-si="-1"]{margin-top:6px;background:var(--surface-2);border-radius:999px;font-weight:600;text-align:center}
+  .msheet .danger .ti{color:var(--bad)}
+  .msheet [data-si="-1"]{justify-content:center;min-height:52px;margin-top:8px;background:var(--surface-2);border-radius:999px;color:var(--ink);font-weight:600}
   #confirmDlg{width:calc(100vw - 40px);border-radius:32px}
-  :is(.main,.mtabs,.msheet) :is(a,button):focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-  @keyframes sheet{from{transform:translateY(100%)}}
-  /* the tapped picture grows into the page it opens */
-  ::view-transition-group(art){animation-duration:.46s;animation-timing-function:cubic-bezier(.3,.9,.3,1)}
-  ::view-transition-old(art),::view-transition-new(art){width:100%;height:100%;object-fit:cover;overflow:hidden}
-  ::view-transition-old(root),::view-transition-new(root){animation-duration:.2s}
-  .ld-tabs{gap:22px;margin:0 -20px 22px;padding:0 20px;overflow-x:auto;scrollbar-width:none}
+  :is(.main,.mtabs,.msheet) :is(a,button):focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+  .m-home .mbar button:focus-visible{outline-color:#fff}
+  /* going in slides in from the right, going back slides out to the right, changing tab is a quick fade. The menu stays still. */
+  .mtabs{view-transition-name:tabs}
+  ::view-transition-group(tabs){z-index:9;animation-duration:.2s}
+  ::view-transition-group(root){animation-duration:.4s}
+  ::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal;animation:.4s var(--nav-ease,cubic-bezier(.32,.72,0,1)) both}
+  [data-nav="tab"]::view-transition-old(root){animation-name:nav-none;animation-duration:.18s}
+  [data-nav="tab"]::view-transition-new(root){animation-name:nav-fade;animation-duration:.18s}
+  [data-nav="push"]::view-transition-old(root){animation-name:nav-under}
+  [data-nav="push"]::view-transition-new(root){animation-name:nav-right}
+  [data-nav="pop"]::view-transition-old(root){z-index:1;animation-name:nav-right;animation-direction:reverse;--nav-ease:cubic-bezier(1,0,.68,.28)}
+  [data-nav="pop"]::view-transition-new(root){animation-name:nav-under;animation-direction:reverse;--nav-ease:cubic-bezier(1,0,.68,.28)}
+  @keyframes nav-none{to{opacity:1}}
+  @keyframes nav-fade{from{opacity:0}}
+  @keyframes nav-right{from{transform:translateX(100%)}}
+  @keyframes nav-under{to{transform:translateX(-26%);filter:brightness(.6)}}
+  @keyframes turn{to{transform:rotate(1turn)}}
+  .ld-tabs{gap:22px;margin:0 -16px 14px;padding:0 20px;overflow-x:auto;scrollbar-width:none}
   .ld-tabs a{flex:none;display:flex;align-items:center;min-height:44px;font-size:17px;font-weight:600}
   .page:has(.ld[data-open="1"]) .ld-tabs{display:none}
   .ld[data-open="1"] .ld-list,.ld[data-open="0"] .ld-one{display:none}
@@ -648,8 +678,12 @@ body [hidden]:not(.mbar *){display:none}
   .ld-facts dt,.ld-nums dt,.ld-ok small{font-size:14px}
   .ld-h{font-size:22px;font-weight:700;letter-spacing:-.03em}
   .ld-list .ld-rows:last-of-type{max-height:none;overflow:visible}
-  .ld-rows{margin-inline:0}
-  .ld-rows a{padding:14px 0}
+  .ld-rows{margin:0 0 26px}
+  .ld-rows a{margin:0 -16px;padding:14px 16px;border-radius:0}
+  .ld-rows li+li a{box-shadow:inset 0 1px var(--line)}
+  .ld-rows .empty{padding:14px 0}
+  .ld-one :is(li,dd,p,.ld-ok) a:not(.btn){display:inline-block;padding:11px 0}
+  :is(.ld-list,.ld-wide)>:is(h2,h3,p),.ld-one>:is(h2,h3,p,ul:not(.ld-rows)){margin-inline:4px}
   .ld-rows b{font-size:17px;font-weight:600}
   .ld-rows small{font-size:14.5px}
   .ld-rows .ld-score{font-size:24px;font-weight:700}
@@ -666,7 +700,7 @@ body [hidden]:not(.mbar *){display:none}
   .ld-two{grid-template-columns:minmax(0,1fr)}
   /* pages shared with the desktop */
   .sec{margin-bottom:38px}
-  .sec h2,.sthead{font-size:22px;font-weight:700;letter-spacing:-.03em;line-height:1.2}
+  .sec h2,.sthead{font-size:20px;font-weight:700;letter-spacing:-.025em;line-height:1.2}
   .cols,.cols.even,.cols.three,.cols.ed{grid-template-columns:minmax(0,1fr)}
   .acts{position:static;flex-wrap:wrap;height:auto;margin:0 0 22px}
   .say{font-size:30px;font-weight:700;letter-spacing:-.035em}
@@ -675,14 +709,11 @@ body [hidden]:not(.mbar *){display:none}
   .todo small,.list small{font-size:14.5px}
   .projs li{grid-template-columns:96px minmax(0,1fr)}
   .projs .rowact{grid-column:1/-1;justify-content:flex-start}
-  .st-tabs{gap:22px;margin:0 -20px 22px;padding:0 20px;overflow-x:auto;scrollbar-width:none}
+  .st-tabs{gap:22px;margin:0 -16px 22px;padding:0 20px;overflow-x:auto;scrollbar-width:none}
   .st-tabs a{flex:none;display:flex;align-items:center;min-height:44px;font-size:17px}
-  .bars i{border-radius:8px}
-  .split li::before{border-radius:0}
   .link,.facts a,.list a:not(.btn){min-height:44px}
   .list li{padding:8px 0}
-  .ld-rows .empty{padding:4px 0}
-  .sec .ld-h,.ld-h{font-size:22px;font-weight:700;letter-spacing:-.03em;line-height:1.2}
+  .sec .ld-h,.ld-h{margin-bottom:10px;font-size:20px;font-weight:700;letter-spacing:-.025em;line-height:1.2}
   .ld-tabs [aria-current],.steps .now,.st-tabs [aria-current]{font-weight:600}
   .strow .socf,.stexp,.stexp .row3{grid-template-columns:minmax(0,1fr)}
   .cells{gap:2px}
@@ -725,11 +756,12 @@ body [hidden]:not(.mbar *){display:none}
   </aside>
 
   <main class="main">
-    <div class="mbar m-only" id="mBar"><button type="button" id="mBack" aria-label="Back" hidden></button><h1 id="mTitle" tabindex="-1">Studio</h1><span hidden></span></div>
+    <div class="mbar m-only" id="mBar"><button type="button" id="mBack" aria-label="Back" hidden></button><h1 id="mTitle" tabindex="-1">Studio</h1><button type="button" id="mAct" hidden></button></div><div class="mmini m-only" id="mMini" aria-hidden="true"></div><div class="pull m-only" id="mPull" aria-hidden="true"></div>
     <header class="top"><h1 id="title" tabindex="-1">Home</h1></header>
 
     <!-- ============ HOME: what needs you, then how the website is doing ============ -->
     <section class="page" data-page="dashboard">
+      <div class="m-only" id="mHome"></div>
       <div class="cols">
         <div class="sec"><h2>Needs you</h2><div id="hmTodo"></div></div>
         <div class="sec"><h2>Your website</h2><ul class="todo plain" id="hmSite"></ul></div>
@@ -808,6 +840,7 @@ body [hidden]:not(.mbar *){display:none}
     </section>
 
     <section class="page" data-page="more"><div id="mMore"></div></section>
+    <section class="page" data-page="settings"><div id="mSettings"></div></section>
 
     <!-- ============ SITE TEXT ============ -->
     <section class="page" data-page="sitetext">
@@ -1029,6 +1062,7 @@ body [hidden]:not(.mbar *){display:none}
     return out;
   }
   function drawHome() {
+    if (PHONE.matches) { drawPhoneHome(); return; }
     const todo = todoList(), stuck = MSG && MSG.error, wait = ONLINE && (!MSG || (!LEADS && !stuck) || (!HEALTH && !FAILED.health));
     $('hmTodo').innerHTML = (stuck ? `<div class="empty">Messages didn't load. ${again('messages')}</div>` : '')
       + (todo.length ? `<ul class="todo">${todo.slice(0, 8).map((x) => `<li><a href="${x.href}"><span class="dot"></span><span style="min-width:0"><b>${esc(x.title)}</b><small>${esc(x.note)}</small></span>${ARROW}</a></li>`).join('')}</ul>${todo.length > 8 ? `<p class="sec-note">And ${todo.length - 8} more.</p>` : ''}`
@@ -1250,71 +1284,81 @@ body [hidden]:not(.mbar *){display:none}
   });
 
   // ================= ROUTER =================
-  const TITLES = { more: 'Site', messages: 'Clients', leads: 'Leads', dashboard: 'Home', analytics: 'Visitors', search: 'Google search', projects: 'Projects', health: 'Health', drive: 'Files', editor: 'New project', sitetext: 'Site text' };
+  const TITLES = { more: 'Website', settings: 'Settings', messages: 'Clients', leads: 'Leads', dashboard: 'Home', analytics: 'Visitors', search: 'Google search', projects: 'Projects', health: 'Health', drive: 'Files', editor: 'New project', sitetext: 'Site text' };
   const MOVED = { files: 'drive', performance: 'health', trash: 'projects' };   // old addresses still open the right page
   const DRAW = { messages: () => drawMessages(), leads: () => drawLeads(), dashboard: drawHome, analytics: drawAnalytics, search: drawSeo, projects: drawProjects, drive: drawDrive, health: drawHealth, sitetext: () => drawSite() };
-  // ---------- The phone app (styles: "The phone app"). Four tabs: Clients, Leads, Insights, Site. Editing is on the desktop ----------
+  // ---------- The phone app (styles: "The phone app"). Four tabs: Home, Clients, Leads, Website. Settings is on Home. Editing is on the desktop ----------
   const PHONE = window.matchMedia('(max-width:860px)'), TOUCH = window.matchMedia('(pointer:coarse)');
   // Icons: Phosphor (MIT), https://phosphoricons.com
-  const PH = { 'storefront': '<path d="M232,96a7.89,7.89,0,0,0-.3-2.2L217.35,43.6A16.07,16.07,0,0,0,202,32H54A16.07,16.07,0,0,0,38.65,43.6L24.31,93.8A7.89,7.89,0,0,0,24,96h0v16a40,40,0,0,0,16,32v72a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8V144a40,40,0,0,0,16-32V96ZM54,48H202l11.42,40H42.61Zm50,56h48v8a24,24,0,0,1-48,0Zm-16,0v8a24,24,0,0,1-35.12,21.26,7.88,7.88,0,0,0-1.82-1.06A24,24,0,0,1,40,112v-8ZM200,208H56V151.2a40.57,40.57,0,0,0,8,.8,40,40,0,0,0,32-16,40,40,0,0,0,64,0,40,40,0,0,0,32,16,40.57,40.57,0,0,0,8-.8Zm4.93-75.8a8.08,8.08,0,0,0-1.8,1.05A24,24,0,0,1,168,112v-8h48v8A24,24,0,0,1,204.93,132.2Z"/>', 'storefront-fill': '<path d="M231.69,93.81,217.35,43.6A16.07,16.07,0,0,0,202,32H54A16.07,16.07,0,0,0,38.65,43.6L24.31,93.81A7.94,7.94,0,0,0,24,96v16a40,40,0,0,0,16,32v72a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8V144a40,40,0,0,0,16-32V96A7.94,7.94,0,0,0,231.69,93.81ZM88,112a24,24,0,0,1-35.12,21.26,7.88,7.88,0,0,0-1.82-1.06A24,24,0,0,1,40,112v-8H88Zm64,0a24,24,0,0,1-48,0v-8h48Zm64,0a24,24,0,0,1-11.07,20.2,8.08,8.08,0,0,0-1.8,1.05A24,24,0,0,1,168,112v-8h48Z"/>', 'arrow-left': '<path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/>', 'arrow-up-right': '<path d="M200,64V168a8,8,0,0,1-16,0V83.31L69.66,197.66a8,8,0,0,1-11.32-11.32L172.69,72H88a8,8,0,0,1,0-16H192A8,8,0,0,1,200,64Z"/>', 'bell': '<path d="M221.8,175.94C216.25,166.38,208,139.33,208,104a80,80,0,1,0-160,0c0,35.34-8.26,62.38-13.81,71.94A16,16,0,0,0,48,200H88.81a40,40,0,0,0,78.38,0H208a16,16,0,0,0,13.8-24.06ZM128,216a24,24,0,0,1-22.62-16h45.24A24,24,0,0,1,128,216ZM48,184c7.7-13.24,16-43.92,16-80a64,64,0,1,1,128,0c0,36.05,8.28,66.73,16,80Z"/>', 'caret-right': '<path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/>', 'chart-bar': '<path d="M224,200h-8V40a8,8,0,0,0-8-8H152a8,8,0,0,0-8,8V80H96a8,8,0,0,0-8,8v40H48a8,8,0,0,0-8,8v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16ZM160,48h40V200H160ZM104,96h40V200H104ZM56,144H88v56H56Z"/>', 'chart-bar-fill': '<path d="M232,208a8,8,0,0,1-8,8H32a8,8,0,0,1,0-16h8V136a8,8,0,0,1,8-8H72a8,8,0,0,1,8,8v64H96V88a8,8,0,0,1,8-8h32a8,8,0,0,1,8,8V200h16V40a8,8,0,0,1,8-8h40a8,8,0,0,1,8,8V200h8A8,8,0,0,1,232,208Z"/>', 'check': '<path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/>', 'dots-three': '<path d="M140,128a12,12,0,1,1-12-12A12,12,0,0,1,140,128Zm56-12a12,12,0,1,0,12,12A12,12,0,0,0,196,116ZM60,116a12,12,0,1,0,12,12A12,12,0,0,0,60,116Z"/>', 'gauge': '<path d="M207.06,72.67A111.24,111.24,0,0,0,128,40h-.4C66.07,40.21,16,91,16,153.13V176a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V152A111.25,111.25,0,0,0,207.06,72.67ZM224,176H119.71l54.76-75.3a8,8,0,0,0-12.94-9.42L99.92,176H32V153.13c0-3.08.15-6.12.43-9.13H56a8,8,0,0,0,0-16H35.27c10.32-38.86,44-68.24,84.73-71.66V80a8,8,0,0,0,16,0V56.33A96.14,96.14,0,0,1,221,128H200a8,8,0,0,0,0,16h23.67c.21,2.65.33,5.31.33,8Z"/>', 'globe-simple': '<path d="M128,24h0A104,104,0,1,0,232,128,104.12,104.12,0,0,0,128,24Zm87.62,96H175.79C174,83.49,159.94,57.67,148.41,42.4A88.19,88.19,0,0,1,215.63,120ZM96.23,136h63.54c-2.31,41.61-22.23,67.11-31.77,77C118.45,203.1,98.54,177.6,96.23,136Zm0-16C98.54,78.39,118.46,52.89,128,43c9.55,9.93,29.46,35.43,31.77,77Zm11.36-77.6C96.06,57.67,82,83.49,80.21,120H40.37A88.19,88.19,0,0,1,107.59,42.4ZM40.37,136H80.21c1.82,36.51,15.85,62.33,27.38,77.6A88.19,88.19,0,0,1,40.37,136Zm108,77.6c11.53-15.27,25.56-41.09,27.38-77.6h39.84A88.19,88.19,0,0,1,148.41,213.6Z"/>', 'globe-simple-fill': '<path d="M128,24h0A104,104,0,1,0,232,128,104.12,104.12,0,0,0,128,24Zm87.62,96H175.79C174,83.49,159.94,57.67,148.41,42.4A88.19,88.19,0,0,1,215.63,120ZM96.23,136h63.54c-2.31,41.61-22.23,67.11-31.77,77C118.45,203.1,98.54,177.6,96.23,136Zm0-16C98.54,78.39,118.46,52.89,128,43c9.55,9.93,29.46,35.43,31.77,77Zm52.18,93.6c11.53-15.27,25.56-41.09,27.38-77.6h39.84A88.19,88.19,0,0,1,148.41,213.6Z"/>', 'hard-drives': '<path d="M208,136H48a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V152A16,16,0,0,0,208,136Zm0,64H48V152H208v48Zm0-160H48A16,16,0,0,0,32,56v48a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V56A16,16,0,0,0,208,40Zm0,64H48V56H208v48ZM192,80a12,12,0,1,1-12-12A12,12,0,0,1,192,80Zm0,96a12,12,0,1,1-12-12A12,12,0,0,1,192,176Z"/>', 'magnifying-glass': '<path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/>', 'note-pencil': '<path d="M229.66,58.34l-32-32a8,8,0,0,0-11.32,0l-96,96A8,8,0,0,0,88,128v32a8,8,0,0,0,8,8h32a8,8,0,0,0,5.66-2.34l96-96A8,8,0,0,0,229.66,58.34ZM124.69,152H104V131.31l64-64L188.69,88ZM200,76.69,179.31,56,192,43.31,212.69,64ZM224,128v80a16,16,0,0,1-16,16H48a16,16,0,0,1-16-16V48A16,16,0,0,1,48,32h80a8,8,0,0,1,0,16H48V208H208V128a8,8,0,0,1,16,0Z"/>', 'paper-plane-tilt': '<path d="M227.32,28.68a16,16,0,0,0-15.66-4.08l-.15,0L19.57,82.84a16,16,0,0,0-2.49,29.8L102,154l41.3,84.87A15.86,15.86,0,0,0,157.74,248q.69,0,1.38-.06a15.88,15.88,0,0,0,14-11.51l58.2-191.94c0-.05,0-.1,0-.15A16,16,0,0,0,227.32,28.68ZM157.83,231.85l-.05.14,0-.07-40.06-82.3,48-48a8,8,0,0,0-11.31-11.31l-48,48L24.08,98.25l-.07,0,.14,0L216,40Z"/>', 'shield-check': '<path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/>', 'sign-out': '<path d="M120,216a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V40a8,8,0,0,1,8-8h64a8,8,0,0,1,0,16H56V208h56A8,8,0,0,1,120,216Zm109.66-93.66-40-40a8,8,0,0,0-11.32,11.32L204.69,120H112a8,8,0,0,0,0,16h92.69l-26.35,26.34a8,8,0,0,0,11.32,11.32l40-40A8,8,0,0,0,229.66,122.34Z"/>', 'users': '<path d="M117.25,157.92a60,60,0,1,0-66.5,0A95.83,95.83,0,0,0,3.53,195.63a8,8,0,1,0,13.4,8.74,80,80,0,0,1,134.14,0,8,8,0,0,0,13.4-8.74A95.83,95.83,0,0,0,117.25,157.92ZM40,108a44,44,0,1,1,44,44A44.05,44.05,0,0,1,40,108Zm210.14,98.7a8,8,0,0,1-11.07-2.33A79.83,79.83,0,0,0,172,168a8,8,0,0,1,0-16,44,44,0,1,0-16.34-84.87,8,8,0,1,1-5.94-14.85,60,60,0,0,1,55.53,105.64,95.83,95.83,0,0,1,47.22,37.71A8,8,0,0,1,250.14,206.7Z"/>', 'users-fill': '<path d="M164.47,195.63a8,8,0,0,1-6.7,12.37H10.23a8,8,0,0,1-6.7-12.37,95.83,95.83,0,0,1,47.22-37.71,60,60,0,1,1,66.5,0A95.83,95.83,0,0,1,164.47,195.63Zm87.91-.15a95.87,95.87,0,0,0-47.13-37.56A60,60,0,0,0,144.7,54.59a4,4,0,0,0-1.33,6A75.83,75.83,0,0,1,147,150.53a4,4,0,0,0,1.07,5.53,112.32,112.32,0,0,1,29.85,30.83,23.92,23.92,0,0,1,3.65,16.47,4,4,0,0,0,3.95,4.64h60.3a8,8,0,0,0,7.73-5.93A8.22,8.22,0,0,0,252.38,195.48Z"/>' };
+  const PH = { 'house': '<path d="M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z"/>', 'gear-six': '<path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm109.94-52.79a8,8,0,0,0-3.89-5.4l-29.83-17-.12-33.62a8,8,0,0,0-2.83-6.08,111.91,111.91,0,0,0-36.72-20.67,8,8,0,0,0-6.46.59L128,41.85,97.88,25a8,8,0,0,0-6.47-.6A112.1,112.1,0,0,0,54.73,45.15a8,8,0,0,0-2.83,6.07l-.15,33.65-29.83,17a8,8,0,0,0-3.89,5.4,106.47,106.47,0,0,0,0,41.56,8,8,0,0,0,3.89,5.4l29.83,17,.12,33.62a8,8,0,0,0,2.83,6.08,111.91,111.91,0,0,0,36.72,20.67,8,8,0,0,0,6.46-.59L128,214.15,158.12,231a7.91,7.91,0,0,0,3.9,1,8.09,8.09,0,0,0,2.57-.42,112.1,112.1,0,0,0,36.68-20.73,8,8,0,0,0,2.83-6.07l.15-33.65,29.83-17a8,8,0,0,0,3.89-5.4A106.47,106.47,0,0,0,237.94,107.21Zm-15,34.91-28.57,16.25a8,8,0,0,0-3,3c-.58,1-1.19,2.06-1.81,3.06a7.94,7.94,0,0,0-1.22,4.21l-.15,32.25a95.89,95.89,0,0,1-25.37,14.3L134,199.13a8,8,0,0,0-3.91-1h-.19c-1.21,0-2.43,0-3.64,0a8.08,8.08,0,0,0-4.1,1l-28.84,16.1A96,96,0,0,1,67.88,201l-.11-32.2a8,8,0,0,0-1.22-4.22c-.62-1-1.23-2-1.8-3.06a8.09,8.09,0,0,0-3-3.06l-28.6-16.29a90.49,90.49,0,0,1,0-28.26L61.67,97.63a8,8,0,0,0,3-3c.58-1,1.19-2.06,1.81-3.06a7.94,7.94,0,0,0,1.22-4.21l.15-32.25a95.89,95.89,0,0,1,25.37-14.3L122,56.87a8,8,0,0,0,4.1,1c1.21,0,2.43,0,3.64,0a8.08,8.08,0,0,0,4.1-1l28.84-16.1A96,96,0,0,1,188.12,55l.11,32.2a8,8,0,0,0,1.22,4.22c.62,1,1.23,2,1.8,3.06a8.09,8.09,0,0,0,3,3.06l28.6,16.29A90.49,90.49,0,0,1,222.9,142.12Z"/>', 'caret-left': '<path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"/>', 'chat-circle': '<path d="M128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24Zm0,192a87.87,87.87,0,0,1-44.06-11.81,8,8,0,0,0-6.54-.67L40,216,52.47,178.6a8,8,0,0,0-.66-6.54A88,88,0,1,1,128,216Z"/>', 'currency-dollar': '<path d="M152,120H136V56h8a32,32,0,0,1,32,32,8,8,0,0,0,16,0,48.05,48.05,0,0,0-48-48h-8V24a8,8,0,0,0-16,0V40h-8a48,48,0,0,0,0,96h8v64H104a32,32,0,0,1-32-32,8,8,0,0,0-16,0,48.05,48.05,0,0,0,48,48h16v16a8,8,0,0,0,16,0V216h16a48,48,0,0,0,0-96Zm-40,0a32,32,0,0,1,0-64h8v64Zm40,80H136V136h16a32,32,0,0,1,0,64Z"/>', 'phone': '<path d="M222.37,158.46l-47.11-21.11-.13-.06a16,16,0,0,0-15.17,1.4,8.12,8.12,0,0,0-.75.56L134.87,160c-15.42-7.49-31.34-23.29-38.83-38.51l20.78-24.71c.2-.25.39-.5.57-.77a16,16,0,0,0,1.32-15.06l0-.12L97.54,33.64a16,16,0,0,0-16.62-9.52A56.26,56.26,0,0,0,32,80c0,79.4,64.6,144,144,144a56.26,56.26,0,0,0,55.88-48.92A16,16,0,0,0,222.37,158.46ZM176,208A128.14,128.14,0,0,1,48,80,40.2,40.2,0,0,1,82.87,40a.61.61,0,0,0,0,.12l21,47L83.2,111.86a6.13,6.13,0,0,0-.57.77,16,16,0,0,0-1,15.7c9.06,18.53,27.73,37.06,46.46,46.11a16,16,0,0,0,15.75-1.14,8.44,8.44,0,0,0,.74-.56L168.89,152l47,21.05h0s.08,0,.11,0A40.21,40.21,0,0,1,176,208Z"/>', 'pencil-simple': '<path d="M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.68,147.31,64l24-24L216,84.68Z"/>', 'star': '<path d="M239.18,97.26A16.38,16.38,0,0,0,224.92,86l-59-4.76L143.14,26.15a16.36,16.36,0,0,0-30.27,0L90.11,81.23,31.08,86a16.46,16.46,0,0,0-9.37,28.86l45,38.83L53,211.75a16.38,16.38,0,0,0,24.5,17.82L128,198.49l50.53,31.08A16.4,16.4,0,0,0,203,211.75l-13.76-58.07,45-38.83A16.43,16.43,0,0,0,239.18,97.26Zm-15.34,5.47-48.7,42a8,8,0,0,0-2.56,7.91l14.88,62.8a.37.37,0,0,1-.17.48c-.18.14-.23.11-.38,0l-54.72-33.65a8,8,0,0,0-8.38,0L69.09,215.94c-.15.09-.19.12-.38,0a.37.37,0,0,1-.17-.48l14.88-62.8a8,8,0,0,0-2.56-7.91l-48.7-42c-.12-.1-.23-.19-.13-.5s.18-.27.33-.29l63.92-5.16A8,8,0,0,0,103,91.86l24.62-59.61c.08-.17.11-.25.35-.25s.27.08.35.25L153,91.86a8,8,0,0,0,6.75,4.92l63.92,5.16c.15,0,.24,0,.33.29S224,102.63,223.84,102.73Z"/>', 'archive': '<path d="M224,48H32A16,16,0,0,0,16,64V88a16,16,0,0,0,16,16v88a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V104a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48ZM208,192H48V104H208ZM224,88H32V64H224V88ZM96,136a8,8,0,0,1,8-8h48a8,8,0,0,1,0,16H104A8,8,0,0,1,96,136Z"/>', 'trash': '<path d="M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z"/>', 'prohibit': '<path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm88,104a87.56,87.56,0,0,1-20.41,56.28L71.72,60.4A88,88,0,0,1,216,128ZM40,128A87.56,87.56,0,0,1,60.41,71.72L184.28,195.6A88,88,0,0,1,40,128Z"/>', 'x-circle': '<path d="M165.66,101.66,139.31,128l26.35,26.34a8,8,0,0,1-11.32,11.32L128,139.31l-26.34,26.35a8,8,0,0,1-11.32-11.32L116.69,128,90.34,101.66a8,8,0,0,1,11.32-11.32L128,116.69l26.34-26.35a8,8,0,0,1,11.32,11.32ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/>', 'arrow-counter-clockwise': '<path d="M224,128a96,96,0,0,1-94.71,96H128A95.38,95.38,0,0,1,62.1,197.8a8,8,0,0,1,11-11.63A80,80,0,1,0,71.43,71.39a3.07,3.07,0,0,1-.26.25L44.59,96H72a8,8,0,0,1,0,16H24a8,8,0,0,1-8-8V56a8,8,0,0,1,16,0V85.8L60.25,60A96,96,0,0,1,224,128Z"/>', 'arrow-clockwise': '<path d="M240,56v48a8,8,0,0,1-8,8H184a8,8,0,0,1,0-16H211.4L184.81,71.64l-.25-.24a80,80,0,1,0-1.67,114.78,8,8,0,0,1,11,11.63A95.44,95.44,0,0,1,128,224h-1.32A96,96,0,1,1,195.75,60L224,85.8V56a8,8,0,1,1,16,0Z"/>', 'chart-line-up': '<path d="M232,208a8,8,0,0,1-8,8H32a8,8,0,0,1-8-8V48a8,8,0,0,1,16,0V156.69l50.34-50.35a8,8,0,0,1,11.32,0L128,132.69,180.69,80H160a8,8,0,0,1,0-16h40a8,8,0,0,1,8,8v40a8,8,0,0,1-16,0V91.31l-58.34,58.35a8,8,0,0,1-11.32,0L96,123.31l-56,56V200H224A8,8,0,0,1,232,208Z"/>', 'house-fill': '<path d="M224,120v96a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V164a4,4,0,0,0-4-4H108a4,4,0,0,0-4,4v52a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V120a16,16,0,0,1,4.69-11.31l80-80a16,16,0,0,1,22.62,0l80,80A16,16,0,0,1,224,120Z"/>', 'storefront': '<path d="M232,96a7.89,7.89,0,0,0-.3-2.2L217.35,43.6A16.07,16.07,0,0,0,202,32H54A16.07,16.07,0,0,0,38.65,43.6L24.31,93.8A7.89,7.89,0,0,0,24,96h0v16a40,40,0,0,0,16,32v72a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8V144a40,40,0,0,0,16-32V96ZM54,48H202l11.42,40H42.61Zm50,56h48v8a24,24,0,0,1-48,0Zm-16,0v8a24,24,0,0,1-35.12,21.26,7.88,7.88,0,0,0-1.82-1.06A24,24,0,0,1,40,112v-8ZM200,208H56V151.2a40.57,40.57,0,0,0,8,.8,40,40,0,0,0,32-16,40,40,0,0,0,64,0,40,40,0,0,0,32,16,40.57,40.57,0,0,0,8-.8Zm4.93-75.8a8.08,8.08,0,0,0-1.8,1.05A24,24,0,0,1,168,112v-8h48v8A24,24,0,0,1,204.93,132.2Z"/>', 'storefront-fill': '<path d="M231.69,93.81,217.35,43.6A16.07,16.07,0,0,0,202,32H54A16.07,16.07,0,0,0,38.65,43.6L24.31,93.81A7.94,7.94,0,0,0,24,96v16a40,40,0,0,0,16,32v72a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8V144a40,40,0,0,0,16-32V96A7.94,7.94,0,0,0,231.69,93.81ZM88,112a24,24,0,0,1-35.12,21.26,7.88,7.88,0,0,0-1.82-1.06A24,24,0,0,1,40,112v-8H88Zm64,0a24,24,0,0,1-48,0v-8h48Zm64,0a24,24,0,0,1-11.07,20.2,8.08,8.08,0,0,0-1.8,1.05A24,24,0,0,1,168,112v-8h48Z"/>', 'arrow-up-right': '<path d="M200,64V168a8,8,0,0,1-16,0V83.31L69.66,197.66a8,8,0,0,1-11.32-11.32L172.69,72H88a8,8,0,0,1,0-16H192A8,8,0,0,1,200,64Z"/>', 'bell': '<path d="M221.8,175.94C216.25,166.38,208,139.33,208,104a80,80,0,1,0-160,0c0,35.34-8.26,62.38-13.81,71.94A16,16,0,0,0,48,200H88.81a40,40,0,0,0,78.38,0H208a16,16,0,0,0,13.8-24.06ZM128,216a24,24,0,0,1-22.62-16h45.24A24,24,0,0,1,128,216ZM48,184c7.7-13.24,16-43.92,16-80a64,64,0,1,1,128,0c0,36.05,8.28,66.73,16,80Z"/>', 'caret-right': '<path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/>', 'check': '<path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/>', 'dots-three': '<path d="M140,128a12,12,0,1,1-12-12A12,12,0,0,1,140,128Zm56-12a12,12,0,1,0,12,12A12,12,0,0,0,196,116ZM60,116a12,12,0,1,0,12,12A12,12,0,0,0,60,116Z"/>', 'globe-simple': '<path d="M128,24h0A104,104,0,1,0,232,128,104.12,104.12,0,0,0,128,24Zm87.62,96H175.79C174,83.49,159.94,57.67,148.41,42.4A88.19,88.19,0,0,1,215.63,120ZM96.23,136h63.54c-2.31,41.61-22.23,67.11-31.77,77C118.45,203.1,98.54,177.6,96.23,136Zm0-16C98.54,78.39,118.46,52.89,128,43c9.55,9.93,29.46,35.43,31.77,77Zm11.36-77.6C96.06,57.67,82,83.49,80.21,120H40.37A88.19,88.19,0,0,1,107.59,42.4ZM40.37,136H80.21c1.82,36.51,15.85,62.33,27.38,77.6A88.19,88.19,0,0,1,40.37,136Zm108,77.6c11.53-15.27,25.56-41.09,27.38-77.6h39.84A88.19,88.19,0,0,1,148.41,213.6Z"/>', 'globe-simple-fill': '<path d="M128,24h0A104,104,0,1,0,232,128,104.12,104.12,0,0,0,128,24Zm87.62,96H175.79C174,83.49,159.94,57.67,148.41,42.4A88.19,88.19,0,0,1,215.63,120ZM96.23,136h63.54c-2.31,41.61-22.23,67.11-31.77,77C118.45,203.1,98.54,177.6,96.23,136Zm0-16C98.54,78.39,118.46,52.89,128,43c9.55,9.93,29.46,35.43,31.77,77Zm52.18,93.6c11.53-15.27,25.56-41.09,27.38-77.6h39.84A88.19,88.19,0,0,1,148.41,213.6Z"/>', 'hard-drives': '<path d="M208,136H48a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V152A16,16,0,0,0,208,136Zm0,64H48V152H208v48Zm0-160H48A16,16,0,0,0,32,56v48a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V56A16,16,0,0,0,208,40Zm0,64H48V56H208v48ZM192,80a12,12,0,1,1-12-12A12,12,0,0,1,192,80Zm0,96a12,12,0,1,1-12-12A12,12,0,0,1,192,176Z"/>', 'magnifying-glass': '<path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/>', 'paper-plane-tilt': '<path d="M227.32,28.68a16,16,0,0,0-15.66-4.08l-.15,0L19.57,82.84a16,16,0,0,0-2.49,29.8L102,154l41.3,84.87A15.86,15.86,0,0,0,157.74,248q.69,0,1.38-.06a15.88,15.88,0,0,0,14-11.51l58.2-191.94c0-.05,0-.1,0-.15A16,16,0,0,0,227.32,28.68ZM157.83,231.85l-.05.14,0-.07-40.06-82.3,48-48a8,8,0,0,0-11.31-11.31l-48,48L24.08,98.25l-.07,0,.14,0L216,40Z"/>', 'shield-check': '<path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/>', 'sign-out': '<path d="M120,216a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V40a8,8,0,0,1,8-8h64a8,8,0,0,1,0,16H56V208h56A8,8,0,0,1,120,216Zm109.66-93.66-40-40a8,8,0,0,0-11.32,11.32L204.69,120H112a8,8,0,0,0,0,16h92.69l-26.35,26.34a8,8,0,0,0,11.32,11.32l40-40A8,8,0,0,0,229.66,122.34Z"/>', 'users': '<path d="M117.25,157.92a60,60,0,1,0-66.5,0A95.83,95.83,0,0,0,3.53,195.63a8,8,0,1,0,13.4,8.74,80,80,0,0,1,134.14,0,8,8,0,0,0,13.4-8.74A95.83,95.83,0,0,0,117.25,157.92ZM40,108a44,44,0,1,1,44,44A44.05,44.05,0,0,1,40,108Zm210.14,98.7a8,8,0,0,1-11.07-2.33A79.83,79.83,0,0,0,172,168a8,8,0,0,1,0-16,44,44,0,1,0-16.34-84.87,8,8,0,1,1-5.94-14.85,60,60,0,0,1,55.53,105.64,95.83,95.83,0,0,1,47.22,37.71A8,8,0,0,1,250.14,206.7Z"/>', 'users-fill': '<path d="M164.47,195.63a8,8,0,0,1-6.7,12.37H10.23a8,8,0,0,1-6.7-12.37,95.83,95.83,0,0,1,47.22-37.71,60,60,0,1,1,66.5,0A95.83,95.83,0,0,1,164.47,195.63Zm87.91-.15a95.87,95.87,0,0,0-47.13-37.56A60,60,0,0,0,144.7,54.59a4,4,0,0,0-1.33,6A75.83,75.83,0,0,1,147,150.53a4,4,0,0,0,1.07,5.53,112.32,112.32,0,0,1,29.85,30.83,23.92,23.92,0,0,1,3.65,16.47,4,4,0,0,0,3.95,4.64h60.3a8,8,0,0,0,7.73-5.93A8.22,8.22,0,0,0,252.38,195.48Z"/>' };
   const ic = (n, cls = '') => `<svg class="ph${cls ? ` ${cls}` : ''}" viewBox="0 0 256 256" aria-hidden="true">${PH[n]}</svg>`;
   const scrollAt = {};
-  let mFrom = '', mBackTo = false, lastY = 0;
+  let mFrom = '', mNav = '';   // the page before this one, and how we got here: push (deeper), pop (back) or tab
   window.addEventListener('scroll', () => {
     const y = window.scrollY; scrollAt[location.hash] = y;
-    if (Math.abs(y - lastY) > 6) { document.body.classList.toggle('m-min', y > lastY && y > 90); lastY = y; }
+    const one = document.body.classList.contains('m-one');
+    document.body.classList.toggle('m-down', PHONE.matches && (one ? y > 56 : y > $('mBar').offsetHeight - 44 && !$('mBar').classList.contains('sub')));
   }, { passive: true });
   let wideHash = '';   // the desktop page a narrow window was moved away from
-  PHONE.addEventListener('change', () => { if (!PHONE.matches && wideHash && location.hash === '#messages') { history.replaceState(null, '', wideHash); currentHash = wideHash; } wideHash = ''; route(); if (MSG) drawMessages(); });
-  const M_TABS = [['messages', 'Clients', 'users'], ['leads', 'Leads', 'storefront'], ['analytics', 'Insights', 'chart-bar'], ['more', 'Site', 'globe-simple']];
-  const PHONE_PAGES = ['messages', 'leads', 'analytics', 'more', 'health', 'search', 'drive'];
-  $('mTabs').innerHTML = M_TABS.map(([p, label, icon]) => `<a href="#${p}" data-tab="${p}">${ic(icon, 'rg')}${ic(`${icon}-fill`, 'fl')}<span>${label}</span>${p === 'messages' ? '<span class="tag" id="mMsgTag" hidden></span>' : ''}</a>`).join('');
-  $('mBack').innerHTML = ic('arrow-left');
-  const M_DESK = [['dashboard', 'Home'], ['projects', 'Projects'], ['sitetext', 'Site text']];   // listed under Site in a zoomed-in computer window
-  const mParent = (name, arg) => (name === 'messages' && arg ? '#messages' : name === 'leads' && Number(arg) ? `#leads${ldFrom ? `/${ldFrom}` : ''}` : ['health', 'search', 'drive', ...M_DESK.map(([p]) => p)].includes(name) ? '#more' : name === 'editor' ? '#projects' : '');
-  // The phone has four tabs; the rest is desktop work. A page with unsaved changes stays (a computer window made narrow).
+  PHONE.addEventListener('change', () => { if (!PHONE.matches && wideHash && location.hash === '#dashboard') { history.replaceState(null, '', wideHash); currentHash = wideHash; } wideHash = ''; route(); if (MSG) drawMessages(); });
+  const M_TABS = [['dashboard', 'Home', 'house'], ['messages', 'Clients', 'users'], ['leads', 'Leads', 'storefront'], ['more', 'Website', 'globe-simple']];
+  const PHONE_PAGES = ['dashboard', 'messages', 'leads', 'more', 'analytics', 'health', 'search', 'drive', 'settings'];
+  $('mTabs').innerHTML = M_TABS.map(([p, label, icon]) => `<a href="#${p}" data-tab="${p}">${ic(icon, 'rg')}${ic(`${icon}-fill`, 'fl')}<span>${label}</span>${p === 'messages' || p === 'leads' ? `<span class="tag" id="${p === 'leads' ? 'mLdTag' : 'mMsgTag'}" hidden></span>` : ''}</a>`).join('');
+  $('mBack').innerHTML = ic('caret-left');
+  const M_DESK = [['projects', 'Projects'], ['sitetext', 'Site text']];   // listed under Website in a zoomed-in computer window
+  const mParent = (name, arg) => (name === 'messages' && arg ? '#messages' : name === 'leads' && Number(arg) ? `#leads${ldFrom ? `/${ldFrom}` : ''}` : name === 'settings' ? '#dashboard' : ['analytics', 'health', 'search', 'drive', ...M_DESK.map(([p]) => p)].includes(name) ? '#more' : name === 'editor' ? '#projects' : '');
+  // How deep a page is: 0 for the four tabs, 1 for a page inside one, 2 for a person or a place.
+  const mDepth = (h) => { const [name, arg] = (h || '#dashboard').slice(1).split('/'); return ['messages', 'leads'].includes(name) && Number(arg) ? 2 : mParent(name, arg) ? 1 : 0; };
+  // The rest is desktop work. A page with unsaved changes stays (a computer window made narrow).
   function phonePage(name) {
     if (PHONE_PAGES.includes(name) || (!TOUCH.matches && location.hash) || (name === 'editor' && editorUnsaved()) || (name === 'sitetext' && siteDirty)) return name;
-    if (name !== 'dashboard') setTimeout(() => toast('That page is in the desktop panel.'), 300);
-    wideHash = location.hash || '#dashboard'; history.replaceState(null, '', '#messages'); currentHash = '#messages';
-    return 'messages';
+    setTimeout(() => toast('That page is in the desktop panel.'), 300);
+    wideHash = location.hash; history.replaceState(null, '', '#dashboard'); currentHash = '#dashboard';
+    return 'dashboard';
   }
+  // Back goes to where you came from (Home or a list). Opened from a notification, it goes to the list.
   function mGoBack() {
-    const [name, arg] = (location.hash || '#messages').slice(1).split('/'), up = mParent(name, arg) || '#messages';
-    mBackTo = true;
-    if ((mFrom || '') === up) history.back(); else location.hash = up;
+    const [name, arg] = (location.hash || '#dashboard').slice(1).split('/');
+    if (mNav === 'push') history.back(); else location.hash = mParent(name, arg) || '#dashboard';
   }
   $('mBack').addEventListener('click', mGoBack);
+  $('mTabs').addEventListener('click', (e) => { const a = e.target.closest('a'); if (a && a.getAttribute('href') === (location.hash || '#dashboard')) { e.preventDefault(); window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); } });
+  $('mAct').addEventListener('click', () => {
+    if (shownPage() === 'dashboard') { location.hash = '#settings'; return; }
+    const m = MSG && MSG.messages.find((x) => x.id === msgOpen); if (m) openSheet(m.name, clChoices(m));
+  });
   function phoneRoute(name, arg) {
     const up = mParent(name, arg), msg = name === 'messages' && Number(arg) && MSG && MSG.messages.find((m) => m.id === Number(arg));
-    const tab = up === '#more' ? 'more' : name, spot = name === 'leads' && Number(arg) && LEADS && LEADS.leads.find((l) => l.id === Number(arg)), at = M_TABS.findIndex(([p]) => p === tab), site = M_SITE.find(([p]) => p === name), root = M_TABS.find(([p]) => p === name);
+    const tab = up === '#more' ? 'more' : up === '#dashboard' ? 'dashboard' : name, spot = name === 'leads' && Number(arg) && LEADS && LEADS.leads.find((l) => l.id === Number(arg)), at = M_TABS.findIndex(([p]) => p === tab), site = M_SITE.find(([p]) => p === name), root = M_TABS.find(([p]) => p === name), home = name === 'dashboard';
     $('mTabs').classList.toggle('none', at < 0); if (at >= 0) $('mTabs').style.setProperty('--i', at);
     document.querySelectorAll('#mTabs a').forEach((a) => { const on = a.dataset.tab === tab; a.classList.toggle('active', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    document.body.classList.toggle('m-cover', PHONE.matches && !!msg);
+    document.body.classList.toggle('m-one', PHONE.matches && !!msg);
+    document.body.classList.toggle('m-home', PHONE.matches && home); if (!home) document.body.classList.remove('m-clear');
     document.body.classList.toggle('m-edit', PHONE.matches && (name === 'editor' || name === 'sitetext'));
     $('mBack').hidden = !up; $('mBar').classList.toggle('sub', !!up);
+    $('mAct').hidden = !home && !msg; $('mAct').innerHTML = home ? ic('gear-six') : msg ? ic('dots-three') : ''; $('mAct').setAttribute('aria-label', home ? 'Settings' : 'More');
     $('mTitle').textContent = msg ? msg.name : spot ? spot.name : arg && name === 'messages' ? { archived: 'Archived', spam: 'Possible spam' }[arg] || 'Clients' : site ? site[1] : root ? root[1] : TITLES[name];
+    $('mMini').textContent = root ? root[1] : '';
     if (!PHONE.matches) return;
+    if (home) drawPhoneHome();
     if (name === 'more') drawMore();
+    if (name === 'settings') drawSettings();
     if (name === 'analytics') drawStats();
     if (SITE_BOX[name]) drawSitePage(name);
   }
-  // The tapped picture grows into the page it opens, and shrinks back. Browsers without this just switch.
-  const heroKey = (h) => { const [n, a] = (h || '').slice(1).split('/'); return n === 'messages' && Number(a) ? `m${a}` : ''; };
+  // Going deeper slides in, going back slides out, changing tab fades. Browsers without this just switch.
   function navigate(from, to) {
-    document.body.classList.remove('m-min');
-    const key = heroKey(to) || heroKey(from);
+    const a = mDepth(from), b = mDepth(to); mNav = b > a ? 'push' : b < a ? 'pop' : 'tab';
+    document.documentElement.dataset.nav = mNav;
     if (!PHONE.matches || !document.startViewTransition || document.hidden || window.matchMedia('(prefers-reduced-motion:reduce)').matches) { route(); return; }
-    const find = () => { const d = document.querySelector('.page.on .dhero'); if (d) return d; const e = key && document.querySelector(`.page.on [data-hero="${CSS.escape(key)}"]`), r = e && e.getBoundingClientRect(); return r && r.bottom > 0 && r.top < innerHeight ? e : null; };
-    let el = key && find(); if (el) el.style.viewTransitionName = 'art';
     // The screen comes first: if the animation hasn't started within a quarter of a second, switch without it.
-    let shown = false; const show = () => { if (!shown) { shown = true; if (el) el.style.viewTransitionName = ''; route(); } };
-    const move = document.startViewTransition(() => { if (shown) return; show(); el = key && find(); if (el) el.style.viewTransitionName = 'art'; });
+    let shown = false; const show = () => { if (!shown) { shown = true; route(); } };
+    const move = document.startViewTransition(show);
     setTimeout(() => { if (!shown) { show(); move.skipTransition(); } }, 250);
-    move.ready.catch(() => {}); move.finished.catch(() => {}).then(() => { if (el) el.style.viewTransitionName = ''; });
+    move.ready.catch(() => {}); move.finished.catch(() => {});
   }
 
-  // ---- The photo behind the app: chosen by the owner, 2026-12-20. To change it, put a new file in worker.src.js (APP_PHOTO) under a new name. ----
+  // ---- The photo on Home: chosen by the owner, 2026-12-20. To change it, put a new file in worker.src.js (APP_PHOTO) under a new name. ----
   const PHOTO = '<img class="art" src="/app-photo-1.jpg" alt="" decoding="async">';
   const slugSeen = (m) => { const p = m.project && WORK && (WORK.projects || []).find((x) => (x.title || '').toLowerCase() === m.project.toLowerCase()); return p ? p.slug : ''; };
   const initialsOf = (n) => n.trim().split(/\s+/).slice(0, 2).map((x) => [...x][0] || '').join('').toUpperCase();
@@ -1374,7 +1418,7 @@ body [hidden]:not(.mbar *){display:none}
     return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(m.email)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(text + quote)}`;
   }
   function openReply(m) {
-    const go = (label, note, kind, stage) => ({ label, note, href: draftMail(m, kind), run: () => askLater(m.id, stage) });
+    const go = (label, note, kind, stage) => ({ label, note, icon: { follow: 'chat-circle', review: 'star', ask: 'chat-circle', price: 'currency-dollar', call: 'phone', own: 'pencil-simple' }[kind], href: draftMail(m, kind), run: () => askLater(m.id, stage) });
     const s = leadState(m), who = firstName(m.name);
     openSheet(s === 'follow' || s === 'talk' ? `Write to ${who}` : s === 'won' ? `Write to ${who}` : `Reply to ${who}`, [
       s === 'follow' && go('Check in', 'A short, friendly reminder', 'follow', m.stage),
@@ -1398,16 +1442,11 @@ body [hidden]:not(.mbar *){display:none}
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { lastLook = Date.now(); return; }
     askSent();
-    if (Date.now() - lastLook > 6e4) loadMessages();   // coming back to the app: look for new clients
+    if (Date.now() - lastLook > 6e4) { if (PHONE.matches) refreshAll(); else loadMessages(); }   // coming back to the app: look for anything new
   });
 
-  // ---- Clients: the people waiting for an answer come first, on the photo. Then everyone else. ----
- function people(list) { return `<ul class="ppl">${list.map((m) => `<li><a class="mtap" href="#messages/${m.id}"><span class="ava" data-hero="m${m.id}">${esc(initialsOf(m.name))}</span><span style="min-width:0"><b>${esc(m.name)}</b><small>${esc(leadLine(m))}</small></span>${['reply', 'follow'].includes(leadState(m)) ? '<span class="dot" role="img" aria-label="Needs you"></span>' : ''}</a></li>`).join('')}</ul>`; }
-  function coverFor(m) {
-    const f = leadState(m) === 'follow', who = esc(firstName(m.name));
-    return `<a class="cov mtap" href="#messages/${m.id}" data-hero="m${m.id}">${PHOTO}<span class="when">${esc(f ? leadLine(m) : since(m.at))}</span><div class="cov-t"><h2>${f ? `Check in with ${who}` : `${who} is waiting for your reply`}</h2><p>${f ? 'A short, friendly reminder often gets an answer.' : esc(m.message.replace(/\s+/g, ' ').slice(0, 170))}</p><span class="go">${f ? 'Open' : 'Read and reply'}</span></div></a>`;
-  }
-  const quietCover = (title, text, button = '') => `<div class="cov calm">${PHOTO}<div class="cov-t"><h2>${title}</h2><p>${text}</p>${button}</div></div>`;
+  // ---- Clients: the people waiting for an answer come first, with what they wrote. Then everyone else. ----
+  function people(list) { return `<ul class="ppl">${list.map((m) => { const s = leadState(m), due = s === 'reply' || s === 'follow'; return `<li><a href="#messages/${m.id}">${avatar(m)}<span class="r"><b>${esc(m.name)}</b><small>${esc(s === 'won' && m.package ? m.package : leadLine(m))}</small>${s === 'reply' ? `<small>${esc(m.message.replace(/\s+/g, ' ').slice(0, 90))}</small>` : ''}</span>${due ? '<span class="dot" role="img" aria-label="Needs you"></span>' : ''}${go}</a></li>`; }).join('')}</ul>`; }
   // Countries with one time zone only, so the local time is never a guess.
   const ZONES = { GB: 'Europe/London', IE: 'Europe/Dublin', FR: 'Europe/Paris', DE: 'Europe/Berlin', NL: 'Europe/Amsterdam', BE: 'Europe/Brussels', CH: 'Europe/Zurich', AT: 'Europe/Vienna', IT: 'Europe/Rome', SE: 'Europe/Stockholm', NO: 'Europe/Oslo', DK: 'Europe/Copenhagen', FI: 'Europe/Helsinki', PL: 'Europe/Warsaw', AE: 'Asia/Dubai', SA: 'Asia/Riyadh', QA: 'Asia/Qatar', IN: 'Asia/Kolkata', LK: 'Asia/Colombo', SG: 'Asia/Singapore', MY: 'Asia/Kuala_Lumpur', HK: 'Asia/Hong_Kong', JP: 'Asia/Tokyo', ZA: 'Africa/Johannesburg' };
   function drawClients() {
@@ -1417,36 +1456,31 @@ body [hidden]:not(.mbar *){display:none}
     const one = Number(arg) ? all.find((m) => m.id === Number(arg)) : null;
     if (one) { drawClient(one); return; }
     if (arg === 'archived' || arg === 'spam') { const l = all.filter((m) => m.status === arg); box.innerHTML = l.length ? people(l) : '<p class="mnote">Nothing here.</p>'; return; }
-    const todo = needsYou(), top = todo.slice(0, 5);
-    const cover = MSG.error ? quietCover('Messages didn\'t load', esc(MSG.error), '<button class="go mtap" type="button" data-reload>Try again</button>') : '';
-    const deck = cover || (top.length ? top.map(coverFor).join('') : quietCover('Nobody is waiting for you', 'New enquiries from your website appear here.'));
     const names = (((WORK && WORK.site) || {}).testimonials || []).map((t) => String(t.name || '').toLowerCase());
     const thank = leads('won').filter((m) => Date.now() - (m.stage_at || 0) > 14 * 864e5 && !names.includes(m.name.toLowerCase())).slice(0, 2);
-    const groups = [['Also waiting', todo.slice(5)], ['In conversation', leads('talk')], ['Your clients', leads('won')], ['Not going ahead', leads('lost')]].filter(([, l]) => l.length);
+    const groups = [['Needs you', needsYou()], ['In conversation', leads('talk')], ['Your clients', leads('won')], ['Not going ahead', leads('lost')]].filter(([, l]) => l.length);
     const arch = all.filter((m) => m.status === 'archived').length, spam = all.filter((m) => m.status === 'spam').length;
-    box.innerHTML = `<div class="amb" aria-hidden="true">${PHOTO}</div><div class="deck${top.length > 1 && !cover ? ' many' : ''}">${deck}</div>`
-      + pushOffer()
-      + (thank.length ? `<ul class="mrows" style="margin-top:18px">${thank.map((m) => `<li><a href="#messages/${m.id}">${ic('note-pencil')}<span class="r">Ask ${esc(firstName(m.name))} for a review<small>It isn't on your website yet</small></span>${ic('caret-right')}</a></li>`).join('')}</ul>` : '')
-      + groups.map(([t, l]) => `<h2 class="mh">${t}</h2>${people(l)}`).join('')
-      + (arch || spam ? `<ul class="mrows" style="margin-top:34px">${[['archived', 'Archived', arch], ['spam', 'Possible spam', spam]].filter(([, , n]) => n).map(([k, t, n]) => `<li><a href="#messages/${k}"><span class="r">${t}</span><small>${n}</small>${ic('caret-right')}</a></li>`).join('')}</ul>` : '');
+    box.innerHTML = (MSG.error ? `<p class="mnote mpad" style="margin-bottom:14px">${esc(noDot(MSG.error))}. ${again('messages')}</p>` : '')
+      + (!MSG.error && !needsYou().length ? `<p class="mnote mpad">${all.length ? 'Nobody is waiting for you.' : 'Nobody has written yet.'} New enquiries from your website show here.</p>` : '')
+      + groups.map(([t, l], i) => `<h2 class="mh"${i || (!needsYou().length && !MSG.error) ? '' : ' style="margin-top:8px"'}>${t}</h2>${people(l)}`).join('')
+      + (thank.length ? `<h2 class="mh">Worth doing</h2><ul class="mrows">${thank.map((m) => `<li><a href="#messages/${m.id}">${tile('star')}<span class="r"><b>Ask ${esc(firstName(m.name))} for a review</b><small>It isn't on your website yet</small></span>${go}</a></li>`).join('')}</ul>` : '')
+      + (arch || spam ? `<ul class="mrows" style="margin-top:32px">${[['archived', 'Archived', arch, 'archive'], ['spam', 'Possible spam', spam, 'prohibit']].filter(([, , n]) => n).map(([k, t, n, i]) => `<li><a href="#messages/${k}">${tile(i)}<span class="r">${t}</span><small>${n}</small>${go}</a></li>`).join('')}</ul>` : '');
   }
   function drawClient(m) {
     const box = $('mClients'), s = leadState(m);
     if (document.activeElement && document.activeElement.id === 'mNote') return;   // writing a note: leave the page alone
-    box.innerHTML = `<div class="dhero" data-hero="m${m.id}">${PHOTO}</div><h1 class="dtitle" tabindex="-1">${esc(m.name)}</h1><p class="dsub">${esc(`${m.package ? `Wants ${m.package}. ` : ''}${s === 'spam' ? 'This may be spam' : leadLine(m)}.`)}</p>
+    box.innerHTML = `<div class="who">${avatar(m)}<div class="r"><h2 class="dtitle">${esc(m.name)}</h2><p class="dsub">${esc(`${m.package ? `Wants ${m.package}. ` : ''}${s === 'spam' ? 'This may be spam' : leadLine(m)}.`)}</p></div></div>
       ${clSteps(m)}
       <p class="said">${esc(m.message)}</p>${clFacts(m)}
       <label class="sr" for="mNote">Private note</label>${clNoteHTML(m, 'mNote')}
-      <div class="dock"><button class="btn primary" type="button" data-reply="${m.id}">${ic('paper-plane-tilt')}${s === 'reply' ? 'Reply' : s === 'follow' ? 'Check in' : 'Write'}</button><button class="rnd" type="button" data-cmore="${m.id}" aria-label="More">${ic('dots-three')}</button></div>`;
+      ${s === 'spam' ? '' : `<div class="dock"><button class="btn primary" type="button" data-reply="${m.id}">${ic('paper-plane-tilt')}${s === 'reply' ? 'Reply' : s === 'follow' ? 'Check in' : 'Write'}</button></div>`}`;
     $('mNote').onblur = (e) => clSaveNote(m.id, e.target.value);
   }
   $('mClients').addEventListener('click', (e) => {
-    if (e.target.closest('[data-reload]')) { loadMessages(); return; }
-    const b = e.target.closest('[data-stage],[data-reply],[data-cmore]'); if (!b) return;
+    const b = e.target.closest('[data-stage],[data-reply]'); if (!b) return;
     const id = Number((location.hash.split('/')[1])), m = MSG.messages.find((x) => x.id === id); if (!m) return;
     if ('stage' in b.dataset) { if (b.dataset.stage !== (m.stage || '')) setStage(id, b.dataset.stage); return; }
-    if (b.dataset.reply) { openReply(m); return; }
-    openSheet(m.name, clChoices(m));
+    openReply(m);
   });
 
   // ---- Insights: one big number you can touch, then what it means ----
@@ -1465,16 +1499,60 @@ body [hidden]:not(.mbar *){display:none}
   function drawStats() {
     if (!PHONE.matches) return;
     const box = $('mStats');
-    if (!LIVE.traffic || !DAYS.length) { box.innerHTML = daysHTML(14); return; }
+    if (!LIVE.traffic || !DAYS.length) { box.innerHTML = daysHTML(30); return; }
     const top = LIVE.pages ? [...PAGES].sort((a, b) => b.views - a.views).slice(0, 5).map((p) => ({ label: pageTitle(p.path), n: p.views })) : [], src = LIVE.sources ? SOURCES.slice(0, 4).map((x) => ({ label: x.name, n: x.visits })) : [], land = LIVE.countries ? COUNTRIES.slice(0, 5).map((x) => ({ label: x.name, n: x.visits })) : [];
-    box.innerHTML = `${daysHTML(14)}
+    box.innerHTML = `<div class="card">${daysHTML(30)}</div>
       ${top.length ? `<h2 class="mh">What they looked at</h2>${shareHTML(top)}` : ''}${src.length ? `<h2 class="mh">How they found you</h2>${shareHTML(src)}` : ''}${land.length ? `<h2 class="mh">Where they are</h2>${shareHTML(land)}` : ''}`;
   }
   document.querySelector('.main').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-day]'); if (!b) return; const day = b.dataset.day, box = b.closest('#mStats,#hmDays,#anDays');
-    statDay = statDay === day ? '' : day; if (box.id === 'mStats') drawStats(); else box.innerHTML = daysHTML(box.id === 'anDays' ? 30 : 14);
+    const b = e.target.closest('[data-day]'); if (!b) return; const day = b.dataset.day, box = b.closest('#mStats,#mMore,#hmDays,#anDays');
+    statDay = statDay === day ? '' : day; if (PHONE.matches) phoneRedraw(); else box.innerHTML = daysHTML(box.id === 'anDays' ? 30 : 14);
     box.querySelector(`[data-day="${day}"]`)?.focus({ preventScroll: true });
   });
+
+  // ---- Home on the phone: one sentence, what to do about it, then how the website is. Same list as the desktop Home (todoList). ----
+  const go = ic('caret-right', 'go'), tile = (icon, you) => `<span class="ti${you ? ' you' : ''}">${ic(icon)}</span>`, avatar = (m) => `<span class="ava" aria-hidden="true">${esc(initialsOf(m.name))}</span>`;
+  const clientOf = (href) => { const id = href.startsWith('#messages/') && Number(href.slice(10)); return id && MSG ? MSG.messages.find((m) => m.id === id) : null; };
+  let homeAll = false;   // the whole list, once asked for
+  function drawPhoneHome() {
+    const box = $('mHome'), todo = todoList(), stuck = MSG && MSG.error, wait = ONLINE && (!MSG || (!LEADS && !stuck) || (!HEALTH && !FAILED.health)), clear = ONLINE && !todo.length && !wait && !stuck && !FAILED.health && !(LEADS && LEADS.error);
+    document.body.classList.toggle('m-clear', clear);
+    $('mTitle').textContent = todo.length ? (todo.length === 1 ? 'One thing needs you' : `${todo.length} things need you`) : clear ? 'Nothing needs you' : 'Home';
+    const first = todo.length ? clientOf(todo[0].href) : null, rest = todo.slice(first ? 1 : 0), shown = homeAll || rest.length < 6 ? rest : rest.slice(0, 4), icon = { '#leads': 'storefront', '#drive': 'hard-drives', '#health': 'shield-check' };
+    const row = (x) => { const m = clientOf(x.href); return `<li><a href="${x.href}">${m ? avatar(m) : tile(icon[x.href] || 'bell')}<span class="r"><b>${esc(x.title)}</b><small class="one">${esc(x.note)}</small></span>${go}</a></li>`; };
+    const f = first && leadState(first) === 'follow', w = weekFigures(), diff = w.v7 - w.vPrev, days = DAYS.slice(-7), top = Math.max(1, ...days.map((d) => d.visits)), h = HEALTH && HEALTH.totals;
+    box.innerHTML = `<div class="sky" aria-hidden="true">${PHOTO}</div>`
+      + (stuck ? `<p class="mnote mpad" style="margin-bottom:12px">Messages didn't load. ${again('messages')}</p>` : '')
+      + (first ? `<div class="card next-card"><div class="next"><a href="#messages/${first.id}">${avatar(first)}<span class="r"><b>${esc(first.name)}</b><small>${esc([first.package, leadLine(first)].filter(Boolean).join('. '))}</small></span>${go}</a><p>${esc(first.message.replace(/\s+/g, ' ').slice(0, 220))}</p><button class="btn primary" type="button" data-answer="${first.id}">${f ? `Check in with ${esc(firstName(first.name))}` : `Reply to ${esc(firstName(first.name))}`}</button></div></div>` : '')
+      + (shown.length ? `<ul class="mrows">${shown.map(row).join('')}${rest.length > shown.length ? `<li><button type="button" data-all><span class="r" style="text-align:center">Show ${rest.length - shown.length} more</span></button></li>` : ''}</ul>` : '')
+      + (!todo.length && !stuck ? `<p class="mnote mpad">${!ONLINE ? 'Clients and leads show when the app is online.' : wait ? 'Looking for anything new…' : clear ? 'New enquiries from your website show here first.' : 'Some checks didn\'t load. Pull down to try again.'}</p>` : '')
+      + pushOffer()
+      + `<h2 class="mh">Your website</h2><div class="tiles"><a class="tile wide" href="#analytics"><span class="r"><b>${LIVE.traffic && days.length ? `${n1(w.v7, 'visitor')} this week` : 'Visitors'}</b><small>${LIVE.traffic && days.length ? (w.change == null ? 'Last week had none' : diff === 0 ? 'The same as last week' : `${fmt(Math.abs(diff))} ${diff > 0 ? 'more' : 'fewer'} than last week`) : FAILED.live ? 'The figures didn\'t load' : LIVE.traffic ? 'No visits yet' : 'Getting your figures…'}</small></span>${days.length ? `<span class="spark" aria-hidden="true">${days.map((d) => `<i style="height:${Math.round(100 * d.visits / top)}%"></i>`).join('')}</span>` : ''}</a>
+        <a class="tile" href="#health">${tile('shield-check', h && h.error + h.warn)}<span><b>Health</b><small>${healthSays()}</small></span></a><a class="tile" href="#search">${tile('magnifying-glass')}<span><b>Google search</b><small>${googleSays()}</small></span></a></div>`;
+    if (ONLINE && !SEARCH) loadSearch();
+  }
+  $('mHome').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-answer]'); if (b) { const m = MSG.messages.find((x) => x.id === Number(b.dataset.answer)); if (m) openReply(m); return; }
+    if (e.target.closest('[data-all]')) { homeAll = true; drawPhoneHome(); }
+  });
+  // Everything again: after pulling down, and on coming back to the app.
+  const refreshAll = () => Promise.allSettled([loadMessages(), loadLeads(), loadLive(), loadHealth(false), loadDrive()]);
+  (() => {
+    const el = $('mPull'); el.innerHTML = ic('arrow-clockwise'); let y0 = -1, x0 = 0, d = 0, busy = false;
+    const stop = () => { y0 = -1; d = 0; el.classList.remove('drag'); el.style.transform = ''; el.style.opacity = ''; };
+    document.addEventListener('touchstart', (e) => { const t = e.touches[0]; y0 = PHONE.matches && ONLINE && !busy && window.scrollY <= 0 && e.touches.length === 1 && !document.querySelector('dialog[open]') ? t.clientY : -1; x0 = t.clientX; d = 0; }, { passive: true });
+    document.addEventListener('touchmove', (e) => {
+      if (y0 < 0) return; const t = e.touches[0]; d = (t.clientY - y0) * 0.5;
+      if (d <= 0 || window.scrollY > 0 || (d < 8 && Math.abs(t.clientX - x0) > 12)) { stop(); return; }
+      el.classList.add('drag'); el.style.opacity = Math.min(1, d / 50); el.style.transform = `translateY(${Math.min(d, 90) - 52}px) rotate(${d * 3}deg)`;
+    }, { passive: true });
+    document.addEventListener('touchcancel', stop, { passive: true });
+    document.addEventListener('touchend', async () => {
+      const pulled = y0 >= 0 && d > 60; stop(); if (!pulled) return;
+      busy = true; el.classList.add('busy'); if (navigator.vibrate) navigator.vibrate(10);
+      await Promise.all([refreshAll(), wait(500)]); el.classList.remove('busy'); busy = false;
+    }, { passive: true });
+  })();
 
   // ---- Notifications: a new enquiry shows on this phone. States: none (not possible here), off, on, blocked, busy. ----
   let pushState = 'none';
@@ -1518,13 +1596,13 @@ body [hidden]:not(.mbar *){display:none}
     pushSet('off');
   }
   async function pushTest() { try { const sub = await pushSub(); if (!sub) { pushSet('off'); return; } await pushCall({ action: 'test', endpoint: sub.endpoint }); toast('Sent. It arrives in a few seconds.'); } catch (e) { toast(e.message); } }
-  const pushHTML = () => (pushState === 'none' ? '' : `<h2 class="mh">Notifications</h2><ul class="mrows"><li><button type="button" role="switch" aria-checked="${pushState === 'on'}" data-push="${pushState === 'on' ? 'off' : 'on'}"${pushState === 'busy' || pushState === 'blocked' ? ' disabled' : ''}>${ic('bell')}<span class="r">New enquiries<small>${{ on: 'On for this phone', off: 'Off', busy: 'Turning on…', blocked: 'Blocked. Allow notifications for Studio in your phone\'s settings, then open the app again.' }[pushState]}</small></span><i class="sw" aria-hidden="true"></i></button></li>${pushState === 'on' ? `<li><button type="button" data-push="test">${ic('paper-plane-tilt')}<span class="r">Send a test</span></button></li>` : ''}</ul>`);
-  // One quiet offer on the Clients screen, until it is tapped once.
-  const pushOffer = () => { let asked = null; try { asked = localStorage.getItem('push-asked'); } catch (e) {} return pushState === 'off' && !asked ? `<ul class="mrows" style="margin-top:18px"><li><button type="button" data-push="on">${ic('bell')}<span class="r">Get told when a client writes<small>Turn on notifications for this phone</small></span>${ic('caret-right')}</button></li></ul>` : ''; };
+  const pushHTML = () => (pushState === 'none' ? '' : `<h2 class="mh" style="margin-top:8px">Notifications</h2><ul class="mrows"><li><button type="button" role="switch" aria-checked="${pushState === 'on'}" data-push="${pushState === 'on' ? 'off' : 'on'}"${pushState === 'busy' || pushState === 'blocked' ? ' disabled' : ''}>${tile('bell')}<span class="r">New enquiries<small>${{ on: 'On for this phone', off: 'Off', busy: 'Turning on…', blocked: 'Blocked. Allow notifications for Studio in your phone\'s settings, then open the app again.' }[pushState]}</small></span><i class="sw" aria-hidden="true"></i></button></li>${pushState === 'on' ? `<li><button type="button" data-push="test">${tile('paper-plane-tilt')}<span class="r">Send a test</span></button></li>` : ''}</ul>`);
+  // One quiet offer on Home, until it is tapped once.
+  const pushOffer = () => { let asked = null; try { asked = localStorage.getItem('push-asked'); } catch (e) {} return pushState === 'off' && !asked ? `<ul class="mrows" style="margin-top:16px"><li><button type="button" data-push="on">${tile('bell')}<span class="r"><b>Get told when a client writes</b><small>Turn on notifications for this phone</small></span>${go}</button></li></ul>` : ''; };
   document.querySelector('.main').addEventListener('click', async (e) => {
     const b = e.target.closest('[data-push]'); if (b) { ({ on: pushOn, test: pushTest, off: async () => { await pushOff(); toast('Notifications are off for this phone.'); } })[b.dataset.push](); return; }
     // Signing out also stops notifications on this phone.
-    const out = e.target.closest('#mMore a[href="/logout"]'); if (out && pushState === 'on') { e.preventDefault(); await Promise.race([pushOff(), wait(3000)]); location.href = '/logout'; }
+    const out = e.target.closest('#mSettings a[href="/logout"]'); if (out && pushState === 'on') { e.preventDefault(); await Promise.race([pushOff(), wait(3000)]); location.href = '/logout'; }
   });
   if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', async (e) => {
     const d = e.data || {}; if (!PHONE.matches || (!d.fresh && !d.go)) return;
@@ -1532,13 +1610,13 @@ body [hidden]:not(.mbar *){display:none}
     if (d.go) { const h = new URL(d.go, location.origin).hash; if (/^#(messages|leads)(\/\d+)?$/.test(h)) { if (h.startsWith('#leads')) loadLeads(); location.hash = h; } }
   });
 
-  // ---- Site: health, speed, Google and files. One line each, one simple page each. The full detail is on the desktop. ----
+  // ---- Website: visitors, then Google, health and files. One line each, one simple page each. The full detail is on the desktop. ----
   const healthSays = () => { const h = HEALTH && HEALTH.totals; return !h ? (FAILED.health ? 'The checks didn\'t load' : 'Checking your website…') : h.error ? `${n1(h.error, 'problem')} to fix` : h.warn ? `${n1(h.warn, 'thing')} to look at` : 'Everything works'; };
   const speedSays = () => (!LIVE.vitals ? (FAILED.live ? 'The figures didn\'t load' : 'Getting the figures…') : VITALS.lcp == null ? 'Not enough visits yet to measure' : `Opens in ${(VITALS.lcp / 1000).toFixed(1)} seconds, ${VITALS.lcp <= 2500 ? 'which is fast' : VITALS.lcp <= 4000 ? 'a little slow' : 'too slow'}`);
   const searchNow = () => SEARCH && (SEARCH.totals ? SEARCH : SEARCH.stale);
   const googleSays = () => { const s = searchNow(); return s ? `Shown ${n1(s.totals.impressions, 'time')}, opened ${n1(s.totals.clicks, 'time')}` : !SEARCH ? 'Asking Google…' : SEARCH.connected === false ? 'Not connected' : 'The figures didn\'t load'; };
   const driveSays = () => { const t = driveOn() && driveTotals(); return !DRIVE ? (FAILED.drive ? 'Google Drive didn\'t answer' : 'Checking Google Drive…') : DRIVE.reconnect ? 'Google Drive needs to be connected again' : !DRIVE.connected ? 'Google Drive isn\'t connected' : !t ? 'The first copy hasn\'t finished' : t.onSite > t.inDrive ? `${n1(t.onSite - t.inDrive, 'file')} still to copy` : 'Every project is copied to Google Drive'; };
-  const M_SITE = [['health', 'Health', 'shield-check', healthSays], ['search', 'Google search', 'magnifying-glass', googleSays], ['drive', 'Files', 'hard-drives', driveSays]];
+  const M_SITE = [['search', 'Google search', 'magnifying-glass', googleSays], ['health', 'Health', 'shield-check', healthSays], ['drive', 'Files', 'hard-drives', driveSays]];
   function syncBar() { if (PHONE.matches) document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(); }
   const phoneTheme = () => { let t = null; try { t = localStorage.getItem('panel-theme'); } catch (e) {} return t === 'light' || t === 'dark' ? t : 'auto'; };
   function setTheme(t) {
@@ -1550,18 +1628,21 @@ body [hidden]:not(.mbar *){display:none}
   function drawMore() {
     if (ONLINE && !SEARCH) loadSearch();
     const h = HEALTH && HEALTH.totals, look = { health: h && (h.error || h.warn), drive: DRIVE && DRIVE.reconnect };
-    $('mMore').innerHTML = `<ul class="mrows tall">${M_SITE.map(([p, label, icon, says]) => `<li><a href="#${p}">${ic(icon)}<span class="r">${label}<small>${says()}</small></span>${look[p] ? '<span class="dot" role="img" aria-label="Needs a look"></span>' : ''}${ic('caret-right')}</a></li>`).join('')}</ul>
-      ${pushHTML()}<h2 class="mh">Appearance</h2><div class="choose" role="group" aria-label="Appearance">${[['auto', 'Automatic'], ['light', 'Light'], ['dark', 'Dark']].map(([k, t]) => `<button type="button" data-look="${k}" aria-pressed="${phoneTheme() === k}">${t}</button>`).join('')}</div>
-      <ul class="mrows" style="margin-top:26px"><li><a href="https://brandsbykasun.com/" target="_blank" rel="noopener">${ic('globe-simple')}<span class="r">Open my website</span>${ic('arrow-up-right')}</a></li><li><a href="/logout">${ic('sign-out')}<span class="r">Sign out</span></a></li></ul>
-      ${TOUCH.matches ? '<p class="mnote" style="margin-top:22px">Projects, website text and prices are on your computer, at admin.brandsbykasun.com.</p>' : `<h2 class="mh">More pages</h2><ul class="mrows">${M_DESK.map(([p, label]) => `<li><a href="#${p}"><span class="r">${label}</span>${ic('caret-right')}</a></li>`).join('')}</ul>`}`;
+    $('mMore').innerHTML = `<div class="card">${daysHTML(14)}</div><ul class="mrows"><li><a href="#analytics">${tile('chart-line-up')}<span class="r"><b>More about your visitors</b><small>Pages, sources and countries</small></span>${go}</a></li>${M_SITE.map(([p, label, icon, says]) => `<li><a href="#${p}">${tile(icon, look[p])}<span class="r"><b>${label}</b><small>${says()}</small></span>${go}</a></li>`).join('')}</ul>
+      <ul class="mrows"><li><a href="https://brandsbykasun.com/" target="_blank" rel="noopener">${tile('globe-simple')}<span class="r">Open my website</span>${ic('arrow-up-right', 'go')}</a></li></ul>
+      ${TOUCH.matches ? '<p class="mnote mpad" style="margin-top:16px">Projects, website text and prices are on your computer, at admin.brandsbykasun.com.</p>' : `<h2 class="mh">More pages</h2><ul class="mrows text">${M_DESK.map(([p, label]) => `<li><a href="#${p}"><span class="r">${label}</span>${go}</a></li>`).join('')}</ul>`}`;
   }
-  $('mMore').addEventListener('click', (e) => { const b = e.target.closest('[data-look]'); if (b) { setTheme(b.dataset.look); drawMore(); } });
+  function drawSettings() {
+    $('mSettings').innerHTML = `${pushHTML()}<h2 class="mh"${pushState === 'none' ? ' style="margin-top:8px"' : ''}>Appearance</h2><div class="choose" role="group" aria-label="Appearance">${[['auto', 'Automatic'], ['light', 'Light'], ['dark', 'Dark']].map(([k, t]) => `<button type="button" data-look="${k}" aria-pressed="${phoneTheme() === k}">${t}</button>`).join('')}</div><p class="mnote mpad" style="margin-top:10px">Automatic follows your phone.</p>
+      <ul class="mrows" style="margin-top:32px"><li><a href="/logout">${tile('sign-out')}<span class="r">Sign out</span></a></li></ul>`;
+  }
+  $('mSettings').addEventListener('click', (e) => { const b = e.target.closest('[data-look]'); if (b) { setTheme(b.dataset.look); drawSettings(); } });
   const SITE_PAGES = {
     health() {
       const h = HEALTH;
       if (!h || !h.totals) return `<p class="mnote">${FAILED.health ? `The checks didn't load. ${again('health')}` : 'Checking your website…'}</p>`;
       const groups = [...new Set(h.checks.map((c) => c.group))];
-      return `<h2 class="dtitle">${healthSays()}</h2><p class="dsub">${healthBusy ? 'Checking again now…' : `${n1(h.checks.length, 'check')}, last run ${since(new Date(h.at).getTime())}.`}</p><button class="btn mtap wide" type="button" id="mCheck"${healthBusy ? ' disabled' : ''}>${healthBusy ? 'Checking…' : 'Check again'}</button>
+      return `<h2 class="dtitle">${healthSays()}</h2><p class="dsub">${healthBusy ? 'Checking again now…' : `${n1(h.checks.length, 'check')}, last run ${since(new Date(h.at).getTime())}.`}</p><button class="btn wide" type="button" id="mCheck"${healthBusy ? ' disabled' : ''}>${healthBusy ? 'Checking…' : 'Check again'}</button>
         ${issuesHTML(h)}
         <h2 class="mh">All checks</h2>${factsHTML(groups.map((g) => { const l = h.checks.filter((c) => c.group === g), n = l.filter((c) => c.status === 'ok').length; return [esc(groupName(g)), n === l.length ? 'All fine' : `${n} of ${l.length} fine`]; }))}<h2 class="mh">Speed</h2>${SITE_PAGES.speed()}`;
     },
@@ -1569,7 +1650,7 @@ body [hidden]:not(.mbar *){display:none}
       if (!LIVE.vitals) return `<p class="mnote">${notYet()}</p>`;
       if (VITALS.lcp == null) return '<p class="mnote">Not enough visits yet. Speed is measured on real visitors\' phones and computers.</p>';
       const pages = VPAGES.filter((p) => p.lcp != null).slice(0, 6).map((p) => ({ label: pageTitle(p.path), n: p.lcp, text: secText(p.lcp) }));
-      return `<p class="mnote">${speedSays()}. Under 2.5 seconds is fast.</p>
+      return `<p class="mnote mpad" style="margin-bottom:12px">${speedSays()}. Under 2.5 seconds is fast.</p>
         ${factsHTML([['Answers a tap in', VITALS.inp == null ? '' : `${Math.round(VITALS.inp)} ms, ${VITALS.inp <= 200 ? 'fast' : 'slow'}`], ['Page stays still', VITALS.cls == null ? '' : VITALS.cls <= 0.1 ? 'Yes' : 'It jumps while loading'], ['Page loads measured', VITALS.samples ? fmt(VITALS.samples) : '']])}${pages.length ? `<h2 class="mh">Page by page</h2>${shareHTML(pages)}` : ''}`;
     },
     search() {
@@ -1577,7 +1658,7 @@ body [hidden]:not(.mbar *){display:none}
       const s = searchNow(), o = s && s.seo;
       if (!s) return `<h2 class="dtitle">${googleSays()}</h2>${SEARCH && SEARCH.error ? `<p class="dsub">${esc(noDot(SEARCH.error))}. ${again('search')}</p>` : ''}`;
       const day = (x) => dateLabel(new Date(`${x}T12:00:00Z`)), q = ((o && o.queries) || []).slice(0, 8).map((x) => ({ label: x.query, n: x.impressions })), tips = (o && o.advice) || [];
-      return `<p class="big">${fmt(s.totals.impressions)}</p><p class="mnote lead">${s.totals.impressions === 1 ? 'time' : 'times'} your site was shown in Google, ${day(s.from)} to ${day(s.to)}.</p>${factsHTML([['People who opened it', fmt(s.totals.clicks)], ['Average place in the results', s.totals.impressions ? s.totals.position.toFixed(0) : '']])}
+      return `<div class="card"><p class="big">${fmt(s.totals.impressions)}</p><p class="mnote lead">${s.totals.impressions === 1 ? 'time' : 'times'} your site was shown in Google, ${day(s.from)} to ${day(s.to)}.</p></div><div style="height:16px"></div>${factsHTML([['People who opened it', fmt(s.totals.clicks)], ['Average place in the results', s.totals.impressions ? s.totals.position.toFixed(0) : '']])}
         ${tips.length ? `<h2 class="mh">What to improve next</h2><ul class="list">${tips.map(adviceHTML).join('')}</ul>` : ''}<h2 class="mh">What people searched</h2>${q.length ? shareHTML(q) : '<p class="mnote">Google lists the words once enough people have searched them.</p>'}`;
     },
   };
@@ -1589,21 +1670,29 @@ body [hidden]:not(.mbar *){display:none}
   function openSheet(title, items, no = 'Cancel') {
     const dlg = $('mSheet');
     $('mSheetTitle').textContent = title;
-    $('mSheetList').innerHTML = items.map((it, i) => { const t = esc(it.label) + (it.note ? `<small>${esc(it.note)}</small>` : ''); return it.href ? `<a href="${esc(it.href)}"${/^https/.test(it.href) ? ' target="_blank" rel="noopener"' : ''} data-si="${i}">${t}</a>` : `<button type="button" data-si="${i}"${it.danger ? ' class="danger"' : ''}>${t}</button>`; }).join('') + `<button type="button" data-si="-1">${esc(no)}</button>`;
+    $('mSheetList').innerHTML = items.map((it, i) => { const words = esc(it.label) + (it.note ? `<small>${esc(it.note)}</small>` : ''), t = PHONE.matches && it.icon ? `<span class="ti">${ic(it.icon)}</span><span class="r">${words}</span>` : PHONE.matches ? `<span class="r">${words}</span>` : words; return it.href ? `<a href="${esc(it.href)}"${/^https/.test(it.href) ? ' target="_blank" rel="noopener"' : ''} data-si="${i}">${t}</a>` : `<button type="button" data-si="${i}"${it.danger ? ' class="danger"' : ''}>${t}</button>`; }).join('') + `<button type="button" data-si="-1">${esc(no)}</button>`;
     $('mSheetList').onclick = (e) => { const b = e.target.closest('[data-si]'); if (!b) return; dlg.close(); const it = items[Number(b.dataset.si)]; if (it && it.run) it.run(); };
     if (!dlg.open) dlg.showModal();
   }
   $('mSheet').addEventListener('click', (e) => { if (e.target === $('mSheet')) $('mSheet').close(); });
+  // Drag the sheet down to close it.
+  (() => {
+    const s = $('mSheet'); let y0 = -1, d = 0, t0 = 0;
+    const end = () => { if (y0 < 0) return; const fast = d / (Date.now() - t0 || 1) > 0.5; y0 = -1; s.classList.remove('drag'); s.style.transform = ''; if (d > 110 || (fast && d > 24)) s.close(); d = 0; };
+    s.addEventListener('touchstart', (e) => { y0 = PHONE.matches && s.scrollTop <= 0 ? e.touches[0].clientY : -1; d = 0; t0 = Date.now(); }, { passive: true });
+    s.addEventListener('touchmove', (e) => { if (y0 < 0) return; d = Math.max(0, e.touches[0].clientY - y0); if (d > 6) { s.classList.add('drag'); s.style.transform = `translateY(${d}px)`; } }, { passive: true });
+    s.addEventListener('touchend', end, { passive: true }); s.addEventListener('touchcancel', end, { passive: true });
+  })();
   // New figures arrived: redraw the phone screen that is open.
   function phoneRedraw() {
-    if (!PHONE.matches) return;
+    if (!PHONE.matches || (document.activeElement && document.activeElement.id === 'mNote')) return;
     const name = document.querySelector('.page.on')?.dataset.page;
-    if (name === 'messages') drawClients(); else if (name === 'analytics') drawStats(); else if (name === 'more') drawMore(); else if (SITE_BOX[name]) drawSitePage(name); else if (['dashboard', 'projects', 'drive'].includes(name)) DRAW[name]();
+    if (name === 'messages') drawClients(); else if (name === 'analytics') drawStats(); else if (name === 'more') drawMore(); else if (name === 'settings') drawSettings(); else if (SITE_BOX[name]) drawSitePage(name); else if (['dashboard', 'projects', 'drive'].includes(name)) DRAW[name]();
   }
   function route() {
     let [page, arg] = (location.hash || '#dashboard').slice(1).split('/');
     if (Object.hasOwn(MOVED, page)) { page = MOVED[page]; arg = ''; history.replaceState(null, '', `#${page}`); currentHash = location.hash; }
-    let name = document.querySelector(`.page[data-page="${CSS.escape(page)}"]`) && (page !== 'more' || PHONE.matches) ? page : 'dashboard';
+    let name = document.querySelector(`.page[data-page="${CSS.escape(page)}"]`) && (!['more', 'settings'].includes(page) || PHONE.matches) ? page : 'dashboard';
     if (PHONE.matches) { const want = name; name = phonePage(name); if (name !== want) arg = ''; }
     if (name === 'messages') { msgOpen = Number(arg) || 0; if (document.activeElement && ['mNote', 'clNote'].includes(document.activeElement.id)) document.activeElement.blur(); }
     document.querySelectorAll('.page').forEach((p) => p.classList.toggle('on', p.dataset.page === name));
@@ -1612,8 +1701,8 @@ body [hidden]:not(.mbar *){display:none}
     $('title').textContent = label; document.title = `${label} | Studio`;
     if (name === 'editor') drawEditor(decodeURIComponent(arg || '')); else if (DRAW[name]) DRAW[name]();
     phoneRoute(name, arg);
-    window.scrollTo(0, PHONE.matches && scrollAt[location.hash] && mBackTo ? scrollAt[location.hash] : 0);
-    mBackTo = false;
+    window.scrollTo(0, PHONE.matches && scrollAt[location.hash] && mNav === 'pop' ? scrollAt[location.hash] : 0);
+    document.body.classList.remove('m-down');
   }
   // Leaving a page with unsaved changes asks first (editor and Site text). The parts of Site text are one page.
   let currentHash = location.hash, leaving = false;
@@ -2924,7 +3013,7 @@ body [hidden]:not(.mbar *){display:none}
     if (!ONLINE || ldLoading) return;
     ldLoading = true; const r = await ldGet(); ldLoading = false;
     LEADS = r.ok ? r : { error: r.error, leads: [] };
-    drawLeads(); if (PHONE.matches && ldShown()) phoneRoute('leads', ldArg());
+    drawLeads(); if (PHONE.matches) { if (ldShown()) phoneRoute('leads', ldArg()); else if (shownPage() === 'dashboard') phoneRedraw(); }
   }
   const ldTell = (t) => { ldSay = t; const el = $('ldSay'); if (el) el.textContent = t; };
   // A change to one place: the server answers with the place as it is now.
@@ -3120,7 +3209,7 @@ body [hidden]:not(.mbar *){display:none}
   function drawLeads() {
     const box = $('ldPage'), id = ldOpenId(), tab = ldTab(); clearTimeout(ldTimer);
     const typing = box.contains(document.activeElement) && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && document.activeElement.type !== 'checkbox' && ldDrawnFor === location.hash;
-    if (LEADS && !LEADS.error) { const n = ldNew().length + ldDue().length; setCount('ldTag', n); redraw('dashboard'); }
+    if (LEADS && !LEADS.error) { const n = ldNew().length + ldDue().length; setCount('ldTag', n); setCount('mLdTag', n); redraw('dashboard'); }
     if (!ldShown()) return;
     $('ldTabs').innerHTML = Object.entries(LD_TABS).map(([k, t]) => `<a href="#leads${k ? `/${k}` : ''}"${(id ? ldFrom : tab) === k ? ' aria-current="page"' : ''}>${t}</a>`).join('');
     box.dataset.open = id || ldAdding ? '1' : '0';
@@ -3268,8 +3357,8 @@ body [hidden]:not(.mbar *){display:none}
   }
   // What can be done with one person. Same choices on the phone and the desktop.
   function clChoices(m) {
-    const item = (label, action, danger) => ({ label, danger, run: () => doMessage(m.id, action) }), s = leadState(m);
-    return [...(s === 'spam' ? [item('Not spam', 'read')] : s === 'archived' ? [item('Move back to Clients', 'read')] : [s === 'lost' ? { label: 'Open again', run: () => setStage(m.id, 'replied') } : { label: 'Not going ahead', run: () => setStage(m.id, 'lost') }, item('Archive', 'archive'), item('This is spam', 'spam')]), item('Delete forever', 'delete', true)];
+    const item = (label, action, danger) => ({ label, danger, icon: { read: 'arrow-counter-clockwise', archive: 'archive', spam: 'prohibit', delete: 'trash' }[action], run: () => doMessage(m.id, action) }), s = leadState(m);
+    return [...(s === 'spam' ? [item('Not spam', 'read')] : s === 'archived' ? [item('Move back to Clients', 'read')] : [s === 'lost' ? { label: 'Open again', icon: 'arrow-counter-clockwise', run: () => setStage(m.id, 'replied') } : { label: 'Not going ahead', icon: 'x-circle', run: () => setStage(m.id, 'lost') }, item('Archive', 'archive'), item('This is spam', 'spam')]), item('Delete forever', 'delete', true)];
   }
   function clOneHTML(m) {
     const s = leadState(m), spam = s === 'spam';
