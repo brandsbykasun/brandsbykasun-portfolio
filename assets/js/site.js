@@ -7,7 +7,7 @@
   /* Content settles into place the first time it is scrolled to (styles: "Motion" in site.css). Only things below the
      first screen wait, each arrives once, and neighbours in a row follow each other. Not inside a frame (site audit). */
   if (!reduceMotion && 'IntersectionObserver' in window && window === window.top) {
-    const pieces = '.section-head, .split > :not(:has(.tree)), .designer > *, .work-card, .row, .plan, .praise, .gallery-item, .fact-rows > div, .book, .cta .actions, .plans + .note';
+    const pieces = '.section-head, .split > :not(:has(.tree)), .designer, .work-card, .row, .plan, .praise, .gallery-item, .fact-rows > div, .book, .cta .actions, .plans + .note';
     const waiting = [...document.querySelectorAll(pieces)].filter((el) => !el.parentElement.closest('.is-waiting') && el.getBoundingClientRect().top > window.innerHeight && (el.classList.add('is-waiting'), true));
     const arrive = new IntersectionObserver((entries) => {
       entries.filter((e) => e.isIntersecting || e.boundingClientRect.top < 0).forEach((e, i) => {

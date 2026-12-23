@@ -520,8 +520,8 @@ function renderDesigner(site, opts = {}) {
         </div>`;
   }
   return `<div class="designer">
-          <div>
-            <h2 class="section-title" id="designer-title">Kasun Ranawake <span class="soft">${escapeHTML(p.role || 'Brand identity designer')}</span></h2>
+          <h2 class="section-title" id="designer-title">Kasun Ranawake <span class="soft">${escapeHTML(p.role || 'Brand identity designer')}</span></h2>
+          <div class="designer-text">
             ${p.intro ? `<p class="lead">${escapeHTML(p.intro)}</p>` : ''}
             <div class="actions"><a class="btn btn-secondary" href="/about/">About me</a></div>
           </div>
