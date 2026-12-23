@@ -286,6 +286,7 @@ This file is the permanent project memory for Claude on this repository. It hold
   - Rules in `brand-report.js`: a logo that doesn't show what makes them different is never "in good shape" and is the first thing to fix. A template logo, or a homemade one that fails when tiny, comes before "write the rules". Their words are repeated, never scored. In the plan brand steps come first and website steps last. Nobody is told to ask "whoever made" a logo they made themselves.
   - The request to the owner starts with what makes them different. No AI in this tool: visitors would use the free allowance the Lead Engine needs.
   - A question with `write` is a text field (`writeForm` in `brand-check.js`), built from `.field`, `.btn` and `.check-option`; no new CSS. Every answer combination was tested (47,088 reports).
+- 2026-12-23 (owner: "some people dont have to upload the logo so make it as a option"): the logo step of the brand check could always be skipped, but didn't look like it. It now says "Last step, optional", "Want to see your logo in real places?", "Add my logo" and "Show my report without it". Previewed on `logo-optional`, published on "Yes, publish it"; the branch was deleted.
 ## Working agreement (from the owner)
 
 - **Start here.** Treat this file as the main reference. Continue the existing work; don't start over after a context reset.

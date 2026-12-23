@@ -288,10 +288,10 @@
   const whyNot = (out) => (out.reason === 'place' ? `It opens a page on ${out.place}, which isn't a website of your own.` : CLOSED[out.reason] || PROBLEM[out.reason] || CLOSED.blocked);
   /* The last step, only when the website didn't give a logo: without it the report has nothing to show. */
   const askLogo = (got) => new Promise((done) => {
-    const add = el('button', 'check-option', 'Choose a file'), skip = el('button', 'check-option', 'Skip this');
+    const add = el('button', 'check-option', 'Add my logo'), skip = el('button', 'check-option', 'Show my report without it');
     [add, skip].forEach((b) => { b.type = 'button'; });
-    $('quiz-count').textContent = 'Last step';
-    $('quiz-title').textContent = 'Add your logo to see it in real places';
+    $('quiz-count').textContent = 'Last step, optional';
+    $('quiz-title').textContent = 'Want to see your logo in real places?';
     const why = got && !got.out.ok ? `I couldn't read ${typed}, so I don't have your logo. ` : got ? 'I couldn\'t find your logo on your website. ' : '';
     say($('quiz-wait'), `${why}SVG, PNG or JPG. It stays on your device.`);
     add.addEventListener('click', () => pick((bad) => { if (bad) say($('quiz-wait'), bad, true); else done(); }));
