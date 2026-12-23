@@ -505,7 +505,7 @@ function renderWorkTile(project, index) {
 // no dots (owner 2026-12-23: "you just need to click on the project"). Pointing at it zooms the picture a little and shows
 // "View project". If the hero is a film (Name-00.mp4) it plays muted on a loop (owner rule 2026-12-14).
 // The text is the one accessible link; the picture repeats it for mouse and touch, hidden from screen readers.
-function renderProjectCard(project, index, heading = 'h3', { eager = false, wide = false, hidden = false } = {}) {
+function renderProjectCard(project, index, heading = 'h3', { eager = false, wide = false } = {}) {
   const esc = escapeHTML;
   const href = `/projects/${esc(project.slug)}/`;
   const heroItem = orderedProjectMedia(project)[0];
@@ -514,7 +514,7 @@ function renderProjectCard(project, index, heading = 'h3', { eager = false, wide
   const picture = !still ? '' : heroItem && heroItem.type === 'video'
     ? `<video src="${esc(publicPath(gallerySource(heroItem)))}" poster="${esc(publicPath(still.src))}" autoplay muted loop playsinline preload="metadata"></video>`
     : imgTag(still.src, still.alt, sizes, eager ? { lazy: false, high: index === 0 } : undefined);
-  return `<article class="work-card"${hidden ? ' hidden' : ''}>
+  return `<article class="work-card">
           <a class="card-media"${opensHTML(project)} href="${href}" tabindex="-1" aria-hidden="true" draggable="false">${picture}<span class="card-open">View project</span></a>
           <a class="work-link" href="${href}">
             <span class="work-meta"><${heading} class="work-title">${esc(project.title)}</${heading}><span class="work-year">${esc(project.year || '')}</span></span>
@@ -780,10 +780,9 @@ function buildCheckPage(site, personLD) {
 }
 
 // ---------- Work page (/work/, owner 2026-12-19) ----------
-// The homepage row under the slideshow (owner 2026-12-23): two projects at a time with previous and next, HOME_PROJECTS at most.
+// The homepage row under the slideshow (owner 2026-12-23): every other project in one strip that scrolls sideways.
 // Most viewed first, then newest first. The panel only gives the names of projects opened by enough people, never figures.
 // If it can't be reached, the row is newest first and the build goes on.
-const HOME_PROJECTS = 6;
 async function mostViewed() {
   try {
     const res = await fetch('https://admin.brandsbykasun.com/api/popular', { signal: AbortSignal.timeout(5000) });
@@ -791,7 +790,7 @@ async function mostViewed() {
     return Array.isArray(list) ? list.map(String) : [];
   } catch (err) { console.warn('Most viewed projects not available, so the homepage row is newest first.'); return []; }
 }
-const renderWorkNav = (count) => (count > 2 ? `<div class="work-nav"><a class="link" href="/work/">See all projects</a><div class="work-steps" data-work-steps hidden><p class="note" aria-live="polite" data-work-at></p><button class="icon-btn" type="button" data-work-prev aria-label="Previous projects"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><button class="icon-btn" type="button" data-work-next aria-label="Next projects"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div></div>` : '');
+const renderWorkNav = (count) => (count > 1 ? `<div class="work-nav" data-work-nav hidden><a class="link" href="/work/">See all projects</a><div class="work-steps"><button class="icon-btn" type="button" data-work-prev aria-label="Previous project"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><button class="icon-btn" type="button" data-work-next aria-label="Next project"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div></div>` : '');
 // The Work page: every project, newest first.
 const projectList = (projects, id, name) => ({ '@type': 'ItemList', '@id': id, name, itemListElement: projects.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${BASE_URL}/projects/${p.slug}/`, name: p.title })) });
 function buildWorkPage(site, personLD, projects) {
@@ -913,7 +912,7 @@ async function main() {
   // The newest project has the slideshow, so it is never in the row under it (owner 2026-12-23: never the same project twice).
   const viewed = await mostViewed();
   const place = (p) => (viewed.includes(p.slug) ? viewed.indexOf(p.slug) : viewed.length);
-  const homeGrid = orderedProjects.slice(1).sort((a, b) => place(a) - place(b)).slice(0, HOME_PROJECTS);
+  const homeGrid = orderedProjects.slice(1).sort((a, b) => place(a) - place(b));
   const site = JSON.parse(read('data/site.json'));
   const esc = escapeHTML;
 
@@ -928,7 +927,7 @@ async function main() {
   const services = servicesData(site);
 
   // Homepage (owner 2026-12-18; Apple, Airbnb and Notion direction): headline;
-  // the newest project as a slideshow, then two other projects at a time (no visible title: owner 2026-12-23); the designer card; service tiles;
+  // the newest project as a slideshow, then every other project in a sideways strip (no visible title: owner 2026-12-23); the designer card; service tiles;
   // client words (only when there are any); the belief line; the invitation.
   const homeLD = { '@context': 'https://schema.org', '@graph': [personNode(site), websiteNode(),
     projectList([orderedProjects[0], ...homeGrid], `${BASE_URL}/#work`, 'Selected work')] };
@@ -937,7 +936,7 @@ async function main() {
     .replaceAll('{{HOMEPAGE_IMAGE}}', SHARE_IMAGE)
     .replace('{{PERSON_SCHEMA}}', () => ldJSON(homeLD))
     .replace('{{FEATURE}}', () => renderFeature(orderedProjects[0]))
-    .replace('{{PROJECT_GRID}}', () => homeGrid.map((p, i) => renderProjectCard(p, i, 'h3', { wide: true, hidden: i > 1 })).join('\n        '))
+    .replace('{{PROJECT_GRID}}', () => homeGrid.map((p, i) => renderProjectCard(p, i, 'h3', { wide: true })).join('\n        '))
     .replace('{{WORK_NAV}}', () => renderWorkNav(homeGrid.length))
     .replace('{{TILES}}', () => renderTiles(services))
     .replace('{{DESIGNER}}', () => renderDesigner(site))

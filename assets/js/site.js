@@ -1,5 +1,5 @@
 /* Kasun Ranawake: site script (2026-12-18). No dependencies.
-   Phone menu, the two projects on the homepage, the photo viewer,
+   Phone menu, the project strip on the homepage, the photo viewer,
    the enquiry form, the visit counter, project colours, year, calm videos for reduced motion. */
 (() => {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -139,63 +139,87 @@
   });
   window.matchMedia('(min-width: 821px)').addEventListener?.('change', (event) => { if (event.matches) closeMenu(false); });
 
-  /* Homepage: two projects at a time. The last step always ends on a full pair. The next pictures are fetched before they are needed. */
-  const pairs = document.querySelector('[data-work-pairs]');
-  const steps = document.querySelector('[data-work-steps]');
-  if (pairs && steps) {
-    const all = [...pairs.children];
-    const back = steps.querySelector('[data-work-prev]');
-    const on = steps.querySelector('[data-work-next]');
-    const last = Math.ceil(all.length / 2) - 1;
-    const pair = (i) => { const from = Math.min(i * 2, all.length - 2); return all.slice(from, from + 2); };
-    const warm = (i) => { if (i >= 0 && i <= last) pair(i).forEach((card) => { const img = card.querySelector('img'); if (img) img.loading = 'eager'; }); };
-    let at = 0;
-    const show = (i, way) => {
-      const before = pair(at);
-      const focused = document.activeElement;
-      at = i;
-      const now = pair(at);
-      all.forEach((card) => { card.hidden = !now.includes(card); });
-      back.disabled = at === 0;
-      on.disabled = at === last;
-      steps.querySelector('[data-work-at]').textContent = `${at + 1} of ${last + 1}`;
-      if (!way) return;
-      if (way > 0 && on.disabled && focused === on) back.focus({ preventScroll: true });
-      if (way < 0 && back.disabled && focused === back) on.focus({ preventScroll: true });
-      if (!reduceMotion) now.filter((card) => !before.includes(card)).forEach((card) => card.animate([{ opacity: 0, transform: `translateX(${way * 24}px)` }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)' }));
-      if (pairs.getBoundingClientRect().top < 0) pairs.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
-      warm(at + way);
+  /* Homepage: the project strip. It scrolls by itself (finger, trackpad); this adds the buttons, dragging with a mouse
+     and the fade at a side that has more. The next pictures are fetched before they are needed. */
+  const strip = document.querySelector('[data-work-strip]');
+  const stripNav = document.querySelector('[data-work-nav]');
+  if (strip && stripNav) {
+    const all = [...strip.children];
+    const back = stripNav.querySelector('[data-work-prev]');
+    const on = stripNav.querySelector('[data-work-next]');
+    const end = () => strip.scrollWidth - strip.clientWidth;
+    const step = () => all[1].offsetLeft - all[0].offsetLeft;
+    let lead = 0;   /* how much of a neighbour shows beside the ones in view */
+    let goal = null;   /* the card the buttons are moving to, so quick clicks add up */
+    let rest;
+    const at = () => Math.round((strip.scrollLeft + lead) / step());
+    const go = (i) => {
+      goal = Math.max(0, Math.min(i, Math.round((end() + lead) / step())));
+      strip.scrollTo({ left: aim(), behavior: reduceMotion ? 'auto' : 'smooth' });
     };
-    back.addEventListener('click', () => show(at - 1, -1));
-    on.addEventListener('click', () => show(at + 1, 1));
-    /* On a touch screen the row follows the finger sideways; far enough shows the next two, otherwise it settles back. */
-    let finger = null;
-    pairs.classList.add('can-swipe');
-    pairs.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' && e.isPrimary) finger = { x: e.clientX, by: 0 }; });
-    pairs.addEventListener('pointermove', (e) => {
-      if (!finger || !e.isPrimary) return;
-      finger.by = e.clientX - finger.x;
-      const end = finger.by > 0 ? back.disabled : on.disabled;
-      pairs.style.transform = `translateX(${finger.by * (end ? 0.2 : 0.8)}px)`;
+    const draw = () => {
+      const x = strip.scrollLeft;
+      const more = end() - x;
+      const fade = all[0].offsetLeft - strip.offsetLeft + lead - (step() - all[0].offsetWidth);
+      strip.style.setProperty('--from', `${Math.max(0, Math.min(x, fade))}px`);
+      strip.style.setProperty('--to', `${Math.max(0, Math.min(more, fade))}px`);
+      const focused = document.activeElement;
+      back.disabled = x < 2;
+      on.disabled = more < 2;
+      if (on.disabled && focused === on) back.focus({ preventScroll: true });
+      if (back.disabled && focused === back) on.focus({ preventScroll: true });
+    };
+    const measure = () => {
+      stripNav.hidden = end() < 2;
+      const room = strip.clientWidth - 2 * parseFloat(getComputedStyle(strip).paddingLeft) + step() - all[0].offsetWidth;
+      lead = Math.max(0, (room - Math.floor(room / step() + 0.01) * step()) / 2);
+      draw();
+    };
+    const aim = () => Math.max(0, Math.min(goal * step() - lead, end()));
+    const settled = () => { if (goal !== null && Math.abs(strip.scrollLeft - aim()) < 3) goal = null; strip.classList.remove('is-held'); };
+    ['wheel', 'touchstart', 'pointerdown', 'focusin'].forEach((type) => strip.addEventListener(type, () => { goal = null; }, { passive: true }));
+    strip.addEventListener('scroll', () => { draw(); clearTimeout(rest); if (!hand) rest = setTimeout(settled, 160); }, { passive: true });
+    back.addEventListener('click', () => go((goal ?? at()) - 1));
+    on.addEventListener('click', () => go((goal ?? at()) + 1));
+    let hand = null;
+    strip.addEventListener('dragstart', (e) => e.preventDefault());
+    strip.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button === 0 && end() > 1) hand = { x: e.clientX, from: strip.scrollLeft, card: at(), moved: false };
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!hand) return;
+      const by = hand.x - e.clientX;
+      if (!hand.moved && Math.abs(by) < 6) return;
+      hand.moved = true;
+      strip.classList.add('is-held');
+      strip.scrollLeft = hand.from + by;
     });
     const letGo = (e) => {
-      if (!finger || !e.isPrimary) return;
-      const { by } = finger;
-      const from = pairs.style.transform;
-      finger = null;
-      pairs.style.transform = '';
-      if (e.type === 'pointerup' && by < -56 && !on.disabled) show(at + 1, 1);
-      else if (e.type === 'pointerup' && by > 56 && !back.disabled) show(at - 1, -1);
-      else if (from && !reduceMotion) pairs.animate([{ transform: from }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)' });
-      if (Math.abs(by) > 10) pairs.addEventListener('click', (c) => { c.preventDefault(); c.stopPropagation(); }, { capture: true, once: true, signal: AbortSignal.timeout(300) });
+      if (!hand) return;
+      const { x, card, moved } = hand;
+      hand = null;
+      if (!moved) return;
+      const by = x - e.clientX;
+      const near = at();
+      go(near === card && Math.abs(by) > 56 ? card + Math.sign(by) : near);
+      clearTimeout(rest);
+      rest = setTimeout(settled, 700);
+      window.addEventListener('click', (c) => { c.preventDefault(); c.stopPropagation(); }, { capture: true, once: true, signal: AbortSignal.timeout(100) });
     };
-    pairs.addEventListener('pointerup', letGo);
-    pairs.addEventListener('pointercancel', letGo);
-    show(0);
-    steps.hidden = false;
-    if ('IntersectionObserver' in window) new IntersectionObserver((seen, eye) => { if (seen.some((e) => e.isIntersecting)) { eye.disconnect(); warm(1); } }).observe(pairs);
+    window.addEventListener('pointerup', letGo);
+    window.addEventListener('pointercancel', letGo);
+    window.addEventListener('resize', measure);
+    measure();
+    if ('IntersectionObserver' in window) {
+      const eye = new IntersectionObserver((seen) => seen.forEach((e) => {
+        if (!e.isIntersecting) return;
+        eye.unobserve(e.target);
+        const img = (all[all.indexOf(e.target) + 1] || e.target).querySelector('img');
+        if (img) img.loading = 'eager';
+      }));
+      all.forEach((card) => eye.observe(card));
+    }
   }
-
   /* Project page: the full-screen photo viewer. A photo opens from its place on the page and closes back into it; arrows,
      swipe, and on a touch screen drag down to close. Without view transitions or with reduced motion it opens at once. */
   const viewer = document.querySelector('[data-lightbox]');

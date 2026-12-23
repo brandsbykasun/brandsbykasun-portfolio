@@ -8,7 +8,7 @@
  * An EMPTY list means pass. Run it after any visible change, before publishing.
  *
  * Checks (rules from CLAUDE.md):
- *  - no horizontal overflow, nothing off-screen
+ *  - no horizontal overflow, nothing off-screen (except in the homepage strip, which scrolls sideways)
  *  - no visible text below 12px on phones/tablet
  *  - the logo never overlaps the header buttons
  *  - the two footer parts never overlap
@@ -49,7 +49,7 @@ async function siteAudit(opts = {}) {
       const fs = parseFloat(win.getComputedStyle(e).fontSize);
       if (w <= 1024 && fs < 12) issues.push(`${tag}: text ${fs}px "${e.textContent.trim().slice(0, 24)}"`);
       const r = e.getBoundingClientRect();
-      if (r.right > w + 1 || r.left < -1) issues.push(`${tag}: off-screen "${e.textContent.trim().slice(0, 24)}"`);
+      if ((r.right > w + 1 || r.left < -1) && !e.closest('.work-strip')) issues.push(`${tag}: off-screen "${e.textContent.trim().slice(0, 24)}"`);
     }
     // Pricing cards: the price must stay inside its card (it spilled out at laptop-window widths once).
     for (const p of d.querySelectorAll('.plan')) { const pr = p.getBoundingClientRect(); for (const x of p.querySelectorAll('.plan-price span, .plan-price strong')) { if (x.getBoundingClientRect().right > pr.right + 1) issues.push(`${tag}: price spills out of its card`); } }

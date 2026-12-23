@@ -199,8 +199,6 @@ main > #work{padding-bottom:var(--space-title)}   /* the other projects follow c
 /* ===== Project cards (homepage grid and "More work") ===== */
 /* One picture for each project, no sliding (owner 2026-12-23). It keeps its colours, zooms a little when pointed at and shows "View project". */
 .work-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-title) var(--unit)}
-.work-grid--pair{grid-template-columns:repeat(2,minmax(0,1fr))}
-.work-card[hidden]{display:none}
 .card-media{position:relative;display:block;overflow:hidden;aspect-ratio:4/3;border-radius:var(--corner-box);background:var(--panel)}
 .card-media img,.card-media video{width:100%;height:100%;object-fit:cover}
 .card-open{position:absolute;left:var(--space-3);bottom:var(--space-3);padding:var(--space-2) var(--space-3);border-radius:var(--corner-button);background:var(--on-photo);color:var(--photo-dark);font-size:var(--size-5);font-weight:var(--strong);opacity:0;transform:translateY(8px);transition:opacity var(--open) var(--ease),transform var(--open) var(--glide);pointer-events:none}
@@ -227,19 +225,26 @@ main > #work{padding-bottom:var(--space-title)}   /* the other projects follow c
 @media(hover:hover){
   .work-tile:hover img{filter:grayscale(1)}
 }
-/* Homepage, under the two projects: the link to the Work page, and previous and next once there are more than two. */
-.work-nav{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:var(--button);margin-top:var(--unit)}
-.work-steps:not([hidden]){display:flex;align-items:center;gap:var(--space-2)}
-.work-steps .note{margin-right:var(--space-3);font-variant-numeric:tabular-nums}
-[data-work-pairs]{scroll-margin-top:calc(var(--button) + var(--space-5))}
-section:has(> .wrap > .can-swipe){overflow-x:clip}
-[data-work-pairs].can-swipe{touch-action:pan-y pinch-zoom}   /* sideways: the next two projects (site.js) */
+/* Homepage, under the slideshow: every other project in one strip that scrolls sideways, two in view (owner 2026-12-23).
+   It is as wide as the screen. With more than two, the neighbours show at both sides and fade into the page (--from, --to: site.js). */
+.work-strip{--side:max(var(--edge),calc((100% - var(--page)) / 2));--gap:var(--unit);--peek:0px;--from:0px;--to:0px;display:flex;gap:var(--gap);margin-block:-4px;padding:4px var(--side);overflow:auto hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:calc(var(--side) + var(--peek));scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--from),#000 calc(100% - var(--to)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--from),#000 calc(100% - var(--to)),transparent)}
+.work-strip::-webkit-scrollbar{display:none}
+.work-strip:has(> :nth-child(3)){--peek:var(--unit)}
+.work-strip > .work-card{flex:0 0 calc((100% - var(--gap)) / 2 - var(--peek));scroll-snap-align:start}
+.work-strip.is-held{scroll-snap-type:none;cursor:grabbing;user-select:none}
+.work-strip.is-held a{pointer-events:none}
+.work-nav:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:var(--button);margin-top:var(--unit)}
+.work-steps{display:flex;gap:var(--space-2)}
+@media(max-width:640px){
+  .work-strip,.work-strip:has(> :nth-child(3)){--gap:var(--space-3);--peek:28px}
+  .work-strip > .work-card{flex-basis:calc(100% - 2 * var(--peek))}
+}
 @media(max-width:1024px){
   .work-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .work-grid--tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:640px){
-  .work-grid,.work-grid--pair,.work-grid--tiles{grid-template-columns:minmax(0,1fr)}
+  .work-grid,.work-grid--tiles{grid-template-columns:minmax(0,1fr)}
 }
 
 /* ===== The designer (homepage and the top of Studio) ===== */
