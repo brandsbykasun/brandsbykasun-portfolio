@@ -20,6 +20,15 @@ binding = "VISITS"
 database_name = "studio-panel-visits"
 database_id = "aae70791-864b-4785-a2b5-123ea3c6395b"
 
+# The lead engine: a background program with its own timer (Durable Object; the free plan allows it with SQLite storage).
+[[durable_objects.bindings]]
+name = "LEAD_ENGINE"
+class_name = "LeadEngine"
+
+[[migrations]]
+tag = "lead-engine-1"
+new_sqlite_classes = ["LeadEngine"]
+
 # Email alerts: a new problem on the Health page is emailed to the owner (Cloudflare Email Routing;
 # on the free plan it can only send to verified destination addresses, i.e. the owner's own inbox).
 [[send_email]]

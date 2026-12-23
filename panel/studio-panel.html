@@ -67,7 +67,7 @@ svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .ws-name{display:flex;flex-direction:column;line-height:1.2;min-width:0}
 .ws-name b{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ws-name small{color:var(--muted);font-size:12px}
-.ws svg{margin-left:auto;color:var(--muted)}
+.ws .icon-btn{margin-left:auto}
 .search{display:flex;align-items:center;gap:9px;padding:0 10px;height:38px;border-radius:10px;color:var(--muted)}
 .search:focus-within{background:var(--surface);box-shadow:0 0 0 1px var(--line-2) inset}
 .search input{flex:1;min-width:0;border:0;background:transparent;outline:none;color:var(--ink);font-size:14px}
@@ -88,15 +88,6 @@ kbd{font:500 11px/1 var(--sans);color:var(--muted);border:1px solid var(--line-2
 .tag{margin-left:auto;font-size:11px;font-weight:500;color:var(--muted);background:var(--raised);border-radius:999px;padding:2px 8px}
 .tag.live{color:var(--live);background:transparent;box-shadow:0 0 0 1px var(--line-2) inset}
 .dot{width:9px;height:9px;border-radius:3px;flex:none;margin:0 4px}
-.promo{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--surface);position:relative}
-.promo .pi{width:34px;height:34px;border-radius:10px;border:1px solid var(--line-2);display:grid;place-items:center;margin-bottom:10px;background:var(--surface-2)}
-.promo b{display:block;font-weight:600;font-size:14px}
-.promo p{margin:3px 0 12px;color:var(--muted);font-size:13px;line-height:1.45}
-.me{display:flex;align-items:center;gap:10px;padding:8px 6px 2px;border-top:1px solid var(--line)}
-.avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#3f3f46,#18181b);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:600;flex:none}
-.me-text{min-width:0;flex:1;line-height:1.25}
-.me-text b{display:block;font-size:13px;font-weight:600}
-.me-text small{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .icon-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--btn);display:grid;place-items:center;cursor:pointer;color:var(--ink-2);text-decoration:none;flex:none}
 .icon-btn:hover{background:var(--btn-hover)}
 .icon-btn[hidden]{display:none}
@@ -105,12 +96,10 @@ kbd{font:500 11px/1 var(--sans);color:var(--muted);border:1px solid var(--line-2
 
 .main{min-width:0;padding:0 36px 70px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:16px;height:68px;border-bottom:1px solid var(--line);margin:0 -36px 28px;padding:0 36px;position:sticky;top:0;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px);z-index:5}
-.crumb{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:500;color:var(--ink-2)}
-.crumb svg{color:var(--muted)}
 .head-actions{display:flex;gap:8px;align-items:center}
-.hero{margin-bottom:24px}
-.hero h1{margin:0;font-size:30px;line-height:1.15;font-weight:600;letter-spacing:-.025em}
-.hero .date{margin-top:6px;color:var(--muted);font-size:13.5px}
+.hero{min-width:0}
+.hero h1{margin:0;font-size:24px;line-height:1.15;font-weight:600;letter-spacing:-.025em}
+.hero .date{margin-top:2px;color:var(--muted);font-size:13.5px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--btn);cursor:pointer;font-size:13.5px;font-weight:500;text-decoration:none;white-space:nowrap;color:var(--ink)}
 .btn:hover:not(:disabled){background:var(--btn-hover)}
 .btn.primary{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
@@ -409,7 +398,9 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
 .edtools{display:flex;gap:8px;align-items:center}
 .edtools .btn[hidden]{display:none}
 .psel{height:24px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink-2);font:inherit;font-size:11px;padding:0 4px}
-.field .hint{font-size:12.5px;color:var(--muted)}
+.hint{font-size:12.5px;line-height:1.5;color:var(--muted)}
+.chip.sample{display:none}
+.again{padding:0;border:0;background:none;color:var(--ink);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .field .hint code{color:var(--ink)}
 #drop{border:1.5px dashed var(--line-2);border-radius:14px;padding:30px 20px;text-align:center;cursor:pointer;background:var(--surface-2);transition:border-color .15s}
 #drop:hover,#drop.over{border-color:var(--ink)}
@@ -499,54 +490,100 @@ dialog#confirmDlg p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(
 .chart .col:hover .vline,.chart .col:hover .pt{opacity:1}
 .legend i{border-top:1.75px solid var(--live)}
 .legend i.dash{border-top:1.25px dashed var(--muted)}
-/* ===== Leads: the list on the left, one place on the right; on a phone one at a time ===== */
+/* ===== Leads: four screens (Today, All leads, Engine, Settings); the list on the left, one place on the right; on a phone one at a time ===== */
+.ld-tabs{display:flex;gap:24px;margin:0 0 20px}
+.ld-tabs a{padding:6px 0;color:var(--muted);font-size:14.5px;font-weight:500;text-decoration:none}
+.ld-tabs a:hover,.ld-tabs [aria-current]{color:var(--ink)}
+.ld-tabs [aria-current]{font-weight:600}
 .ld{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start}
-.ld-find{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:0 12px}
-.ld-find .ld-act{grid-column:1/-1;margin:0}
+.ld-wide{display:grid;gap:16px;max-width:820px}
 .ld-act{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.empty .ld-act{justify-content:center}
+.ld-first{margin:0 0 14px}
 .ld-end{margin-top:28px}
-.ld-say{margin:14px 0 18px;color:var(--ink-2);font-size:13.5px}
-.ld-say:empty{margin:0 0 20px}
-.ld-rows{list-style:none;margin:14px 0 0;padding:0;max-height:62vh;overflow:auto}
-.ld-rows a{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:12px;margin:0 -2px;border-radius:10px;color:var(--ink);text-decoration:none}
+.ld-say{margin:0 0 18px;color:var(--ink-2);font-size:13.5px;line-height:1.5}
+.ld-say:empty{margin:0}
+.ld-h{margin:0;font-size:15px;font-weight:600}
+.ld-rows{list-style:none;margin:10px -12px 22px;padding:0}
+.ld-list .ld-rows:last-of-type{max-height:62vh;overflow:auto;margin-bottom:0}
+.ld-rows a{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px;border-radius:10px;color:var(--ink);text-decoration:none}
 .ld-rows a:hover{background:var(--surface-2)}
 .ld-rows [aria-current]{background:var(--raised)}
 .ld-rows span{min-width:0}
 .ld-rows b{display:block;font-size:14px;font-weight:500}
-.ld-rows small{flex:none;color:var(--muted);font-size:12.5px}
-.ld-rows span small{display:block;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ld-rows small{display:block;margin-top:2px;overflow:hidden;color:var(--muted);font-size:12.5px;text-overflow:ellipsis;white-space:nowrap}
+.ld-rows .ld-score{flex:none;color:var(--muted);font-size:20px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ld-rows .top{color:var(--ink)}
 .ld-sub{margin:6px 0 0;color:var(--muted);font-size:13px;line-height:1.5}
+.ld-text{margin:0;font-size:14px;line-height:1.55}
 .ld-count{margin-top:16px}
-.ld-one h2{margin:0;font-size:22px;font-weight:600;letter-spacing:-.02em;overflow-wrap:anywhere}
-.ld-one h3{margin:28px 0 12px;font-size:15px;font-weight:600}
+.ld-one>h2{margin:0;font-size:22px;font-weight:600;letter-spacing:-.02em;overflow-wrap:anywhere}
+.ld-one h3,.ld-wide h3{margin:28px 0 12px;font-size:15px;font-weight:600}
 .ld-one form{margin-top:20px}
 .ld-found{display:grid;gap:8px;margin:0;padding:0 0 0 18px;font-size:14px;line-height:1.5}
 .ld-warn{margin:14px 0 0;color:var(--ni);font-size:13.5px;line-height:1.5}
-.ld-ok{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.5}
+.ld-ok{display:flex;gap:10px;align-items:flex-start;padding:5px 0;font-size:13.5px;line-height:1.5}
 .ld-ok input{flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:var(--ink)}
+.ld-ok small{display:block;color:var(--muted);font-size:12.5px}
+.ld-ok .bad{color:var(--poor)}
 html[data-theme="light"] .ld-ok input{color-scheme:light}
-.ld :is(a,button,input,select,textarea):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+/* the score as one bar: each stretch is as wide as that part counts, and filled as far as the place earned it */
+.ld-meter{display:flex;gap:3px;height:8px}
+.ld-meter i{display:block;border-radius:2px;background:var(--raised);overflow:hidden}
+.ld-meter b{display:block;height:100%;background:var(--ink)}
+.ld-more{margin-top:12px}
+.ld-more summary{width:max-content;color:var(--ink-2);font-size:13.5px;cursor:pointer}
+.ld-more[open] summary{margin-bottom:12px}
+.ld-facts{display:grid;gap:12px;margin:0;font-size:13.5px;line-height:1.5}
+.ld-facts dt{color:var(--muted);font-size:12.5px}
+.ld-facts dd{margin:1px 0 0;overflow-wrap:anywhere}
+.ld-facts a,.ld-ok a{color:var(--ink);text-underline-offset:3px}
+.ld-wide .ld-facts{margin-top:14px}
+.ld-scroll{max-height:260px;overflow:auto}
+.ld-link{padding:0;border:0;background:none;color:var(--ink);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.ld-nums{display:flex;flex-wrap:wrap;gap:14px 36px;margin:16px 0 0}
+.ld-nums dt{color:var(--muted);font-size:12.5px}
+.ld-nums dd{margin:2px 0 0;font-size:26px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ld-src{display:grid;gap:8px;margin-top:14px}
+.ld-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;margin-top:16px}
+.ld-h+.ld-ok,.ld-sub+.ld-svc{margin-top:12px}
+.ld-svc+.ld-svc{margin-top:8px}
+.ld-svc .ld-two{margin-top:8px}
+.ld-inline{display:flex;gap:8px}
+.ld-inline input{flex:1;min-width:0;height:42px;padding:0 14px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface-2);color:var(--ink);font:inherit;font-size:14.5px}
+.ld-hide{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:is(.ld,.ld-wide,.ld-tabs) :is(a,button,input,select,textarea,summary):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 @media (max-width:1100px){.ld{grid-template-columns:minmax(0,1fr)}}
+@media (min-width:861px) and (max-width:1100px){.ld[data-open="1"] .ld-list{display:none}}
 @media (max-width:860px){
-  .ld .card{padding:0;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible}
+  .ld-tabs{gap:22px;margin:0 -20px 22px;padding:0 20px;overflow-x:auto;scrollbar-width:none}
+  .ld-tabs a{flex:none;display:flex;align-items:center;min-height:44px;font-size:17px;font-weight:600}
+  .page:has(.ld[data-open="1"]) .ld-tabs{display:none}
+  .ld .card,.ld-wide .card{padding:0;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible}
+  .ld-wide{gap:40px}
   .ld[data-open="1"] .ld-list,.ld[data-open="0"] .ld-one{display:none}
-  .ld .field :is(input,select){height:50px;border-radius:14px}
-  .ld .field textarea{border-radius:14px;field-sizing:content}
+  :is(.ld,.ld-wide) .field :is(input,select),.ld-inline input{height:50px;border-radius:14px}
+  :is(.ld,.ld-wide) .field textarea{border-radius:14px;field-sizing:content}
   .ld .ld-name{display:none}
-  .ld .field label{font-size:15px}
-  .ld-find{grid-template-columns:minmax(0,1fr)}
-  .ld-find .ld-act .btn{flex:1}
-  .ld-say,.ld-sub,.ld-warn,.ld-ok,.ld .field .hint{font-size:15px}
-  .ld-rows{max-height:none;overflow:visible}
-  .ld-rows a{padding:14px 0;margin:0}
+  :is(.ld,.ld-wide) .field label{font-size:15px}
+  .ld-say,.ld-sub,.ld-warn,.ld-ok,.ld-facts,.ld-more summary,:is(.ld,.ld-wide) .field .hint{font-size:15px}
+  .ld-facts dt,.ld-nums dt,.ld-ok small{font-size:14px}
+  .ld-h{font-size:22px;font-weight:700;letter-spacing:-.03em}
+  .ld-list .ld-rows:last-of-type{max-height:none;overflow:visible}
+  .ld-rows{margin-inline:0}
+  .ld-rows a{padding:14px 0}
   .ld-rows b{font-size:17px;font-weight:600}
   .ld-rows small{font-size:14.5px}
-  .ld-one h2{font-size:30px;font-weight:700;letter-spacing:-.035em}
-  .ld-one h3{font-size:20px;font-weight:700}
-  .ld-found{font-size:16px}
+  .ld-rows .ld-score{font-size:24px;font-weight:700}
+  .ld-one>h2{font-size:30px;font-weight:700;letter-spacing:-.035em}
+  .ld-one h3,.ld-wide h3{font-size:20px;font-weight:700}
+  .ld-found,.ld-text{font-size:16px}
   .ld-ok{align-items:center;min-height:48px}
   .ld-ok input{width:26px;height:26px}
+  .ld-more summary{padding:11px 0}
+  .ld-link{min-height:44px}
   .ld-main .btn.primary{flex:1 0 100%;min-height:56px}
+  .ld-two{grid-template-columns:minmax(0,1fr)}
 }
 /* ===== Smaller screens ===== */
 @media (max-width:1240px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -760,10 +797,10 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
 <body>
 <div class="app">
   <aside class="side">
-    <div class="ws" title="Workspace">
+    <div class="ws">
       <span class="ws-logo">K</span>
       <span class="ws-name"><b>Kasun Ranawake</b><small>Studio</small></span>
-      <svg class="i" viewBox="0 0 24 24"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
+      <a class="icon-btn" id="signout" href="/logout" title="Sign out" aria-label="Sign out" hidden><svg class="i" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></a>
     </div>
     <label class="search">
       <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
@@ -771,50 +808,38 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
       <kbd>/</kbd>
     </label>
     <nav class="nav" aria-label="Panel">
-      <div class="group">Portfolio site</div>
       <a href="#dashboard" data-page="dashboard"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Dashboard</a>
+      <div class="group">Clients</div>
       <a href="#messages" data-page="messages"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>Messages<span class="tag" id="msgTag" hidden></span></a>
       <a href="#leads" data-page="leads"><svg class="i" viewBox="0 0 24 24"><path d="M4 10v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9"/><path d="M3 9l2-5h14l2 5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M10 20v-5h4v5"/></svg>Leads<span class="tag" id="ldTag" hidden></span></a>
+      <div class="group">Website</div>
+      <a href="#projects" data-page="projects"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>Projects</a>
+      <a href="#sitetext" data-page="sitetext"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h10"/><path d="M4 18h13"/></svg>Site text</a>
+      <a href="#trash" data-page="trash"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg>Trash<span class="tag" id="trashTag" hidden></span></a>
+      <div class="group">Results</div>
       <a href="#analytics" data-page="analytics"><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>Analytics</a>
       <a href="#search" data-page="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M8 12l2-2 1.5 1.5L14 9"/></svg>Google search</a>
-      <a href="#projects" data-page="projects"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>Projects</a>
-      <a href="#trash" data-page="trash"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg>Trash<span class="tag" id="trashTag" hidden></span></a>
-      <a href="#sitetext" data-page="sitetext"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h10"/><path d="M4 18h13"/></svg>Site text</a>
-      <a href="#health" data-page="health"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Health<span class="tag" id="healthTag" hidden></span></a>
       <a href="#performance" data-page="performance"><svg class="i" viewBox="0 0 24 24"><path d="M12 14l3.5-3.5"/><path d="M3.3 17a10 10 0 1 1 17.4 0"/></svg>Performance</a>
+      <a href="#health" data-page="health"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Health<span class="tag" id="healthTag" hidden></span></a>
       <div class="group">Files</div>
       <a href="#files" data-page="files"><svg class="i" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>File server</a>
-
       <a href="#drive" data-page="drive"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Drive sync<span class="tag" id="driveTag">Set up</span></a>
       <div class="sep"></div>
       <div class="group">Your site</div>
       <a class="product" href="https://brandsbykasun.com/" target="_blank" rel="noopener"><span class="dot" style="background:#e5e5e5"></span>brandsbykasun.com<span class="tag live">Live</span></a>
     </nav>
-    <div class="promo">
-      <div class="pi"><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v5"/><path d="m9.5 13.5 2.5-2.5 2.5 2.5"/></svg></div>
-      <b id="promoTitle">Keep a copy in Google Drive</b>
-      <p id="promoText">Every project on your Work page, copied into your Drive each time you publish.</p>
-      <a class="btn block" href="#drive" id="promoBtn">Set up Drive sync</a>
-    </div>
     <div class="side-status" id="sideFoot">No live figures yet.</div>
-    <div class="me">
-      <span class="avatar">K</span>
-      <span class="me-text"><b>Kasun Ranawake</b><small>Owner · private</small></span>
-      <a class="icon-btn" id="signout" href="/logout" title="Sign out" aria-label="Sign out" hidden><svg class="i" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></a>
-    </div>
   </aside>
 
   <main class="main">
     <div class="mbar m-only" id="mBar"><button type="button" id="mBack" aria-label="Back" hidden></button><h1 id="mTitle">Studio</h1><span hidden></span></div>
     <header class="top">
-      <div class="crumb"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span id="crumb">Dashboard</span></div>
+      <div class="hero"><h1 id="title">Hello, Kasun</h1><div class="date" id="today"></div></div>
       <div class="head-actions">
         <button class="icon-btn" id="theme" type="button" aria-label="Switch to light mode" title="Light or dark"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
         <a class="btn primary" href="https://brandsbykasun.com/" target="_blank" rel="noopener">Open site<svg class="i" viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
       </div>
     </header>
-    <div class="hero"><h1 id="title">Hello, Kasun</h1><div class="date" id="today"></div></div>
-
     <!-- ============ 01 DASHBOARD ============ -->
     <section class="page" data-page="dashboard">
       <a class="card msg-note" id="msgNote" href="#messages" hidden></a>
@@ -822,12 +847,12 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
 
       <div class="grid g21">
         <div class="card">
-          <div class="card-head"><div class="label">Weekly traffic</div><div class="chips"><span class="chip sample" data-src="traffic">No data</span><span class="chip">Last 7 days</span></div></div>
-          <div class="legend"><span><i></i>Visitors</span><span><i class="dash"></i>Page views ÷ 3</span></div>
+          <div class="card-head"><div class="label">Weekly traffic</div><div class="chips"><span class="chip">Last 7 days</span></div></div>
+          <div class="legend"><span><i></i>Visitors</span><span><i class="dash"></i>Page views, drawn at a third of their size</span></div>
           <div id="chWeek"></div>
         </div>
         <div class="card">
-          <div class="card-head"><div class="label">Visitors by hour</div><span class="chip sample" data-src="hours">No data</span></div>
+          <div class="card-head"><div class="label">Visitors by hour</div></div>
           <div id="chHour"></div>
           <div class="label" id="hourNote" style="color:var(--muted);margin-top:8px;font-size:10px"></div>
         </div>
@@ -835,7 +860,7 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
 
       <div class="grid g2">
         <div class="card">
-          <div class="card-head"><div class="label">Views per project</div><div class="chips"><span class="chip sample" data-src="pages">No data</span><span class="chip">30 days</span></div></div>
+          <div class="card-head"><div class="label">Views per project</div><div class="chips"><span class="chip">30 days</span></div></div>
           <div class="hbars" id="hbProjects"></div>
         </div>
         <div class="card">
@@ -850,7 +875,7 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
           <div class="hbars" id="hbStorage"></div>
         </div>
         <div class="card">
-          <div class="card-head"><div class="label">Performance</div><div class="chips"><span class="chip sample" data-src="vitals">No data</span><span class="chip">Real visitors</span></div></div>
+          <div class="card-head"><div class="label">Performance</div><div class="chips"><span class="chip">Real visitors</span></div></div>
           <div class="hbars" id="hbVitals"></div>
         </div>
       </div>
@@ -866,30 +891,18 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
       </div>
       <p class="hint" style="margin-top:14px">Every message is saved here and also emailed to you. "Reply in Gmail" opens a new email to the client, with their message below it. Messages stay until you delete them.</p>
     </section>
-    <!-- ============ LEADS (new places to write to; one layout for desktop and phone) ============ -->
+    <!-- ============ LEADS (the lead engine's screens; one layout for desktop and phone) ============ -->
     <section class="page" data-page="leads">
-      <div class="ld" id="ldPage" data-open="0">
-        <div class="card ld-list">
-          <div class="ld-find">
-            <div class="field"><label for="ldSource">Where to look</label><select id="ldSource"></select></div>
-            <div class="field"><label for="ldMany">How many</label><select id="ldMany"><option value="10">10 places</option><option value="25" selected>25 places</option><option value="50">50 places</option></select></div>
-            <div class="ld-act"><button class="btn primary" type="button" id="ldGo">Find new places</button><button class="btn" type="button" id="ldNew">Add a place</button></div>
-          </div>
-          <p class="ld-say" id="ldSay" role="status"></p>
-          <div class="chipset" id="ldTabs" role="group" aria-label="Which places to show"></div>
-          <ul class="ld-rows" id="ldRows"></ul>
-          <p class="ld-sub ld-count" id="ldCount"></p>
-        </div>
-        <div class="card ld-one" id="ldCard"></div>
-      </div>
+      <nav class="ld-tabs" id="ldTabs" aria-label="Leads"></nav>
+      <div class="ld" id="ldPage" data-open="0"></div>
     </section>
     <!-- ============ 02 ANALYTICS ============ -->
     <section class="page" data-page="analytics">
       <div class="m-only" id="mStats"></div>
       <div class="grid g4" id="anaScores"></div>
       <div class="card" style="margin-bottom:20px">
-        <div class="card-head"><div class="label">Traffic</div><div class="chips"><span class="chip sample" data-src="traffic">No data</span><span class="chip">Last 30 days</span></div></div>
-        <div class="legend"><span><i></i>Visitors</span><span><i class="dash"></i>Page views ÷ 3</span></div>
+        <div class="card-head"><div class="label">Traffic</div><div class="chips"><span class="chip">Last 30 days</span></div></div>
+        <div class="legend"><span><i></i>Visitors</span><span><i class="dash"></i>Page views, drawn at a third of their size</span></div>
         <div id="ch30"></div>
       </div>
       <div class="card" style="margin-bottom:20px">
@@ -910,21 +923,21 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
       </div>
       <div class="grid g2">
         <div class="card">
-          <div class="card-head"><div class="label">Top pages</div><span class="chip sample" data-src="pages">No data</span></div>
+          <div class="card-head"><div class="label">Top pages</div></div>
           <table><thead><tr><th>Page</th><th class="num">Views</th><th class="num">Share</th></tr></thead><tbody id="tPages"></tbody></table>
         </div>
         <div class="card">
-          <div class="card-head"><div class="label">Where visitors come from</div><span class="chip sample" data-src="sources">No data</span></div>
+          <div class="card-head"><div class="label">Where visitors come from</div></div>
           <div class="hbars" id="hbSources"></div>
         </div>
       </div>
       <div class="grid g2">
         <div class="card">
-          <div class="card-head"><div class="label">Countries</div><span class="chip sample" data-src="countries">No data</span></div>
+          <div class="card-head"><div class="label">Countries</div></div>
           <div class="hbars" id="hbCountries"></div>
         </div>
         <div class="card">
-          <div class="card-head"><div class="label">Devices</div><span class="chip sample" data-src="devices">No data</span></div>
+          <div class="card-head"><div class="label">Devices</div></div>
           <div id="devices"></div>
         </div>
       </div>
@@ -1236,7 +1249,7 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
       <div class="grid g4" id="perfScores"></div>
       <div class="grid g21">
         <div class="card">
-          <div class="card-head"><div class="label">Loading time (LCP) per day</div><div class="chips"><span class="chip sample" data-src="vitalsDaily">No data</span><span class="chip" id="lcpRange">Last 14 days</span></div></div>
+          <div class="card-head"><div class="label">Loading time (LCP) per day</div><div class="chips"><span class="chip" id="lcpRange">Last 14 days</span></div></div>
           <div class="legend" id="lcpLegend"><span><i></i>Phones</span><span><i class="dash"></i>Desktop</span></div>
           <div id="chLcp"></div>
         </div>
@@ -1251,7 +1264,7 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
         </div>
       </div>
       <div class="card">
-        <div class="card-head"><div class="label">Speed per page</div><span class="chip sample" data-src="vitalsPages">No data</span></div>
+        <div class="card-head"><div class="label">Speed per page</div></div>
         <div style="overflow-x:auto"><table><thead><tr><th>Page</th><th class="num">Loading (LCP)</th><th class="num">Response (INP)</th><th class="num">Stability (CLS)</th><th>Rating</th></tr></thead><tbody id="tSpeed"></tbody></table></div>
       </div>
     </section>
@@ -1361,18 +1374,10 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
     const time = new Date(d.generated || Date.now()).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
     const notLive = Object.keys(d.errors || {});
     $('sideFoot').innerHTML = `<b>● Live</b> · updated ${time}.${STATS_FROM ? ` Counting since ${sinceText()}.` : ''}${d.botsExcluded === false ? ' Bots included.' : ''}` +
-      (notLive.length ? ` Still sample: ${esc(notLive.join(', '))}.` : '');
+      (notLive.length ? ` Didn't load: ${esc(notLive.join(', '))}.` : '');
     Object.keys(drawn).forEach((k) => delete drawn[k]);
     route();
   }
-  function markLive() {
-    document.querySelectorAll('.chip[data-src]').forEach((c) => {
-      if (!LIVE[c.dataset.src]) return;
-      c.textContent = c.dataset.live || 'Live';
-      c.classList.remove('sample'); c.classList.add('real');
-    });
-  }
-
   // ================= CHARTS =================
   function niceMax(v) {
     if (!(v > 0)) return 10;
@@ -1482,19 +1487,13 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
   };
   const icon = (label) => `<span class="ico"><svg class="i" viewBox="0 0 24 24">${ICON_PATHS[ICON_FOR[label]] || ICON_PATHS.grid}</svg></span>`;
 
-  // cards: [label, value, small, percent, foot, chip, tone]; chip is 'Real', or 'Sample|section' (shows 'Live' once that section's real figures arrive, otherwise 'No data').
+  // cards: [label, value, small, percent, foot, chip, tone]; the chip is no longer shown, only the section after its | is used, to say when its figures didn't load.
   // Cards are neutral; a tone (amber/red) is only given when a figure needs attention.
   function scoreCards(el, cards) {
-    el.innerHTML = cards.map(([label, v, small, p, foot, chip, tone], i) => {
-      let chipHtml = '';
-      if (chip) {
-        const [kind, src] = chip.split('|');
-        const live = src && LIVE[src];
-        chipHtml = `<span class="chip ${live || kind === 'Real' ? 'real' : 'sample'} corner">${live ? 'Live' : kind === 'Sample' ? 'No data' : kind}</span>`;
-      }
+    el.innerHTML = cards.map(([label, v, small, p, foot, chip, tone]) => {
       const w = Math.max(0, Math.min(100, p || 0)).toFixed(1);
-      const footHtml = String(foot).replace(/^([+-]\d+%)/, (m) => `<span class="${m[0] === '-' ? 'down' : 'up'}">${m}</span>`);
-      return `<div class="card score ${tone || ''}">${chipHtml}
+      const src = String(chip || "").split("|")[1], footHtml = (src && FAILED.live && !LIVE[src] ? "Didn't load" : String(foot)).replace(/^([+-]\d+%)/, (m) => `<span class="${m[0] === '-' ? 'down' : 'up'}">${m}</span>`);
+      return `<div class="card score ${tone || ''}">
         <div class="label">${icon(label)}${label}</div><div class="v">${v}<small>${small}</small></div>
         <div class="bar"><i style="width:${w}%"></i></div><div class="foot">${footHtml}</div>
         <div class="edge" style="width:${w}%"></div></div>`;
@@ -1518,7 +1517,15 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
   const NONE = '—';
   const sinceText = () => (STATS_FROM ? new Date(STATS_FROM).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : null);
   const emptyNote = (el, text) => { el.innerHTML = `<div class="empty">${text}</div>`; };
-  const notYet = () => (LIVE.traffic ? `No visits yet${sinceText() ? ` since ${sinceText()}` : ''}.` : 'No visitor figures yet. They appear here once the panel is online.');
+  // What didn't load ("live", "health"), and the button that tries again.
+  const FAILED = {}, again = (what) => `<button class="again" type="button" data-again="${what}">Try again</button>`;
+  const noDot = (t) => String(t || '').replace(/\.+$/, '');
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-again]'); if (!b) return; const what = b.dataset.again;
+    b.disabled = true; b.textContent = 'Trying…';
+    if (what === 'live') loadLive(); else if (what === 'health') { FAILED.health = false; loadHealth(false).finally(phoneRedraw); } else if (what === 'search') { SEARCH = null; drawSearch(); if (document.querySelector('.page.on')?.dataset.page === 'search') drawSeo(); phoneRedraw(); } else if (what === 'visits') { VISITORS = null; drawVisitors(); }
+  });
+  const notYet = () => (FAILED.live ? `Your figures didn't load. ${again('live')}` : LIVE.traffic ? `No visits yet${sinceText() ? ` since ${sinceText()}` : ''}.` : ONLINE ? 'Getting your figures…' : 'Figures show when the panel is online.');
 
   function weekFigures() {
     const last = DAYS.slice(-7), prev = DAYS.slice(-14, -7);
@@ -1544,7 +1551,7 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
     if (document.querySelector('meta[name="panel-online"]').content !== '1') { emptyNote(el, 'Google figures show when the panel is online.'); return; }
     if (!SEARCH) { emptyNote(el, 'Asking Google…'); loadSearch(); return; }
     if (SEARCH.connected === false) { emptyNote(el, 'Connect Search Console on the Drive sync page to see how you show up in Google.'); return; }
-    if (!s) { emptyNote(el, `Google's figures didn't load: ${esc(SEARCH.error || 'no answer')}. They try again next time you open the panel.`); return; }
+    if (!s) { emptyNote(el, `Google's figures didn't load: ${esc(noDot(SEARCH.error) || 'no answer')}. ${again('search')}`); return; }
     const t = s.totals;
     if (!t.impressions) { emptyNote(el, 'Google hasn\'t shown your site in search results in these 28 days yet. This fills in as your pages get indexed.'); return; }
     el.innerHTML = `<div class="gsstats"><div><b>${fmt(t.clicks)}</b><span>visits from Google</span></div><div><b>${fmt(t.impressions)}</b><span>times shown in results</span></div><div><b>${t.position.toFixed(1)}</b><span>average position</span></div></div>`
@@ -1583,7 +1590,7 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
     if (!ONLINE) { say('Google figures show when the panel is online.'); return; }
     if (!SEARCH) { say('Asking Google…'); loadSearch(); return; }
     if (SEARCH.connected === false) { say('Connect Search Console on the Drive sync page to see how you show up in Google.'); return; }
-    if (!s) { say(`Google's figures didn't load: ${esc(SEARCH.error || 'no answer')}. They try again next time you open the panel.`); return; }
+    if (!s) { say(`Google's figures didn't load: ${esc(noDot(SEARCH.error) || 'no answer')}. ${again('search')}`); return; }
     const t = s.totals;
     $('seoRange').textContent = `${dateLabel(new Date(s.from + 'T12:00:00Z'))} to ${dateLabel(new Date(s.to + 'T12:00:00Z'))}`;
     $('seoStats').innerHTML = `<div class="gsstats"><div><b>${fmt(t.impressions)}</b><span>times shown in results</span></div><div><b>${fmt(t.clicks)}</b><span>visits from Google</span></div><div><b>${t.impressions ? t.position.toFixed(1) : NONE}</b><span>average position</span></div></div>`;
@@ -1619,7 +1626,7 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
     if (!ONLINE) { say('Visitor journeys show when the panel is online.'); return; }
     if (!d || (Date.now() - visitorsAt > 60000 && !visitorsBusy)) { loadVisitors(); if (!d) { say('Loading visits…'); return; } }
     if (d.connected === false) { say('The visitor database isn\'t connected. See the Health page.'); return; }
-    if (!ok) { say(`Visits didn't load: ${esc(d.error || 'no answer')}. Open this page again in a minute.`); return; }
+    if (!ok) { say(`Visits didn't load: ${esc(noDot(d.error) || 'no answer')}. ${again('visits')}`); return; }
     const t = d.totals, worth = d.visits.filter((v) => v.level !== 'looking');
     $('vqStats').innerHTML = `<div class="gsstats four"><div><b>${fmt(t.contacted + t.strong)}</b><span>hot or strong leads</span></div><div><b>${fmt(t.interested)}</b><span>interested</span></div><div><b>${fmt(t.contact)}</b><span>opened Contact</span></div><div><b>${fmt(t.bots)}</b><span>likely bots, left out</span></div></div>`;
     if (!t.visits) {
@@ -1686,7 +1693,7 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
         ['Response (INP)', VITALS.inp || 0, 500, `${VITALS.inp == null ? NONE : Math.round(VITALS.inp) + ' ms'}<small>good under 200 ms</small>`, false, rateTone(VITALS.inp, 200, 500)],
         ['Stability (CLS)', VITALS.cls || 0, 0.25, `${VITALS.cls == null ? NONE : VITALS.cls.toFixed(2)}<small>good under 0.1</small>`, false, rateTone(VITALS.cls, 0.1, 0.25)],
       ]);
-    } else emptyNote($('hbVitals'), LIVE.vitals ? 'Not enough visits yet to measure speed.' : 'Speed figures appear here once the panel is online.');
+    } else emptyNote($('hbVitals'), LIVE.vitals ? 'Not enough visits yet to measure speed.' : notYet());
   }
 
   function drawAnalytics() {
@@ -1770,7 +1777,7 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
     $('lcpRange').textContent = sinceText() ? `Since ${sinceText()}` : 'Last 30 days';
     $('lcpLegend').innerHTML = VDAILY.labels.length ? VDAILY.series.map((s) => `<span><i${s.style === 2 ? ' class="dash"' : ''}></i>${esc(s.name)}</span>`).join('') : '';
     if (VDAILY.labels.length) lineChart($('chLcp'), { labels: VDAILY.labels, every: Math.max(1, Math.round(VDAILY.labels.length / 7)), unit: ' s', max: 3, steps: 6, series: VDAILY.series });
-    else emptyNote($('chLcp'), LIVE.vitalsDaily ? 'Not enough visits yet to measure speed.' : 'Speed figures appear here once the panel is online.');
+    else emptyNote($('chLcp'), LIVE.vitalsDaily ? 'Not enough visits yet to measure speed.' : notYet());
     const rate = (l, i, c) => (l == null ? NONE : l <= 2500 && (i == null || i <= 200) && (c == null || c <= 0.1) ? 'Good' : 'Needs work');
     $('tSpeed').innerHTML = VPAGES.slice(0, 10).map((p) => { const r = rate(p.lcp, p.inp, p.cls); return `<tr><td>${esc(pageTitle(p.path))}</td><td class="num">${secText(p.lcp)}</td>
       <td class="num">${p.inp == null ? NONE : Math.round(p.inp) + ' ms'}</td><td class="num">${p.cls == null ? NONE : p.cls.toFixed(2)}</td>
@@ -1795,11 +1802,11 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
   }
   function drawHealth() {
     const online = document.querySelector('meta[name="panel-online"]').content === '1';
-    const h = HEALTH;
+    const h = HEALTH, wait = FAILED.health ? `The checks didn't load. ${again('health')}` : 'Checking…';
     const tt = h && h.totals;
     const total = tt ? tt.ok + tt.warn + tt.error + tt.info : 0;
     scoreCards($('healthScores'), [
-      ['Checks passing', tt ? String(tt.ok) : NONE, tt ? `/ ${total}` : '', tt ? pct(tt.ok, Math.max(1, total)) : 0, tt ? (tt.info ? `${tt.info} couldn't run this time` : 'Every check ran') : online ? 'Checking…' : 'Runs when the panel is online', tt ? 'Real' : ''],
+      ['Checks passing', tt ? String(tt.ok) : NONE, tt ? `/ ${total}` : '', tt ? pct(tt.ok, Math.max(1, total)) : 0, tt ? (tt.info ? `${tt.info} couldn't run this time` : 'Every check ran') : online ? wait : 'Runs when the panel is online', tt ? 'Real' : ''],
       ['Problems', tt ? String(tt.error) : NONE, '', tt && tt.error ? 100 : 0, tt ? (tt.error ? 'Fix these first: see below' : 'None right now') : '—', tt ? 'Real' : '', tt && tt.error ? 't-poor' : ''],
       ['Needs a look', tt ? String(tt.warn) : NONE, '', tt && tt.warn ? 100 : 0, tt ? (tt.warn ? 'Not urgent: see below' : 'Nothing') : '—', tt ? 'Real' : '', tt && tt.warn ? 't-ni' : ''],
       ['Last check', h ? ago(h.at) : NONE, '', h ? 100 : 0, h ? `${h.trigger === 'daily' ? 'Daily check' : h.trigger === 'manual' ? 'Checked by you' : 'When the panel opened'} · daily at 06:00` : 'Daily at 06:00 Sri Lanka time', h ? 'Real' : ''],
@@ -1808,7 +1815,7 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
     $('healthCheckBtn').textContent = healthBusy ? 'Checking…' : 'Check now';
     const hist = h && h.history ? h.history.slice(0, 30).reverse() : [];
     $('healthRange').textContent = hist.length ? `${hist.length} check${hist.length === 1 ? '' : 's'} · last 7 days · since ${whenText(hist[0].at)}` : 'No checks yet';
-    if (!hist.length) { emptyNote($('healthGrid'), online ? 'The first check is running…' : 'Health checks run when the panel is online.'); }
+    if (!hist.length) { emptyNote($('healthGrid'), online ? wait : 'Health checks run when the panel is online.'); }
     else {
       const cols = Math.max(hist.length, 12);
       const pad = cols - hist.length;
@@ -1828,7 +1835,7 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
     $('healthIssuesCount').textContent = h ? (issues.length ? `${issues.length} item${issues.length === 1 ? '' : 's'}` : 'All clear') : '—';
     $('tHealthIssues').innerHTML = issues.map((c) => `<tr><td>${hStatus(c.status)}</td><td><b style="font-weight:500">${esc(c.name)}</b><div class="mono" style="font-size:11px;color:var(--muted)">${esc(c.group)}</div></td>
       <td>${esc(c.source)}</td><td>${esc(c.detail)}${c.fix ? `<div class="fixnote"><b>Fix:</b> ${esc(c.fix)}</div>` : ''}</td></tr>`).join('')
-      || `<tr><td colspan="4" class="empty">${h ? 'Nothing needs attention right now.' : online ? 'Checking…' : 'Runs when the panel is online.'}</td></tr>`;
+      || `<tr><td colspan="4" class="empty">${h ? 'Nothing needs attention right now.' : online ? wait : 'Runs when the panel is online.'}</td></tr>`;
     // Status filter: All / Problem / Needs a look / Couldn't check / Fine, each with its count.
     const counts = { all: checks.length, error: 0, warn: 0, info: 0, ok: 0 };
     checks.forEach((c) => { counts[c.status] = (counts[c.status] || 0) + 1; });
@@ -1839,26 +1846,26 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
     const shown = checks.filter((c) => healthFilter === 'all' || c.status === healthFilter);
     $('tHealthAll').innerHTML = HGROUPS.filter((g) => shown.some((c) => c.group === g)).map((g) => `<tr class="hrow-group"><td colspan="4">${esc(g)}</td></tr>` +
       shown.filter((c) => c.group === g).map((c) => `<tr><td>${hStatus(c.status)}</td><td>${esc(c.name)}</td><td style="color:var(--muted)">${esc(c.source)}</td><td>${esc(c.detail)}</td></tr>`).join('')).join('')
-      || `<tr><td colspan="4" class="empty">${online ? 'Checking…' : 'Runs when the panel is online.'}</td></tr>`;
+      || `<tr><td colspan="4" class="empty">${online ? wait : 'Runs when the panel is online.'}</td></tr>`;
     updateHealthTag();
   }
   function setHealth(d) {
     HEALTH = d;
     updateHealthTag();
-    if (document.querySelector('.page.on')?.dataset.page === 'health') { drawHealth(); markLive(); }
+    if (document.querySelector('.page.on')?.dataset.page === 'health') { drawHealth(); }
   }
   function loadHealth(fresh) {
     healthBusy = !!fresh;
     if (document.querySelector('.page.on')?.dataset.page === 'health') drawHealth();
     return fetch(`/api/health${fresh ? '?fresh=1' : ''}`, { credentials: 'same-origin' })
       .then((r) => (r.status === 401 ? location.reload() : r.ok ? r.json() : null))
-      .then((d) => { healthBusy = false; if (d && d.checks) { setHealth(d); phoneRedraw(); if (fresh) toast(d.totals.error + d.totals.warn ? `Checked: ${d.totals.error} problem${d.totals.error === 1 ? '' : 's'}, ${d.totals.warn} to look at.` : 'Checked: everything is fine.'); } else if (fresh) { drawHealth(); toast("Couldn't run the checks just now."); } })
-      .catch(() => { healthBusy = false; drawHealth(); });
+      .then((d) => { healthBusy = false; FAILED.health = !(d && d.checks); if (d && d.checks) { setHealth(d); phoneRedraw(); if (fresh) toast(d.totals.error + d.totals.warn ? `Checked: ${d.totals.error} problem${d.totals.error === 1 ? '' : 's'}, ${d.totals.warn} to look at.` : 'Checked: everything is fine.'); } else if (fresh) { drawHealth(); toast("Couldn't run the checks just now."); } else { drawHealth(); phoneRedraw(); } })
+      .catch(() => { healthBusy = false; FAILED.health = true; drawHealth(); phoneRedraw(); });
   }
   document.addEventListener('click', (e) => {
     if (e.target.closest('#healthCheckBtn')) loadHealth(true);
     const f = e.target.closest('[data-hfilter]');
-    if (f) { healthFilter = f.dataset.hfilter; drawHealth(); markLive(); const box = document.querySelector('[data-page=health] .scrollbox'); if (box) box.scrollTop = 0; }
+    if (f) { healthFilter = f.dataset.hfilter; drawHealth(); const box = document.querySelector('[data-page=health] .scrollbox'); if (box) box.scrollTop = 0; }
   });
 
   // ================= DRIVE SYNC =================
@@ -1901,11 +1908,6 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
     const on = driveOn();
     tag.textContent = on ? 'On' : DRIVE && DRIVE.reconnect ? 'Fix' : 'Set up';
     tag.classList.toggle('live', on);
-    $('promoTitle').textContent = on ? 'Drive copy is on' : DRIVE && DRIVE.reconnect ? 'Drive needs reconnecting' : 'Keep a copy in Google Drive';
-    $('promoText').textContent = on
-      ? `Copied to Drive each time you publish. Last copy ${ago(DRIVE.lastSync)}.`
-      : 'Every project on your Work page, copied into your Drive each time you publish.';
-    $('promoBtn').textContent = on ? 'Open Drive sync' : 'Set up Drive sync';
   }
   function drawDrive() {
     const online = document.querySelector('meta[name="panel-online"]').content === '1';
@@ -1976,7 +1978,7 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
     updateDriveChrome();
     drawn.files = false;
     const name = document.querySelector('.page.on')?.dataset.page;
-    if (name === 'drive' || name === 'dashboard' || name === 'files') { DRAW[name](); markLive(); }
+    if (name === 'drive' || name === 'dashboard' || name === 'files') { DRAW[name](); }
   }
   function loadDrive() {
     return fetch('/api/drive/status', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((d) => { if (d) setDrive(d); }).catch(() => {});
@@ -2039,17 +2041,18 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
     const y = window.scrollY; scrollAt[location.hash] = y;
     if (Math.abs(y - lastY) > 6) { document.body.classList.toggle('m-min', y > lastY && y > 90); lastY = y; }
   }, { passive: true });
-  PHONE.addEventListener('change', () => { route(); if (MSG) drawMessages(); });
+  let wideHash = '';   // the desktop page a narrow window was moved away from
+  PHONE.addEventListener('change', () => { if (!PHONE.matches && wideHash && location.hash === '#messages') { history.replaceState(null, '', wideHash); currentHash = wideHash; } wideHash = ''; route(); if (MSG) drawMessages(); });
   const M_TABS = [['messages', 'Clients', 'users'], ['leads', 'Leads', 'storefront'], ['analytics', 'Insights', 'chart-bar'], ['more', 'Site', 'globe-simple']];
   const PHONE_PAGES = ['messages', 'leads', 'analytics', 'more', 'health', 'performance', 'search', 'files'];
   $('mTabs').innerHTML = M_TABS.map(([p, label, icon]) => `<a href="#${p}" data-tab="${p}">${ic(icon, 'rg')}${ic(`${icon}-fill`, 'fl')}<span>${label}</span>${p === 'messages' ? '<span class="tag" id="mMsgTag" hidden></span>' : ''}</a>`).join('');
   $('mBack').innerHTML = ic('arrow-left');
-  const mParent = (name, arg) => ((name === 'messages' || name === 'leads') && arg ? `#${name}` : ['health', 'performance', 'search', 'files'].includes(name) ? '#more' : '');
+  const mParent = (name, arg) => (name === 'messages' && arg ? '#messages' : name === 'leads' && Number(arg) ? `#leads${ldFrom ? `/${ldFrom}` : ''}` : ['health', 'performance', 'search', 'files'].includes(name) ? '#more' : '');
   // The phone has four tabs; the rest is desktop work. A page with unsaved changes stays (a computer window made narrow).
   function phonePage(name) {
     if (PHONE_PAGES.includes(name) || (name === 'editor' && editorUnsaved()) || (name === 'sitetext' && siteDirty)) return name;
     if (name !== 'dashboard') setTimeout(() => toast('That page is in the desktop panel.'), 300);
-    history.replaceState(null, '', '#messages'); currentHash = '#messages';
+    wideHash = location.hash || '#dashboard'; history.replaceState(null, '', '#messages'); currentHash = '#messages';
     return 'messages';
   }
   function mGoBack() {
@@ -2230,7 +2233,7 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
   function drawStats() {
     if (!PHONE.matches) return;
     const box = $('mStats'), days = DAYS.slice(-14);
-    if (!LIVE.traffic || !days.length) { box.innerHTML = `<p class="mnote">${ONLINE ? 'Getting your figures…' : 'Figures show when the app is online.'}</p>`; return; }
+    if (!LIVE.traffic || !days.length) { box.innerHTML = `<p class="mnote">${FAILED.live ? `Your figures didn't load. ${again('live')}` : ONLINE ? 'Getting your figures…' : 'Figures show when the app is online.'}</p>`; return; }
     const d = days[statDay], w = weekFigures(), diff = w.v7 - w.vPrev;
     const top = LIVE.pages ? [...PAGES].sort((a, b) => b.views - a.views).slice(0, 5).map((p) => ({ label: pageTitle(p.path), n: p.views })) : [], src = LIVE.sources ? SOURCES.slice(0, 4).map((x) => ({ label: x.name, n: x.visits })) : [], land = LIVE.countries ? COUNTRIES.slice(0, 5).map((x) => ({ label: x.name, n: x.visits })) : [];
     const said = d ? `${d.visits === 1 ? 'visitor' : 'visitors'} on ${d.date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })}` : `visitors in ${n1(days.length, 'day')}${w.change == null ? '' : diff === 0 ? '. This week is the same as last week' : `. This week: ${fmt(Math.abs(diff))} ${diff > 0 ? 'more' : 'fewer'} than last week`}.`;
@@ -2295,12 +2298,12 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
   if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', async (e) => {
     const d = e.data || {}; if (!PHONE.matches || (!d.fresh && !d.go)) return;
     await loadMessages();
-    if (d.go) { const h = new URL(d.go, location.origin).hash; if (/^#messages(\/\d+)?$/.test(h)) location.hash = h; }
+    if (d.go) { const h = new URL(d.go, location.origin).hash; if (/^#(messages|leads)(\/\d+)?$/.test(h)) { if (h.startsWith('#leads')) loadLeads(); location.hash = h; } }
   });
 
   // ---- Site: health, speed, Google and files. One line each, one simple page each. The full detail is on the desktop. ----
-  const healthSays = () => { const h = HEALTH && HEALTH.totals; return !h ? 'Checking your website…' : h.error ? `${n1(h.error, 'problem')} to fix` : h.warn ? `${n1(h.warn, 'thing')} to look at` : 'Everything works'; };
-  const speedSays = () => (!LIVE.vitals ? 'Getting the figures…' : VITALS.lcp == null ? 'Not enough visits yet to measure' : `Opens in ${(VITALS.lcp / 1000).toFixed(1)} seconds, ${VITALS.lcp <= 2500 ? 'which is fast' : VITALS.lcp <= 4000 ? 'a little slow' : 'too slow'}`);
+  const healthSays = () => { const h = HEALTH && HEALTH.totals; return !h ? (FAILED.health ? 'The checks didn\'t load' : 'Checking your website…') : h.error ? `${n1(h.error, 'problem')} to fix` : h.warn ? `${n1(h.warn, 'thing')} to look at` : 'Everything works'; };
+  const speedSays = () => (!LIVE.vitals ? (FAILED.live ? 'The figures didn\'t load' : 'Getting the figures…') : VITALS.lcp == null ? 'Not enough visits yet to measure' : `Opens in ${(VITALS.lcp / 1000).toFixed(1)} seconds, ${VITALS.lcp <= 2500 ? 'which is fast' : VITALS.lcp <= 4000 ? 'a little slow' : 'too slow'}`);
   const searchNow = () => SEARCH && (SEARCH.totals ? SEARCH : SEARCH.stale);
   const googleSays = () => { const s = searchNow(); return s ? `Shown ${n1(s.totals.impressions, 'time')}, opened ${n1(s.totals.clicks, 'time')}` : !SEARCH ? 'Asking Google…' : SEARCH.connected === false ? 'Connect it on your computer' : 'The figures didn\'t load'; };
   const filesSay = () => `${fmt(REPO.files)} files, ${mbText(REPO.bytes)}`;
@@ -2325,14 +2328,14 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
   const SITE_PAGES = {
     health() {
       const h = HEALTH;
-      if (!h || !h.totals) return '<p class="mnote">Checking your website…</p>';
+      if (!h || !h.totals) return `<p class="mnote">${FAILED.health ? `The checks didn't load. ${again('health')}` : 'Checking your website…'}</p>`;
       const bad = [...h.checks.filter((c) => c.status === 'error'), ...h.checks.filter((c) => c.status === 'warn')], groups = [...new Set(h.checks.map((c) => c.group))];
       return `<h2 class="dtitle">${healthSays()}</h2><p class="dsub">${healthBusy ? 'Checking again now…' : `${n1(h.checks.length, 'check')}, last run ${since(new Date(h.at).getTime())}.`}</p><button class="btn mtap wide" type="button" id="mCheck"${healthBusy ? ' disabled' : ''}>${healthBusy ? 'Checking…' : 'Check again'}</button>
         ${bad.length ? `<ul class="issues">${bad.map((c) => `<li><b${c.status === 'error' ? ' class="bad"' : ''}>${esc(c.name)}</b><p>${esc(c.detail)}</p>${c.fix ? `<p class="fix">${esc(c.fix)}</p>` : ''}</li>`).join('')}</ul>` : ''}
         <h2 class="mh">All checks</h2>${factsHTML(groups.map((g) => { const l = h.checks.filter((c) => c.group === g), n = l.filter((c) => c.status === 'ok').length; return [esc(g), n === l.length ? 'All fine' : `${n} of ${l.length} fine`]; }))}`;
     },
     performance() {
-      if (!LIVE.vitals) return '<p class="mnote">Getting the figures…</p>';
+      if (!LIVE.vitals) return `<p class="mnote">${FAILED.live ? `The figures didn't load. ${again('live')}` : 'Getting the figures…'}</p>`;
       if (VITALS.lcp == null) return '<h2 class="dtitle">Not enough visits yet</h2><p class="dsub">Speed is measured on real visitors\' phones and computers. It shows here once enough people have visited.</p>';
       const pages = VPAGES.filter((p) => p.lcp != null).slice(0, 6).map((p) => ({ label: pageTitle(p.path), n: p.lcp, text: secText(p.lcp) }));
       return `<p class="big">${(VITALS.lcp / 1000).toFixed(1)}</p><p class="mnote lead">seconds until a page shows its main picture or text. Under 2.5 is fast.</p>
@@ -2341,7 +2344,7 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
     search() {
       if (ONLINE && !SEARCH) loadSearch();
       const s = searchNow(), o = s && s.seo;
-      if (!s) return `<h2 class="dtitle">${googleSays()}</h2>${SEARCH && SEARCH.error ? `<p class="dsub">${esc(SEARCH.error)}</p>` : ''}`;
+      if (!s) return `<h2 class="dtitle">${googleSays()}</h2>${SEARCH && SEARCH.error ? `<p class="dsub">${esc(noDot(SEARCH.error))}. ${again('search')}</p>` : ''}`;
       const day = (x) => dateLabel(new Date(`${x}T12:00:00Z`)), q = ((o && o.queries) || []).slice(0, 8).map((x) => ({ label: x.query, n: x.impressions })), tips = (o && o.advice) || [];
       return `<p class="big">${fmt(s.totals.impressions)}</p><p class="mnote lead">${s.totals.impressions === 1 ? 'time' : 'times'} your site was shown in Google, ${day(s.from)} to ${day(s.to)}.</p>${factsHTML([['People who opened it', fmt(s.totals.clicks)], ['Average place in the results', s.totals.impressions ? s.totals.position.toFixed(0) : '']])}
         ${tips.length ? `<h2 class="mh">What to improve next</h2><ul class="list">${tips.map(adviceHTML).join('')}</ul>` : ''}<h2 class="mh">What people searched</h2>${q.length ? shareHTML(q) : '<p class="mnote">Google lists the words once enough people have searched them.</p>'}`;
@@ -2384,11 +2387,10 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
     const label = name === 'editor' ? (arg ? 'Edit project' : 'Upload project') : TITLES[name];
     document.querySelectorAll('.nav a[data-page="projects"]').forEach((a) => { if (name === 'editor') a.classList.add('active'); });
     if (name === 'dashboard') $('title').innerHTML = greetingHTML(); else $('title').textContent = label;
-    $('crumb').textContent = label;
+    $('today').hidden = name !== 'dashboard';
     document.title = `${label} · Studio`;
     if (name === 'editor') drawEditor(decodeURIComponent(arg || ''));
     if (DRAW[name] && (!drawn[name] || name === 'dashboard' || name === 'search' || name === 'analytics' || name === 'drive' || name === 'health' || name === 'sitetext' || name === 'trash' || name === 'messages' || name === 'leads')) { DRAW[name](); drawn[name] = true; }
-    markLive();
     phoneRoute(name, arg);
     window.scrollTo(0, PHONE.matches && scrollAt[location.hash] && mBackTo ? scrollAt[location.hash] : 0);
     mBackTo = false;
@@ -2417,7 +2419,7 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
       const name = document.querySelector('.page.on')?.dataset.page;
-      if (DRAW[name]) { DRAW[name](); markLive(); }
+      if (DRAW[name]) { DRAW[name](); }
       Object.keys(drawn).forEach((k) => { if (k !== name) delete drawn[k]; });
     }, 150);
   });
@@ -3671,323 +3673,243 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
   });
   window.addEventListener('beforeunload', (e) => { if (LOGO_NEW.main || LOGO_NEW.dark) { e.preventDefault(); e.returnValue = ''; } });
 
-  // ---------- Leads: find new places, check their website, write to them. Nothing is sent from here: the owner sends each email. ----------
-  const LD_DAY = 10, LD_WAIT = [0, 5, 7];   // first emails a day; days before the next follow-up
-  const LD_SOURCES = {
-    'gb-food': { label: 'UK, cafes and restaurants', country: 'GB', list: () => ldUK(1, 'Cafe or restaurant') },
-    'gb-hotel': { label: 'UK, hotels and B&Bs', country: 'GB', list: () => ldUK(7842, 'Hotel') },
-    'us-nyc': { label: 'New York, restaurants and cafes', country: 'US', list: ldNYC },
-    'us-chi': { label: 'Chicago, restaurants and cafes', country: 'US', list: ldChicago },
-  };
+  // ---------- Leads: the screens of the lead engine. All rules (score, state, what stops an email) come from the server; nothing is sent from here. ----------
+  const LD_TABS = { '': 'Today', all: 'All leads', engine: 'Engine', settings: 'Settings' };
+  const LD_VIEWS = { ready: 'Ready to write', follow: 'Follow up', wait: 'Waiting', talk: 'Replied', low: 'Lower score', look: 'Needs details', closed: 'Closed' };
+  const LD_EMPTY = { ready: 'Nobody is ready to write to yet.', follow: 'No follow-ups are due.', wait: 'Places you wrote to wait here until it\'s time to follow up.', talk: 'When someone answers, mark it on their page and they move here.', low: 'Places that scored lower than you asked for show here.', look: 'Places without a website, an email address or a clear problem show here.', closed: 'Nothing here.' };
   const LD_COUNTRY = { GB: 'United Kingdom', US: 'United States', AU: 'Australia', other: 'Another country' };
-  // Chains, canteens, takeaways and places that don't choose their own brand.
-  const LD_OUT = /take ?-?away|kebab|fried|peri|chippy|fish bar|fish (&|and) chip|school|academy|college|university|nursery|church|mosque|temple|hospital|care home|canteen|staff|mobile|\bvan\b|trailer|cater(ing|er)|sports?\b|football|cricket|golf|rugby|\bgym\b|leisure|bowl|club|community|voluntary|charity|c\.?i\.?c\b|library|museum|council|cinema|theatre bar|bingo|snooker|garden cent|soft play|play\b|events?\b|\bat home\b|home bak|stall|market|vending|shisha|ocado|costa\b|starbucks|greggs|subway|mcdonald|burger king|\bkfc\b|nando|\bpret\b|caffe nero|domino|pizza hut|papa john|wagamama|tesco|asda|sainsbury|morrison|aldi|lidl|waitrose|premier inn|travelodge|holiday inn|\bibis\b|hilton|marriott|hyatt|radisson|garner|tim hortons|dunkin|popeyes|wingstop|taco bell|chipotle|wendy|five guys|shake shack|panera|chick-fil|sweetgreen|7-eleven|wetherspoon|compass|aramark|sodexo|boxpark|airport|railway/i;
-  const ldPlain = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-  const ldName = (s) => {
-    let n = String(s || '').split(/\s*\/\s*|\s+t\/a\s+/i)[0].replace(/[\s,]+(ltd|limited|llc|inc|corp|plc|llp)\.?$/i, '').replace(/\s+/g, ' ').trim();
-    if (n === n.toUpperCase() && /[A-Z]{4}/.test(n)) n = n.toLowerCase().replace(/(^|[\s(-])([a-z])/g, (m, a, b) => a + b.toUpperCase()).replace(/\b(And|Of|The|At|By)\b(?!^)/g, (w, x, i) => (i ? w.toLowerCase() : w));
-    return n;
-  };
-  function ldTidy(list) {
-    const count = {}; list.forEach((x) => { const k = ldPlain(x.name); count[k] = (count[k] || 0) + 1; });
-    return list.filter((x) => ldPlain(x.name).length > 4 && count[ldPlain(x.name)] === 1 && !LD_OUT.test(x.raw));
-  }
-  const ldGet = async (url, headers) => { const r = await fetch(url, { headers: headers || {}, signal: AbortSignal.timeout(45000) }); if (!r.ok) throw new Error('list'); return r.json(); };
-  async function ldUK(type, kind) {
-    const d = await ldGet(`https://api.ratings.food.gov.uk/Establishments?businessTypeId=${type}&ratingKey=AwaitingInspection&schemeTypeKey=FHRS&pageSize=5000&pageNumber=1`, { 'x-api-version': '2', accept: 'application/json' });
-    return ldTidy(d.establishments.sort((a, b) => b.FHRSID - a.FHRSID).map((e) => ({ key: `gb:${e.FHRSID}`, country: 'GB', source: 'UK food hygiene register', raw: `${e.BusinessName} ${e.AddressLine1 || ''}`, name: ldName(e.BusinessName), kind, place: String(e.LocalAuthorityName || '').replace(/ City$/, ''), address: [e.AddressLine1, e.AddressLine2, e.AddressLine3, e.AddressLine4, e.PostCode].filter(Boolean).join(', '), code: String(e.PostCode || '').length > 4 ? e.PostCode : '', company: /\b(ltd|limited|llp|plc)\b/i.test(e.BusinessName) ? e.BusinessName : '' })));
-  }
-  async function ldNYC() {
-    const d = await ldGet(`https://data.cityofnewyork.us/resource/43nn-pn8j.json?$limit=900&$order=${encodeURIComponent('camis DESC')}&$where=${encodeURIComponent("inspection_date='1900-01-01T00:00:00'")}`);
-    return ldTidy(d.filter((e) => e.dba).map((e) => ({ key: `us-nyc:${e.camis}`, country: 'US', source: 'New York City restaurant list', raw: e.dba, name: ldName(e.dba), kind: 'Restaurant or cafe', place: 'New York', address: [`${e.building || ''} ${e.street || ''}`.trim(), e.boro, e.zipcode].filter(Boolean).join(', '), code: e.zipcode || '', street: e.building || '', phone: e.phone || '', suffix: 'nyc' })));
-  }
-  async function ldChicago() {
-    const d = await ldGet(`https://data.cityofchicago.org/resource/r5kz-chrr.json?$limit=400&$order=${encodeURIComponent('date_issued DESC')}&$where=${encodeURIComponent("application_type='ISSUE' AND license_description='Retail Food Establishment' AND business_activity like '%Seating%'")}`);
-    return ldTidy(d.map((e) => ({ key: `us-chi:${e.license_id}`, country: 'US', source: 'Chicago business licenses', raw: e.doing_business_as_name || e.legal_name, name: ldName(e.doing_business_as_name || e.legal_name), kind: 'Restaurant or cafe', place: 'Chicago', address: [e.address, e.zip_code].filter(Boolean).join(', '), code: e.zip_code || '', street: String(e.address || '').split(' ')[0], company: e.legal_name || '', suffix: 'chicago' })));
-  }
+  const LD_PARTS = { opening: 'Newly opened', brand: 'Brand problems', fit: 'Fits your services', contact: 'Can be reached', activity: 'Active online', worth: 'Likely budget' };
+  let LEADS = null, ldFull = null, ldEng = null, ldStops = null, ldView = 'ready', ldSay = '', ldAsk = null, ldAdding = false, ldSkipping = false, ldLoading = false, ldTimer = 0;
+  const ldArg = () => (location.hash.startsWith('#leads') ? location.hash.split('/')[1] || '' : '');
+  const ldTab = () => (Object.hasOwn(LD_TABS, ldArg()) ? ldArg() : '');
+  const ldOpenId = () => Number(ldArg()) || 0;
+  const ldShown = () => document.querySelector('.page.on')?.dataset.page === 'leads';
+  const ldIn = (v) => LEADS.leads.filter((l) => l.state === v).sort((a, b) => (['ready', 'low'].includes(v) ? b.score - a.score : (a.stage_at || a.at) - (b.stage_at || b.at)));
+  const ldNew = () => ldIn('ready').filter((l) => l.brief).slice(0, LEADS.prefs.target);
+  const ldDue = () => ldIn('follow').slice(0, LEADS.prefs.follow);
+  const ldHour = (h) => `${String(h).padStart(2, '0')}:00`;
 
-  // ---- Their website: addresses made from the name, kept only when the page itself shows it's the same place. ----
-  async function ldOpen(url) {
-    try {
-      const r = await fetch('/api/brand-check', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ get: url, as: 'page' }), signal: AbortSignal.timeout(20000) });
-      const at = r.headers.get('x-site-url'), st = Number(r.headers.get('x-site-status'));
-      return at && st >= 200 && st < 300 ? { url: at, html: (await r.text()).slice(0, 1500000) } : null;
-    } catch (e) { return null; }
-  }
-  const ldText = (html) => html.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<(script|style|noscript|template)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]*>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/&amp;/g, '&').replace(/&#0?39;|&rsquo;/g, '\'').replace(/\s+/g, ' ');
-  async function ldPages(first) {
-    const pages = [first], host = new URL(first.url).hostname, links = new Set();
-    for (const m of first.html.matchAll(/href\s*=\s*["']([^"'#]+)["']/gi)) { try { const u = new URL(m[1].replace(/&amp;/g, '&'), first.url); if (u.hostname === host && u.pathname !== new URL(first.url).pathname && /contact|about|find|visit|location|terms|privacy/i.test(u.pathname) && !/\.\w{2,4}$/.test(u.pathname)) links.add(u.origin + u.pathname); } catch (e) { /* not an address */ } }
-    const rank = (u) => (/contact/i.test(u) ? 0 : /find|visit|location/i.test(u) ? 1 : /about/i.test(u) ? 2 : 3);
-    pages.push(...(await Promise.all([...links].sort((a, b) => rank(a) - rank(b)).slice(0, 3).map(ldOpen))).filter(Boolean));
-    return pages;
-  }
-  // Only addresses written openly on the page. One the site hides from collectors stays hidden.
-  function ldEmail(pages, site) {
-    const own = new URL(site).hostname.replace(/^www\./, ''), all = new Set();
-    pages.forEach((p) => { for (const m of `${[...p.html.matchAll(/mailto:([^"'?>\s]+)/gi)].map((x) => { try { return decodeURIComponent(x[1]); } catch (e) { return ''; } }).join(' ')} ${ldText(p.html)}`.matchAll(/[a-z0-9][a-z0-9._+-]*@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,10}\b/gi)) all.add(m[0].toLowerCase()); });
-    const score = (e) => (e.endsWith(`@${own}`) ? 0 : /@(gmail|outlook|hotmail|yahoo|icloud|btinternet)\./.test(e) ? 1 : 9) + (/^(info|hello|hi|contact|enquir|inquir|reservations?|bookings?|reception|stay|office|team|cafe|eat|admin)/.test(e) ? 0 : 0.5) + (/^(privacy|dpo|jobs|careers|press|noreply|no-reply|support)/.test(e) ? 5 : 0);
-    return [...all].filter((e) => !/\.(png|jpe?g|webp|svg|gif)$|sentry|wixpress|example|yourdomain|domain\.com|godaddy|email\.com/.test(e) && score(e) < 5).sort((a, b) => score(a) - score(b))[0] || '';
-  }
-  function ldCompany(pages) {
-    for (const p of pages) {
-      const t = ldText(p.html);
-      const m = t.match(/(?:©|copyright|company|trading (?:name|style) of|operated by|owned by)[^.]{0,40}?((?:[A-Z][\w&'’.-]*\s+){1,5}(?:Ltd|Limited|LLP|LTD|LIMITED))\b/) || t.match(/((?:[A-Z][\w&'’.-]*\s+){1,5}(?:Ltd|Limited|LLP))\b[^.]{0,60}(?:registered|company)/);
-      if (m) return m[1].trim();
-    }
-    return '';
-  }
-  // Does this address exist? Cloudflare's public address lookup answers in a moment, so only real ones are opened.
-  const ldExists = (host) => fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(host)}&type=A`, { headers: { accept: 'application/dns-json' }, signal: AbortSignal.timeout(6000) }).then((r) => r.json()).then((d) => d.Status === 0 && (d.Answer || []).some((x) => x.type === 1)).catch(() => false);  async function ldSite(x) {
-    const words = ldPlain(x.name).split(' ').filter(Boolean), join = (l) => l.join(''), noThe = words[0] === 'the' ? words.slice(1) : words, noAnd = words.filter((w) => w !== 'and');
-    const core = noThe.filter((w) => !/^(cafe|coffee|restaurant|bar|kitchen|hotel|house|shop|and|b|the)$/.test(w)), town = ldPlain(x.place).replace(/ /g, ''), hotel = x.kind === 'Hotel';
-    const names = [...new Set([join(words), join(noThe), join(noAnd), words.length > 1 ? words.join('-') : '', noThe.length > 1 ? noThe.join('-') : '', join(noThe) + (x.suffix || town), ...(hotel ? ['hotel'] : ['cafe', 'restaurant', 'coffee']).map((w) => (words.includes(w) ? '' : join(noThe) + w)), core.length > 1 || join(core).length > 7 ? join(core) : '', `the${join(noThe)}`])].filter((n) => n.length > 4 && n.length < 40);
-    const ends = x.country === 'US' ? ['com', 'co'] : ['co.uk', 'com', 'uk'], hosts = names.flatMap((n) => ends.map((e) => `${n}.${e}`));
-    const real = await Promise.all(hosts.map(ldExists)), got = (await Promise.all(hosts.filter((h, i) => real[i]).slice(0, 10).map((h) => ldOpen(`https://${h}/`)))).filter(Boolean);
-    const seen = new Set(); let maybe = null;
-    for (const first of got) {
-      const host = new URL(first.url).hostname; if (seen.has(host)) continue; seen.add(host);
-      const text = ldText(first.html);
-      if (text.length < 1500 && /domain (name )?(is )?(for sale|parked)|buy this domain|parked free|coming soon to a domain/i.test(text)) continue;
-      if (!ldPlain(`${host} ${(first.html.match(/<title[^>]*>([^<]*)/i) || [])[1] || ''} ${text.slice(0, 4000)}`).replace(/ /g, '').includes(join(noThe).slice(0, 14))) continue;
-      const pages = await ldPages(first), all = pages.map((p) => `${ldText(p.html)} ${p.html.length < 9e5 ? p.html : ''}`).join(' '), flat = all.replace(/\s/g, '').toUpperCase();
-      const phone = x.phone && flat.replace(/[^\d]/g, '').includes(String(x.phone).replace(/\D/g, ''));
-      const code = x.code && (x.country === 'GB' ? flat.includes(x.code.replace(/\s/g, '').toUpperCase()) : new RegExp(`\\b${x.code}\\b`).test(all) && (!x.street || new RegExp(`\\b${String(x.street).replace(/[^\w-]/g, '')}\\b`).test(all)));
-      if (phone || code) return { url: first.url, pages, sure: true };
-      // Without the address, more is needed: the town as a whole word, a sign of the right country, and a name that isn't one ordinary word.
-      const here = x.country === 'GB' ? /\.uk$/.test(host) || /\b[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}\b/.test(all) : /\b[A-Z]{2} \d{5}\b/.test(all);
-      if (!maybe && here && noThe.length > 1 && x.place && ` ${ldPlain(all.slice(0, 400000)).replace(/new york/g, x.country === 'US' ? 'new york' : '')} `.includes(` ${ldPlain(x.place)} `) && /menu|room|book|coffee|cafe|restaurant|hotel|table|breakfast/i.test(text)) maybe = { url: first.url, pages, sure: false };
-    }
-    return maybe;
-  }
-  let ldReader = null;
-  const ldBrand = () => (ldReader = ldReader || new Promise((done, bad) => { const s = document.createElement('script'); s.src = '/brand-read.js'; s.onload = () => (window.BrandRead ? done(window.BrandRead) : bad(new Error('reader'))); s.onerror = () => { ldReader = null; bad(new Error('reader')); }; document.head.appendChild(s); }));
-  const LD_CLOSED = { place: 'This is a profile or listing, not their own website.', parked: 'The address shows a parked page.', blocked: 'Their website doesn\'t allow automatic checks. Open it and look yourself.', empty: 'There was almost nothing on the page to read.', closed: 'Their website didn\'t open.' };
-  async function ldCheck(url, name) {
-    const out = await (await ldBrand()).website(url, name);
-    return out.ok ? { why: '', findings: out.checks.filter((c) => c.state === 'fail' || c.state === 'look').map((c) => ({ id: c.id, state: c.state, found: c.found })) } : { why: LD_CLOSED[out.reason] || LD_CLOSED.closed, findings: [] };
-  }
-  // Everything about one place. Outside the UK and US no address is collected: the owner adds it.
-  async function ldStudy(x, site) {
-    const s = site || await ldSite(x);
-    if (!s) return { website: '', email: '', why: 'I couldn\'t find their website.', findings: [], sure: false };
-    const url = new URL(s.url), home = `${url.origin}/`, email = ['GB', 'US'].includes(x.country) ? ldEmail(s.pages, home) : '';
-    return { website: home, email, company: x.company || ldCompany(s.pages), sure: s.sure, ...(await ldCheck(home, x.name)) };
-  }
-
-  // ---- The email. Every sentence comes from a check that failed; anything uncertain stays on the screen and out of the email. ----
-  function ldHook(f, l) {
-    const t = f.found, hotel = /hotel|b&b/i.test(l.kind), who = hotel ? 'guests' : 'customers', n = (t.match(/only (\d+) pixels/) || [])[1];
-    const h = (weight, subject, say, fix) => ({ weight, subject, say, fix });
-    const name = l.name;
-    if (f.id === 'phone') return h(10, `${name} on a phone`, `Your website isn't set up for phone screens, so people see a tiny version of the computer page. Most ${who} will look you up on a phone.`, 'If someone else built the website, ask them to "add the viewport setting and check it on a phone". They\'ll know what it means.');
-    if (f.id === 'social') { const at = (t.match(/The (\w+) link/) || [])[1] || 'Instagram'; return h(9, `Your ${at} link`, `The ${at} button on your website opens ${at}'s own homepage, not your profile. Anyone who taps it to see your ${hotel ? 'rooms' : 'food'} never reaches you.`, 'It\'s a two-minute fix: paste your full profile address into that button.'); }
-    if (f.id === 'logo') return /missing/.test(t) ? h(9, `The logo on your website`, 'The logo at the top of your website doesn\'t load, so there\'s an empty space where your name should be.', 'Uploading the file again usually fixes it. An SVG file is best, because it stays sharp at any size.') : n ? h(7, `The logo on your website`, `The logo file on your website is only ${n} pixels wide, so it can look blurry on newer phones.`, 'Ask whoever made your logo for the SVG file. It stays sharp at any size, on a screen and on a sign.') : null;
-    if (f.id === 'name') return /two names/.test(t) ? h(8, `Which name is right, ${name}?`, `${t.replace(/^Your pages give/, 'Your website uses')} A new visitor can't tell which one to search for or tell a friend.`, 'Pick one and use it everywhere: website, Instagram, Google and the sign outside.') : null;
-    if (f.id === 'tab') return /WordPress/.test(t) ? h(8, 'The icon in your browser tab', 'The browser tab of your website shows the WordPress logo instead of yours.', 'You can change it in WordPress under Settings, General, Site Icon. A simple square version of your logo works best.') : /missing|no tab icon/.test(t) ? h(3, 'The icon in your browser tab', 'Your website has no icon in the browser tab, so it shows a blank symbol beside your name.', 'A simple square version of your logo, 48 by 48 pixels or larger, fixes it.') : null;
-    if (f.id === 'secure') return h(7, `Opening ${name}'s website`, 'Your website opens without a secure connection, and browsers can show "Not secure" beside your address.', 'Your website host can usually turn this on for free. Ask them for "https on every page".');
-    if (f.id === 'share-image') return h(6, `When someone shares ${name}`, `When someone sends your website to a friend, ${/missing|doesn't work/.test(t) ? 'the picture that should appear with it is broken' : 'no picture is set to appear with it'}. ${hotel ? 'Couples and friends' : 'Friends'} often choose where to ${hotel ? 'stay' : 'eat'} in a group chat, so that small preview matters.`, 'Set one good photo, 1200 by 630 pixels, as the share image of your homepage.');
-    if (f.id === 'share-text') return /WordPress site/.test(t) ? h(8, `${name} on Google`, 'Your website still describes itself as "Just another WordPress site", and that can show up in Google.', 'You can change it in WordPress under Settings, General, Tagline.') : /sample text/.test(t) ? h(8, `${name} on Google`, 'The description Google reads on your website is still the sample text from the template.', 'Replace it with two sentences: what you serve or offer, and where you are.') : /title only says/.test(t) ? h(7, `${name} on Google`, `${t.replace(/^The title only says/, 'The title of your homepage only says')} That's the big blue line people see in Google.`, 'Change it to your name, what you do and your town.') : /no description/.test(t) ? h(5, `${name} on Google`, 'Your homepage has no description, so Google picks the words under your name itself.', 'Write two sentences: what makes the place worth visiting, and where you are.') : null;
-    if (f.id === 'heading') return /doesn't say what you do/.test(t) ? h(4, `The first line on your website`, 'The main heading on your homepage doesn\'t say what you offer. A first-time visitor has to work it out.', `One short line is enough: what you are, where you are, and what ${who} come for.`) : null;
-    if (f.id === 'phone-icon') return h(1, `${name} on a phone screen`, 'If someone saves your website to their phone, there\'s no icon set for it.', 'Add a square picture of your logo, 180 by 180 pixels, as the Apple touch icon.');
-    return null;
-  }
-  const ldHooks = (l) => l.findings.map((f) => { const h = ldHook(f, l); return h && { ...h, found: f.found }; }).filter(Boolean).sort((a, b) => b.weight - a.weight);
-  const LD_FROM = { 'UK food hygiene register': (l) => `I saw ${l.name} on the public list of newly registered food businesses in ${l.place}`, 'New York City restaurant list': (l) => `I saw ${l.name} on New York City's public list of new restaurants`, 'Chicago business licenses': (l) => `I saw ${l.name} on Chicago's public list of new food licenses` };
-  function ldDraft(l) {
-    const hooks = ldHooks(l), h = hooks[0], more = hooks.length - 1, intro = `${(LD_FROM[l.source] || (() => `I came across ${l.name}`))(l)} and looked at your website.`;
-    const end = `\n\nKasun Ranawake\nBrand designer\nhttps://brandsbykasun.com\n\nIf you'd rather not hear from me, reply "no" and I won't write again.${l.country === 'US' && LEADS.postal ? `\n${LEADS.postal}` : ''}`;
-    if (l.sent === 0) {
-      if (!h) return { subject: `A question about ${l.name}`, body: `Hi ${l.name.replace(/^the /i, '')} team,\n\n${intro}\n\n[Write one true thing you noticed about their brand, and how to fix it.]\n\nI'm a brand designer. Would it help if I sent you a short list of what I'd improve first? There's no charge for that.${end}` };
-      return { subject: h.subject, body: `Hi ${l.name.replace(/^the /i, '')} team,\n\n${intro} One thing stood out.\n\n${h.say}\n\n${h.fix}\n\nI'm a brand designer, and ${more > 0 ? `I noticed ${more === 1 ? 'one more thing' : `${more} more things`} like this. Would you like me to send ${more === 1 ? 'it' : 'them'}?` : 'I can check how your logo works as a profile picture, on a menu and on a sign. Would you like me to?'} There's no charge for that.${end}` };
-    }
-    const re = `Re: ${h ? h.subject : `A question about ${l.name}`}`, next = hooks[1];
-    if (l.sent === 1) return { subject: re, body: `Hi ${l.name.replace(/^the /i, '')} team,\n\nI wrote a few days ago about your website. ${next ? `Here's one more thing I noticed.\n\n${next.say}\n\n${next.fix}\n\nIs your brand something you'd like help with, or is the timing wrong?` : 'Did you have a chance to look at it?\n\nIf someone else looks after your website, feel free to pass it on to them.'}${end}` };
-    return { subject: re, body: `Hi ${l.name.replace(/^the /i, '')} team,\n\nThis is my last email, so I don't fill your inbox.\n\nIf you'd like to look at your brand later, you can check it yourself for free here: https://brandsbykasun.com/brand-check/\n\nI hope ${l.name} does well.${end}` };
-  }
-  const ldMail = (l) => { const d = ldDraft(l); return { subject: l.subject || d.subject, body: l.body || d.body }; };
-
-  // ---- Where each place stands ----
-  let LEADS = null, ldView = 'ready', ldBusy = false, ldStop = false, ldSay = '', ldAsk = null, ldAdding = false;
-  const ldDays = (l) => Math.floor((Date.now() - (l.stage_at || l.at)) / 864e5);
-  function ldState(l) {
-    if (l.stage === 'no' || l.stage === 'skip') return 'closed';
-    if (l.stage === 'replied' || l.stage === 'won') return 'talk';
-    if (l.sent) return l.sent >= 3 ? 'closed' : ldDays(l) >= LD_WAIT[l.sent] ? 'follow' : 'wait';
-    return l.website && l.email && ldHooks(l).length ? 'ready' : 'look';
-  }
-  const LD_VIEWS = { ready: 'Ready to write', follow: 'Follow up', wait: 'Waiting', talk: 'Replied', look: 'Needs details', closed: 'Closed' };
-  const LD_EMPTY = { ready: 'Nobody is ready to write to yet. Find new places to fill this list.', follow: 'No follow-ups are due today.', wait: 'Places you wrote to wait here until it\'s time to follow up.', talk: 'When someone answers, mark it on their page and they move here.', look: 'Places without a website, an email address or a clear problem show here.', closed: 'Nothing here.' };
-  const ldIn = (v) => LEADS.leads.filter((l) => ldState(l) === v).sort((a, b) => (v === 'ready' ? (ldHooks(b)[0].weight + b.sure * 3) - (ldHooks(a)[0].weight + a.sure * 3) : v === 'look' ? Number(!!b.website) - Number(!!a.website) || b.at - a.at : (a.stage_at || a.at) - (b.stage_at || b.at)));
-  const ldToday = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return LEADS.leads.filter((l) => l.first_at >= d.getTime()).length; };
-  const ldOne = () => LEADS && LEADS.leads.find((l) => l.id === Number(location.hash.split('/')[1]));
-  // What stops an email, in the owner's words. Empty = it may go out.
-  function ldBlocked(l) {
-    if (!l.email) return 'Add their email address first.';
-    if (l.country === 'GB' && !l.ok) return 'Confirm above that it\'s a limited company. UK law doesn\'t allow cold emails to sole traders.';
-    if (l.country === 'US' && !LEADS.postal) return 'US law asks for a postal address in every email. Add yours above.';
-    if (l.country === 'AU' && !l.ok) return 'Confirm above that they publish this address themselves.';
-    if (!['GB', 'US', 'AU'].includes(l.country)) return 'The email rules for this country haven\'t been checked. Call them, or use the form on their website.';
-    if (/\[Write one true thing/.test(ldMail(l).body)) return 'Write what you noticed in the email first.';
-    if (!l.sent && ldToday() >= LD_DAY) return `You've written to ${LD_DAY} new places today. More than that can get your email marked as spam. Carry on tomorrow.`;
-    return '';
-  }
-  const ldLine = (l) => { const s = ldState(l), h = ldHooks(l)[0]; return s === 'follow' ? `No answer for ${n1(ldDays(l), 'day')}` : s === 'wait' ? `${l.sent === 1 ? 'You wrote' : 'You followed up'} ${since(l.stage_at)}` : s === 'talk' ? (l.stage === 'won' ? 'Your client' : 'They replied') : s === 'closed' ? (l.stage === 'no' ? 'Never contact' : l.stage === 'skip' ? 'Skipped' : 'No answer after three emails') : h ? h.found.replace(/\.$/, '') : l.why || (l.findings.length ? 'Nothing certain enough to write about' : 'No problems found'); };
-
+  async function ldGet(q = '') { return (await fetch(`/api/leads${q}`, { credentials: 'same-origin' }).then((x) => x.json()).catch(() => null)) || { ok: false, error: 'Your leads didn\'t load. Check your connection.' }; }
   async function ldPost(body) {
     const r = await fetch('/api/leads', { method: 'POST', credentials: 'same-origin', headers: { 'x-panel': '1', 'content-type': 'application/json' }, body: JSON.stringify(body) }).then((x) => x.json()).catch(() => null);
     return r || { ok: false, error: 'That didn\'t save. Check your connection and try again.' };
   }
-  async function ldChange(l, body, fields) {
-    const r = await ldPost({ id: l.id, ...body }); if (!r.ok) { toast(r.error); return false; }
-    Object.assign(l, fields || {}); drawLeads(); return true;
-  }
-  let ldLoading = false;
   async function loadLeads() {
     if (!ONLINE || ldLoading) return;
-    ldLoading = true;
-    const r = await fetch('/api/leads', { credentials: 'same-origin' }).then((x) => x.json()).catch(() => null);
-    ldLoading = false;
-    LEADS = r && r.ok ? r : { error: (r && r.error) || 'Your leads didn\'t load. Check your connection.', leads: LEADS ? LEADS.leads : [], stop: [], postal: '' };
-    drawLeads(); if (PHONE.matches) phoneRoute(document.querySelector('.page.on')?.dataset.page || 'messages', location.hash.split('/')[1] || '');
+    ldLoading = true; const r = await ldGet(); ldLoading = false;
+    LEADS = r.ok ? r : { error: r.error, leads: [] };
+    drawLeads(); if (PHONE.matches && ldShown()) phoneRoute('leads', ldArg());
+  }
+  const ldTell = (t) => { ldSay = t; const el = $('ldSay'); if (el) el.textContent = t; };
+  // A change to one place: the server answers with the place as it is now.
+  async function ldChange(id, body, said) {
+    const r = await ldPost({ id, ...body }); if (!r.ok) { toast(r.error); return false; }
+    if (r.lead) { ldFull = r.lead; const i = LEADS.leads.findIndex((x) => x.id === id); if (i >= 0) LEADS.leads[i] = { ...LEADS.leads[i], ...Object.fromEntries(Object.keys(LEADS.leads[i]).map((k) => [k, r.lead[k]])) }; }
+    if (said) toast(said); drawLeads(); return true;
+  }
+  // The engine is working: look again every few seconds while this page is open.
+  function ldWatch() {
+    clearTimeout(ldTimer); if (!LEADS || !LEADS.working || !ldShown() || document.hidden) return;
+    ldTimer = setTimeout(async () => { if (ldTab() === 'engine') { const r = await ldGet('?view=engine'); if (r.ok) ldEng = r.engine; } await loadLeads(); }, 6000);
   }
 
-  async function ldFind() {
-    if (ldBusy) { ldStop = true; ldTell('Stopping after these places…'); return; }
-    if (!LEADS || LEADS.error) { loadLeads(); return; }
-    const src = LD_SOURCES[$('ldSource').value], many = Number($('ldMany').value), before = ldIn('ready').length;
-    ldBusy = true; ldStop = false; ldTell('Opening the official list…'); drawLeads();
-    let lock = null; try { lock = await navigator.wakeLock.request('screen'); } catch (e) { /* the phone may refuse */ }
-    let done = 0, failed = '';
-    try {
-      await ldBrand();
-      const known = new Set([...LEADS.leads.map((l) => l.key), ...LEADS.stop]), list = (await src.list()).filter((x) => !known.has(x.key)).slice(0, many);
-      if (!list.length) failed = 'Nothing new on this list since last time. Try another list.';
-      let next = 0;
-      const lane = async () => {
-        while (next < list.length && !ldStop) {
-          const x = list[next]; next += 1;
-          ldTell(`Checking ${next} of ${list.length}: ${x.name}`);
-          const got = await ldStudy(x).catch(() => ({ website: '', email: '', why: 'The check didn\'t finish.', findings: [], sure: false }));
-          const lead = { key: x.key, country: x.country, source: x.source, name: x.name, kind: x.kind, place: x.place, address: x.address, company: x.company || '', ...got };
-          const r = await ldPost({ action: 'add', ...lead });
-          if (r.ok) { LEADS.leads.unshift({ subject: '', body: '', stage: '', stage_at: null, first_at: null, sent: 0, ok: 0, ...lead, sure: got.sure ? 1 : 0, id: r.id, at: r.at }); done += 1; drawLeads(); } else if (!r.stopped) { failed = r.error; ldStop = !/already/.test(r.error); }
-        }
-      };
-      await Promise.all([lane(), lane(), lane()]);
-    } catch (e) { failed = e.message === 'reader' ? 'The brand check didn\'t load. Reload the page and try again.' : 'The official list didn\'t open. Try again in a few minutes.'; }
-    if (lock) lock.release().catch(() => {});
-    ldBusy = false;
-    const ready = ldIn('ready').length - before;
-    ldTell(done ? `Checked ${n1(done, 'place')}. ${ready ? `${ready} ready to write to.` : 'None are ready to write to yet. Look under Needs details, or check more places.'}` : failed);
-    drawLeads();
+  // ---- Screens ----
+  const ldRowHTML = (l, on) => `<li><a href="#leads/${l.id}"${on === l.id ? ' aria-current="true"' : ''}><span><b>${esc(l.name)}</b><small>${esc(l.line)}</small><small>${esc([l.kind, l.place].filter(Boolean).join(', '))}</small></span><span class="ld-score${l.top ? ' top' : ''}" aria-label="Score ${l.score} of 100">${l.score}</span></a></li>`;
+  const ldNone = (t, button = '') => `<li><div class="empty">${t}${button ? `<div class="ld-act">${button}</div>` : ''}</div></li>`;
+  const ldBtn = (k, t, cls = '') => `<button class="btn${cls}" type="button" data-ld="${k}">${t}</button>`;
+  const ldRest = () => { const p = LEADS.prefs; return p.pause.all ? 'The engine is paused.' : LEADS.working ? `The engine is working: ${n1(LEADS.working, 'check')} to go.` : p.pause.find ? 'Finding new places is paused.' : `The next list comes at ${ldHour(p.hour)}, Sri Lanka time.`; };
+  function ldTodayHTML(on) {
+    const due = ldDue(), fresh = ldNew(), more = ldIn('ready').length - fresh.length;
+    return `<p class="ld-say" id="ldSay" role="status">${esc(ldSay || ldRest())}</p>
+      ${due.length ? `<h2 class="ld-h">Follow up</h2><ul class="ld-rows">${due.map((l) => ldRowHTML(l, on)).join('')}</ul>` : ''}
+      <h2 class="ld-h">Write to</h2><ul class="ld-rows">${fresh.length ? fresh.map((l) => ldRowHTML(l, on)).join('') : ldNone(more > 0 ? `${n1(more, 'place is', 'places are')} ready, but not on today's list yet.` : 'Nobody new to write to right now.', more > 0 ? ldBtn('today', 'Fill today\'s list', ' small') : LEADS.working || LEADS.prefs.pause.all ? '' : ldBtn('run', 'Look for places now', ' small'))}</ul>
+      <p class="ld-sub ld-count">You wrote to ${LEADS.today} of ${LEADS.prefs.first} new places today.</p>`;
   }
-  function ldTell(t) { ldSay = t; $('ldSay').textContent = t; }
-
-  function drawLeads() {
-    const box = $('ldPage'), one = ldOne();
-    box.dataset.open = one || ldAdding ? '1' : '0';
-    $('ldGo').textContent = ldBusy ? 'Stop' : 'Find new places'; $('ldSay').textContent = ldSay;
-    if (!ONLINE || !LEADS || LEADS.error) { $('ldTabs').innerHTML = ''; $('ldRows').innerHTML = `<li><div class="empty">${!ONLINE ? 'Leads show when the panel is online.' : LEADS ? `${esc(LEADS.error)} <button class="btn small" type="button" data-ld="reload">Try again</button>` : 'Loading…'}</div></li>`; $('ldCard').innerHTML = ''; if (ONLINE && !LEADS) loadLeads(); return; }
-    const due = ldIn('ready').length + ldIn('follow').length; $('ldTag').hidden = !due; $('ldTag').textContent = String(due);
-    $('ldTabs').innerHTML = Object.entries(LD_VIEWS).map(([k, t]) => `<button type="button" data-ldview="${k}" aria-pressed="${ldView === k}">${t} ${ldIn(k).length}</button>`).join('');
+  function ldAllHTML(on) {
     const rows = ldIn(ldView);
-    $('ldRows').innerHTML = rows.length ? rows.map((l) => `<li><a href="#leads/${l.id}"${one === l ? ' aria-current="true"' : ''}><span><b>${esc(l.name)}</b><small>${esc(ldLine(l))}</small></span><small>${esc(l.place)}</small></a></li>`).join('') : `<li><div class="empty">${LD_EMPTY[ldView]}</div></li>`;
-    $('ldCount').textContent = ldToday() ? `${ldToday()} of ${LD_DAY} new emails today` : `Up to ${LD_DAY} new emails a day`;
-    if ($('ldCard').contains(document.activeElement) && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && $('ldCard').dataset.id === String(one ? one.id : 'add')) return;   // being typed in: leave it alone
-    $('ldCard').dataset.id = one ? one.id : 'add';
-    $('ldCard').innerHTML = one ? ldCardHTML(one) : ldAdding ? ldAddHTML() : '<div class="empty">Choose a place to see what I found and the email.</div>';
+    return `<div class="ld-act ld-first">${ldBtn('new', 'Add a place')}${ldBtn('csv', 'Download list')}</div><p class="ld-say" id="ldSay" role="status">${esc(ldSay)}</p>
+      <div class="chipset" role="group" aria-label="Which places to show">${Object.entries(LD_VIEWS).map(([k, t]) => `<button type="button" data-ldview="${k}" aria-pressed="${ldView === k}">${t} ${ldIn(k).length}</button>`).join('')}</div>
+      <ul class="ld-rows">${rows.length ? rows.map((l) => ldRowHTML(l, on)).join('') : ldNone(LD_EMPTY[ldView])}</ul>`;
   }
   const ldField = (id, label, input, hint = '') => `<div class="field"><label for="${id}">${label}</label>${input}${hint ? `<div class="hint">${hint}</div>` : ''}</div>`;
+  const ldTick = (attrs, on, text) => `<label class="ld-ok"><input type="checkbox" ${attrs}${on ? ' checked' : ''}><span>${text}</span></label>`;
   function ldAddHTML() {
-    return `<h2>Add a place</h2><p class="ld-sub">A hotel, cafe or restaurant you found yourself, anywhere in the world.</p><form id="ldAdd">${ldField('ldaName', 'Name', '<input id="ldaName" maxlength="120" required autocomplete="off">')}${ldField('ldaSite', 'Website', '<input id="ldaSite" maxlength="300" inputmode="url" autocapitalize="off" placeholder="theirname.com" required autocomplete="off">')}${ldField('ldaPlace', 'Town or city', '<input id="ldaPlace" maxlength="80" autocomplete="off">')}${ldField('ldaKind', 'What is it?', '<select id="ldaKind"><option>Hotel</option><option>Cafe or restaurant</option></select>')}${ldField('ldaCountry', 'Country', `<select id="ldaCountry">${Object.entries(LD_COUNTRY).map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}</select>`)}<div class="ld-act"><button class="btn primary" type="submit">Check their brand</button><button class="btn" type="button" data-ld="cancel">Cancel</button></div></form>`;
+    return `<h2>Add a place</h2><p class="ld-sub">A hotel, cafe or restaurant you found yourself, anywhere in the world.</p><form id="ldAdd">${ldField('ldaName', 'Name', '<input id="ldaName" maxlength="120" required autocomplete="off">')}${ldField('ldaSite', 'Website', '<input id="ldaSite" maxlength="300" inputmode="url" autocapitalize="off" placeholder="theirname.com" required autocomplete="off">')}${ldField('ldaPlace', 'Town or city', '<input id="ldaPlace" maxlength="80" autocomplete="off">')}${ldField('ldaKind', 'What is it?', '<select id="ldaKind"><option>Hotel</option><option>Cafe or restaurant</option></select>')}${ldField('ldaCountry', 'Country', `<select id="ldaCountry">${Object.entries(LD_COUNTRY).map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}</select>`)}<div class="ld-act"><button class="btn primary" type="submit">Check their brand</button>${ldBtn('cancel', 'Cancel')}</div></form>`;
   }
   function ldCardHTML(l) {
-    const s = ldState(l), mail = ldMail(l), stop = ldBlocked(l), hooks = ldHooks(l), writes = ['ready', 'look', 'follow'].includes(s), google = `https://www.google.com/search?q=${encodeURIComponent(`${l.name} ${l.place}`)}`;
-    const btn = (k, t, cls = '') => `<button class="btn${cls}" type="button" data-ld="${k}">${t}</button>`;
-    const confirm = l.country === 'GB' ? `<label class="ld-ok"><input type="checkbox" data-ldok${l.ok ? ' checked' : ''}><span>It's a limited company or LLP${l.company ? ` (I saw "${esc(l.company)}")` : ''}. <a href="https://find-and-update.company-information.service.gov.uk/search/companies?q=${encodeURIComponent(l.company || l.name)}" target="_blank" rel="noopener noreferrer">Check on Companies House</a></span></label>`
-      : l.country === 'AU' ? `<label class="ld-ok"><input type="checkbox" data-ldok${l.ok ? ' checked' : ''}><span>They publish this address themselves, with no note against marketing emails.</span></label>` : '';
-    return `<h2 class="ld-name">${esc(l.name)}</h2><p class="ld-sub">${esc([l.kind, l.place].filter(Boolean).join(' in '))}. ${esc(ldLine(l).replace(/\.$/, ''))}.</p>
+    const s = l.state, writes = ['ready', 'low', 'look', 'follow'].includes(s) || (s === 'wait' && !l.sent), google = `https://www.google.com/search?q=${encodeURIComponent(`${l.name} ${l.place}`)}`, off = l.block ? ' disabled aria-describedby="ldWhy"' : '';
+    const confirm = l.country === 'GB' ? ldTick('data-ldok', l.ok, `It's a limited company or LLP${l.company ? ` (I saw "${esc(l.company)}")` : ''}. <a href="https://find-and-update.company-information.service.gov.uk/search/companies?q=${encodeURIComponent(l.company || l.name)}" target="_blank" rel="noopener noreferrer">Check on Companies House</a>`) : l.country === 'AU' ? ldTick('data-ldok', l.ok, 'They publish this address themselves, with no note against marketing emails.') : '';
+    const mails = PHONE.matches ? `<button class="btn primary" type="button" data-ld="mail"${off}>Open in your mail app</button>` : `<button class="btn primary" type="button" data-ld="gmail"${off}>Open in Gmail</button><button class="btn" type="button" data-ld="outlook"${off}>Open in Outlook</button>`;
+    return `<h2 class="ld-name">${esc(l.name)}</h2><p class="ld-sub">${esc([l.kind, l.place].filter(Boolean).join(' in '))}. ${esc(l.line.replace(/\.$/, ''))}.</p>
       <div class="ld-act">${l.website ? `<a class="btn small" href="${esc(l.website)}" target="_blank" rel="noopener noreferrer">Open their website</a>` : ''}<a class="btn small" href="${esc(google)}" target="_blank" rel="noopener noreferrer">Search on Google</a></div>
       ${l.website && !l.sure && !l.sent ? '<p class="ld-warn">Open the website first. I matched the name and town, but not the address.</p>' : ''}
+      <h3>Score ${l.score} of 100</h3><div class="ld-meter" aria-hidden="true">${l.parts.filter((p) => p.max).map((p) => `<i style="flex:${p.max}"><b style="width:${Math.round(100 * p.got / p.max)}%"></b></i>`).join('')}</div>
+      <details class="ld-more"><summary>Why this score</summary><dl class="ld-facts">${l.parts.map((p) => `<div><dt>${LD_PARTS[p.k]}, ${p.got} of ${p.max}</dt><dd>${esc(p.why)}</dd></div>`).join('')}</dl></details>
       ${l.findings.length ? `<h3>What I found</h3><ul class="ld-found">${l.findings.map((f) => `<li>${esc(f.found)}</li>`).join('')}</ul>` : l.website ? `<p class="ld-sub">${esc(l.why || 'I found no problems on their website.')}</p>` : ''}
+      ${l.service ? `<h3>What you could offer</h3><p class="ld-text">${esc(l.service.name)}${l.service.price ? `, ${esc(l.service.price)}` : ''}. ${esc(l.service.about)}</p>` : ''}
+      <details class="ld-more"><summary>Where this comes from</summary><dl class="ld-facts">${l.facts.map((f) => `<div><dt>${esc(f.sure)}, ${esc(since(f.at))}</dt><dd>${esc(f.text)} ${/^https?:/.test(f.url || '') ? `<a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${esc(f.from)}</a>` : ''}</dd></div>`).join('') || '<div><dd>Nothing saved for this place.</dd></div>'}</dl><p class="ld-sub">I don't know: ${esc(l.unknown.map((x) => x[0].toLowerCase() + x.slice(1)).join(', '))}.</p></details>
       ${writes ? `<h3>Their details</h3>${ldField('ldSite', 'Website', `<input id="ldSite" data-ldset="website" maxlength="300" inputmode="url" autocapitalize="off" autocomplete="off" value="${esc(l.website)}">`, l.website ? '' : 'Search on Google. If they have a website, paste its address here and I\'ll check it.')}${ldField('ldMailTo', 'Email address', `<input id="ldMailTo" data-ldset="email" type="email" maxlength="160" autocomplete="off" value="${esc(l.email)}">`, !l.email && l.website ? 'I found none written on their website. Look on their contact page.' : '')}${confirm}
         ${l.country === 'US' && !LEADS.postal ? ldField('ldPostal', 'Your postal address for US emails', '<input id="ldPostal" maxlength="200" autocomplete="off">', 'Use a registered mailbox, not your home. It\'s added to the end of every US email.') : ''}` : ''}
-      ${writes && (hooks.length || l.sent || l.website) ? `<h3>${l.sent === 1 ? 'Follow-up' : l.sent === 2 ? 'Last email' : 'The email'}</h3>${ldField('ldSubject', 'Subject', `<input id="ldSubject" data-ldset="subject" maxlength="160" value="${esc(mail.subject)}">`)}${ldField('ldBody', 'Message', `<textarea id="ldBody" data-ldset="body" maxlength="4000" rows="17">${esc(mail.body)}</textarea>`)}
-        ${stop ? `<p class="ld-warn" id="ldWhy">${esc(stop)}</p>` : ''}<div class="ld-act ld-main">${`<button class="btn primary" type="button" data-ld="open"${stop ? ' disabled aria-describedby="ldWhy"' : ''}>${PHONE.matches ? 'Open in your mail app' : 'Open in Gmail'}</button>`}${l.sent ? btn('replied', 'They replied') + btn('no', 'They said no') : btn('skip', 'Skip')}</div><p class="ld-sub">Nothing is sent until you press Send in your email.</p>` : ''}
-      ${s === 'wait' ? `<div class="ld-act">${btn('replied', 'They replied', ' primary')}${btn('no', 'They said no')}</div>` : ''}
-      ${s === 'talk' ? `<div class="ld-act">${l.stage === 'won' ? '' : btn('won', 'They\'re a client now', ' primary')}${btn('no', 'They said no')}</div>` : ''}
-      ${s === 'closed' && l.stage === 'skip' ? `<div class="ld-act">${btn('back', 'Put it back')}</div>` : ''}
-      <div class="ld-act ld-end">${btn('delete', 'Delete', ' small')}</div>`;
+      ${writes && (l.service || l.sent || l.website) ? `<h3>${l.sent === 1 ? 'Follow-up' : l.sent === 2 ? 'Last email' : 'The email'}</h3>${ldField('ldSubject', 'Subject', `<input id="ldSubject" data-ldset="subject" maxlength="160" value="${esc(l.mail.subject)}">`)}${ldField('ldBody', 'Message', `<textarea id="ldBody" data-ldset="body" maxlength="4000" rows="17">${esc(l.mail.body)}</textarea>`)}
+        <div class="ld-act">${ldBtn('copy-to', 'Copy address', ' small')}${ldBtn('copy-subject', 'Copy subject', ' small')}${ldBtn('copy-body', 'Copy message', ' small')}${l.edited ? ldBtn('fresh', 'Undo my changes', ' small') : ''}</div>
+        ${l.block ? `<p class="ld-warn" id="ldWhy">${esc(l.block)}</p>` : `<p class="ld-sub">Before you send: open their website, check the problem is still there, and read the email once.</p>`}
+        <div class="ld-act ld-main">${mails}</div>
+        ${l.opened_at ? `<p class="ld-warn">You opened this email ${esc(since(l.opened_at))}, but haven't marked it as sent.</p>` : ''}<div class="ld-act">${ldBtn('sent', 'Mark as sent')}${ldBtn('later', 'Remind me in 3 days')}${l.sent ? ldBtn('replied', 'They replied') + ldBtn('no', 'They said no') + ldBtn('bounced', 'The email came back') : ldBtn('skip', 'Skip')}</div>
+        ${ldSkipping ? `<div class="ld-why" role="group" aria-label="Why skip it?"><p class="ld-sub">Why skip it?</p><div class="ld-act">${LEADS.skips.map((x) => `<button class="btn small" type="button" data-ldskip="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>` : ''}<p class="ld-sub">Nothing is sent until you press Send in your email.</p>` : writes ? `<div class="ld-act">${ldBtn('skip-now', 'Skip')}</div>` : ''}
+      ${s === 'wait' && l.sent ? `<div class="ld-act">${ldBtn('replied', 'They replied', ' primary')}${ldBtn('no', 'They said no')}${ldBtn('bounced', 'The email came back')}</div>` : ''}
+      ${s === 'talk' ? `<div class="ld-act">${l.stage === 'won' ? '' : ldBtn('won', 'They\'re a client now', ' primary')}${ldBtn('no', 'They said no')}</div>` : ''}
+      ${s === 'closed' && l.stage === 'skip' ? `<div class="ld-act">${ldBtn('back', 'Put it back')}</div>` : ''}
+      <h3>Private note</h3><label class="ld-hide" for="ldNote">Private note</label><div class="field"><textarea id="ldNote" data-ldset="note" maxlength="2000" rows="3">${esc(l.note)}</textarea></div>
+      <details class="ld-more"><summary>History</summary><dl class="ld-facts">${l.events.map((e) => `<div><dt>${esc(whenText(e.at))}</dt><dd>${esc(e.what)}</dd></div>`).join('')}</dl></details>
+      <div class="ld-act ld-end">${ldBtn('save', 'Download this page', ' small')}${ldBtn('delete', 'Delete', ' small')}</div>`;
   }
-  async function ldWebsite(l, typed) {
-    const url = /^https?:\/\//i.test(typed) ? typed : `https://${typed}`;
-    ldTell(`Checking ${l.name}…`);
-    const first = await ldOpen(url), got = first ? await ldStudy(l, { url: first.url, pages: await ldPages(first), sure: true }).catch(() => null) : null;
-    ldTell('');
-    if (!got) { toast('That website didn\'t open. Check the address.'); return false; }
-    const next = { ...got, email: l.email || got.email, company: l.company || got.company || '', subject: '', body: '' };
-    if (l.id) { document.activeElement.blur(); return ldChange(l, { action: 'save', ...next }, { ...next, sure: 1 }); }
-    return next;
+  function ldEngineHTML() {
+    const e = ldEng, p = LEADS.prefs; if (!e) return '<div class="empty">Loading…</div>';
+    const late = !p.pause.all && e.beat && Date.now() - e.beat > 2 * 36e5, last = e.runs[0];
+    const now = p.pause.all ? 'Paused. Nothing runs until you start it again.' : e.doing ? (e.doing.kind === 'discover' ? `Reading the list: ${e.doing.name}` : e.doing.kind === 'brief' ? 'Making today\'s list' : `Checking ${e.doing.name}`) : e.waiting ? 'About to start the next check.' : !e.beat ? 'Not started yet.' : 'Resting.';
+    return `<div class="card"><h2 class="ld-h">${esc(now)}</h2><p class="ld-sub">${esc([e.waiting ? `${n1(e.waiting, 'check')} waiting` : '', e.beat ? `Last active ${since(e.beat)}` : '', p.pause.all || p.pause.find ? '' : `Looks for places every morning, list ready at ${ldHour(p.hour)}`].filter(Boolean).join('. '))}.</p>
+        ${late || e.stuck ? '<p class="ld-warn">The engine should have been active by now. It starts again by itself within the hour. If this stays, tell Claude.</p>' : ''}
+        <div class="ld-act">${p.pause.all ? '' : ldBtn('run', 'Look for places now', ' primary')}${ldBtn('pause', p.pause.all ? 'Start the engine' : 'Pause the engine', p.pause.all ? ' primary' : '')}</div></div>
+      <div class="card"><h2 class="ld-h">Last search</h2>${last ? `<dl class="ld-nums">${[['Checked', last.found - last.left], ['Ready to write', last.ready], ['Lower score', last.low], ['Needs details', last.look], ['Left out', last.out]].map(([t, n]) => `<div><dt>${t}</dt><dd>${fmt(n)}</dd></div>`).join('')}</dl><p class="ld-sub">Left out means already in your list, on your never-contact list, closed, or opened too long ago.</p>` : '<p class="ld-sub">No search yet.</p>'}
+        ${e.runs.length > 1 ? `<details class="ld-more"><summary>Earlier searches</summary><dl class="ld-facts">${e.runs.slice(1).map((r) => `<div><dt>${esc(whenText(r.at))}${r.day ? '' : ', started by you'}</dt><dd>${fmt(r.found)} checked, ${fmt(r.ready)} ready</dd></div>`).join('')}</dl></details>` : ''}</div>
+      <div class="card"><h2 class="ld-h">Where it looks</h2><p class="ld-sub">Official public lists only. Turn off the ones you don't want.</p><div class="ld-src">${e.sources.map((s) => `<div>${ldTick(`data-ldsource="${s.id}"`, s.on, `${esc(s.label)}<small${s.fails ? ' class="bad"' : ''}>${esc(s.fails ? `Didn't work last time: ${s.error}` : s.ok_at ? `Read ${since(s.ok_at)}. ${s.unseen ? `${fmt(s.unseen)} places not checked yet` : 'Nothing left to check'}` : 'Not read yet')}</small>`)}</div>`).join('')}</div></div>
+      ${e.failed.length ? `<div class="card"><h2 class="ld-h">Didn't work</h2><dl class="ld-facts">${e.failed.map((j) => `<div><dt>${esc(j.name)}</dt><dd>${esc(j.error)} <button class="ld-link" type="button" data-ldretry="${j.id}">Try again</button></dd></div>`).join('')}</dl></div>` : ''}
+      <div class="card"><h2 class="ld-h">Changes you made</h2>${e.events.length ? `<dl class="ld-facts">${e.events.map((x) => `<div><dt>${esc(whenText(x.at))}</dt><dd>${esc(x.what)}</dd></div>`).join('')}</dl>` : '<p class="ld-sub">Pauses and settings you change are listed here.</p>'}<p class="ld-sub">${n1(e.total, 'place')} saved. Places you never write to are deleted after 90 days.</p></div>`;
   }
-  const ldGone = () => { if (PHONE.matches) mGoBack(); else location.hash = '#leads'; };
-  $('ldGo').addEventListener('click', ldFind);
-  $('ldNew').addEventListener('click', () => { ldAdding = true; if (location.hash !== '#leads') location.hash = '#leads'; drawLeads(); $('ldaName')?.focus(); });
-  $('ldSource').innerHTML = Object.entries(LD_SOURCES).map(([k, s]) => `<option value="${k}">${esc(s.label)}</option>`).join('');
+  function ldSettingsHTML() {
+    const p = LEADS.prefs, num = (path, label, v, lo, hi, hint) => ldField(`ldp-${path}`, label, `<input id="ldp-${path}" data-ldpref="${path}" type="number" inputmode="numeric" min="${lo}" max="${hi}" value="${v}">`, hint);
+    const text = (path, label, v, max, hint, hold = '') => ldField(`ldp-${path}`, label, `<input id="ldp-${path}" data-ldpref="${path}" maxlength="${max}" autocomplete="off" placeholder="${hold}" value="${esc(v)}">`, hint);
+    return `<div class="card"><h2 class="ld-h">Every morning</h2><div class="ld-two">${ldField('ldp-hour', 'List ready at', `<select id="ldp-hour" data-ldpref="hour">${Array.from({ length: 24 }, (x, h) => `<option value="${h}"${h === p.hour ? ' selected' : ''}>${ldHour(h)}</option>`).join('')}</select>`, 'Sri Lanka time')}${num('target', 'New places on the list', p.target, 1, 20, 'A target. Fewer show when fewer are good enough.')}${num('follow', 'Follow-ups on the list', p.follow, 0, 20)}${num('checks', 'Places to check each night', p.checks, 4, 150)}</div></div>
+      <div class="card"><h2 class="ld-h">Who to look for</h2>${ldTick('data-ldpref="hotel"', p.hotel, 'Hotels and B&Bs')}${ldTick('data-ldpref="food"', p.food, 'Restaurants and cafes')}<div class="ld-two">${num('fresh', 'Opened in the last (days)', p.fresh, 14, 365)}${text('skip', 'Leave out names with these words', p.skip, 400, 'Put a comma between them.', 'burger, buffet')}</div><p class="ld-sub">Choose cities and countries on the Engine page, under Where it looks.</p></div>
+      <div class="card"><h2 class="ld-h">What you offer</h2><p class="ld-sub">A place is only suggested when a problem I can prove fits one of these.</p>${Object.entries(p.services).map(([k, s]) => `<div class="ld-svc">${ldTick(`data-ldpref="services.${k}.on"`, s.on, esc(s.name))}<div class="ld-two">${text(`services.${k}.about`, 'What it includes', s.about, 300)}${text(`services.${k}.price`, 'Price range', s.price, 60, 'Only you see this.')}</div></div>`).join('')}</div>
+      <div class="card"><h2 class="ld-h">The score</h2><div class="ld-two">${num('min', 'Lowest score for the morning list', p.min, 0, 100)}${num('top', 'Best match from', p.top, 0, 100)}</div><details class="ld-more"><summary>How much each part counts</summary><div class="ld-two">${Object.entries(p.weights).map(([k, v]) => num(`weights.${k}`, LD_PARTS[k], v, 0, 100)).join('')}</div>${ldBtn('weights', 'Use the original numbers', ' small')}</details></div>
+      <div class="card"><h2 class="ld-h">Your emails</h2><div class="ld-two">${ldField('ldp-tone', 'Tone', `<select id="ldp-tone" data-ldpref="tone"><option value="warm"${p.tone === 'warm' ? ' selected' : ''}>Friendly</option><option value="direct"${p.tone === 'direct' ? ' selected' : ''}>Short and direct</option></select>`)}${num('first', 'Most new places in one day', p.first, 1, 20, 'More than 10 can get your email marked as spam.')}${num('waits.0', 'Days before the follow-up', p.waits[0], 2, 60)}${num('waits.1', 'Days before the last email', p.waits[1], 2, 60)}${text('avoid', 'Words never to use', p.avoid, 400, 'An email with one of these can\'t be opened until you change it.')}${ldField('ldPostal', 'Your postal address for US emails', `<input id="ldPostal" maxlength="200" autocomplete="off" value="${esc(LEADS.postal)}">`, 'Use a registered mailbox, not your home.')}</div></div>
+      <div class="card"><h2 class="ld-h">Safety</h2>${ldTick('data-ldpref="pause.all"', p.pause.all, 'Pause the whole engine')}${ldTick('data-ldpref="pause.find"', p.pause.find, 'Pause finding new places')}${ldTick('data-ldpref="pause.email"', p.pause.email, 'Pause writing to anyone')}
+        <h3>Never contact</h3><form id="ldStopAdd" class="ld-inline"><label class="ld-hide" for="ldStopKey">Email address or website</label><input id="ldStopKey" maxlength="160" autocomplete="off" autocapitalize="off" placeholder="Email address or website" required><button class="btn" type="submit">Add</button></form>
+        ${!ldStops ? '<p class="ld-sub">Loading…</p>' : ldStops.length ? `<dl class="ld-facts ld-scroll">${ldStops.map((s) => `<div><dt>${esc(s.key)}</dt><dd><button class="ld-link" type="button" data-ldunstop="${esc(s.key)}">Take off</button></dd></div>`).join('')}</dl>` : '<p class="ld-sub">Nobody yet. People who say no are added by themselves.</p>'}</div>`;
+  }
+  let ldDrawnFor = '';
+  function drawLeads() {
+    const box = $('ldPage'), id = ldOpenId(), tab = ldTab(); clearTimeout(ldTimer);
+    const typing = box.contains(document.activeElement) && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && document.activeElement.type !== 'checkbox' && ldDrawnFor === location.hash;
+    if (LEADS && !LEADS.error) { const n = ldNew().length + ldDue().length; $('ldTag').hidden = !n; $('ldTag').textContent = String(n); }
+    if (!ldShown()) return;
+    $('ldTabs').innerHTML = Object.entries(LD_TABS).map(([k, t]) => `<a href="#leads${k ? `/${k}` : ''}"${(id ? ldFrom : tab) === k ? ' aria-current="page"' : ''}>${t}</a>`).join('');
+    box.dataset.open = id || ldAdding ? '1' : '0';
+    if (!ONLINE || !LEADS || LEADS.error) { box.className = 'ld-wide'; box.innerHTML = `<div class="card"><div class="empty">${!ONLINE ? 'Leads show when the panel is online.' : LEADS ? `${esc(LEADS.error)}<div class="ld-act">${ldBtn('reload', 'Try again', ' small')}</div>` : 'Loading…'}</div></div>`; if (ONLINE && !LEADS) loadLeads(); return; }
+    ldWatch(); if (typing) return;
+    const open = [...box.querySelectorAll('details')].map((d) => d.open), same = ldDrawnFor === location.hash, at = box.querySelector('.ld-list .ld-rows:last-of-type')?.scrollTop || 0; ldDrawnFor = location.hash;
+    if (!id && !ldAdding && (tab === 'engine' || tab === 'settings')) {
+      if (tab === 'engine' && !same) { ldEng = null; ldGet('?view=engine').then((r) => { if (r.ok) { ldEng = r.engine; drawLeads(); } else toast(r.error); }); }
+      if (tab === 'settings' && !ldStops) ldGet('?view=stop').then((r) => { if (r.ok) { ldStops = r.stop; drawLeads(); } });
+      box.className = 'ld-wide'; box.innerHTML = tab === 'engine' ? ldEngineHTML() : ldSettingsHTML();
+    } else {
+      if (id && (!same || !ldFull || ldFull.id !== id)) { if (!ldFull || ldFull.id !== id) ldFull = null; ldSkipping = false;   // always the latest, also when opened again
+        ldGet(`?id=${id}`).then((r) => { if (ldOpenId() !== id) return; if (r.ok) { ldFull = r.lead; drawLeads(); } else { toast(r.error); location.hash = '#leads/all'; } }); }
+      box.className = 'ld';
+      box.innerHTML = `<div class="card ld-list">${(id ? ldFrom : tab) === 'all' ? ldAllHTML(id) : ldTodayHTML(id)}</div><div class="card ld-one">${id ? (ldFull ? ldCardHTML(ldFull) : '<div class="empty">Loading…</div>') : ldAdding ? ldAddHTML() : '<div class="empty">Choose a place to see what I found and the email.</div>'}</div>`;
+      const rows = box.querySelector('.ld-list .ld-rows:last-of-type'); if (rows) rows.scrollTop = at;
+    }
+    if (same) box.querySelectorAll('details').forEach((d, i) => { d.open = !!open[i]; });
+  }
+  let ldFrom = '';
+  window.addEventListener('hashchange', () => { if (location.hash.startsWith('#leads') && !ldOpenId()) { ldFrom = ldTab() === 'all' ? 'all' : ''; if (ldTab()) ldAdding = ldAdding && ldTab() === 'all'; } }, true);
+
+  // ---- Actions ----
+  const ldGone = () => { if (PHONE.matches) mGoBack(); else location.hash = ldFrom ? `#leads/${ldFrom}` : '#leads'; };
+  const ldSaveFile = (name, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+  // Waits for one check the owner asked for. The engine does the work; this only looks.
+  async function ldWaitJob(job) {
+    for (let i = 0; i < 60; i += 1) { await new Promise((r) => { setTimeout(r, i < 5 ? 1500 : 3000); }); const r = await ldGet(`?job=${job}`); if (r.ok && ['done', 'failed'].includes(r.job.state)) return r.job; }
+    return { state: 'late' };
+  }
+  const LD_ENDED = { closed: 'That website didn\'t open. Check the address.', twice: 'This place is already in your list.', never: 'This place is on your never-contact list.', gone: 'That place is no longer in your list.' };
+  async function ldCheckDone(job, name) {
+    if (LEADS.prefs.pause.all) { ldTell('The engine is paused, so this waits until you start it.'); return 0; }
+    ldTell(`Checking ${name}. This takes about a minute.`); const j = await ldWaitJob(job); ldTell('');
+    if (j.state === 'late') { toast('The check is taking longer. It shows in your list when it\'s done.'); return 0; }
+    if (j.state === 'failed' || LD_ENDED[j.result]) { toast(LD_ENDED[j.result] || `The check didn't work: ${j.error}`); return 0; }
+    return j.lead;
+  }
+  function ldPref(path, value) {
+    const next = JSON.parse(JSON.stringify(LEADS.prefs)), keys = path.split('.'); let o = next; keys.slice(0, -1).forEach((k) => { o = o[k]; }); o[keys[keys.length - 1]] = value; return next;
+  }
+  async function ldPrefs(prefs, said = 'Saved.') {
+    const r = await ldPost({ action: 'prefs', prefs }); if (!r.ok) { toast(r.error); drawLeads(); return; }
+    LEADS.prefs = r.prefs; toast(said); if (ldTab() === 'engine') { const e = await ldGet('?view=engine'); if (e.ok) ldEng = e.engine; } await loadLeads();
+  }
   $('ldPage').addEventListener('click', async (e) => {
-    const v = e.target.closest('[data-ldview]'), b = e.target.closest('[data-ld]'), l = ldOne();
-    if (v) { ldView = v.dataset.ldview; drawLeads(); return; }
-    if (e.target.closest('#ldRows a')) { ldAdding = false; return; }
-    if (!b) return;
+    const t = e.target, v = t.closest('[data-ldview]'), b = t.closest('[data-ld]'), l = ldOpenId() && ldFull, skip = t.closest('[data-ldskip]'), un = t.closest('[data-ldunstop]'), re = t.closest('[data-ldretry]');
+    if (v) { ldView = v.dataset.ldview; drawLeads(); $('ldPage').querySelector(`[data-ldview="${ldView}"]`)?.focus(); return; }
+    if (t.closest('.ld-rows a')) { ldAdding = false; return; }
+    if (un) { const r = await ldPost({ action: 'unstop', key: un.dataset.ldunstop }); if (r.ok) ldStops = null; toast(r.ok ? 'Taken off the list.' : r.error); drawLeads(); return; }
+    if (re) { const r = await ldPost({ action: 'retry', job: Number(re.dataset.ldretry) }); toast(r.ok ? 'I\'ll try it again now.' : r.error); ldDrawnFor = ''; loadLeads(); return; }
+    if (skip && l) { if (await ldChange(l.id, { action: 'stage', stage: 'skip', reason: skip.dataset.ldskip }, 'Skipped.')) ldGone(); return; }
+    if (!b || b.disabled) return;
     const k = b.dataset.ld;
     if (k === 'reload') { LEADS = null; drawLeads(); return; }
     if (k === 'cancel') { ldAdding = false; drawLeads(); return; }
+    if (k === 'new') { ldAdding = true; drawLeads(); $('ldaName')?.focus(); return; }
+    if (k === 'today' || k === 'run') { b.disabled = true; const r = await ldPost(k === 'run' ? { action: 'run', many: 25 } : { action: 'today' }); toast(!r.ok ? r.error : k === 'run' ? 'Looking for places. You can close the panel; it carries on.' : 'Today\'s list is filled.'); b.disabled = false; ldDrawnFor = ''; await loadLeads(); return; }
+    if (k === 'pause') { const p = ldPref('pause.all', LEADS.prefs.pause.all ? 0 : 1); await ldPrefs(p, p.pause.all ? 'The engine is paused.' : 'The engine is running again.'); return; }
+    if (k === 'weights') { await ldPrefs(ldPref('weights', LEADS.defaults.weights), 'The original numbers are back.'); return; }
+    if (k === 'csv') { const q = (x) => `"${String(x == null ? '' : x).replace(/^([=+\-@])/, '\'$1').replace(/"/g, '""')}"`; ldSaveFile('leads.csv', `\ufeff${[['Name', 'Kind', 'Place', 'Score', 'Status', 'Note'], ...LEADS.leads.map((x) => [x.name, x.kind, x.place, x.score, LD_VIEWS[x.state], x.line])].map((r) => r.map(q).join(',')).join('\r\n')}`, 'text/csv'); return; }
     if (!l) return;
-    if (k === 'open') {
-      const m = ldMail(l), q = (s) => encodeURIComponent(s); ldAsk = { id: l.id, at: Date.now() };
-      if (PHONE.matches) location.href = `mailto:${q(l.email).replace(/%40/g, '@')}?subject=${q(m.subject)}&body=${q(m.body.replace(/\n/g, '\r\n'))}`;
-      else window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${q(l.email)}&su=${q(m.subject)}&body=${q(m.body)}`, '_blank', 'noopener,noreferrer');
-    } else if (k === 'delete') {
+    if (['gmail', 'outlook', 'mail'].includes(k)) {
+      const q = encodeURIComponent, m = l.mail, url = k === 'mail' ? `mailto:${q(l.email).replace(/%40/g, '@')}?subject=${q(m.subject)}&body=${q(m.body.replace(/\n/g, '\r\n'))}` : k === 'gmail' ? `https://mail.google.com/mail/?view=cm&fs=1&to=${q(l.email)}&su=${q(m.subject)}&body=${q(m.body)}` : `https://outlook.live.com/mail/0/deeplink/compose?to=${q(l.email)}&subject=${q(m.subject)}&body=${q(m.body)}`;
+      if (url.length > 7000) { toast('This message is too long to pass on. Copy it instead.'); return; }
+      ldAsk = { id: l.id, at: Date.now() }; if (k === 'mail') location.href = url; else window.open(url, '_blank', 'noopener,noreferrer');
+      ldChange(l.id, { action: 'opened', where: k });
+    } else if (k.startsWith('copy-')) { try { await navigator.clipboard.writeText({ 'copy-to': l.email, 'copy-subject': l.mail.subject, 'copy-body': l.mail.body }[k]); toast('Copied.'); } catch (err) { toast('Your browser didn\'t allow copying. Select the text and copy it.'); }
+    } else if (k === 'fresh') await ldChange(l.id, { action: 'save', subject: '', body: '' }, 'The original email is back.');
+    else if (k === 'sent') await ldMarkSent(l);
+    else if (k === 'later') { if (await ldChange(l.id, { action: 'snooze', days: 3 }, 'It comes back in 3 days.')) ldGone(); }
+    else if (k === 'skip') { ldSkipping = !ldSkipping; drawLeads(); $('ldPage').querySelector('[data-ldskip]')?.focus(); }
+    else if (k === 'save') ldSaveFile(`${ldSlug(l.name)}.txt`, [l.name, `${l.kind}, ${l.address || l.place}`, l.website, l.email, '', `Score ${l.score} of 100`, ...l.parts.map((p) => `- ${LD_PARTS[p.k]}: ${p.got} of ${p.max}. ${p.why}`), '', 'What I found', ...l.findings.map((f) => `- ${f.found}`), '', 'Where this comes from', ...l.facts.map((f) => `- ${f.text} (${f.from}, ${f.sure}) ${f.url || ''}`), '', `Not known: ${l.unknown.join(', ')}`, '', 'Email', l.mail.subject, '', l.mail.body, '', 'History', ...l.events.map((x) => `- ${whenText(x.at)}: ${x.what}`)].join('\r\n'), 'text/plain');
+    else if (k === 'delete') {
       if (!(await askConfirm('Delete this place?', `${l.name} is removed from your list for good, and it won't be found again.`, 'Delete'))) return;
       const r = await ldPost({ id: l.id, action: 'delete' }); if (!r.ok) { toast(r.error); return; }
-      LEADS.leads = LEADS.leads.filter((x) => x !== l); LEADS.stop.push(l.key); toast('Deleted.'); ldGone();
+      LEADS.leads = LEADS.leads.filter((x) => x.id !== l.id); ldFull = null; toast('Deleted.'); ldGone();
     } else {
       if (k === 'no' && !(await askConfirm('Never contact them again?', `${l.name}, their email address and their website go on your never-contact list.`, 'Never contact'))) return;
-      const stage = k === 'back' ? '' : k;
-      if (await ldChange(l, { action: 'stage', stage }, { stage, stage_at: Date.now() })) { toast({ replied: 'Good news. Answer them from your email.', won: `${l.name} is now your client.`, no: 'You won\'t be shown this place again.', skip: 'Skipped.', back: 'It\'s back in your list.' }[k]); if (k === 'skip' || k === 'no') ldGone(); }
+      const stage = { back: '', 'skip-now': 'skip' }[k] ?? k; ldStops = null;
+      if (await ldChange(l.id, { action: 'stage', stage }, { replied: 'Good news. Answer them from your email.', won: `${l.name} is now your client.`, no: 'You won\'t be shown this place again.', skip: 'Skipped.', '': 'It\'s back in your list.', bounced: 'This address won\'t be used again.' }[stage]) && ['skip', 'no', 'bounced'].includes(stage)) ldGone();
     }
   });
+  const ldSlug = (s) => String(s).toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'lead';
   $('ldPage').addEventListener('change', async (e) => {
-    const t = e.target, l = ldOne(), v = String(t.value || '').trim();
-    if (t.id === 'ldPostal') { const r = await ldPost({ action: 'postal', postal: v }); if (!r.ok) { toast(r.error); return; } LEADS.postal = v; t.blur(); drawLeads(); toast('Address saved.'); return; }
+    const t = e.target, l = ldOpenId() && ldFull, v = t.type === 'checkbox' ? (t.checked ? 1 : 0) : String(t.value || '').trim();
+    if (t.dataset.ldsource) { const off = LEADS.prefs.off.filter((x) => x !== t.dataset.ldsource); if (!v) off.push(t.dataset.ldsource); await ldPrefs({ ...LEADS.prefs, off }); return; }
+    if (t.dataset.ldpref) { if (t.type === 'number' && (v === '' || Number(v) < Number(t.min) || Number(v) > Number(t.max))) { toast(`Use a number from ${t.min} to ${t.max}.`); t.value = t.defaultValue; return; } t.defaultValue = t.value; await ldPrefs(ldPref(t.dataset.ldpref, v)); return; }
+    if (t.id === 'ldPostal') { const r = await ldPost({ action: 'postal', postal: v }); if (!r.ok) { toast(r.error); return; } LEADS.postal = v; toast('Address saved.'); t.blur(); if (l) { const f = await ldGet(`?id=${l.id}`); if (f.ok) ldFull = f.lead; } drawLeads(); return; }
     if (!l) return;
-    if ('ldok' in t.dataset) { const ok = t.checked ? 1 : 0; t.blur(); if (!(await ldChange(l, { action: 'save', ok }, { ok }))) t.checked = !ok; return; }
+    if ('ldok' in t.dataset) { if (!(await ldChange(l.id, { action: 'save', ok: v }))) t.checked = !v; return; }
     const f = t.dataset.ldset; if (!f) return;
-    if (f === 'website' && v) { await ldWebsite(l, v); return; }
-    if (await ldChange(l, { action: 'save', [f]: v }, { [f]: f === 'email' ? v.toLowerCase() : v })) { if (document.activeElement === t) t.blur(); drawLeads(); }
+    if (f === 'website') {
+      if (!v) return; const r = await ldPost({ id: l.id, action: 'website', website: v }); if (!r.ok) { toast(r.error); return; }
+      t.blur(); LEADS.working += 1; if (await ldCheckDone(r.job, l.name)) toast('Checked again.'); const now = await ldGet(`?id=${l.id}`); if (now.ok && ldOpenId() === l.id) ldFull = now.lead; loadLeads(); return;
+    }
+    if (await ldChange(l.id, { action: 'save', [f]: v }) && document.activeElement === t) { t.blur(); drawLeads(); }
   });
   $('ldPage').addEventListener('submit', async (e) => {
-    e.preventDefault(); if (e.target.id !== 'ldAdd') return;
-    const b = e.target.querySelector('[type=submit]'); if (b.disabled) return;
-    const x = { country: $('ldaCountry').value, source: 'Added by you', name: $('ldaName').value.trim(), kind: $('ldaKind').value, place: $('ldaPlace').value.trim(), address: '', company: '', email: '' };
-    b.disabled = true; b.textContent = 'Checking…';
-    const got = await ldWebsite(x, $('ldaSite').value.trim());
-    if (got) {
-      const lead = { ...x, ...got, key: `own:${new URL(got.website).hostname.replace(/^www\./, '')}` }, r = await ldPost({ action: 'add', ...lead });
-      if (r.ok) { LEADS.leads.unshift({ stage: '', stage_at: null, first_at: null, sent: 0, ok: 0, ...lead, sure: 1, id: r.id, at: r.at }); ldAdding = false; ldView = ldState(LEADS.leads[0]); location.hash = `#leads/${r.id}`; return; }
-      toast(r.error);
-    }
-    b.disabled = false; b.textContent = 'Check their brand';
+    e.preventDefault(); const b = e.target.querySelector('[type=submit]'); if (b.disabled) return; b.disabled = true;
+    if (e.target.id === 'ldStopAdd') { const r = await ldPost({ action: 'stop', key: $('ldStopKey').value }); b.disabled = false; toast(r.ok ? 'Added. They won\'t be shown to you.' : r.error); if (r.ok) { ldStops = null; document.activeElement.blur(); drawLeads(); } return; }
+    const name = $('ldaName').value.trim(), r = await ldPost({ action: 'add', name, website: $('ldaSite').value.trim(), kind: $('ldaKind').value, place: $('ldaPlace').value.trim(), country: $('ldaCountry').value });
+    if (!r.ok) { toast(r.error); b.disabled = false; return; }
+    b.textContent = 'Checking…'; const id = await ldCheckDone(r.job, name);
+    if (id) { ldAdding = false; document.activeElement.blur(); await loadLeads(); location.hash = `#leads/${id}`; } else { b.disabled = false; b.textContent = 'Check their brand'; }
   });
+  async function ldMarkSent(l) {
+    ldAsk = null; const n = l.sent + 1;
+    if (await ldChange(l.id, { action: 'sent' }, n >= 3 ? 'That was the last one. This place is closed now.' : `I'll remind you in ${LEADS.prefs.waits[n - 1]} days.`)) { if (!l.sent) LEADS.today += 1; ldGone(); }
+  }
   // The panel can't see the mailbox, so it asks once when the owner comes back.
   async function ldSent() {
     const w = ldAsk; if (!w || document.hidden || Date.now() - w.at < 1500 || $('confirmDlg').open) return;
-    ldAsk = null; const l = LEADS && LEADS.leads.find((x) => x.id === w.id); if (!l) return;
-    if (!(await askConfirm(`Did you send it to ${l.name}?`, 'If you did, I\'ll remind you when it\'s time to follow up.', 'Yes, it\'s sent', 'Not yet'))) return;
-    const now = Date.now();
-    if (await ldChange(l, { action: 'sent' }, { sent: l.sent + 1, stage: 'sent', stage_at: now, first_at: l.first_at || now, subject: '', body: '' })) { toast(l.sent >= 3 ? 'That was the last one. This place is closed now.' : `I'll remind you in ${LD_WAIT[l.sent]} days.`); ldGone(); }
+    ldAsk = null; const l = ldFull && ldFull.id === w.id ? ldFull : null; if (!l) return;
+    if (await askConfirm(`Did you send it to ${l.name}?`, 'If you did, I\'ll remind you when it\'s time to follow up.', 'Yes, it\'s sent', 'Not yet')) await ldMarkSent(l);
   }
-  document.addEventListener('visibilitychange', ldSent); window.addEventListener('focus', ldSent);
+  document.addEventListener('visibilitychange', () => { ldSent(); if (!document.hidden) ldWatch(); }); window.addEventListener('focus', ldSent);
 
   // ---------- Messages: a record of every enquiry. Answers go out from Gmail. ----------
   let MSG = null, msgFilter = 'inbox', msgOpen = 0, msgLoading = false;
@@ -4074,6 +3996,12 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
 
   // Exposed for testing only.
   window.__panel = { setMessages(m) { MSG = m; drawMessages(); }, replyLink, applyLive, setDrive, setHealth, orderCheck, seoFor, fileStem, altFor, withXmp, makeImages, buildProject, draftFrom, addFiles, publish, trashProject, restoreProject, deleteForever, drawTrash, toggleProject, startUpload, openEditor, setWork(w) { WORK = w; }, get draft() { return draft; } };
+  function loadLive() {
+    return fetch('/api/summary', { credentials: 'same-origin' })
+      .then((r) => (r.status === 401 ? location.reload() : r.ok ? r.json() : Promise.reject(r.status)))
+      .then((d) => { if (d) { FAILED.live = false; applyLive(d); phoneRedraw(); } })
+      .catch(() => { FAILED.live = true; $('sideFoot').innerHTML = `Your figures didn't load. ${again('live')}`; Object.keys(drawn).forEach((k) => delete drawn[k]); const name = document.querySelector('.page.on')?.dataset.page; if (['dashboard', 'analytics', 'performance'].includes(name)) DRAW[name](); phoneRedraw(); });
+  }
   route();
   loadWork();
   pushLook();
@@ -4081,11 +4009,8 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
   // Online (served by the panel Worker): load live figures. Opened as a file: keep the snapshot.
   if (document.querySelector('meta[name="panel-online"]').content === '1') {
     $('signout').hidden = false;
-    fetch('/api/summary', { credentials: 'same-origin' })
-      .then((r) => (r.status === 401 ? location.reload() : r.ok ? r.json() : Promise.reject(r.status)))
-      .then((d) => { if (d) { applyLive(d); phoneRedraw(); } })
-      .catch(() => { $('sideFoot').textContent = "Live figures couldn't load just now. Showing the last snapshot."; });
-
+    loadLive();
+    loadLeads();
     loadHealth(false);
     loadMessages();
     setInterval(() => { if (!document.hidden) loadMessages(); }, 5 * 60 * 1000);
