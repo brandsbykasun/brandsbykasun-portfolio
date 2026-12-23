@@ -22,13 +22,13 @@ function publicURL(value, base) {
 // ---------- Reading ----------
 class Reader {
   constructor() { this.left = MAX_FETCHES; this.reason = ''; }
-  async open(url, as) {
+  async open(url, as, start) {
     if (this.left <= 0) return null;
     this.left -= 1;
     let res;
-    try { res = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ get: url, as }), signal: AbortSignal.timeout(20000) }); } catch (e) { this.reason = navigator.onLine === false ? 'offline' : ''; return null; }
+    try { res = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ get: url, as, start }), signal: AbortSignal.timeout(20000) }); } catch (e) { this.reason = navigator.onLine === false ? 'offline' : ''; return null; }
     const status = Number(res.headers.get('x-site-status')), at = publicURL(res.headers.get('x-site-url') || '');
-    if (!status || !at) { try { const said = (await res.json()).reason; if (/^(busy|refused|address)$/.test(said)) this.reason = said; } catch (e) { /* no reason given */ } return null; }
+    if (!status || !at) { try { const said = (await res.json()).reason; if (/^(busy|limit|refused|address)$/.test(said)) this.reason = said; } catch (e) { /* no reason given */ } return null; }
     return { res, status, ok: status >= 200 && status < 300, url: at, type: res.headers.get('x-site-type') || '' };
   }
   async bytes(res, max) {
@@ -48,8 +48,8 @@ class Reader {
     parts.forEach((p) => { all.set(p, at); at += p.length; });
     return all.subarray(0, max);
   }
-  async page(url) {
-    const got = await this.open(url, 'page');
+  async page(url, start) {
+    const got = await this.open(url, 'page', start);
     if (!got) return null;
     const html = /html|^$/.test(got.type) ? new TextDecoder().decode(await this.bytes(got.res, MAX_HTML)) : '';
     return { url: got.url, status: got.status, html };
@@ -364,12 +364,50 @@ function social(home) {
   return good.size ? pass('social', `Links to ${[...good].join(', ')}.`) : skip('social', 'I found no social links on your homepage.');
 }
 
+// ---------- Links that aren't a website of one's own: profiles, reviews, listings, shops, link pages ----------
+const PLACES = new Map(Object.entries({
+  instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', linkedin: 'LinkedIn', youtube: 'YouTube', pinterest: 'Pinterest', twitter: 'X', snapchat: 'Snapchat', whatsapp: 'WhatsApp', telegram: 'Telegram', reddit: 'Reddit', vimeo: 'Vimeo',
+  yelp: 'Yelp', tripadvisor: 'Tripadvisor', trustpilot: 'Trustpilot', google: 'Google', yellowpages: 'Yellow Pages', thumbtack: 'Thumbtack', houzz: 'Houzz', checkatrade: 'Checkatrade', foursquare: 'Foursquare', zomato: 'Zomato', opentable: 'OpenTable', thefork: 'TheFork', justdial: 'Justdial', nextdoor: 'Nextdoor', glassdoor: 'Glassdoor', crunchbase: 'Crunchbase', wikipedia: 'Wikipedia',
+  airbnb: 'Airbnb', agoda: 'Agoda', expedia: 'Expedia', vrbo: 'Vrbo', ubereats: 'Uber Eats', doordash: 'DoorDash', deliveroo: 'Deliveroo', grubhub: 'Grubhub', talabat: 'Talabat', treatwell: 'Treatwell', booksy: 'Booksy', eventbrite: 'Eventbrite',
+  etsy: 'Etsy', amazon: 'Amazon', ebay: 'eBay', depop: 'Depop', redbubble: 'Redbubble', aliexpress: 'AliExpress', gumtree: 'Gumtree', notonthehighstreet: 'Not On The High Street',
+  behance: 'Behance', dribbble: 'Dribbble', fiverr: 'Fiverr', upwork: 'Upwork', '99designs': '99designs', linktr: 'Linktree', dropbox: 'Dropbox', canva: 'Canva'
+}));
+// Names that are also ordinary words or very short: only these exact addresses.
+const PLACE_HOSTS = new Map(Object.entries({
+  'x.com': 'X', 'fb.com': 'Facebook', 'fb.me': 'Facebook', 'youtu.be': 'YouTube', 'pin.it': 'Pinterest', 'lnkd.in': 'LinkedIn', 'wa.me': 'WhatsApp', 't.me': 'Telegram', 'threads.net': 'Threads', 'threads.com': 'Threads', 'medium.com': 'Medium',
+  'g.page': 'Google', 'goo.gl': 'Google', 'g.co': 'Google', 'share.google': 'Google', 'yell.com': 'Yell', 'angi.com': 'Angi', 'bark.com': 'Bark', 'clutch.co': 'Clutch', 'bbb.org': 'the Better Business Bureau', 'timeout.com': 'Time Out',
+  'booking.com': 'Booking.com', 'hotels.com': 'Hotels.com', 'just-eat.co.uk': 'Just Eat', 'fresha.com': 'Fresha', 'noon.com': 'noon', 'walmart.com': 'Walmart', 'freelancer.com': 'Freelancer', 'contra.com': 'Contra', 'apps.apple.com': 'the App Store',
+  'beacons.ai': 'Beacons', 'bio.link': 'Bio Link', 'lnk.bio': 'Lnk.Bio', 'linkin.bio': 'Linkin.bio', 'taplink.cc': 'Taplink'
+}));
+const inside = (u) => u.pathname.split('/').filter((x) => x && !/^([a-z]{2}([-_][a-z]{2})?|index\.\w+|home)$/i.test(x)).length > 0;
+function placeOf(u, brand) {
+  const host = bare(u.hostname), word = mainWord(host);
+  if (/^sites\.google\.com$|\.business\.site$/.test(host)) return '';   // websites people make there are their own
+  const name = [...PLACE_HOSTS].filter(([h]) => host === h || host.endsWith(`.${h}`)).map(([, n]) => n)[0] || PLACES.get(word) || '';
+  return name && !inside(u) && plain(brand) === plain(name) ? '' : name;   // Etsy may check Etsy
+}
+// Does the address carry the brand's name: "harbourpine.com" for "Harbour & Pine Coffee"?
+function belongs(host, brand) {
+  const w = plain(mainWord(host)), all = plain(brand), words = String(brand).split(/[^\p{L}\p{N}]+/u).map(plain).filter(Boolean);
+  return Boolean(w && all) && (w === all || (all.length > 2 && w.includes(all)) || (w.length > 2 && all.includes(w)) || words.some((x) => x.length > 3 && plain(bare(host).split('.').slice(0, -1).join('')).includes(x)) || (words.length > 1 && w === words.map((x) => x[0]).join('')));
+}
+const parse = (typed) => (typed && !/\s|@/.test(typed.split(/[/?#]/)[/^[a-z]+:\/\//i.test(typed) ? 2 : 0] || '') && !/\s/.test(typed) ? publicURL(/^[a-z][a-z0-9+.-]*:\/\//i.test(typed) ? typed : `https://${typed}`) : null);
+/* Before the check starts: { place } for a profile or listing, { unsure } for a page on a website that doesn't carry the brand's name. */
+function linkKind(typed, brand) {
+  if (/^@[\w.-]+$/.test(typed)) return { place: 'profile' };
+  const u = parse(typed);
+  if (!u) return { wrong: true };
+  const place = placeOf(u, brand);
+  if (place) return { place };
+  return inside(u) && !belongs(u.hostname, brand) && u.hostname !== 'sites.google.com' ? { unsure: bare(u.hostname) } : {};
+}
 // Pages that aren't the real homepage: a bot check, a step on the way, a parked address, or nothing without a browser.
 const BLOCKED = /^(just a moment|attention required|access denied|are you a robot|security check|one moment, please|403 forbidden|verify(ing)? you)/i;
 const PARKED = /\b(domain (name )?(is )?(for sale|parked)|buy this domain|this domain (is|may be) for sale|parked free|make sure your domain has been added to your account|this domain (name )?(has been|is) registered|future home of)\b/i;
 async function check(target, typed) {
   const read = new Reader();
-  let first = await read.page(target.href);
+  let first = await read.page(target.href, true);
+  if (!first && /^(limit|busy|refused)$/.test(read.reason)) return { ok: false, reason: read.reason };
   if (!first && target.protocol === 'https:') { target.protocol = 'http:'; first = await read.page(target.href); }
   if (!first) return { ok: false, reason: read.reason || 'closed' };
   // One step on, when the page only sends visitors somewhere else.
@@ -378,6 +416,8 @@ async function check(target, typed) {
   if (next && publicURL(next[1], first.url)) first = (await read.page(publicURL(next[1], first.url).href)) || first;
   const home = readPage(first);
   home.cut = first.html.length > MAX_HTML * 0.95;
+  const place = placeOf(home.url, typed);   // a short link or an own address that only forwards to a profile
+  if (place) return { ok: false, reason: 'place', place };
   if (first.status >= 400 || !first.html || BLOCKED.test(home.title)) return { ok: false, reason: [404, 410].includes(first.status) || first.status >= 500 ? 'closed' : 'blocked' };
   if (home.text.length < 1500 && PARKED.test(`${home.title} ${home.text}`)) return { ok: false, reason: 'parked' };
   if (/^(redirecting|loading|please wait)\b/i.test(home.title) || (home.text.length < 200 && !home.meta['og:title'] && !home.meta.description && !/<h1\b/i.test(home.body))) return { ok: false, reason: 'empty' };
@@ -411,10 +451,12 @@ async function check(target, typed) {
 
 /* What the visitor typed: "example.com" or a full address. */
 async function website(typed, brand) {
-  const target = typed && !/\s|@/.test(typed) ? publicURL(/^[a-z][a-z0-9+.-]*:\/\//i.test(typed) ? typed : `https://${typed}`) : null;
+  const target = parse(typed);
   if (!target) return { ok: false, reason: 'address' };
   target.hash = '';
+  if (placeOf(target, brand)) return { ok: false, reason: 'place', place: placeOf(target, brand) };
+  if (inside(target) && belongs(target.hostname, brand)) { target.pathname = '/'; target.search = ''; }   // their own "about" page: the homepage is what gets checked
   try { return await check(target, clip(tidy(String(brand || '').slice(0, 200)), 60)); } catch (e) { return { ok: false, reason: 'blocked' }; }
 }
-window.BrandRead = { website };
+window.BrandRead = { website, linkKind };
 })();

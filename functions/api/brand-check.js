@@ -4,7 +4,8 @@
 // It runs with the website, apart from the Studio panel, and has no keys, storage or secrets. Nothing is saved.
 const AGENT = 'Mozilla/5.0 (compatible; BrandCheck/1.0; +https://brandsbykasun.com/brand-check/)';
 const TIMEOUT = 8000, MAX_IMAGE = 4000000;
-const PER_HOUR = 1200;   // about 40 checks
+const SITES_A_DAY = 10;   // websites for each internet connection: people in one office or on one mobile network share it. The page itself allows 3 for each visitor.
+const FILES_AN_HOUR = 400;   // for anyone who doesn't use the page
 const ACCEPT = { page: 'text/html,application/xhtml+xml', css: 'text/css,*/*;q=0.1', image: 'image/*,*/*;q=0.5' };
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-robots-tag': 'noindex' } });
@@ -55,24 +56,26 @@ async function passOn(address, as) {
     'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'content-disposition': 'attachment', 'content-security-policy': "default-src 'none'; sandbox", 'x-robots-tag': 'noindex'
   } });
 }
-// An hourly limit for each visitor, counted in Cloudflare's own short-term cache (nothing is stored elsewhere).
-async function tooMany(request, waitUntil) {
+// Limits for each internet connection, counted in Cloudflare's own short-term cache (nothing is stored elsewhere).
+async function tooMany(request, what, max, period, seconds) {
   try {
-    const key = new Request(`https://brand-check.brandsbykasun.com/limit/${encodeURIComponent(request.headers.get('cf-connecting-ip') || 'unknown')}/${new Date().toISOString().slice(0, 13)}`);
+    const key = new Request(`https://brand-check.brandsbykasun.com/limit/${new URL(request.url).hostname}/${what}/${encodeURIComponent(request.headers.get('cf-connecting-ip') || 'unknown')}/${period}`);
     const had = await caches.default.match(key), n = had ? Number(await had.text()) || 0 : 0;
-    if (n >= PER_HOUR) return true;
-    waitUntil(caches.default.put(key, new Response(String(n + 1), { headers: { 'cache-control': 'max-age=3600' } })));
+    if (n >= max) return true;
+    await caches.default.put(key, new Response(String(n + 1), { headers: { 'cache-control': `max-age=${seconds}` } }));
   } catch (e) { /* counting never stops a check */ }
   return false;
 }
 
-export async function onRequestPost({ request, waitUntil }) {
+export async function onRequestPost({ request }) {
   // Only this website's own page may ask.
   if (request.headers.get('origin') !== new URL(request.url).origin) return json({ ok: false, reason: 'refused' }, 403);
   let sent = {};
   try { sent = (await request.json()) || {}; } catch (e) { /* handled below */ }
   const address = String(sent.get || '').slice(0, 3000);
   if (!Object.hasOwn(ACCEPT, sent.as) || !publicURL(address)) return json({ ok: false, reason: 'address' }, 400);
-  if (await tooMany(request, waitUntil)) return json({ ok: false, reason: 'busy' }, 429);
+  const now = new Date().toISOString();
+  if (sent.start && await tooMany(request, 'sites', SITES_A_DAY, now.slice(0, 10), 86400)) return json({ ok: false, reason: 'limit' }, 429);
+  if (await tooMany(request, 'files', FILES_AN_HOUR, now.slice(0, 13), 3600)) return json({ ok: false, reason: 'busy' }, 429);
   try { return await passOn(address, sent.as); } catch (e) { return json({ ok: false, reason: 'closed' }); }
 }

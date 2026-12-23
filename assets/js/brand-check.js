@@ -26,7 +26,8 @@
   const PROBLEM = {
     brand: 'Add your brand name.',
     address: 'Check the address. It should look like yourbusiness.com.',
-    busy: 'You\'ve reached the limit for this hour. Please try again later.',
+    limit: 'Your internet connection has used its free website checks for today. Please try again tomorrow.',
+    busy: 'Too many checks came from your internet connection. Please try again in an hour.',
     refused: 'The check didn\'t start. Reload the page and try again.',
     offline: 'The check didn\'t finish. Check your connection and try again.'
   };
@@ -37,14 +38,20 @@
     empty: 'It opened, but there\'s almost nothing on the page I can read. Some websites only appear in a real browser.'
   };
   const $ = (name) => document.querySelector(`[data-${name}]`);
-  const status = $('check-status');
+  const status = $('check-status'), choices = $('check-choices');
   const result = $('result'), cards = $('cards'), intro = $('intro'), quiz = $('quiz'), online = $('online'), save = $('save');
   const ask = $('ask'), askStatus = $('ask-status'), askLabel = $('ask-label'), sent = $('ask-sent');
   const packages = JSON.parse(result.dataset.packages || '[]');
   const smooth = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
   const opened = Date.now();
   const quote = JSON.parse(result.dataset.quote || 'null');
-  let busy = false, note = '', chosen = '', run = 0, seen = {}, report = null, answers = {}, reading = null, brand = '', typed = '';
+  let busy = false, note = '', chosen = '', run = 0, seen = {}, report = null, answers = {}, reading = null, brand = '', typed = '', other = '';
+
+  /* Three finished reports a day for each visitor. Only the date and the number are kept, in the visitor's own browser.
+     The function has its own limit for each internet connection, because this one can be cleared. */
+  const A_DAY = 3, KEY = 'brand-checks', today = () => new Date().toLocaleDateString('en-CA');
+  const used = () => { try { const [day, n] = (localStorage.getItem(KEY) || '').split(' '); return day === today() ? Number(n) || 0 : 0; } catch (err) { return 0; } };
+  const count = () => { try { localStorage.setItem(KEY, `${today()} ${used() + 1}`); } catch (err) { /* private windows may refuse */ } };
 
   const el = (tag, cls, ...inside) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...inside.filter((x) => x !== null && x !== undefined && x !== '')); return e; };
   const icon = (name) => {
@@ -198,6 +205,7 @@
     const got = reading ? await reading : null;
     if (mine !== run) return;
     const ok = got && got.out.ok, all = ok ? got.list : [];
+    if (ok || !got) count();   // a website that couldn't be read doesn't use up a check
     report = window.BrandReport.write({ name: brand, site: ok ? got.out.site : '', answers, cards: all, packages });
     $('result-title').textContent = report.head;
     $('result-site').textContent = report.next || '';
@@ -210,8 +218,9 @@
     online.hidden = !got;
     if (got) {
       const fix = all.filter((c) => c.state === 'fail').length, looks = all.filter((c) => c.state === 'look').length;
-      const count = [fix ? `${fix} to fix` : '', looks ? `${looks} to look at` : ''].filter(Boolean).join(', ') || 'Nothing to fix';
-      $('online-note').textContent = ok ? `${got.out.site}, ${got.out.pages === 1 ? '1 page' : `${got.out.pages} pages`} read. ${count}.` : `I couldn't read ${typed}. ${CLOSED[got.out.reason] || PROBLEM[got.out.reason] || CLOSED.blocked} Your report uses your answers only.`;
+      const total = [fix ? `${fix} to fix` : '', looks ? `${looks} to look at` : ''].filter(Boolean).join(', ') || 'Nothing to fix';
+      const why = got.out.reason === 'place' ? `It opens a page on ${got.out.place}, which isn't a website of your own.` : CLOSED[got.out.reason] || PROBLEM[got.out.reason] || CLOSED.blocked;
+      $('online-note').textContent = ok ? `${got.out.site}, ${got.out.pages === 1 ? '1 page' : `${got.out.pages} pages`} read. ${total}.` : `I couldn't read ${typed}. ${why} Your report uses your answers only.`;
       cards.replaceChildren(...all.map((c) => c.node));
     }
     const o = report.offer;
@@ -222,7 +231,7 @@
     if (o) { link.href = `/services/#${o.p.id}`; link.textContent = `${o.p.name}, from ${o.p.price}`; }
     chosen = o ? o.p.name : '';
     const said = window.BrandReport.asked(answers).map((q) => `- ${q.ask} ${(q.options.find(([v]) => v === answers[q.id]) || ['', 'No answer'])[1]}`);
-    note = `Please look at my brand: ${brand}${typed ? `\nWebsite: ${typed}` : ''}\n\n${report.areas.map((a) => `${a.name}: ${report.level(a)}`).join('\n')}\n\n${said.join('\n')}${all.some((c) => c.state === 'fail') ? `\n\nWebsite, to fix:\n${all.filter((c) => c.state === 'fail').map((c) => `- ${c.title}: ${c.found}`).join('\n')}` : ''}`;
+    note = `Please look at my brand: ${brand}${typed ? `\nWebsite: ${typed}` : ''}${other ? `\nLink: ${other}` : ''}\n\n${report.areas.map((a) => `${a.name}: ${report.level(a)}`).join('\n')}\n\n${said.join('\n')}${all.some((c) => c.state === 'fail') ? `\n\nWebsite, to fix:\n${all.filter((c) => c.state === 'fail').map((c) => `- ${c.title}: ${c.found}`).join('\n')}` : ''}`;
     ask.hidden = false; sent.hidden = true;
     say(askStatus, ''); say($('save-status'), '');
     quiz.hidden = true; result.hidden = false;
@@ -235,15 +244,41 @@
     const wrong = (name, reason) => { say(status, PROBLEM[reason], true); const f = form.elements[name]; f.setAttribute('aria-invalid', 'true'); f.focus(); };
     [...form.elements].forEach((f) => f.removeAttribute('aria-invalid'));
     brand = form.elements.brand.value.trim().replace(/\s+/g, ' ');
-    typed = form.elements.url.value.trim();
+    typed = form.elements.url.value.trim(); other = '';
     if (!brand) { wrong('brand', 'brand'); return; }
-    if (typed && !/^[^\s@]+\.[^\s@]{2,}$/.test(typed)) { wrong('url', 'address'); return; }
+    choices.replaceChildren();
+    if (used() >= A_DAY) {
+      say(status, `You've used your ${A_DAY} free checks for today. Come back tomorrow, or ask me to look at your brand myself.`);
+      const a = el('a', 'btn btn-secondary', 'Ask me to look'); a.href = '/contact/'; choices.append(a);
+      return;
+    }
+    const link = typed ? window.BrandRead.linkKind(typed, brand) : {};
+    if (link.wrong) { wrong('url', 'address'); return; }
+    if (link.place) {
+      say(status, link.place === 'profile' ? 'That\'s a profile name. I can only check a website of your own.' : `That's a link to ${link.place}. I can only check a website of your own.`, true);
+      const f = form.elements.url; f.setAttribute('aria-invalid', 'true'); f.focus();
+      choices.append(choice('Continue without a website', without));
+      return;
+    }
+    if (link.unsure) {
+      say(status, `Is ${link.unsure} your own website, or someone else's website with a page about you?`);
+      choices.append(choice('It\'s my website', start), choice('Continue without it', without));
+      choices.firstChild.focus();
+      return;
+    }
+    start();
+  });
+  const choice = (words, act) => { const b = el('button', 'btn btn-secondary', words); b.type = 'button'; b.addEventListener('click', act); return b; };
+  const without = () => { other = typed; typed = ''; start(); };
+  form.elements.url.addEventListener('input', () => { if (choices.childElementCount) { choices.replaceChildren(); say(status, ''); form.elements.url.removeAttribute('aria-invalid'); } });
+  function start() {
+    choices.replaceChildren(); form.elements.url.removeAttribute('aria-invalid');
     say(status, '');
     run += 1; step = 0; answers = {};
     reading = typed ? readSite(typed) : null;
     result.hidden = true; intro.hidden = true; form.closest('section').hidden = true; quiz.hidden = false;
     askNext();
-  });
+  }
 
   save.addEventListener('click', async () => {
     if (busy || !report) return;

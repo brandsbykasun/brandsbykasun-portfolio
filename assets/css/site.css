@@ -507,8 +507,9 @@ body.lightbox-open{overflow:hidden}
    it). Three to a row, like the projects on the Work page. */
 .check-form{grid-template-columns:repeat(2,minmax(0,20em)) auto;justify-content:start;align-items:end;gap:var(--space-3);margin-top:var(--space-5)}
 .check-form .btn{min-height:50px}
-.check-form .form-status{grid-column:1/-1}
-.check-form .form-status:empty{display:none}
+.check-form .form-status,.check-choices{grid-column:1/-1;width:0;min-width:100%}
+.check-form .form-status:empty,.check-choices:empty{display:none}
+.check-choices{display:flex;flex-wrap:wrap;gap:var(--space-2)}
 .check-form + .note{margin-top:var(--space-3)}
 .check-intro,.check-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-title) var(--unit)}
 .check-intro h3,.check-card h3{font-size:var(--size-4);font-weight:var(--strong);line-height:var(--lead-text);letter-spacing:var(--track-text)}
