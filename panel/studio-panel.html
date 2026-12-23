@@ -539,6 +539,20 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
 .ld-meter{display:flex;gap:3px;height:8px}
 .ld-meter i{display:block;border-radius:2px;background:var(--raised);overflow:hidden}
 .ld-meter b{display:block;height:100%;background:var(--ink)}
+.ld-text b{font-weight:600}
+.ld-text small{color:var(--muted);font-size:12.5px}
+:is(.ld-text,.ld-found) a{color:var(--muted);text-underline-offset:3px}
+:is(.ld-text,.ld-found) a:hover{color:var(--ink)}
+.ld-ideas{display:grid;gap:16px;margin:14px 0 0;padding:0 0 0 20px;font-size:14px;line-height:1.55}
+.ld-ideas b{font-weight:600}
+.ld-ideas p{margin:2px 0 4px}
+.ld-ideas small{color:var(--muted);font-size:12.5px}
+.ld-bars{display:grid;gap:10px;margin:12px 0 20px;font-size:13.5px}
+.ld-bars div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 16px}
+.ld-bars dd{margin:0;font-variant-numeric:tabular-nums}
+.ld-bars i{grid-column:1/-1;height:4px;border-radius:2px;background:var(--raised);overflow:hidden}
+.ld-bars b{display:block;height:100%;background:var(--ink)}
+.ld-gap{margin-bottom:22px}
 .ld-more{margin-top:12px}
 .ld-more summary{width:max-content;padding:4px 0;color:var(--ink-2);font-size:13.5px;cursor:pointer}
 .ld-more[open] summary{margin-bottom:12px}
@@ -585,7 +599,9 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
   .ld-rows .ld-score{font-size:24px;font-weight:700}
   .ld-one>h2{font-size:30px;font-weight:700;letter-spacing:-.035em}
   .ld-one h3,.ld-wide h3{font-size:20px;font-weight:700}
-  .ld-found,.ld-text{font-size:16px}
+  .ld-found,.ld-text,.ld-ideas{font-size:16px}
+  .ld-bars{font-size:15px}
+  :is(.ld-ideas,.ld-text) small{font-size:14px}
   .ld-ok{align-items:center;min-height:48px}
   .ld-ok input{width:26px;height:26px}
   .ld-more summary{padding:11px 0}
@@ -3704,7 +3720,7 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
   const LD_TABS = { '': 'Today', all: 'All leads', engine: 'Engine', settings: 'Settings' };
   const LD_VIEWS = { ready: 'Ready to write', follow: 'Follow up', wait: 'Waiting', talk: 'Replied', low: 'Lower score', look: 'Needs details', closed: 'Closed' };
   const LD_EMPTY = { ready: 'Nobody is ready to write to yet.', follow: 'No follow-ups are due.', wait: 'Places you wrote to wait here until it\'s time to follow up.', talk: 'When someone answers, mark it on their page and they move here.', low: 'Places that scored lower than you asked for show here.', look: 'Places without a website, an email address or a clear problem show here.', closed: 'Nothing here.' };
-  const LD_COUNTRY = { GB: 'United Kingdom', US: 'United States', AU: 'Australia', other: 'Another country' };
+  const LD_COUNTRY = { GB: 'United Kingdom', US: 'United States', AU: 'Australia', ZA: 'South Africa', other: 'Another country' };
   const LD_PARTS = { opening: 'Newly opened', brand: 'Brand problems', fit: 'Fits your services', contact: 'Can be reached', activity: 'Active online', worth: 'Likely budget' };
   let LEADS = null, ldFull = null, ldEng = null, ldStops = null, ldView = 'ready', ldSay = '', ldAsk = null, ldAdding = false, ldSkipping = false, ldLoading = false, ldTimer = 0;
   const ldArg = () => (location.hash.startsWith('#leads') ? location.hash.split('/')[1] || '' : '');
@@ -3763,28 +3779,106 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
   function ldAddHTML() {
     return `<h2>Add a place</h2><p class="ld-sub">A hotel, cafe or restaurant you found yourself, anywhere in the world.</p><form id="ldAdd">${ldField('ldaName', 'Name', '<input id="ldaName" maxlength="120" required autocomplete="off">')}${ldField('ldaSite', 'Website', '<input id="ldaSite" maxlength="300" inputmode="url" autocapitalize="off" placeholder="theirname.com" required autocomplete="off">')}${ldField('ldaPlace', 'Town or city', '<input id="ldaPlace" maxlength="80" autocomplete="off">')}${ldField('ldaKind', 'What is it?', '<select id="ldaKind"><option>Hotel</option><option>Cafe or restaurant</option></select>')}${ldField('ldaCountry', 'Country', `<select id="ldaCountry">${Object.entries(LD_COUNTRY).map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}</select>`)}<div class="ld-act"><button class="btn primary" type="submit">Check their brand</button>${ldBtn('cancel', 'Cancel')}</div></form>`;
   }
+  // ---------- Leads: the study and the proposal as PDFs, made here with the website's own PDF tool. Nothing is uploaded. ----------
+  const ldLevel = () => (PHONE.matches ? ' aria-level="2"' : '');   // on a phone the place's name is the page title
+  let ldTool = null;
+  const ldPdfTool = () => { ldTool = ldTool || new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/brand-report.js'; s.onload = () => (window.BrandReport ? ok(window.BrandReport) : no(new Error('tool'))); s.onerror = () => { s.remove(); no(new Error('tool')); }; document.head.append(s); }).catch((e) => { ldTool = null; throw e; }); return ldTool; };
+  const ldIdeasOf = (text) => String(text || '').split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean).map((x) => { const [title, ...rest] = x.split('\n'); return { title: title.trim(), idea: rest.join(' ').trim() }; });
+  const ldHost = (u) => { try { const x = new URL(u); return `${x.hostname.replace(/^www\./, '')}${x.pathname.length > 1 ? x.pathname : ''}`.replace(/\/$/, ''); } catch (e) { return String(u || ''); } };
+  // Everything known about one place, for the owner only.
+  function ldStudyDraw(l) {
+    return ({ page, text, measure, link, box, long, H, M, IN, END, INK, SOFT, PANEL, LINE }) => {
+      let y = 0; const need = (h) => { if (y + h > END) y = page(); };
+      const head = (t) => { need(110); y = text(t, M, y + 26, { size: 22, weight: 500 }) + 12; };
+      const para = (t, o = {}) => { const d = (top) => text(t, M, top, { size: 11, width: 440, ...o }); need(measure(d)); y = d(y) + 6; };
+      const row = (left, words, url, from) => { const d = (top) => { const a = text(left, M, top, { size: 10, color: SOFT, width: 122 }); let z = text(words, M + 135, top, { size: 11, width: IN - 135 }); if (url) z = link(from || ldHost(url).slice(0, 70), url, M + 135, z + 1, 9.5, SOFT); return Math.max(z, a, top + 16); }; need(measure(d)); y = d(y) + 9; };
+      y = page(); text('For you only', M, y, { size: 11, color: SOFT });
+      y = text(l.name, M, 150, { size: 40, weight: 500, width: 470, lh: 1.08 }) + 10; y = text([l.kind, l.place].filter(Boolean).join(' in '), M, y, { size: 14, color: SOFT }) + 26;
+      if (l.now) { const d = (top) => { let z = text(l.now.label, M + 24, top + 22, { size: 20, weight: 500, width: IN - 48 }); z = text(l.now.proof, M + 24, z + 8, { size: 11, width: IN - 48 }); return text(l.now.angle, M + 24, z + 8, { size: 11, width: IN - 48, color: SOFT }) + 22; }, h = measure(d); box(M, y, IN, h, 10, PANEL); d(y); y += h + 22; }
+      row('Website', l.website ? ldHost(l.website) : 'Not found', l.website || '', 'Open it'); if (l.email) row('Email', l.email); if (l.address) row('Address', l.address); if (l.company) row('Company', l.company);
+      row('Score', `${l.score} of 100`); row('Made on', new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }));
+
+      y = page(); y = text('Who they are', M, y, { size: 26, weight: 500 }) + 16;
+      if (!l.facts.length) para('Nothing saved about this place yet.'); l.facts.forEach((f) => row(f.sure, f.text, /^https?:/.test(f.url || '') ? f.url : '', f.from));
+      if (l.market.says.length || l.near) { head('Their market'); l.market.says.forEach((x) => row(x.from, x.text, x.url, 'Source')); if (l.near) row('Close by', ldNearText(l), l.near.map, 'Â© OpenStreetMap contributors'); if (l.market.read) row('What it can mean', l.market.read); }
+      head('Their brand today');
+      const c = l.look.colors || [], f = l.look.fonts || [];
+      if (c.length) { need(40); text('Colors', M, y, { size: 10, color: SOFT }); let x = M + 135; c.forEach((hex) => { box(x, y, 16, 16, 8, LINE); box(x + 0.5, y + 0.5, 15, 15, 7.5, hex); text(hex, x + 22, y, { size: 10 }); x += 86; }); y += 28; }
+      if (f.length) row('Fonts', `${f.join(', ')}`);
+      if (c.length || f.length) para('Read from the code of their website. The logo and the sign can be different, so look yourself.', { size: 9.5, color: SOFT });
+      if (l.findings.length) l.findings.forEach((x) => row('Found', x.found)); else para(l.website ? l.why || 'I found no problems on their website.' : 'No website to check.');
+      if (l.ideas.length) { head('Ideas to explore'); para('Starting points for you to judge. Each one comes from words on their website.', { color: SOFT }); l.ideas.forEach((i, n) => { const d = (top) => { text(String(n + 1), M, top, { size: 13, color: SOFT }); let z = text(i.title, M + 24, top, { size: 13, weight: 500, width: IN - 24 }); z = text(i.idea, M + 24, z + 3, { size: 11, width: IN - 60 }); return text(`They say: "${i.from}"`, M + 24, z + 3, { size: 10, color: SOFT, width: IN - 60 }); }; need(measure(d)); y = d(y) + 16; }); }
+      if (l.service) { head('What you could offer'); row(l.service.name, [l.service.why, l.service.about, l.service.price].filter(Boolean).map((x) => x.replace(/\.?$/, '.')).join(' ')); }
+      head('Look at these yourself'); ['Does the logo on the sign match the one on the website?', 'What do their guests photograph the most?', 'Which three places nearby could be mistaken for this one?', 'What would they lose if you changed the name or the colors?'].forEach((t, n) => row(`Question ${n + 1}`, t));
+      head('Why it scored this'); l.parts.filter((p) => p.max).forEach((p) => row(`${LD_PARTS[p.k]}, ${p.got} of ${p.max}`, p.why));
+      head('What I don\'t know'); para(`${l.unknown.join('. ')}.`);
+      head('Every link'); l.links.forEach((x) => { need(18); text(x.label, M, y, { size: 10, color: SOFT, width: 190, max: 1 }); let t = ldHost(x.url); while (t.length > 12 && long(t, 10, 500) > IN - 205) t = t.slice(0, -2); link(t === ldHost(x.url) ? t : `${t}…`, x.url, M + 200, y, 10, INK); y += 19; });
+    };
+  }
+  // What the place gets after a yes: their idea list as the owner edited it, and the next step.
+  function ldProposalDraw(l) {
+    const ideas = ldIdeasOf(l.plan);
+    return ({ page, text, measure, mark, box, long, H, M, IN, END, INK, SOFT, PANEL, PAPER }) => {
+      let y = page(); text('Kasun Ranawake', M, M, { size: 12, weight: 500 });
+      text('Ideas for your brand', M, 250, { size: 12, color: SOFT }); text(l.name, M, 276, { size: 44, weight: 500, width: 470, lh: 1.08 });
+      text('Starting points to talk about, not finished designs.', M, H - 116, { size: 11 }); text(new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }), M, H - 100, { size: 11, color: SOFT });
+      y = page(); y = text(ideas.length === 1 ? 'One idea' : `${ideas.length} ideas`, M, y, { size: 26, weight: 500 }) + 24;
+      ideas.forEach((i, n) => { const d = (top) => { text(String(n + 1), M, top + 2, { size: 15, color: SOFT }); let z = text(i.title, M + 32, top, { size: 18, weight: 500, width: IN - 32 }); if (i.idea) z = text(i.idea, M + 32, z + 6, { size: 12, width: 420 }); return z; }; if (y + measure(d) > END) y = page(); y = d(y) + 30; });
+      const next = (top) => { let z = text('What happens next', M + 24, top + 24, { size: 20, weight: 500 }); z = text('Tell me which idea feels closest to you, and what you\'d change. If you\'d like to go further, you get a fixed price before we start.', M + 24, z + 8, { size: 12, width: IN - 48 }); if (l.service && l.service.about) z = text(`${l.service.name}: ${l.service.about}`, M + 24, z + 10, { size: 12, width: IN - 48 }); return z + 76; }, h = measure(next);
+      if (y + h > END) y = page(); box(M, y, IN, h, 10, PANEL); next(y); const b = 'See my work', w = long(b, 12, 500) + 40; box(M + 24, y + h - 58, w, 36, 9, INK); text(b, M + 44, y + h - 49, { size: 12, weight: 500, color: PAPER }); mark('https://brandsbykasun.com/', [M + 24, y + h - 58, M + 24 + w, y + h - 22]);
+    };
+  }
+  const ldNearText = (l) => `${l.near.n ? `${n1(l.near.n, l.kind === 'Hotel' ? 'other place to stay' : 'other place to eat', l.kind === 'Hotel' ? 'other places to stay' : 'other places to eat')} within 500 meters on the map.` : 'The map shows no similar place within 500 meters.'}${l.near.kinds.length ? ` Most common: ${l.near.kinds.map((k) => `${k[0]} (${k[1]})`).join(', ')}.` : ''}`;
+  async function ldPdf(l, what) {
+    toast('Making the PDF…');
+    try { const tool = await ldPdfTool(), url = URL.createObjectURL(await tool.paper(what === 'study' ? `${l.name}: study` : `Ideas for ${l.name}`, what === 'study' ? ldStudyDraw(l) : ldProposalDraw(l))), a = document.createElement('a'); a.href = url; a.download = `${ldSlug(l.name)}-${what === 'study' ? 'study' : 'ideas'}.pdf`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 60000); toast(what === 'study' ? 'The study is in your downloads.' : 'The PDF is in your downloads. Attach it to the email.'); return true; } catch (e) { toast('The PDF didn\'t work. Check your connection and try again.'); return false; }
+  }
+  const ldOut = (url, t) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`;
+  // Why now, the market, the ideas and every link: the middle of a place's page.
+  function ldStudyHTML(l) {
+    const w = l.now, m = l.market, busy = l.ideasJob && l.ideasJob.state !== 'failed';
+    return `${w ? `<h3${ldLevel()}>Why now</h3><p class="ld-text"><b>${esc(w.label)}.</b> ${esc(w.proof)}${/^https?:/.test(w.url) ? ` ${ldOut(w.url, 'See it')}` : ''}</p><p class="ld-sub">${esc(w.angle)}</p>` : ''}
+      ${m.says.length || l.near ? `<h3${ldLevel()}>Their market</h3><ul class="ld-found">${m.says.map((x) => `<li>${esc(x.text)} ${ldOut(x.url, x.from)}</li>`).join('')}${l.near ? `<li>${esc(ldNearText(l))} ${ldOut(l.near.map, 'Â© OpenStreetMap contributors')}</li>` : ''}</ul>${m.read ? `<p class="ld-sub">${esc(m.read)}</p>` : ''}` : ''}
+      ${l.canIdeas || l.ideas.length ? `<h3${ldLevel()}>Ideas for their brand</h3>${l.ideas.length ? `<p class="ld-sub">Written by AI from words on their website. Keep only the ones you believe in.</p><ol class="ld-ideas">${l.ideas.map((i) => `<li><b>${esc(i.title)}</b><p>${esc(i.idea)}</p><small>They say: "${esc(i.from)}"</small></li>`).join('')}</ol>` : ''}
+        ${busy ? `<p class="ld-sub">${esc(l.ideasJob.error || 'The ideas are being written.')}</p>` : `${l.ideasJob ? `<p class="ld-warn">The ideas didn't work: ${esc(l.ideasJob.error)}.</p>` : ''}<div class="ld-act">${ldBtn('ideas', l.ideas.length ? 'Write new ideas' : 'Write ideas', ' small')}</div>`}` : ''}
+      <details class="ld-more"><summary>Every link (${l.links.length})</summary><dl class="ld-facts">${l.links.map((x) => `<div><dt>${esc(x.label)}</dt><dd>${ldOut(x.url, ldHost(x.url))}</dd></div>`).join('')}</dl></details>`;
+  }
+  // After a yes: the ideas the owner wants to show, as a PDF, and the email that goes with it.
+  function ldProposalHTML(l) {
+    const mails = PHONE.matches ? [['mail', 'Open in your mail app']] : [['gmail', 'Open in Gmail'], ['outlook', 'Open in Outlook']], off = l.block ? ' disabled aria-describedby="ldWhy"' : '';
+    return `<h3${ldLevel()}>Your proposal</h3>${ldField('ldPlan', 'Ideas to show them', `<textarea id="ldPlan" data-ldset="plan" maxlength="4000" rows="12">${esc(l.plan)}</textarea>`, 'A title on its own line, the idea under it, then an empty line. Make them yours.')}
+      <div class="ld-act ld-gap">${ldBtn('proposal', 'Download the proposal')}</div>
+      ${l.email ? '' : ldField('ldMailTo', 'Email address', '<input id="ldMailTo" data-ldset="email" type="email" maxlength="160" autocomplete="off">')}
+      ${ldField('ldSubject', 'Subject', `<input id="ldSubject" data-ldset="subject" maxlength="160" value="${esc(l.mail.subject)}">`)}${ldField('ldBody', 'Message', `<textarea id="ldBody" data-ldset="body" maxlength="4000" rows="13">${esc(l.mail.body)}</textarea>`)}
+      ${l.block ? `<p class="ld-warn" id="ldWhy">${esc(l.block)}</p>` : '<p class="ld-sub">Answer in the same conversation if you can: copy the message and attach the PDF there.</p>'}
+      <div class="ld-act">${ldBtn('copy-body', 'Copy message', ' primary')}${mails.map(([k, t]) => `<button class="btn" type="button" data-ld="${k}"${off}>${t}</button>`).join('')}</div>`;
+  }
+  const ldMarketHTML = (e) => (e.market.length ? `<div class="card"><h2 class="ld-h">What the market says</h2><p class="ld-sub">Where new places open, counted from the newest entries on each list. The engine checks the busiest areas first.</p>${e.market.map((m) => `<h3>${esc(m.land)}</h3>${m.says ? `<p class="ld-text">${esc(m.says)} <small>World Bank</small></p>` : ''}${m.lists.map((x) => `<p class="ld-sub">${esc(x.label)}${x.trend ? `. ${esc(x.trend.says)}: ${x.trend.last} in the last three full months, ${x.trend.before} before that` : ''}.</p><dl class="ld-bars">${x.places.map(([p, n]) => `<div><dt>${esc(p)}</dt><dd>${fmt(n)}</dd><i aria-hidden="true"><b style="width:${Math.max(2, Math.round(100 * n / x.places[0][1]))}%"></b></i></div>`).join('')}</dl>`).join('')}`).join('')}</div>` : '');
+
   function ldCardHTML(l) {
     const s = l.state, writes = ['ready', 'low', 'look', 'follow'].includes(s) || (s === 'wait' && !l.sent), google = `https://www.google.com/search?q=${encodeURIComponent(`${l.name} ${l.place}`)}`, off = l.block ? ' disabled aria-describedby="ldWhy"' : '';
-    const confirm = l.country === 'GB' ? ldTick('data-ldok', l.ok, `It's a limited company or LLP${l.company ? ` (I saw "${esc(l.company)}")` : ''}. <a href="https://find-and-update.company-information.service.gov.uk/search/companies?q=${encodeURIComponent(l.company || l.name)}" target="_blank" rel="noopener noreferrer">Check on Companies House</a>`) : l.country === 'AU' ? ldTick('data-ldok', l.ok, 'They publish this address themselves, with no note against marketing emails.') : '';
+    const confirm = l.country === 'GB' ? ldTick('data-ldok', l.ok, `It's a limited company or LLP${l.company ? ` (I saw "${esc(l.company)}")` : ''}. <a href="https://find-and-update.company-information.service.gov.uk/search/companies?q=${encodeURIComponent(l.company || l.name)}" target="_blank" rel="noopener noreferrer">Check on Companies House</a>`) : ['AU', 'ZA'].includes(l.country) ? ldTick('data-ldok', l.ok, 'They publish this address themselves, with no note against marketing emails.') : '';
     const mails = PHONE.matches ? `<button class="btn primary" type="button" data-ld="mail"${off}>Open in your mail app</button>` : `<button class="btn primary" type="button" data-ld="gmail"${off}>Open in Gmail</button><button class="btn" type="button" data-ld="outlook"${off}>Open in Outlook</button>`;
     return `<h2 class="ld-name">${esc(l.name)}</h2><p class="ld-sub">${esc([l.kind, l.place].filter(Boolean).join(' in '))}. ${esc(l.line.replace(/\.$/, ''))}.</p>
-      <div class="ld-act">${l.website ? `<a class="btn small" href="${esc(l.website)}" target="_blank" rel="noopener noreferrer">Open their website</a>` : ''}<a class="btn small" href="${esc(google)}" target="_blank" rel="noopener noreferrer">Search on Google</a></div>
+      <div class="ld-act">${l.website ? `<a class="btn small" href="${esc(l.website)}" target="_blank" rel="noopener noreferrer">Open their website</a>` : ''}<a class="btn small" href="${esc(google)}" target="_blank" rel="noopener noreferrer">Search on Google</a>${ldBtn('study', 'Download the study', ' small')}</div>
       ${l.website && !l.sure && !l.sent ? '<p class="ld-warn">Open the website first. I matched the name and town, but not the address.</p>' : ''}
+      ${s === 'talk' && (l.country !== 'ZA' || l.stage !== 'replied') ? ldProposalHTML(l) : ''}
       <h3${PHONE.matches ? ' aria-level="2"' : ''}>Score ${l.score} of 100</h3><div class="ld-meter" aria-hidden="true">${l.parts.filter((p) => p.max).map((p) => `<i style="flex:${p.max}"><b style="width:${Math.round(100 * p.got / p.max)}%"></b></i>`).join('')}</div>
       <details class="ld-more"><summary>Why this score</summary><dl class="ld-facts">${l.parts.map((p) => `<div><dt>${LD_PARTS[p.k]}, ${p.got} of ${p.max}</dt><dd>${esc(p.why)}</dd></div>`).join('')}</dl></details>
       ${l.findings.length ? `<h3${PHONE.matches ? ' aria-level="2"' : ''}>What I found</h3><ul class="ld-found">${l.findings.map((f) => `<li>${esc(f.found)}</li>`).join('')}</ul>` : l.website ? `<p class="ld-sub">${esc(l.why || 'I found no problems on their website.')}</p>` : ''}
+      ${ldStudyHTML(l)}
       ${l.service ? `<h3${PHONE.matches ? ' aria-level="2"' : ''}>What you could offer</h3><p class="ld-text">${esc(l.service.name)}${l.service.price ? `, ${esc(l.service.price)}` : ''}. ${esc(l.service.about)}</p>` : ''}
       <details class="ld-more"><summary>Where this comes from</summary><dl class="ld-facts">${l.facts.map((f) => `<div><dt>${esc(f.sure)}, ${esc(since(f.at))}</dt><dd>${esc(f.text)} ${/^https?:/.test(f.url || '') ? `<a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${esc(f.from)}</a>` : ''}</dd></div>`).join('') || '<div><dd>Nothing saved for this place.</dd></div>'}</dl><p class="ld-sub">I don't know: ${esc(l.unknown.map((x) => x[0].toLowerCase() + x.slice(1)).join(', '))}.</p></details>
       ${writes ? `<h3${PHONE.matches ? ' aria-level="2"' : ''}>Their details</h3>${ldField('ldSite', 'Website', `<input id="ldSite" data-ldset="website" maxlength="300" inputmode="url" autocapitalize="off" autocomplete="off" value="${esc(l.website)}">`, l.website ? '' : 'Search on Google. If they have a website, paste its address here and I\'ll check it.')}${ldField('ldMailTo', 'Email address', `<input id="ldMailTo" data-ldset="email" type="email" maxlength="160" autocomplete="off" value="${esc(l.email)}">`, !l.email && l.website ? 'I found none written on their website. Look on their contact page.' : '')}${confirm}
         ${l.country === 'US' && !LEADS.postal ? ldField('ldPostal', 'Your postal address for US emails', '<input id="ldPostal" maxlength="200" autocomplete="off">', 'Use a registered mailbox, not your home. It\'s added to the end of every US email.') : ''}` : ''}
       ${writes && (l.service || l.sent || l.website) ? `<h3${PHONE.matches ? ' aria-level="2"' : ''}>${l.sent === 1 ? 'Follow-up' : l.sent === 2 ? 'Last email' : 'The email'}</h3>${ldField('ldSubject', 'Subject', `<input id="ldSubject" data-ldset="subject" maxlength="160" value="${esc(l.mail.subject)}">`)}${ldField('ldBody', 'Message', `<textarea id="ldBody" data-ldset="body" maxlength="4000" rows="17">${esc(l.mail.body)}</textarea>`)}
         <div class="ld-act">${ldBtn('copy-to', 'Copy address', ' small')}${ldBtn('copy-subject', 'Copy subject', ' small')}${ldBtn('copy-body', 'Copy message', ' small')}${l.edited ? ldBtn('fresh', 'Undo my changes', ' small') : ''}</div>
-        ${l.block ? `<p class="ld-warn" id="ldWhy">${esc(l.block)}</p>` : `<p class="ld-sub">Before you send: open their website, check the problem is still there, and read the email once.</p>`}
+        ${l.block ? `<p class="ld-warn" id="ldWhy">${esc(l.block)}</p>` : `<p class="ld-sub">${l.country === 'ZA' ? 'South African law allows one email like this, and it may only ask. Send your ideas after a clear yes.' : 'Before you send: open their website, check the problem is still there, and read the email once.'}</p>`}
         <div class="ld-act ld-main">${mails}</div>
-        ${l.opened_at ? `<p class="ld-warn">You opened this email ${esc(since(l.opened_at))}, but haven't marked it as sent.</p>` : ''}<div class="ld-act">${ldBtn('sent', 'Mark as sent')}${ldBtn('later', 'Remind me in 3 days')}${l.sent ? ldBtn('replied', 'They replied') + ldBtn('no', 'They said no') + ldBtn('bounced', 'The email came back') : ldBtn('skip', 'Skip')}</div>
+        ${l.opened_at ? `<p class="ld-warn">You opened this email ${esc(since(l.opened_at))}, but haven't marked it as sent.</p>` : ''}<div class="ld-act">${ldBtn('sent', 'Mark as sent')}${ldBtn('later', 'Remind me in 3 days')}${l.sent ? ldBtn('yes', 'They want the ideas') + ldBtn('replied', 'They replied') + ldBtn('no', 'They said no') + ldBtn('bounced', 'The email came back') : ldBtn('skip', 'Skip')}</div>
         ${ldSkipping ? `<div class="ld-why" role="group" aria-label="Why skip it?"><p class="ld-sub">Why skip it?</p><div class="ld-act">${LEADS.skips.map((x) => `<button class="btn small" type="button" data-ldskip="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>` : ''}<p class="ld-sub">Nothing is sent until you press Send in your email.</p>` : writes ? `<div class="ld-act">${ldBtn('skip-now', 'Skip')}</div>` : ''}
-      ${s === 'wait' && l.sent ? `<div class="ld-act">${ldBtn('replied', 'They replied', ' primary')}${ldBtn('no', 'They said no')}${ldBtn('bounced', 'The email came back')}</div>` : ''}
-      ${s === 'talk' ? `<div class="ld-act">${l.stage === 'won' ? '' : ldBtn('won', 'They\'re a client now', ' primary')}${ldBtn('no', 'They said no')}</div>` : ''}
+      ${s === 'wait' && l.sent ? `<div class="ld-act">${ldBtn('yes', 'They want the ideas', ' primary')}${ldBtn('replied', 'They replied')}${ldBtn('no', 'They said no')}${ldBtn('bounced', 'The email came back')}</div>` : ''}
+      ${s === 'talk' ? `<div class="ld-act">${l.stage === 'replied' ? ldBtn('yes', 'They want the ideas') : ''}${l.stage === 'won' ? '' : ldBtn('won', 'They\'re a client now')}${ldBtn('no', 'They said no')}</div>` : ''}
       ${s === 'closed' && l.stage === 'skip' ? `<div class="ld-act">${ldBtn('back', 'Put it back')}</div>` : ''}
       <h3${PHONE.matches ? ' aria-level="2"' : ''}>Private note</h3><label class="ld-hide" for="ldNote">Private note</label><div class="field"><textarea id="ldNote" data-ldset="note" maxlength="2000" rows="3">${esc(l.note)}</textarea></div>
       <details class="ld-more"><summary>History</summary><dl class="ld-facts">${l.events.map((e) => `<div><dt>${esc(whenText(e.at))}</dt><dd>${esc(e.what)}</dd></div>`).join('')}</dl></details>
@@ -3799,7 +3893,8 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
         <div class="ld-act">${p.pause.all ? '' : ldBtn('run', 'Look for places now', ' primary')}${ldBtn('pause', p.pause.all ? 'Start the engine' : 'Pause the engine', p.pause.all ? ' primary' : '')}</div></div>
       <div class="card"><h2 class="ld-h">Last search</h2>${last ? `<dl class="ld-nums">${[['Checked', last.found - last.left], ['Ready to write', last.ready], ['Lower score', last.low], ['Needs details', last.look], ['Left out', last.out]].map(([t, n]) => `<div><dt>${t}</dt><dd>${fmt(n)}</dd></div>`).join('')}</dl><p class="ld-sub">Left out means already in your list, on your never-contact list, closed, or opened too long ago.</p>` : '<p class="ld-sub">No search yet.</p>'}
         ${e.runs.length > 1 ? `<details class="ld-more"><summary>Earlier searches</summary><dl class="ld-facts">${e.runs.slice(1).map((r) => `<div><dt>${esc(whenText(r.at))}${r.day ? '' : ', started by you'}</dt><dd>${fmt(r.found)} checked, ${fmt(r.ready)} ready</dd></div>`).join('')}</dl></details>` : ''}</div>
-      <div class="card"><h2 class="ld-h">Where it looks</h2><p class="ld-sub">Official public lists only. Turn off the ones you don't want.</p><div class="ld-src">${e.sources.map((s) => `<div>${ldTick(`data-ldsource="${s.id}"`, s.on, `${esc(s.label)}<small${s.fails ? ' class="bad"' : ''}>${esc(s.fails ? `Didn't work last time: ${s.error}` : s.ok_at ? `Read ${since(s.ok_at)}. ${s.unseen ? `${fmt(s.unseen)} places not checked yet` : 'Nothing left to check'}` : 'Not read yet')}</small>`)}</div>`).join('')}</div></div>
+      ${ldMarketHTML(e)}
+      <div class="card"><h2 class="ld-h">Where it looks</h2><p class="ld-sub">Official public lists, and the map for Australia and South Africa (Ã‚Â© OpenStreetMap contributors). Turn off the ones you don't want.</p><div class="ld-src">${e.sources.map((s) => `<div>${ldTick(`data-ldsource="${s.id}"`, s.on, `${esc(s.label)}<small${s.fails ? ' class="bad"' : ''}>${esc(s.fails ? `Didn't work last time: ${s.error}` : s.ok_at ? `Read ${since(s.ok_at)}. ${s.unseen ? `${fmt(s.unseen)} places not checked yet` : 'Nothing left to check'}` : 'Not read yet')}</small>`)}</div>`).join('')}</div></div>
       ${e.failed.length ? `<div class="card"><h2 class="ld-h">Didn't work</h2><dl class="ld-facts">${e.failed.map((j) => `<div><dt>${esc(j.name)}</dt><dd>${esc(j.error)} <button class="ld-link" type="button" data-ldretry="${j.id}">Try again</button></dd></div>`).join('')}</dl></div>` : ''}
       <div class="card"><h2 class="ld-h">Changes you made</h2>${e.events.length ? `<dl class="ld-facts">${e.events.map((x) => `<div><dt>${esc(whenText(x.at))}</dt><dd>${esc(x.what)}</dd></div>`).join('')}</dl>` : '<p class="ld-sub">Pauses and settings you change are listed here.</p>'}<p class="ld-sub">${n1(e.total, 'place')} saved. Places you never write to are deleted after 90 days.</p></div>`;
   }
@@ -3869,7 +3964,7 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
     const t = e.target, v = t.closest('[data-ldview]'), b = t.closest('[data-ld]'), l = ldOpenId() && ldFull, skip = t.closest('[data-ldskip]'), un = t.closest('[data-ldunstop]'), re = t.closest('[data-ldretry]');
     if (v) { ldView = v.dataset.ldview; drawLeads(); $('ldPage').querySelector(`[data-ldview="${ldView}"]`)?.focus(); return; }
     if (t.closest('.ld-rows a')) { ldAdding = false; return; }
-    if (un) { const r = await ldPost({ action: 'unstop', key: un.dataset.ldunstop }); if (r.ok) ldStops = null; toast(r.ok ? 'Taken off the list.' : r.error); drawLeads(); return; }
+    if (un) { const r = await ldPost({ action: 'unstop', key: un.dataset.ldunstop }); if (r.ok) ldStops = null; toast(r.ok ? 'Taken off the list.' : r.error); drawLeads(); loadLeads(); return; }
     if (re) { const r = await ldPost({ action: 'retry', job: Number(re.dataset.ldretry) }); toast(r.ok ? 'I\'ll try it again now.' : r.error); ldDrawnFor = ''; loadLeads(); return; }
     if (skip && l) { if (await ldChange(l.id, { action: 'stage', stage: 'skip', reason: skip.dataset.ldskip }, 'Skipped.')) ldGone(); return; }
     if (!b || b.disabled) return;
@@ -3885,11 +3980,13 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
     if (['gmail', 'outlook', 'mail'].includes(k)) {
       const q = encodeURIComponent, m = l.mail, url = k === 'mail' ? `mailto:${q(l.email).replace(/%40/g, '@')}?subject=${q(m.subject)}&body=${q(m.body.replace(/\n/g, '\r\n'))}` : k === 'gmail' ? `https://mail.google.com/mail/?view=cm&fs=1&to=${q(l.email)}&su=${q(m.subject)}&body=${q(m.body)}` : `https://outlook.live.com/mail/0/deeplink/compose?to=${q(l.email)}&subject=${q(m.subject)}&body=${q(m.body)}`;
       if (url.length > 7000) { toast('This message is too long to pass on. Copy it instead.'); return; }
-      ldAsk = { id: l.id, at: Date.now() }; if (k === 'mail') location.href = url; else window.open(url, '_blank', 'noopener,noreferrer');
+      if (l.state !== 'talk') ldAsk = { id: l.id, at: Date.now() }; if (k === 'mail') location.href = url; else window.open(url, '_blank', 'noopener,noreferrer');
       ldChange(l.id, { action: 'opened', where: k });
     } else if (k.startsWith('copy-')) { try { await navigator.clipboard.writeText({ 'copy-to': l.email, 'copy-subject': l.mail.subject, 'copy-body': l.mail.body }[k]); toast('Copied.'); } catch (err) { toast('Your browser didn\'t allow copying. Select the text and copy it.'); }
     } else if (k === 'fresh') await ldChange(l.id, { action: 'save', subject: '', body: '' }, 'The original email is back.');
     else if (k === 'sent') await ldMarkSent(l);
+    else if (k === 'study' || k === 'proposal') { b.disabled = true; await ldPdf(l, k); b.disabled = false; }
+    else if (k === 'ideas') { b.disabled = true; const r = await ldPost({ id: l.id, action: 'ideas' }); if (!r.ok) { toast(r.error); b.disabled = false; return; } if (LEADS.prefs.pause.all) toast('The engine is paused, so this waits until you start it.'); else { ldTell('Writing ideas. This takes about a minute.'); const j = await ldWaitJob(r.job); ldTell(''); toast(j.state === 'done' && j.result === 'done' ? 'The ideas are ready.' : j.state === 'late' ? 'This is taking longer. The ideas show here when they\'re done.' : 'The ideas didn\'t work this time.'); } const f = await ldGet(`?id=${l.id}`); if (f.ok && ldOpenId() === l.id) { ldFull = f.lead; drawLeads(); } }
     else if (k === 'later') { if (await ldChange(l.id, { action: 'snooze', days: 3 }, 'It comes back in 3 days.')) ldGone(); }
     else if (k === 'skip') { ldSkipping = !ldSkipping; drawLeads(); $('ldPage').querySelector('[data-ldskip]')?.focus(); }
     else if (k === 'save') ldSaveFile(`${ldSlug(l.name)}.txt`, [l.name, `${l.kind}, ${l.address || l.place}`, l.website, l.email, '', `Score ${l.score} of 100`, ...l.parts.map((p) => `- ${LD_PARTS[p.k]}: ${p.got} of ${p.max}. ${p.why}`), '', 'What I found', ...l.findings.map((f) => `- ${f.found}`), '', 'Where this comes from', ...l.facts.map((f) => `- ${f.text} (${f.from}, ${f.sure}) ${f.url || ''}`), '', `Not known: ${l.unknown.join(', ')}`, '', 'Email', l.mail.subject, '', l.mail.body, '', 'History', ...l.events.map((x) => `- ${whenText(x.at)}: ${x.what}`)].join('\r\n'), 'text/plain');
@@ -3900,7 +3997,7 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
     } else {
       if (k === 'no' && !(await askConfirm('Never contact them again?', `${l.name}, their email address and their website go on your never-contact list.`, 'Never contact'))) return;
       const stage = { back: '', 'skip-now': 'skip' }[k] ?? k; ldStops = null;
-      if (await ldChange(l.id, { action: 'stage', stage }, { replied: 'Good news. Answer them from your email.', won: `${l.name} is now your client.`, no: 'You won\'t be shown this place again.', skip: 'Skipped.', '': 'It\'s back in your list.', bounced: 'This address won\'t be used again.' }[stage]) && ['skip', 'no', 'bounced'].includes(stage)) ldGone();
+      if (await ldChange(l.id, { action: 'stage', stage }, { replied: 'Good news. Answer them from your email.', yes: 'Good news. Your proposal is ready to edit.', won: `${l.name} is now your client.`, no: 'You won\'t be shown this place again.', skip: 'Skipped.', '': 'It\'s back in your list.', bounced: 'This address won\'t be used again.' }[stage]) && ['skip', 'no', 'bounced'].includes(stage)) ldGone();
     }
   });
   const ldSlug = (s) => String(s).toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'lead';
@@ -3920,7 +4017,7 @@ html[data-theme="light"] .ld-ok input{color-scheme:light}
   });
   $('ldPage').addEventListener('submit', async (e) => {
     e.preventDefault(); const b = e.target.querySelector('[type=submit]'); if (b.disabled) return; b.disabled = true;
-    if (e.target.id === 'ldStopAdd') { const r = await ldPost({ action: 'stop', key: $('ldStopKey').value }); b.disabled = false; toast(r.ok ? 'Added. They won\'t be shown to you.' : r.error); if (r.ok) { ldStops = null; document.activeElement.blur(); drawLeads(); } return; }
+    if (e.target.id === 'ldStopAdd') { const r = await ldPost({ action: 'stop', key: $('ldStopKey').value }); b.disabled = false; toast(r.ok ? 'Added. They won\'t be shown to you.' : r.error); if (r.ok) { ldStops = null; document.activeElement.blur(); drawLeads(); loadLeads(); } return; }
     const name = $('ldaName').value.trim(), r = await ldPost({ action: 'add', name, website: $('ldaSite').value.trim(), kind: $('ldaKind').value, place: $('ldaPlace').value.trim(), country: $('ldaCountry').value });
     if (!r.ok) { toast(r.error); b.disabled = false; return; }
     b.textContent = 'Checking…'; const id = await ldCheckDone(r.job, name);

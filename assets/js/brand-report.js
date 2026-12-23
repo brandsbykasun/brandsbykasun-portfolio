@@ -166,7 +166,8 @@
     type = { ...f, at };
     return type;
   };
-  async function pdf(report, seen = {}, quote = null) {
+  /* The drawing tools and the finished file. The brand check and the owner's panel (studies and proposals) both use it. */
+  async function paper(title, draw) {
     const { fonts, at } = await loadType();
     const n2 = (n) => String(Math.round(n * 100) / 100), rgb = (hex) => [1, 3, 5].map((i) => n2(parseInt(hex.slice(i, i + 2), 16) / 255)).join(' ');
     const pages = [], pictures = [];
@@ -248,6 +249,13 @@
     };
     const cut = (left, top, w, h, r, draw) => { put(`q ${round(left, top, w, h, r)} W n`); draw(); put('Q'); };
 
+    const mark = (url, area) => links.push({ url, box: area });
+    draw({ page, text, measure, link, mark, box, bars, fit, flat, cut, place, add, long, wrap, W, H, M, IN, END, INK, SOFT, PANEL, LINE, PAPER });
+    finish();
+    return build(pages, pictures, title);
+  }
+
+  const pdf = (report, seen = {}, quote = null) => paper(`${report.name}: brand identity report`, ({ page, text, measure, link, mark, box, bars, fit, flat, cut, place, add, long, wrap }) => {
     /* 1. Cover */
     const logo = seen.logo, ground = logo && logo.dark ? INK : PANEL;
     let y = page();
@@ -362,7 +370,7 @@
     y += 10;
     y = text(`Write to me and I'll look at ${report.name} myself. I'll answer these and tell you the first thing I'd change. It's free, and I usually answer within a day.`, M, y, { size: 12, width: 430 }) + 18;
     const to = `https://brandsbykasun.com/contact/${report.offer ? `?package=${encodeURIComponent(report.offer.p.name)}` : ''}`;
-    box(M, y, 150, 38, 9, INK); text('Ask me to look', M + (150 - long('Ask me to look', 12, 500)) / 2, y + 10, { size: 12, weight: 500, color: PAPER }); links.push({ url: to, box: [M, y, M + 150, y + 38] });
+    box(M, y, 150, 38, 9, INK); text('Ask me to look', M + (150 - long('Ask me to look', 12, 500)) / 2, y + 10, { size: 12, weight: 500, color: PAPER }); mark(to, [M, y, M + 150, y + 38]);
     y += 70;
     if (report.offer) {
       const p = report.offer.p;
@@ -379,9 +387,7 @@
       const q = (top) => text(`${quote.name}, ${quote.detail}`, M, text(`“${quote.short || quote.quote}”`, M, top, { size: 13, width: 430 }) + 6, { size: 10, color: SOFT });
       if (y + measure(q) < END) q(y);
     }
-    finish();
-    return build(pages, pictures, `${report.name}: brand identity report`);
-  }
+  });
 
   const hex16 = (s) => `<FEFF${Array.from({ length: String(s).length }, (_, i) => String(s).charCodeAt(i).toString(16).padStart(4, '0')).join('').toUpperCase()}>`;
   const small = async (bytes) => {
@@ -431,5 +437,5 @@
     put(`xref\n0 ${count + 1}\n0000000000 65535 f \n${Array.from({ length: count }, (_, n) => `${String(at[n + 1]).padStart(10, '0')} 00000 n \n`).join('')}trailer\n<< /Size ${count + 1} /Root ${root} 0 R /Info ${info} 0 R >>\nstartxref\n${start}\n%%EOF`);
     return new Blob(parts, { type: 'application/pdf' });
   }
-  window.BrandReport = { asked, write, pdf };
+  window.BrandReport = { asked, write, pdf, paper };
 })();
