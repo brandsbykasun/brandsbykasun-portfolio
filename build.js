@@ -428,42 +428,51 @@ const imgTag = (src, alt, sizes, { lazy = true, high = false } = {}) => {
 };
 // "Self-initiated" is shown inside each project only (Details), not on the cards (owner 2026-12-19).
 const lineFor = (project) => project.discipline || categoryLabel(project.category);
+// Work page (owner's picture, 2026-12-23): a plain tile. One image, then name and year, field and number of images.
+// No swiping, no large first project. The image turns monochrome when pointed at (CSS).
+function renderWorkTile(project, index) {
+  const esc = escapeHTML;
+  const href = `/projects/${esc(project.slug)}/`;
+  const stills = projectStills(project);
+  const sizes = '(max-width: 640px) 100vw, (max-width: 1296px) 33vw, 400px';
+  const client = String(project.client || '').trim();
+  const whose = client && client !== project.title && !/^self[- ]initiated$/i.test(client) ? client : '';
+  const field = String(lineFor(project) || '').split(/\s*[·•]\s*/).filter(Boolean).join(', ');
+  const image = stills.length ? imgTag(stills[0].src, stills[0].alt, sizes, index < 3 ? { lazy: false, high: index === 0 } : undefined) : '';
+  return `<article class="work-card work-tile" data-category="${esc(project.category || 'other')}">
+          <a class="card-media" href="${href}" tabindex="-1" aria-hidden="true">${image}</a>
+          <a class="work-link" href="${href}">
+            <span class="work-meta"><h2 class="work-title">${esc(project.title)}</h2><span class="work-year">${esc([whose, project.year].filter(Boolean).join(', '))}</span></span>
+            <span class="work-info"><span>${esc(field)}</span><span>${stills.length} ${stills.length === 1 ? 'image' : 'images'}</span></span>
+          </a>
+        </article>`;
+}
 // Project card (Airbnb-style), one component for the homepage grid and "More work": up to five images you can
 // swipe (or step with the arrows on hover), dots showing where you are, then title, year and discipline.
 // If the hero is a film (Name-00.mp4) the first slide plays it muted on a loop (owner rule 2026-12-14).
 // Images keep their colours on hover (owner 2026-12-19, brand audit). The text is the one accessible link; the image links
 // repeat it for mouse and touch, hidden from screen readers.
-// On the Work page (label: true) the card reads like a label: name and field above the image, what was done and the
-// year below it, with the client's name when there is a client (owner 2026-12-19).
-const cardLabel = (project) => {
-  const [field, ...done] = String(project.discipline || categoryLabel(project.category)).split(/\s*[·•]\s*/).filter(Boolean);
-  const client = String(project.client || '').trim();
-  const whose = client && client !== project.title && !/^self[- ]initiated$/i.test(client) ? client : '';
-  return { field: done.length ? field : '', done: done.length ? done.join(', ') : field || '', by: [whose, project.year].filter(Boolean).join(', ') };
-};
-function renderProjectCard(project, index, heading = 'h3', { eager = false, label = false, wide = false, lead = false } = {}) {
+function renderProjectCard(project, index, heading = 'h3', { eager = false, wide = false } = {}) {
   const esc = escapeHTML;
   const href = `/projects/${esc(project.slug)}/`;
   const heroItem = orderedProjectMedia(project)[0];
   const stills = projectStills(project).slice(0, 5);
-  const sizes = lead ? '(max-width: 1296px) 100vw, 1296px' : `(max-width: 640px) 100vw, (max-width: 1024px) 50vw, ${wide ? 640 : 420}px`;
+  const sizes = `(max-width: 640px) 100vw, (max-width: 1024px) 50vw, ${wide ? 640 : 420}px`;
   const slides = stills.map((s, i) => (i === 0 && heroItem && heroItem.type === 'video'
     ? `<video src="${esc(publicPath(gallerySource(heroItem)))}" poster="${esc(publicPath(s.src))}" autoplay muted loop playsinline preload="metadata"></video>`
     : imgTag(s.src, s.alt, sizes, eager && i === 0 ? { lazy: false, high: index === 0 } : undefined)));
   const many = slides.length > 1;
-  const l = label ? cardLabel(project) : null;
-  return `<article class="work-card${l ? ' work-card--label' : ''}${lead ? ' work-card--lead' : ''}" data-category="${esc(project.category || 'other')}">${l ? `
-          <a class="work-link card-row" href="${href}"><${heading} class="work-title">${esc(project.title)}</${heading}>${l.field ? `<span>${esc(l.field)}</span>` : ''}</a>` : ''}
+  return `<article class="work-card" data-category="${esc(project.category || 'other')}">
           <div class="card-media"${many ? ' data-carousel' : ''}>
             <div class="card-track">${slides.map((m) => `<a class="card-slide" href="${href}" tabindex="-1" aria-hidden="true">${m}</a>`).join('')}</div>
             ${many ? `<button class="card-arrow card-arrow--prev" type="button" data-carousel-prev aria-label="Previous image of ${esc(project.title)}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
             <button class="card-arrow card-arrow--next" type="button" data-carousel-next aria-label="Next image of ${esc(project.title)}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
             <div class="card-dots" aria-hidden="true">${slides.map((_, i) => `<span${i === 0 ? ' class="is-on"' : ''}></span>`).join('')}</div>` : ''}
           </div>
-          ${l ? `<p class="card-row"><span>${esc(l.done)}</span><span>${esc(l.by)}</span></p>` : `<a class="work-link" href="${href}">
+          <a class="work-link" href="${href}">
             <span class="work-meta"><${heading} class="work-title">${esc(project.title)}</${heading}><span class="work-year">${esc(project.year || '')}</span></span>
             <span class="work-line">${esc(lineFor(project))}</span>
-          </a>`}
+          </a>
         </article>`;
 }
 // Type filter on the Work page: only with more than six projects of two or more types (a filter for a few
@@ -750,7 +759,7 @@ function buildWorkPage(site, personLD, projects) {
     TITLE: esc(title), DESCRIPTION: esc(description), OG_IMAGE: SHARE_IMAGE, JSON_LD: ldJSON(jsonLD),
     WORK_LEAD: 'Brand identity and art direction projects, newest first.',
     CHIPS: renderChips(projects),
-    PROJECT_GRID: projects.map((p, i) => renderProjectCard(p, i, 'h2', { eager: i < 3, label: true, wide: true, lead: i === 0 && projects.length % 2 === 1 })).join('\n        ')
+    PROJECT_GRID: projects.map((p, i) => renderWorkTile(p, i)).join('\n        ')
   };
   for (const [key, value] of Object.entries(fill)) html = html.replaceAll(`{{${key}}}`, () => value);
   assertNoPlaceholders(html, 'work');

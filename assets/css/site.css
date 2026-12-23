@@ -187,9 +187,6 @@ main > #work{padding-bottom:var(--space-title)}   /* the other projects follow c
 .work-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-5) var(--space-4)}
 .work-grid--pair{grid-template-columns:repeat(2,minmax(0,1fr))}
 .work-card[hidden]{display:none}
-/* Work page with an odd number of projects: the newest one leads across both columns, so no row is left half empty. */
-.work-card--lead{grid-column:1/-1}
-.work-card--lead .card-media{aspect-ratio:16/9}
 .card-media{position:relative;overflow:hidden;aspect-ratio:4/3;border-radius:var(--corner-box);background:var(--panel)}
 .card-track{display:flex;height:100%;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
 .card-track::-webkit-scrollbar{display:none}
@@ -209,10 +206,15 @@ main > #work{padding-bottom:var(--space-title)}   /* the other projects follow c
 .work-year,.work-line{font-size:var(--size-5);color:var(--text-2)}
 .work-line{display:block}
 .work-link:hover .work-title{color:var(--hover)}
-/* Work page: small lines above and below the image, like a label. */
-.card-row{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-3);padding:var(--space-2) 0;font-size:var(--size-6);color:var(--text-2)}
-.card-row .work-title{font-size:var(--size-5);color:var(--ink)}
-.card-row span:last-child:not(:first-child){text-align:right}
+/* Work page (owner's picture, 2026-12-23): plain tiles, three to a row, details under the image, monochrome when pointed at. */
+.work-grid--tiles{gap:var(--space-6) 48px}
+.work-tile .card-media{display:block}
+.work-tile img{width:100%;height:100%;object-fit:cover;transition:filter var(--open) var(--ease)}
+.work-info{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 var(--space-3);font-size:var(--size-5);color:var(--text-2)}
+.work-tile:has(:focus-visible) img{filter:grayscale(1)}
+@media(hover:hover){
+  .work-tile:hover img{filter:grayscale(1)}
+}
 /* Type filter and paging: only once there are more than six projects. */
 .chips{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-bottom:var(--space-5)}
 .chips .btn[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
@@ -223,10 +225,10 @@ main > #work{padding-bottom:var(--space-title)}   /* the other projects follow c
 }
 @media(max-width:1024px){
   .work-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .work-grid--tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-5) var(--space-4)}
 }
 @media(max-width:640px){
-  .work-grid,.work-grid--pair{grid-template-columns:minmax(0,1fr)}
-  .work-card--lead .card-media{aspect-ratio:4/3}
+  .work-grid,.work-grid--pair,.work-grid--tiles{grid-template-columns:minmax(0,1fr)}
 }
 
 /* ===== The designer (homepage and the top of Studio) ===== */
