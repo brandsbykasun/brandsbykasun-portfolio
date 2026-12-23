@@ -113,7 +113,7 @@ input,select,textarea{background-color:transparent}
 .btn:disabled{opacity:.5;cursor:default}
 .icon-btn{display:inline-grid;place-items:center;width:var(--button);height:var(--button);padding:0;border:0;border-radius:var(--corner-button);background:var(--panel);cursor:pointer;transition:background-color var(--time) var(--ease),transform var(--release) var(--glide)}
 .icon-btn:disabled{opacity:.35;cursor:default}
-.btn:active,.icon-btn:active,.card-arrow:active,.lightbox-btn:active{transform:scale(.96);transition-duration:var(--press)}
+.btn:active,.icon-btn:active,.lightbox-btn:active{transform:scale(.96);transition-duration:var(--press)}
 .actions{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-5)}
 /* A link on its own line, with a small arrow. */
 .link{display:inline-flex;align-items:center;gap:6px;min-height:32px;font-size:var(--size-5);font-weight:var(--strong);text-decoration:none}
@@ -197,23 +197,20 @@ main > #work{padding-bottom:var(--space-title)}   /* the other projects follow c
 }
 
 /* ===== Project cards (homepage grid and "More work") ===== */
-/* Swipe or step through a project's images; the images keep their colours. */
+/* One picture for each project, no sliding (owner 2026-12-23). It keeps its colours, zooms a little when pointed at and shows "View project". */
 .work-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-title) var(--unit)}
 .work-grid--pair{grid-template-columns:repeat(2,minmax(0,1fr))}
 .work-card[hidden]{display:none}
-.card-media{position:relative;overflow:hidden;aspect-ratio:4/3;border-radius:var(--corner-box);background:var(--panel)}
-.card-track{display:flex;height:100%;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
-.card-track::-webkit-scrollbar{display:none}
-.card-slide{flex:0 0 100%;height:100%;scroll-snap-align:start}
-.card-slide img,.card-slide video{width:100%;height:100%;object-fit:cover}
-.card-arrow{position:absolute;top:50%;display:grid;place-items:center;width:var(--button-small);height:var(--button-small);margin-top:-20px;padding:0;border:0;border-radius:var(--corner-button);background:var(--on-photo);color:var(--photo-dark);cursor:pointer;opacity:0;transition:opacity var(--time) var(--ease),transform var(--release) var(--glide)}
-.card-arrow--prev{left:var(--space-3)}
-.card-arrow--next{right:var(--space-3)}
-.card-arrow:disabled{visibility:hidden}
-.card-media:hover .card-arrow,.card-arrow:focus-visible{opacity:1}
-.card-dots{position:absolute;left:50%;bottom:var(--space-3);display:flex;gap:6px;transform:translateX(-50%);pointer-events:none}
-.card-dots span{width:6px;height:6px;border-radius:50%;background:var(--on-photo);opacity:.5;transition:opacity var(--time) var(--ease)}
-.card-dots span.is-on{opacity:1}
+.card-media{position:relative;display:block;overflow:hidden;aspect-ratio:4/3;border-radius:var(--corner-box);background:var(--panel)}
+.card-media img,.card-media video{width:100%;height:100%;object-fit:cover}
+.card-open{position:absolute;left:var(--space-3);bottom:var(--space-3);padding:var(--space-2) var(--space-3);border-radius:var(--corner-button);background:var(--on-photo);color:var(--photo-dark);font-size:var(--size-5);font-weight:var(--strong);opacity:0;transform:translateY(8px);transition:opacity var(--open) var(--ease),transform var(--open) var(--glide);pointer-events:none}
+.work-card:not(.work-tile) :is(img,video){transition:transform var(--picture) var(--glide)}
+.work-card:has(:focus-visible) .card-open{opacity:1;transform:none}
+.is-opening .card-open{display:none}
+@media(hover:hover){
+  .work-card:hover .card-open{opacity:1;transform:none}
+  .work-card:not(.work-tile):hover :is(img,video){transform:scale(1.03)}
+}
 /* A picture you press goes in slightly and settles back. */
 .card-media,.gallery-media{transition:transform var(--release) var(--glide)}
 .work-card:has(a:active) .card-media,button.gallery-media:active{transform:scale(.985);transition-duration:var(--press)}
@@ -224,21 +221,19 @@ main > #work{padding-bottom:var(--space-title)}   /* the other projects follow c
 .work-line{display:block}
 .work-link:hover .work-title{color:var(--hover)}
 /* Work page (owner's picture, 2026-12-23): plain tiles, three to a row, details under the image, monochrome when pointed at. */
-.work-tile .card-media{display:block}
-.work-tile img{width:100%;height:100%;object-fit:cover;transition:filter var(--open) var(--ease)}
+.work-tile img{transition:filter var(--open) var(--ease)}
 .work-info{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 var(--space-3);font-size:var(--size-5);color:var(--text-2)}
 .work-tile:has(:focus-visible) img{filter:grayscale(1)}
 @media(hover:hover){
   .work-tile:hover img{filter:grayscale(1)}
 }
-/* Type filter and paging: only once there are more than six projects. */
-.chips{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-bottom:var(--space-5)}
-.chips .btn[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
-/* Homepage, under the six latest projects: the link to the Work page. */
-.work-all{margin-top:var(--unit)}
-@media(hover:none){
-  .card-arrow{display:none}
-}
+/* Homepage, under the two projects: the link to the Work page, and previous and next once there are more than two. */
+.work-nav{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:var(--button);margin-top:var(--unit)}
+.work-steps:not([hidden]){display:flex;align-items:center;gap:var(--space-2)}
+.work-steps .note{margin-right:var(--space-3);font-variant-numeric:tabular-nums}
+[data-work-pairs]{scroll-margin-top:calc(var(--button) + var(--space-5))}
+section:has(> .wrap > .can-swipe){overflow-x:clip}
+[data-work-pairs].can-swipe{touch-action:pan-y pinch-zoom}   /* sideways: the next two projects (site.js) */
 @media(max-width:1024px){
   .work-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .work-grid--tiles{grid-template-columns:repeat(3,minmax(0,1fr))}

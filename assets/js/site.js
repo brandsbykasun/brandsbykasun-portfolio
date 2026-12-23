@@ -1,5 +1,5 @@
 /* Kasun Ranawake: site script (2026-12-18). No dependencies.
-   Phone menu, swipeable project cards, type chips on the Work page, the photo viewer,
+   Phone menu, the two projects on the homepage, the photo viewer,
    the enquiry form, the visit counter, project colours, year, calm videos for reduced motion. */
 (() => {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -139,36 +139,62 @@
   });
   window.matchMedia('(min-width: 821px)').addEventListener?.('change', (event) => { if (event.matches) closeMenu(false); });
 
-  /* Project cards: swipe (touch) or step with the arrows (mouse); the dots follow. */
-  document.querySelectorAll('[data-carousel]').forEach((box) => {
-    const track = box.querySelector('.card-track');
-    const dots = [...box.querySelectorAll('.card-dots span')];
-    const prev = box.querySelector('[data-carousel-prev]');
-    const next = box.querySelector('[data-carousel-next]');
-    const count = track.children.length;
-    const at = () => Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
-    const paint = () => {
-      const i = at();
-      dots.forEach((d, k) => d.classList.toggle('is-on', k === i));
-      if (prev) prev.disabled = i <= 0;
-      if (next) next.disabled = i >= count - 1;
+  /* Homepage: two projects at a time. The last step always ends on a full pair. The next pictures are fetched before they are needed. */
+  const pairs = document.querySelector('[data-work-pairs]');
+  const steps = document.querySelector('[data-work-steps]');
+  if (pairs && steps) {
+    const all = [...pairs.children];
+    const back = steps.querySelector('[data-work-prev]');
+    const on = steps.querySelector('[data-work-next]');
+    const last = Math.ceil(all.length / 2) - 1;
+    const pair = (i) => { const from = Math.min(i * 2, all.length - 2); return all.slice(from, from + 2); };
+    const warm = (i) => { if (i >= 0 && i <= last) pair(i).forEach((card) => { const img = card.querySelector('img'); if (img) img.loading = 'eager'; }); };
+    let at = 0;
+    const show = (i, way) => {
+      const before = pair(at);
+      const focused = document.activeElement;
+      at = i;
+      const now = pair(at);
+      all.forEach((card) => { card.hidden = !now.includes(card); });
+      back.disabled = at === 0;
+      on.disabled = at === last;
+      steps.querySelector('[data-work-at]').textContent = `${at + 1} of ${last + 1}`;
+      if (!way) return;
+      if (way > 0 && on.disabled && focused === on) back.focus({ preventScroll: true });
+      if (way < 0 && back.disabled && focused === back) on.focus({ preventScroll: true });
+      if (!reduceMotion) now.filter((card) => !before.includes(card)).forEach((card) => card.animate([{ opacity: 0, transform: `translateX(${way * 24}px)` }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)' }));
+      if (pairs.getBoundingClientRect().top < 0) pairs.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+      warm(at + way);
     };
-    const go = (i) => track.scrollTo({ left: Math.max(0, Math.min(count - 1, i)) * track.clientWidth, behavior: reduceMotion ? 'auto' : 'smooth' });
-    prev?.addEventListener('click', () => go(at() - 1));
-    next?.addEventListener('click', () => go(at() + 1));
-    let raf = 0;
-    track.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(paint); }, { passive: true });
-    paint();
-  });
-
-  /* Work page: the type chips show one kind of project at a time. Every card is in the page without JavaScript. */
-  const chips = [...document.querySelectorAll('[data-chips] [data-filter]')];
-  const cards = [...document.querySelectorAll('[data-work-grid] .work-card')];
-  chips.forEach((chip) => chip.addEventListener('click', () => {
-    const type = chip.dataset.filter;
-    chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
-    cards.forEach((c) => { c.hidden = type !== 'all' && c.dataset.category !== type; });
-  }));
+    back.addEventListener('click', () => show(at - 1, -1));
+    on.addEventListener('click', () => show(at + 1, 1));
+    /* On a touch screen the row follows the finger sideways; far enough shows the next two, otherwise it settles back. */
+    let finger = null;
+    pairs.classList.add('can-swipe');
+    pairs.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' && e.isPrimary) finger = { x: e.clientX, by: 0 }; });
+    pairs.addEventListener('pointermove', (e) => {
+      if (!finger || !e.isPrimary) return;
+      finger.by = e.clientX - finger.x;
+      const end = finger.by > 0 ? back.disabled : on.disabled;
+      pairs.style.transform = `translateX(${finger.by * (end ? 0.2 : 0.8)}px)`;
+    });
+    const letGo = (e) => {
+      if (!finger || !e.isPrimary) return;
+      const { by } = finger;
+      const from = pairs.style.transform;
+      finger = null;
+      pairs.style.transform = '';
+      if (e.type === 'pointerup' && by < -56 && !on.disabled) show(at + 1, 1);
+      else if (e.type === 'pointerup' && by > 56 && !back.disabled) show(at - 1, -1);
+      else if (from && !reduceMotion) pairs.animate([{ transform: from }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)' });
+      if (Math.abs(by) > 10) pairs.addEventListener('click', (c) => { c.preventDefault(); c.stopPropagation(); }, { capture: true, once: true, signal: AbortSignal.timeout(300) });
+    };
+    pairs.addEventListener('pointerup', letGo);
+    pairs.addEventListener('pointercancel', letGo);
+    show(0);
+    steps.hidden = false;
+    if ('IntersectionObserver' in window) new IntersectionObserver((seen, eye) => { if (seen.some((e) => e.isIntersecting)) { eye.disconnect(); warm(1); } }).observe(pairs);
+  }
 
   /* Project page: the full-screen photo viewer. A photo opens from its place on the page and closes back into it; arrows,
      swipe, and on a touch screen drag down to close. Without view transitions or with reduced motion it opens at once. */
@@ -407,6 +433,6 @@
   /* Reduced motion: films hold still (with controls on project pages). */
   if (reduceMotion) {
     document.querySelectorAll('.gallery-media video[autoplay]').forEach((v) => { v.removeAttribute('autoplay'); v.pause(); v.controls = true; });
-    document.querySelectorAll('.card-slide video[autoplay], .feature-media video[autoplay]').forEach((v) => { v.removeAttribute('autoplay'); v.pause(); });
+    document.querySelectorAll('.card-media video[autoplay], .feature-media video[autoplay]').forEach((v) => { v.removeAttribute('autoplay'); v.pause(); });
   }
 })();

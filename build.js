@@ -468,7 +468,7 @@ const personNode = (site) => ({
 const websiteNode = () => ({ '@type': 'WebSite', '@id': WEBSITE_ID, url: `${BASE_URL}/`, name: 'Kasun Ranawake', publisher: { '@id': PERSON_ID } });
 const breadcrumbs = (items) => ({ '@type': 'BreadcrumbList', itemListElement: items.map(([name, url], i) => ({ '@type': 'ListItem', position: i + 1, name, item: url })) });
 
-// Still images of a project in page order (a film counts as its poster): for card swiping, the mosaic and the viewer.
+// Still images of a project in page order (a film counts as its poster): for the cards, the slideshow and the viewer.
 function projectStills(project) {
   const seen = new Set();
   return orderedProjectMedia(project)
@@ -493,7 +493,7 @@ function renderWorkTile(project, index) {
   const whose = client && client !== project.title && !/^self[- ]initiated$/i.test(client) ? client : '';
   const field = String(lineFor(project) || '').split(/\s*[·•]\s*/).filter(Boolean).join(', ');
   const image = stills.length ? imgTag(stills[0].src, stills[0].alt, sizes, index < 3 ? { lazy: false, high: index === 0 } : undefined) : '';
-  return `<article class="work-card work-tile" data-category="${esc(project.category || 'other')}">
+  return `<article class="work-card work-tile">
           <a class="card-media"${opensHTML(project)} href="${href}" tabindex="-1" aria-hidden="true">${image}</a>
           <a class="work-link" href="${href}">
             <span class="work-meta"><h2 class="work-title">${esc(project.title)}</h2><span class="work-year">${esc([whose, project.year].filter(Boolean).join(', '))}</span></span>
@@ -501,41 +501,26 @@ function renderWorkTile(project, index) {
           </a>
         </article>`;
 }
-// Project card (Airbnb-style), one component for the homepage grid and "More work": up to five images you can
-// swipe (or step with the arrows on hover), dots showing where you are, then title, year and discipline.
-// If the hero is a film (Name-00.mp4) the first slide plays it muted on a loop (owner rule 2026-12-14).
-// Images keep their colours on hover (owner 2026-12-19, brand audit). The text is the one accessible link; the image links
-// repeat it for mouse and touch, hidden from screen readers.
-function renderProjectCard(project, index, heading = 'h3', { eager = false, wide = false } = {}) {
+// Project card, one component for the homepage row and "More work": one picture, then title, year and discipline. No sliding,
+// no dots (owner 2026-12-23: "you just need to click on the project"). Pointing at it zooms the picture a little and shows
+// "View project". If the hero is a film (Name-00.mp4) it plays muted on a loop (owner rule 2026-12-14).
+// The text is the one accessible link; the picture repeats it for mouse and touch, hidden from screen readers.
+function renderProjectCard(project, index, heading = 'h3', { eager = false, wide = false, hidden = false } = {}) {
   const esc = escapeHTML;
   const href = `/projects/${esc(project.slug)}/`;
   const heroItem = orderedProjectMedia(project)[0];
-  const stills = projectStills(project).slice(0, 5);
+  const still = projectStills(project)[0];
   const sizes = `(max-width: 640px) 100vw, (max-width: 1024px) 50vw, ${wide ? 744 : 480}px`;
-  const slides = stills.map((s, i) => (i === 0 && heroItem && heroItem.type === 'video'
-    ? `<video src="${esc(publicPath(gallerySource(heroItem)))}" poster="${esc(publicPath(s.src))}" autoplay muted loop playsinline preload="metadata"></video>`
-    : imgTag(s.src, s.alt, sizes, eager && i === 0 ? { lazy: false, high: index === 0 } : undefined)));
-  const many = slides.length > 1;
-  return `<article class="work-card" data-category="${esc(project.category || 'other')}">
-          <div class="card-media"${opensHTML(project)}${many ? ' data-carousel' : ''}>
-            <div class="card-track">${slides.map((m) => `<a class="card-slide" href="${href}" tabindex="-1" aria-hidden="true">${m}</a>`).join('')}</div>
-            ${many ? `<button class="card-arrow card-arrow--prev" type="button" data-carousel-prev aria-label="Previous image of ${esc(project.title)}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
-            <button class="card-arrow card-arrow--next" type="button" data-carousel-next aria-label="Next image of ${esc(project.title)}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
-            <div class="card-dots" aria-hidden="true">${slides.map((_, i) => `<span${i === 0 ? ' class="is-on"' : ''}></span>`).join('')}</div>` : ''}
-          </div>
+  const picture = !still ? '' : heroItem && heroItem.type === 'video'
+    ? `<video src="${esc(publicPath(gallerySource(heroItem)))}" poster="${esc(publicPath(still.src))}" autoplay muted loop playsinline preload="metadata"></video>`
+    : imgTag(still.src, still.alt, sizes, eager ? { lazy: false, high: index === 0 } : undefined);
+  return `<article class="work-card"${hidden ? ' hidden' : ''}>
+          <a class="card-media"${opensHTML(project)} href="${href}" tabindex="-1" aria-hidden="true" draggable="false">${picture}<span class="card-open">View project</span></a>
           <a class="work-link" href="${href}">
             <span class="work-meta"><${heading} class="work-title">${esc(project.title)}</${heading}><span class="work-year">${esc(project.year || '')}</span></span>
             <span class="work-line">${esc(lineFor(project))}</span>
           </a>
         </article>`;
-}
-// Type filter on the Work page: only with more than six projects of two or more types (a filter for a few
-// projects is noise; owner 2026-12-19, brand audit).
-function renderChips(projects) {
-  const counts = new Map();
-  projects.forEach((p) => counts.set(p.category || 'other', (counts.get(p.category || 'other') || 0) + 1));
-  if (projects.length <= 6 || counts.size < 2) return '';
-  return `<div class="chips" role="group" aria-label="Show projects by type" data-chips><button class="btn btn-secondary" type="button" data-filter="all" aria-pressed="true">All</button>${[...counts].map(([c]) => `<button class="btn btn-secondary" type="button" data-filter="${escapeHTML(c)}" aria-pressed="false">${escapeHTML(categoryLabel(c))}</button>`).join('')}</div>`;
 }
 // The price and the grey line under it, the same on the homepage and on Services (owner's picture, 2026-12-23).
 const planPrice = (p) => `<p class="plan-price"><strong>${escapeHTML(usd(p.price))}</strong></p>
@@ -795,8 +780,19 @@ function buildCheckPage(site, personLD) {
 }
 
 // ---------- Work page (/work/, owner 2026-12-19) ----------
-// Every project, newest first. The homepage shows the latest HOME_PROJECTS and links here once there are more.
+// The homepage row under the slideshow (owner 2026-12-23): two projects at a time with previous and next, HOME_PROJECTS at most.
+// Most viewed first, then newest first. The panel only gives the names of projects opened by enough people, never figures.
+// If it can't be reached, the row is newest first and the build goes on.
 const HOME_PROJECTS = 6;
+async function mostViewed() {
+  try {
+    const res = await fetch('https://admin.brandsbykasun.com/api/popular', { signal: AbortSignal.timeout(5000) });
+    const list = res.ok ? (await res.json()).projects : [];
+    return Array.isArray(list) ? list.map(String) : [];
+  } catch (err) { console.warn('Most viewed projects not available, so the homepage row is newest first.'); return []; }
+}
+const renderWorkNav = (count) => (count > 2 ? `<div class="work-nav"><a class="link" href="/work/">See all projects</a><div class="work-steps" data-work-steps hidden><p class="note" aria-live="polite" data-work-at></p><button class="icon-btn" type="button" data-work-prev aria-label="Previous projects"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><button class="icon-btn" type="button" data-work-next aria-label="Next projects"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div></div>` : '');
+// The Work page: every project, newest first.
 const projectList = (projects, id, name) => ({ '@type': 'ItemList', '@id': id, name, itemListElement: projects.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${BASE_URL}/projects/${p.slug}/`, name: p.title })) });
 function buildWorkPage(site, personLD, projects) {
   const esc = escapeHTML;
@@ -813,7 +809,6 @@ function buildWorkPage(site, personLD, projects) {
   const fill = {
     TITLE: esc(title), DESCRIPTION: esc(description), OG_IMAGE: SHARE_IMAGE, JSON_LD: ldJSON(jsonLD),
     WORK_LEAD: 'Brand identity and art direction projects, newest first.',
-    CHIPS: renderChips(projects),
     PROJECT_GRID: projects.map((p, i) => renderWorkTile(p, i)).join('\n        ')
   };
   for (const [key, value] of Object.entries(fill)) html = html.replaceAll(`{{${key}}}`, () => value);
@@ -869,7 +864,7 @@ function assertStylesheetHealthy() {
   }
 }
 
-function main() {
+async function main() {
   assertStylesheetHealthy();
   const rawProjects = JSON.parse(read('data/projects.json'));
   if (!Array.isArray(rawProjects)) throw new Error('data/projects.json must be a list of projects.');
@@ -915,7 +910,10 @@ function main() {
   // The CMS appends new projects to the end of the data file.
   // Reverse a copy so the newest additions appear first everywhere (Work grid, homepage, next-project links).
   const orderedProjects = projects.slice().reverse();
-  const homeGrid = orderedProjects.length > 1 ? orderedProjects.slice(1, HOME_PROJECTS + 1) : orderedProjects;
+  // The newest project has the slideshow, so it is never in the row under it (owner 2026-12-23: never the same project twice).
+  const viewed = await mostViewed();
+  const place = (p) => (viewed.includes(p.slug) ? viewed.indexOf(p.slug) : viewed.length);
+  const homeGrid = orderedProjects.slice(1).sort((a, b) => place(a) - place(b)).slice(0, HOME_PROJECTS);
   const site = JSON.parse(read('data/site.json'));
   const esc = escapeHTML;
 
@@ -930,19 +928,17 @@ function main() {
   const services = servicesData(site);
 
   // Homepage (owner 2026-12-18; Apple, Airbnb and Notion direction): headline;
-  // the latest six projects as swipeable cards, three to a row (no visible title: owner 2026-12-23), under the latest project as a slideshow, then a link to /work/ once there are more; the designer card; service tiles;
+  // the newest project as a slideshow, then two other projects at a time (no visible title: owner 2026-12-23); the designer card; service tiles;
   // client words (only when there are any); the belief line; the invitation.
   const homeLD = { '@context': 'https://schema.org', '@graph': [personNode(site), websiteNode(),
-    projectList(orderedProjects.slice(0, HOME_PROJECTS + 1), `${BASE_URL}/#work`, 'Selected work')] };
+    projectList([orderedProjects[0], ...homeGrid], `${BASE_URL}/#work`, 'Selected work')] };
   const home = shell(read('index.html'), site)
     .replaceAll('{{HOMEPAGE_DESCRIPTION}}', () => esc(site.metaDescription || 'Selected brand identity, art direction and visual design projects by Kasun Ranawake, a brand identity designer with 12 years in design.'))
     .replaceAll('{{HOMEPAGE_IMAGE}}', SHARE_IMAGE)
     .replace('{{PERSON_SCHEMA}}', () => ldJSON(homeLD))
     .replace('{{FEATURE}}', () => renderFeature(orderedProjects[0]))
-    // The newest project is in the slideshow, so the grid starts with the next one (owner 2026-12-23: never the same project twice).
-    .replace('{{GRID_CLASS}}', () => (homeGrid.length === 2 || homeGrid.length === 4 ? 'work-grid work-grid--pair' : 'work-grid'))
-    .replace('{{PROJECT_GRID}}', () => homeGrid.map((p, i) => renderProjectCard(p, i, 'h3', { wide: homeGrid.length === 2 || homeGrid.length === 4 })).join('\n        '))
-    .replace('{{ALL_WORK}}', () => (orderedProjects.length > HOME_PROJECTS + 1 ? '<p class="work-all"><a class="link" href="/work/">See all projects</a></p>' : ''))
+    .replace('{{PROJECT_GRID}}', () => homeGrid.map((p, i) => renderProjectCard(p, i, 'h3', { wide: true, hidden: i > 1 })).join('\n        '))
+    .replace('{{WORK_NAV}}', () => renderWorkNav(homeGrid.length))
     .replace('{{TILES}}', () => renderTiles(services))
     .replace('{{DESIGNER}}', () => renderDesigner(site))
     .replace('{{QUOTES}}', () => renderReviews(site, services, 'home-quotes'));
@@ -1037,4 +1033,4 @@ function main() {
   console.log(`Built homepage, about page and ${projects.length} project pages into dist/`);
 }
 
-main();
+main().catch((err) => { console.error(err); process.exit(1); });

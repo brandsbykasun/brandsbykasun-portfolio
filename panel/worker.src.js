@@ -76,6 +76,8 @@ async function handle(request, env, ctx) {
   if (url.pathname === '/api/enquiry') return enquiry(request, env, ctx);
   // Public: the site's own visit counter (site.js): no cookies, the owner's devices and bots kept apart.
   if (url.pathname === '/api/visit') return visit(request, env);
+  // Public: names of the most viewed projects, for the order on the homepage (build.js). No figures.
+  if (url.pathname === '/api/popular') return popular(env);
 
   const missing = ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'ALLOWED_EMAIL'].filter((k) => !env[k]);
   if (missing.length) return page(setupPage(missing), 503);
@@ -1199,6 +1201,21 @@ async function visit(request, env) {
 }
 
 const projectSlug = (path) => { const m = String(path).match(/^\/projects\/([^/]+)\/?$/); return m ? m[1] : ''; };
+// The site's build asks for this (build.js, mostViewed): projects opened by at least POPULAR_FROM people in 90 days, most first.
+const POPULAR_FROM = 5;
+function popularSlugs(rows) {
+  const people = new Map();
+  rows.forEach((r) => { const slug = projectSlug(r.path); if (/^[a-z0-9-]{1,80}$/.test(slug)) people.set(slug, (people.get(slug) || 0) + Number(r.n)); });
+  return [...people].filter(([, n]) => n >= POPULAR_FROM).sort((a, b) => b[1] - a[1]).slice(0, 50).map(([slug]) => slug);
+}
+async function popular(env) {
+  let projects = [];
+  try {
+    const rows = await env.VISITS.prepare("SELECT path, COUNT(DISTINCT visitor) AS n FROM events WHERE kind = 'person' AND type = 'view' AND at >= ? AND path LIKE '/projects/%' GROUP BY path").bind(Date.now() - VISIT_KEEP_DAYS * 864e5).all();
+    projects = popularSlugs(rows.results || []);
+  } catch (err) { /* the site then shows the newest first */ }
+  return json({ projects });
+}
 // Events (oldest first) → visits, each with a level and the reason for it in plain words.
 function buildVisits(rows) {
   const open = new Map(), visits = [];
