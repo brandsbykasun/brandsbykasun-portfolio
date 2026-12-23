@@ -119,7 +119,10 @@ function renderGalleryItem(item, index, project) {
   const caption = item.caption ? `<figcaption class="caption">${escapeHTML(item.caption)}</figcaption>` : '';
   if (item.type === 'video') {
     const poster = item.poster ? ` poster="${escapeHTML(publicPath(item.poster))}"` : '';
-    return `<figure class="gallery-item ${layout}"><div class="gallery-media"><video src="${escapeHTML(src)}"${poster} autoplay muted loop playsinline preload="metadata" aria-label="${escapeHTML(item.alt || project.title)}"></video></div>${caption}</figure>`;
+    // The size of its still, so the page keeps the right space while the film loads.
+    const size = item.poster ? imageSize(item.poster) : null;
+    const space = size && size.w && size.h ? ` width="${size.w}" height="${size.h}"` : '';
+    return `<figure class="gallery-item ${layout}"><div class="gallery-media"><video src="${escapeHTML(src)}"${poster}${space} autoplay muted loop playsinline preload="metadata" aria-label="${escapeHTML(item.alt || project.title)}"></video></div>${caption}</figure>`;
   }
   const srcset = responsiveSrcset(source);
   const dimensions = imageSize(source);
@@ -182,7 +185,9 @@ function pairedMedia(items) {
   return half;
 }
 function renderProjectMedia(project) {
-  const items = orderedProjectMedia(project);
+  let items = orderedProjectMedia(project);
+  // A film right after the cover opens on the same picture, so it takes the cover's place at the top.
+  if (items[0].isCover && items[1] && items[1].type === 'video') items = [{ ...items[1], poster: items[1].poster || project.cover }, ...items.slice(2)];
   // Every still opens the full-screen viewer at that photo (the order of projectStills, which data-photos uses).
   const stills = projectStills(project);
   const openable = (html, item) => {
@@ -192,7 +197,16 @@ function renderProjectMedia(project) {
   const half = pairedMedia(items);
   const HALF_SIZES = 'sizes="(max-width: 640px) 100vw, (max-width: 1680px) 50vw, 744px"';
   const paired = (html, i) => (half.has(i) ? html.replace('gallery-item wide', 'gallery-item half').replace(/sizes="[^"]*"/, HALF_SIZES) : html);
-  return items.map((item, i) => paired(openable(renderMediaItem(item, i, project), item), i)).join('\n');
+  const media = items.map((item, i) => paired(openable(renderMediaItem(item, i, project), item), i));
+  // The thinking comes right after the opening picture, where people read it.
+  media.splice(1, 0, ideaHTML(project));
+  return media.filter(Boolean).join('\n');
+}
+// The idea behind the project: one paragraph per blank line. Left out when empty.
+function ideaHTML(project) {
+  const idea = String(project.idea || '').trim();
+  if (!idea) return '';
+  return `<section class="split idea" aria-labelledby="idea-title"><h2 class="section-title" id="idea-title">The idea</h2><div class="idea-text">${idea.split(/\n\s*\n/).map((p) => `<p>${escapeHTML(p.trim())}</p>`).join('')}</div></section>`;
 }
 function renderMediaItem(item, i, project) {
     const hero = i === 0;
@@ -261,9 +275,6 @@ function buildProjectPage(project, index, projects, site, template) {
     PROJECT_NUMBER: String(index + 1).padStart(2, '0'),
     PROJECT_TITLE: escapeHTML(project.title),
     OVERVIEW: escapeHTML(overview).replace(/\n/g, '<br>'),
-    DETAILS_TITLE: String(project.idea || '').trim() ? 'The idea' : 'Details',
-    // The thinking behind the project: one paragraph per blank line.
-    IDEA_HTML: String(project.idea || '').trim() ? `<div class="idea">${String(project.idea).trim().split(/\n\s*\n/).map((p) => `<p>${escapeHTML(p.trim())}</p>`).join('')}</div>` : '',
     METADATA: renderMetadata(project),
     GALLERY: renderProjectMedia(project),
     PROJECT_NAVIGATION: renderProjectNavigation(projects, index),

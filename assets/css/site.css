@@ -360,7 +360,9 @@ button.gallery-media{cursor:zoom-in}
 .caption{margin-top:var(--space-2);font-size:var(--size-5);color:var(--text-2)}
 .details{display:grid;grid-template-columns:minmax(0,1fr) var(--third);gap:var(--unit);align-items:start}
 /* The idea behind a project, above its facts. */
-.idea{display:grid;gap:var(--space-3);max-width:38em;margin-bottom:var(--space-5);text-wrap:pretty}
+/* Between the opening picture and the rest: the space of a section above and below, minus the gap of the gallery. */
+.idea{grid-column:1/-1;margin:calc(var(--section) - var(--unit)) 0}
+.idea-text{display:grid;gap:var(--space-3)}
 .fact-rows > div{display:grid;align-items:baseline;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:var(--space-3);padding:var(--space-3) 0;border-bottom:var(--border)}
 .fact-rows > div:first-child{padding-top:0}
 .fact-rows > div:last-child{padding-bottom:0;border-bottom:0}
