@@ -502,31 +502,90 @@ body.lightbox-open{overflow:hidden}
 }
 
 /* ===== Brand check (/brand-check/) ===== */
-/* One field and a button on the page tone, then the result in the same split sections and thin lines as Services. */
-.check-form{grid-template-columns:minmax(0,24em) auto;justify-content:start;align-items:end;gap:var(--space-3);margin-top:var(--space-5)}
+/* Two fields and a button, then one question at a time, then the report: four areas with three bars, the first thing to
+   fix, and a card for each thing found on the website (a picture of the real thing on the panel grey, what it means under
+   it). Three to a row, like the projects on the Work page. */
+.check-form{grid-template-columns:repeat(2,minmax(0,20em)) auto;justify-content:start;align-items:end;gap:var(--space-3);margin-top:var(--space-5)}
 .check-form .btn{min-height:50px}
 .check-form .form-status{grid-column:1/-1}
 .check-form .form-status:empty{display:none}
 .check-form + .note{margin-top:var(--space-3)}
-.check-result{scroll-margin-top:96px}
-.check-head h2{font-size:var(--size-1)}
-.check-head h2:focus,.check-next [tabindex]:focus{outline:none}
-.check-head .note{margin-top:var(--space-3)}
+.check-intro,.check-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-title) var(--unit)}
+.check-intro h3,.check-card h3{font-size:var(--size-4);font-weight:var(--strong);line-height:var(--lead-text);letter-spacing:var(--track-text)}
+.check-quiz h2{max-width:18em;margin-top:var(--space-3);font-size:var(--size-1);text-wrap:balance}
+.check-options{display:grid;gap:var(--space-2);max-width:32em;margin:var(--space-title) 0 var(--space-4)}
+.check-option{min-height:56px;padding:12px var(--space-4);border:0;border-radius:var(--corner-button);background:var(--panel);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:background-color var(--time) var(--ease)}
+.check-option:hover{background:color-mix(in srgb,var(--ink) 12%,var(--panel))}
+.check-option[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.check-options:empty{display:none}
+.check-areas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-title) var(--unit);margin-top:var(--space-title)}
+.check-area h3,.check-first h3{font-size:var(--size-3);font-weight:var(--strong);line-height:1.3}
+.check-area h3{margin-bottom:var(--space-1)}
+.check-bars{display:flex;gap:var(--space-1);margin-bottom:var(--space-3)}
+.check-bars span{width:32px;height:6px;border-radius:3px;background:var(--line)}
+.check-bars .is-on{background:var(--ink)}
+.check-first{display:grid;gap:var(--space-3)}
+.check-hard{color:var(--text-2)}
+.check-online{margin-top:var(--section)}
+.check-online .section-head{display:grid}
+.check-next .form .steps{margin-top:0}
+.check-head h2{max-width:16em;font-size:var(--size-1);text-wrap:balance}
+.check-head h2:focus,.check-quiz h2:focus,.check-next [tabindex]:focus{outline:none}
+.check-head .actions{margin-top:var(--space-5)}
+.check-head .form-status{margin-top:var(--space-3)}
+.check-head .form-status:empty,.check-head .lead:empty,.check-quiz .note:empty{display:none}
+.check-cards:empty,.check-next [hidden],.check-result [hidden]{display:none}
 .check-result .split{margin-top:var(--section)}
-.check-result .split[hidden],.check-next [hidden]{display:none}
-.check-list li{padding:var(--space-4) 0;border-bottom:var(--border)}
-.check-list li:first-child{padding-top:0}
-.check-list li:last-child{padding-bottom:0;border-bottom:0}
-.check-list h3{font-size:var(--size-4);font-weight:var(--strong);line-height:var(--lead-text);letter-spacing:var(--track-text)}
-.check-list p{overflow-wrap:anywhere}
+.check-card{min-width:0;overflow-wrap:anywhere}
+.check-card .note{margin-top:var(--space-2)}
+.check-view{display:grid;place-items:center;aspect-ratio:4/3;margin-bottom:var(--space-3);padding:var(--space-4);overflow:hidden;border-radius:var(--corner-box);background:var(--panel)}
+.check-view > *{min-width:0;max-width:100%}
+.check-state{display:flex;align-items:center;gap:6px;margin-bottom:var(--space-1);font-size:var(--size-5);color:var(--text-2)}
+.check-state--fail{color:var(--error)}
+.check-state--look{color:var(--ink)}
+.check-words{font-size:var(--size-3);line-height:1.3;letter-spacing:var(--track-large);text-wrap:balance}
+.check-strong{font-weight:var(--strong)}
+.check-soft{font-size:var(--size-5);color:var(--text-2)}
+/* A link in a chat. */
+.check-link{width:min(100%,300px);overflow:hidden;border-radius:var(--corner-box);background:var(--paper)}
+.check-link img,.check-none{width:100%;aspect-ratio:1.91;object-fit:cover}
+.check-none{display:grid;place-items:center;background:var(--line);font-size:var(--size-5)}
+.check-link > div{padding:12px var(--space-3)}
+.check-link p,.check-search .check-soft:last-child{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:1}
+.check-search{width:100%;padding:var(--space-3);border-radius:var(--corner-box);background:var(--paper)}
+.check-search .check-result-title{font-size:20px;line-height:1.3}
+.check-search .check-soft:last-child{margin-top:var(--space-1);-webkit-line-clamp:3}
+/* The logo on white and, when it is see-through, on black. */
+.check-logo{display:grid;grid-auto-rows:minmax(0,1fr);gap:var(--space-2);width:100%;height:100%}
+.check-logo > div{display:grid;place-items:center;min-height:0;padding:var(--space-3);overflow:hidden;border-radius:var(--corner-small);background:var(--paper)}
+.check-logo > .is-dark{background:var(--ink)}
+.check-logo img{width:100%;max-width:200px;height:100%;min-height:0;object-fit:contain}
+.check-tab{display:flex;align-items:center;gap:10px;width:min(100%,280px);padding:12px var(--space-3);border-radius:var(--corner-button);background:var(--paper);font-size:var(--size-5)}
+.check-tab img,.check-tab .icon{flex:none;width:24px;height:24px;object-fit:contain}
+.check-tab span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.check-phone{display:grid;justify-items:center;gap:var(--space-2);font-size:var(--size-6);text-align:center}
+.check-phone img{width:88px;height:88px;border-radius:20px;object-fit:cover;background:var(--paper)}
+.check-lines{display:grid;gap:12px;width:100%;font-size:var(--size-5)}
+.check-lines:not(.check-lines--icons) li{padding:10px var(--space-3);border-radius:var(--corner-small);background:var(--paper)}
+.check-lines--icons li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:var(--space-2)}
+.check-lines--icons .icon{margin-top:2px}
+.check-fonts{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2)}
+.check-fonts li{padding:6px 12px;border-radius:var(--corner-small);background:var(--paper);font-size:var(--size-5)}
+.check-colors{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-3);margin-top:var(--space-2);font-size:var(--size-5);color:var(--text-2)}
+.check-colors > span{display:inline-flex;align-items:center;gap:6px}
+.check-dot{width:16px;height:16px;border:var(--border);border-radius:50%}
 .check-next strong{font-weight:var(--strong);overflow-wrap:anywhere}
 .check-next{display:grid;justify-items:start;gap:var(--space-4)}
 .check-next .form{width:100%;max-width:44em;margin-top:var(--space-4)}
 .check-next .form .form-actions{margin:0}
-.plans ~ .note + .note{margin-top:var(--space-1)}
-@media(max-width:640px){
-  .check-form{grid-template-columns:minmax(0,1fr);justify-content:stretch}
+@media(max-width:980px){
+  .check-intro,.check-cards,.check-areas{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .check-form{grid-template-columns:minmax(0,1fr);justify-content:stretch;max-width:32em}
 }
+@media(max-width:640px){
+  .check-intro,.check-cards,.check-areas{grid-template-columns:minmax(0,1fr)}
+}
+.plans ~ .note + .note{margin-top:var(--space-1)}
 
 /* ===== Footer ===== */
 /* One line on the page tone: name and place, then the profiles (owner's picture). On phones the profiles go underneath. */

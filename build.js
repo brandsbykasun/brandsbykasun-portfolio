@@ -728,13 +728,13 @@ function buildContactPage(site, personLD) {
 
 // ---------- Brand check (/brand-check/, owner's plan 2026-12-23) ----------
 // A small helper, not the main thing: reached from one line under the prices, never from the menu. The checking itself
-// runs in functions/api/brand-check.js; assets/js/brand-check.js shows the result. Package names and prices come from site.json.
+// runs in the browser (assets/js/brand-read.js, files come through functions/api/brand-check.js); assets/js/brand-check.js shows the steps and the result, assets/js/brand-report.js holds the questions, the report and its PDF. Package names and prices come from site.json.
 const checkLine = '<p class="note">Not sure what you need? <a class="inline-link" href="/brand-check/">Check your brand for free</a></p>';
 function buildCheckPage(site, personLD) {
   const esc = escapeHTML;
   const pageURL = `${BASE_URL}/brand-check/`;
-  const title = 'Free Brand Check for Your Website | Kasun Ranawake';
-  const description = 'Enter your website for a free brand check: logo, tab icon, share image, fonts and name. See what to fix, with the reason for each.';
+  const title = 'Free Brand Identity Check and Report | Kasun Ranawake';
+  const description = 'Answer a few questions, add your website, and get a brand identity report as a PDF: what works, what to fix first and a plan. Free, no email needed.';
   const jsonLD = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'WebPage', '@id': `${pageURL}#page`, url: pageURL, name: title, description, isPartOf: { '@id': WEBSITE_ID }, author: { '@id': PERSON_ID } },
     ...personLD['@graph'],
@@ -743,7 +743,8 @@ function buildCheckPage(site, personLD) {
   let html = shell(read('brand-check-template.html'), site);
   const fill = {
     TITLE: esc(title), DESCRIPTION: esc(description), OG_IMAGE: SHARE_IMAGE, JSON_LD: ldJSON(jsonLD),
-    CHECK_PACKAGES: esc(JSON.stringify(servicesData(site).packages.map((p) => ({ id: slugOf(p.name), name: p.name, price: usd(p.price) }))))
+    CHECK_PACKAGES: esc(JSON.stringify(servicesData(site).packages.map((p) => ({ id: slugOf(p.name), name: p.name, price: usd(p.price), time: p.time, includes: p.includes })))),
+    CHECK_QUOTE: esc(JSON.stringify(servicesData(site).testimonials[0] || null))
   };
   for (const [key, value] of Object.entries(fill)) html = html.replaceAll(`{{${key}}}`, () => value);
   assertNoPlaceholders(html, 'brand-check');

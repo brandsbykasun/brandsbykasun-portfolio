@@ -28,31 +28,72 @@
     <section class="page-top" aria-labelledby="check-title">
       <div class="wrap">
         <h1 id="check-title">Check your brand for free</h1>
-        <p class="lead">Enter your website to see how your brand shows up online: logo, icons, fonts, name and shared links.</p>
+        <p class="lead">Answer a few short questions and get a brand identity report: what works, what to fix first, and a plan.</p>
         <form class="form check-form" data-check action="/api/brand-check" method="post" novalidate>
-          <label class="field"><span>Your website</span><input name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" maxlength="300" placeholder="yourbusiness.com" required></label>
-          <button class="btn btn-primary" type="submit"><span data-check-label>Check my brand</span></button>
+          <label class="field"><span>Your brand name</span><input name="brand" type="text" autocomplete="organization" maxlength="50" required></label>
+          <label class="field"><span>Your website, if you have one</span><input name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" maxlength="300" placeholder="yourbusiness.com"></label>
+          <button class="btn btn-primary" type="submit">Start the check</button>
           <p class="form-status" data-check-status role="status" aria-live="polite"></p>
         </form>
-        <p class="note">It reads up to three public pages. I don't save your address or the results.</p>
+        <p class="note">Takes about two minutes. I don't save your answers, your website or the report.</p>
       </div>
     </section>
-    <section class="check-result" data-result data-packages="{{CHECK_PACKAGES}}" aria-labelledby="result-title" hidden>
+    <section data-intro aria-labelledby="intro-title">
+      <div class="wrap">
+        <div class="section-head"><h2 class="section-title" id="intro-title">What's in your report</h2></div>
+        <ul class="check-intro">
+          <li><h3>Your brand in four areas</h3><p class="note">Recognition, consistency, clarity, and the files you need.</p></li>
+          <li><h3>What to fix first</h3><p class="note">The one thing that will help most, and why.</p></li>
+          <li><h3>How people see you online</h3><p class="note">Your real logo, icon, shared link and fonts, taken from your website.</p></li>
+          <li><h3>A plan</h3><p class="note">What to do this week and this month, most of it free.</p></li>
+          <li><h3>Honest advice</h3><p class="note">If you don't need a new logo, the report says so.</p></li>
+          <li><h3>A PDF to keep</h3><p class="note">Download it, print it or share it with your team.</p></li>
+        </ul>
+      </div>
+    </section>
+    <section class="page-top check-quiz" data-quiz aria-labelledby="quiz-title" hidden>
+      <div class="wrap">
+        <p class="note" data-quiz-count></p>
+        <h2 id="quiz-title" data-quiz-title tabindex="-1">Question</h2>
+        <div class="check-options" data-quiz-options></div>
+        <p class="note" data-quiz-wait role="status" aria-live="polite"></p>
+        <button class="inline-button" type="button" data-quiz-back>Back</button>
+      </div>
+    </section>
+    <section class="page-top check-result" data-result data-packages="{{CHECK_PACKAGES}}" data-quote="{{CHECK_QUOTE}}" aria-labelledby="result-title" hidden>
       <div class="wrap">
         <div class="check-head">
-          <h2 id="result-title" data-result-title tabindex="-1">Your result</h2>
-          <p class="note" data-result-site></p>
+          <h2 id="result-title" data-result-title tabindex="-1">Your report</h2>
+          <p class="lead" data-result-site></p>
+          <div class="actions"><button class="btn btn-primary" type="button" data-save><span>Download the report</span></button><button class="btn btn-secondary" type="button" data-again>Start again</button></div>
+          <p class="form-status" data-save-status role="status" aria-live="polite"></p>
         </div>
-        <div class="split" data-fix><h2 class="section-title">To fix</h2><ul class="check-list"></ul></div>
-        <div class="split" data-good><h2 class="section-title">Looks good</h2><ul class="check-list"></ul></div>
-        <div class="split" data-skipped><h2 class="section-title">Not checked</h2><ul class="check-list"></ul></div>
+        <div class="check-areas" data-areas></div>
         <div class="split">
-          <h2 class="section-title">What to do next</h2>
+          <h2 class="section-title">Fix this first</h2>
+          <div class="check-first">
+            <h3 data-first-title></h3>
+            <p data-first-self></p>
+            <p class="check-hard" data-first-hard></p>
+          </div>
+        </div>
+        <div class="split" data-week-box>
+          <h2 class="section-title">Also this week</h2>
+          <ol class="steps" data-week></ol>
+        </div>
+        <div class="check-online" data-online>
+          <div class="section-head"><h2 class="section-title">How people see you online</h2><p class="note" data-online-note></p></div>
+          <div class="check-cards" data-cards></div>
+        </div>
+        <div class="split">
+          <h2 class="section-title">What I'd do next</h2>
           <div class="check-next">
             <p data-advice></p>
             <a class="inline-link" data-advice-link href="/services/">Services and prices</a>
             <form class="form" data-ask action="https://admin.brandsbykasun.com/api/enquiry" method="post" novalidate>
-              <p>Want me to look at it myself? Leave your email and I'll tell you what I'd fix first.</p>
+              <p>A report can't see your brand. I can. Three questions still need a person:</p>
+              <ol class="steps" data-asks></ol>
+              <p>Leave your email and I'll look at it myself, answer these, and tell you the first thing I'd change.</p>
               <div class="field-row">
                 <label class="field"><span>Your name</span><input name="name" type="text" autocomplete="name" maxlength="80" required></label>
                 <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" maxlength="120" required></label>
@@ -62,9 +103,9 @@
                 <button class="btn btn-primary" type="submit"><span data-ask-label>Ask me to look</span></button>
                 <p class="form-status" data-ask-status role="status" aria-live="polite"></p>
               </div>
-              <p class="note">Your name, email and this result are sent to me. I only use them to reply to you. Ask me any time and I'll delete them.</p>
+              <p class="note">Your name, email and answers are sent to me. I only use them to reply to you. Ask me any time and I'll delete them.</p>
             </form>
-            <p data-ask-sent tabindex="-1" hidden>Thank you. I'll look at your website and reply to <strong></strong>, usually within a day.</p>
+            <p data-ask-sent tabindex="-1" hidden>Thank you. I'll look at your brand and reply to <strong></strong>, usually within a day.</p>
           </div>
         </div>
       </div>
@@ -72,6 +113,8 @@
   </main>
   {{FOOTER}}
   <script src="/assets/js/site.js?v={{ASSET_VERSION}}" defer></script>
+  <script src="/assets/js/brand-read.js?v={{ASSET_VERSION}}" defer></script>
+  <script src="/assets/js/brand-report.js?v={{ASSET_VERSION}}" defer></script>
   <script src="/assets/js/brand-check.js?v={{ASSET_VERSION}}" defer></script>
 </body>
 </html>

@@ -1,117 +1,264 @@
-/* Brand check page only. Sends the address to /api/brand-check and lists what came back. All text goes in as text, never
-   as HTML, because parts of it come from other people's websites. */
+/* Brand check page only. The steps: name and website, the questions (brand-report.js) while the website is being read by
+   brand-read.js, then the report with the visitor's own link, icons, logo and fonts, and its PDF. Text goes in as text,
+   never as HTML, and pictures only as <img>, because they come from other people's websites. */
 (() => {
   'use strict';
   const form = document.querySelector('[data-check]');
   if (!form) return;
-  const TEXT = {
-    logo: ['Sharp logo', 'A small logo file looks blurry on phones and new screens.'],
-    tab: ['Tab icon', 'It helps people find you among their open tabs, and Google shows it next to your name.'],
-    'phone-icon': ['Phone icon', 'It\'s what people see when they save your site to their phone.'],
-    'share-image': ['Share image', 'It\'s the picture people see when your link is sent on WhatsApp, Facebook or LinkedIn.'],
-    'share-text': ['Title and description', 'They\'re the first words people read on Google and in shared links.'],
-    fonts: ['Fonts', 'Two or three fonts are enough. More make a brand harder to recognize.'],
-    name: ['One name everywhere', 'The same name on every page makes you easier to remember and to find.'],
-    heading: ['Main heading', 'It tells people, and Google, what you do.'],
-    phone: ['Fits phones', 'Without this, text looks tiny on a phone.'],
-    social: ['Social links', 'A link that goes nowhere looks unfinished.'],
-    secure: ['Secure address', 'Without it, browsers tell visitors your site isn\'t secure.']
+  /* Each card: its checks, its title and what to do when something needs attention. */
+  const CARDS = [
+    { ids: ['share-image'], title: 'Shared link', fix: 'Set a picture of 1200 by 630 pixels as the share image of your homepage.' },
+    { ids: ['share-text'], title: 'Search result', fix: 'Write a title with your name and what you do, then one or two sentences about your business.' },
+    { ids: ['logo'], title: 'Logo', fix: 'Use the SVG file of your logo. It stays sharp at any size.' },
+    { ids: ['tab'], title: 'Browser tab', fix: 'Add a square icon, at least 48 by 48 pixels, in your website settings.' },
+    { ids: ['phone-icon'], title: 'Phone icon', fix: 'Add a square picture, 180 by 180 pixels, as the Apple touch icon.' },
+    { ids: ['name'], title: 'Your name', fix: 'Put your business name in the title of every page.' },
+    { ids: ['heading'], title: 'Main heading', fix: 'Say what you do, and for whom, in one short line.' },
+    { ids: ['fonts'], title: 'Fonts', fix: 'Two or three are usually enough. Some of these may only be used on a few pages.' },
+    { ids: ['phone', 'secure', 'social'], title: 'Basics', fix: 'Whoever runs your website can fix this.' }
+  ];
+  const STATE = { fail: ['To fix', 0], look: ['Have a look', 1], pass: ['Good', 2], skip: ['Not checked', 3] };
+  const ICON = {
+    pass: ['M20 6 9 17l-5-5'], fail: ['M12 8v4', 'M12 16h.01', 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z'],
+    look: ['M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z', 'M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z'], skip: ['M5 12h14'],
+    globe: ['M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z', 'M2 12h20', 'M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20Z']
   };
   const PROBLEM = {
+    brand: 'Add your brand name.',
     address: 'Check the address. It should look like yourbusiness.com.',
     busy: 'You\'ve reached the limit for this hour. Please try again later.',
     refused: 'The check didn\'t start. Reload the page and try again.',
     offline: 'The check didn\'t finish. Check your connection and try again.'
   };
+  const CLOSED = {
+    closed: 'It didn\'t open for me. Check the spelling. If it opens for you, it may refuse automatic checks, and nothing is wrong with your brand.',
+    blocked: 'It opened, but some websites don\'t allow automatic checks. That\'s normal, and nothing is wrong with your brand.',
+    parked: 'This address shows a parked page, so there\'s no website to check yet.',
+    empty: 'It opened, but there\'s almost nothing on the page I can read. Some websites only appear in a real browser.'
+  };
   const $ = (name) => document.querySelector(`[data-${name}]`);
-  const status = $('check-status'), label = $('check-label'), button = form.querySelector('button');
-  const result = $('result'), ask = $('ask'), askStatus = $('ask-status'), askLabel = $('ask-label'), sent = $('ask-sent');
+  const status = $('check-status');
+  const result = $('result'), cards = $('cards'), intro = $('intro'), quiz = $('quiz'), online = $('online'), save = $('save');
+  const ask = $('ask'), askStatus = $('ask-status'), askLabel = $('ask-label'), sent = $('ask-sent');
   const packages = JSON.parse(result.dataset.packages || '[]');
   const smooth = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
   const opened = Date.now();
-  let busy = false, note = '', chosen = '';
+  const quote = JSON.parse(result.dataset.quote || 'null');
+  let busy = false, note = '', chosen = '', run = 0, seen = {}, report = null, answers = {}, reading = null, brand = '', typed = '';
 
-  const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+  const el = (tag, cls, ...inside) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...inside.filter((x) => x !== null && x !== undefined && x !== '')); return e; };
+  const icon = (name) => {
+    const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('class', 'icon'); svg.setAttribute('aria-hidden', 'true');
+    ICON[name].forEach((d) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); svg.append(p); });
+    return svg;
+  };
   const say = (box, text, bad) => { box.textContent = text; box.dataset.state = bad ? 'error' : ''; };
   const working = (f, b, on) => { busy = on; f.setAttribute('aria-busy', String(on)); b.setAttribute('aria-disabled', String(on)); };
-  const post = async (url, data, ms) => {
+  const send = async (url, data, ms, read) => {
     const stop = new AbortController(), timer = window.setTimeout(() => stop.abort(), ms);
     try {
       const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data), signal: stop.signal });
-      return await res.json();
-    } catch (err) { return { ok: false, reason: 'offline' }; } finally { window.clearTimeout(timer); }
+      return await read(res);
+    } catch (err) { return null; } finally { window.clearTimeout(timer); }
   };
-  const fill = (name, checks, why) => {
-    const box = $(name);
-    box.hidden = !checks.length;
-    box.querySelector('ul').replaceChildren(...checks.map((c) => {
-      const li = el('li');
-      li.append(el('h3', TEXT[c.id][0]), el('p', c.found));
-      if (why) li.append(el('p', TEXT[c.id][1], 'note'));
-      return li;
+  const post = async (url, data, ms) => (await send(url, data, ms, (res) => res.json())) || { ok: false, reason: 'offline' };
+
+  /* ----- Pictures: fetched through this website, then shown only if they really load ----- */
+  const asData = (blob) => new Promise((done) => { const r = new FileReader(); r.onload = () => done(r.result); r.onerror = () => done(''); r.readAsDataURL(blob); });
+  const load = (src) => new Promise((done) => { const img = new Image(); img.onload = () => done(img); img.onerror = () => done(null); img.src = src; });
+  const picture = async (show) => {
+    if (!show) return null;
+    if (show.svg) return load(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(show.svg)}`);
+    if (!show.src) return null;
+    if (show.src.startsWith('data:image/')) return load(show.src);
+    const src = await send(form.getAttribute('action'), { get: show.src, as: 'image' }, 20000, async (res) => (/^2/.test(res.headers.get('x-site-status') || '') ? asData(await res.blob()) : ''));
+    return src ? load(src) : null;
+  };
+  /* What the logo file really contains: is it empty, see-through, and which colors fill most of it. */
+  const inspect = (img) => {
+    const w = 120, h = Math.max(1, Math.min(240, Math.round(w * (img.naturalHeight || 60) / (img.naturalWidth || 120))));
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d', { willReadFrequently: true });
+    let d;
+    try { x.drawImage(img, 0, 0, w, h); d = x.getImageData(0, 0, w, h).data; } catch (err) { return null; }
+    const found = [];
+    let solid = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] < 200) continue;
+      solid += 1;
+      const near = found.find((f) => Math.abs(f.r - d[i]) + Math.abs(f.g - d[i + 1]) + Math.abs(f.b - d[i + 2]) < 60);
+      if (near) near.n += 1; else if (found.length < 60) found.push({ r: d[i], g: d[i + 1], b: d[i + 2], n: 1 });
+    }
+    const clear = solid < w * h * 0.97;
+    const colors = found.filter((f) => f.n > solid * 0.08).sort((a, b) => b.n - a.n).slice(0, 4).map((f) => `#${[f.r, f.g, f.b].map((v) => v.toString(16).padStart(2, '0')).join('')}`.toUpperCase());
+    /* How bright the drawing is on average: 0 is black, 1 is white. */
+    const light = found.reduce((a, f) => a + f.n * (0.299 * f.r + 0.587 * f.g + 0.114 * f.b) / 255, 0) / (found.reduce((a, f) => a + f.n, 0) || 1);
+    return { empty: !solid, clear, colors, light, plain: colors.length < 2 };
+  };
+
+  /* ----- The view on each card ----- */
+  const plainText = (text, cls) => el('p', cls || 'check-words', text);
+  const VIEW = {
+    'share-image': async (c, out) => {
+      const show = c.show || {}, img = await picture(show);
+      if (img) {
+        seen.share = img; seen.title = show.title || out.site;
+        img.alt = 'The picture shown when your link is shared';
+        if (img.naturalWidth && img.naturalWidth < 600 && !/svg/.test(img.src.slice(0, 30))) { c.state = 'look'; c.found = `Your share picture is only ${img.naturalWidth} pixels wide, so some apps show it small.`; }
+      } else if (c.state === 'pass') { c.state = 'skip'; c.found = 'A share picture is set, but I couldn\'t load it to show it here.'; }
+      return el('div', 'check-link', img || el('span', 'check-none', 'No picture'), el('div', '', plainText(show.title || out.site, 'check-strong'), show.text ? plainText(show.text, 'check-soft') : '', plainText(out.site, 'check-soft')));
+    },
+    'share-text': (c, out) => el('div', 'check-search', plainText(out.site, 'check-soft'), plainText((c.show && c.show.title) || out.site, 'check-result-title'), plainText((c.show && c.show.text) || 'No description', 'check-soft')),
+    logo: async (c) => {
+      if (c.show && c.show.words) return plainText(c.show.words);
+      const img = await picture(c.show), look = img && inspect(img);
+      if (!img || (look && look.empty)) return null;
+      img.alt = 'Your logo';
+      Object.assign(seen, { logo: img, mono: c.show.mono, clear: Boolean(look && look.clear), colors: look && !c.show.mono ? look.colors : [] });
+      if (c.show.mono) { c.found += ' Shown here in black, without the colors of your website.'; return el('div', 'check-logo', el('div', '', img)); }
+      const dark = look && look.clear ? el('div', 'is-dark', img.cloneNode()) : '';
+      if (dark) dark.firstChild.alt = 'Your logo on black';
+      if (look && look.colors.length) c.colors = look.colors;
+      if (dark && look.plain && look.light < 0.2) c.found += ' It nearly disappears on black, so keep a light version too.';
+      if (dark && look.plain && look.light > 0.85) c.found += ' It nearly disappears on white, so keep a dark version too.';
+      return el('div', 'check-logo', el('div', '', img), dark);
+    },
+    tab: async (c, out) => {
+      const img = await picture(c.show);
+      if (img) { img.alt = ''; seen.icon = seen.icon || img; }
+      return el('div', 'check-tab', img || icon('globe'), el('span', '', out.title));
+    },
+    'phone-icon': async (c, out) => {
+      const img = await picture(c.show);
+      if (!img) return null;
+      img.alt = ''; seen.icon = img;
+      return el('div', 'check-phone', img, el('span', '', out.name));
+    },
+    name: (c) => (c.show ? el('ul', 'check-lines', ...c.show.titles.map((t) => el('li', '', t))) : null),
+    heading: (c) => (c.show ? plainText(c.show.words) : null),
+    fonts: (c) => (c.show ? el('ul', 'check-fonts', ...c.show.names.map((n) => el('li', '', n)), c.show.more ? el('li', '', `and ${c.show.more} more`) : '') : null),
+    phone: (c, out, all) => el('ul', 'check-lines check-lines--icons', ...all.map((x) => el('li', '', icon(x.state), x.found)))
+  };
+  const worst = (list) => list.map((c) => c.state).filter((x) => x !== 'skip').sort((a, b) => STATE[a][1] - STATE[b][1])[0] || 'skip';
+  const makeCard = async (card, out) => {
+    const all = card.ids.map((id) => out.checks.find((c) => c.id === id)).filter(Boolean);
+    const view = await VIEW[card.ids[0]](all[0], out, all);
+    const state = worst(all), many = all.length > 1, bad = all.filter((c) => c.state === state);
+    const found = many ? (state === 'pass' ? 'The basics are in place.' : bad.map((c) => c.found).join(' ')) : all[0].found;
+    const node = el('article', 'check-card',
+      el('div', 'check-view', view || plainText(state === 'skip' ? 'Not checked' : 'Nothing found', 'check-soft')),
+      el('p', `check-state check-state--${state}`, icon(state), STATE[state][0]),
+      el('h3', '', card.title), el('p', '', found),
+      all[0].colors ? el('p', 'check-colors', ...all[0].colors.map((hex) => { const dot = el('span', 'check-dot'); dot.style.backgroundColor = hex; return el('span', '', dot, hex); })) : '',
+      state === 'fail' || state === 'look' ? el('p', 'note', card.fix) : '');
+    return { node, state, id: card.ids[0], title: card.title, found, show: all[0].show, fix: card.fix };
+  };
+
+  /* ----- The website, read while the questions are answered ----- */
+  const readSite = async (address) => {
+    seen = {};
+    const out = await window.BrandRead.website(address, brand);
+    if (!out.ok) return { out, list: [] };
+    const list = (await Promise.all(CARDS.map((card) => makeCard(card, out)))).map((c, i) => ({ ...c, i })).sort((a, b) => STATE[a.state][1] - STATE[b.state][1] || a.i - b.i);
+    return { out, list };
+  };
+
+  /* ----- The questions, one at a time ----- */
+  const go = (box, title) => { title.focus({ preventScroll: true }); box.scrollIntoView({ behavior: smooth, block: 'start' }); };
+  let step = 0;
+  const askNext = () => {
+    const list = window.BrandReport.asked(answers), q = list[step];
+    if (!q) { finish(); return; }
+    $('quiz-count').textContent = `Question ${step + 1} of ${list.length}`;
+    $('quiz-title').textContent = q.ask;
+    $('quiz-options').replaceChildren(...q.options.map(([value, words]) => {
+      const b = el('button', 'check-option', words);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(answers[q.id] === value));
+      b.addEventListener('click', () => { answers[q.id] = value; step += 1; askNext(); });
+      return b;
     }));
+    $('quiz-back').hidden = false;
+    $('quiz-wait').textContent = '';
+    go(quiz, $('quiz-title'));
   };
-  /* What to suggest. Honest first: small technical fixes don't need a designer. */
-  const suggest = (failed) => {
-    const has = (...ids) => failed.some((c) => ids.includes(c.id));
-    /* The bigger package only for a real sign of missing brand rules, never for one page title. */
-    if (has('fonts') || failed.some((c) => c.id === 'name' && c.found.startsWith('Two names'))) return { p: packages[1], text: 'Too many fonts or more than one name usually means there are no clear brand rules yet. A brand identity sets them.' };
-    if (has('logo', 'tab', 'phone-icon', 'share-image')) return { p: packages[0], text: 'If you have your original logo files, whoever runs your website can fix this. If you don\'t, start with a logo and the files to use it.' };
-    if (failed.length) return { text: 'Whoever runs your website can fix this. You don\'t need a new design for it.' };
-    return { text: 'Your basics are in good shape. What a check can\'t tell you is whether your logo suits your business. I can.' };
-  };
+  $('quiz-back').addEventListener('click', () => { if (step) { step -= 1; askNext(); return; } run += 1; quiz.hidden = true; form.closest('section').hidden = false; intro.hidden = false; form.elements.brand.focus(); });
 
-  const show = (out) => {
-    const failed = out.checks.filter((c) => c.state === 'fail'), passed = out.checks.filter((c) => c.state === 'pass');
-    const counted = failed.length + passed.length;
-    $('result-title').textContent = `${passed.length} of ${counted} checks passed`;
-    $('result-site').textContent = `${out.site}, ${out.pages === 1 ? '1 page' : `${out.pages} pages`} read. This is an automatic check, not an opinion on your design.`;
-    fill('fix', failed, true);
-    fill('good', passed);
-    fill('skipped', out.checks.filter((c) => c.state === 'skip'));
-    const s = suggest(failed);
-    $('advice').textContent = s.text;
+  /* ----- The report ----- */
+  const areaCard = (a) => el('article', 'check-area', el('div', 'check-bars', ...[0, 1, 2].map((i) => el('span', i <= a.level ? 'is-on' : ''))), el('p', 'check-state', report.level(a)), el('h3', '', a.name), el('p', '', a.says));
+  async function finish() {
+    const mine = run;
+    $('quiz-count').textContent = 'Almost done';
+    $('quiz-title').textContent = 'Writing your report';
+    $('quiz-options').replaceChildren();
+    $('quiz-back').hidden = true;
+    $('quiz-wait').textContent = reading ? 'Still reading your website. This can take up to 20 seconds.' : '';
+    $('quiz-title').focus({ preventScroll: true });
+    const got = reading ? await reading : null;
+    if (mine !== run) return;
+    const ok = got && got.out.ok, all = ok ? got.list : [];
+    report = window.BrandReport.write({ name: brand, site: ok ? got.out.site : '', answers, cards: all, packages });
+    $('result-title').textContent = report.head;
+    $('result-site').textContent = report.next || '';
+    $('areas').replaceChildren(...report.areas.map(areaCard));
+    $('first-title').textContent = report.first.title;
+    $('first-self').textContent = report.first.self;
+    $('first-hard').textContent = report.first.hard;
+    $('week-box').hidden = !report.week.length;
+    $('week').replaceChildren(...report.week.map((x, i) => el('li', '', el('span', '', String(i + 1)), el('p', '', x))));
+    online.hidden = !got;
+    if (got) {
+      const fix = all.filter((c) => c.state === 'fail').length, looks = all.filter((c) => c.state === 'look').length;
+      const count = [fix ? `${fix} to fix` : '', looks ? `${looks} to look at` : ''].filter(Boolean).join(', ') || 'Nothing to fix';
+      $('online-note').textContent = ok ? `${got.out.site}, ${got.out.pages === 1 ? '1 page' : `${got.out.pages} pages`} read. ${count}.` : `I couldn't read ${typed}. ${CLOSED[got.out.reason] || PROBLEM[got.out.reason] || CLOSED.blocked} Your report uses your answers only.`;
+      cards.replaceChildren(...all.map((c) => c.node));
+    }
+    const o = report.offer;
+    $('asks').replaceChildren(...report.asks.map((q, i) => el('li', '', el('span', '', String(i + 1)), el('p', '', q))));
+    $('advice').textContent = o ? o.why : report.strong ? 'You don\'t need a new identity right now, and I won\'t try to sell you one.' : 'You don\'t need a new logo for this. Most of it you can fix yourself.';
     const link = $('advice-link');
-    link.hidden = !s.p;
-    if (s.p) { link.href = `/services/#${s.p.id}`; link.textContent = `${s.p.name}, from ${s.p.price}`; }
-    chosen = s.p ? s.p.name : '';
-    note = `Please look at my website: ${out.site}\n\nBrand check: ${passed.length} of ${counted} passed.${failed.length ? `\nTo fix:\n${failed.map((c) => `- ${TEXT[c.id][0]}: ${c.found}`).join('\n')}` : ''}`;
-  };
-  const showClosed = (typed, blocked) => {
-    $('result-title').textContent = 'I couldn\'t check this website';
-    $('result-site').textContent = blocked ? 'It opened, but some websites don\'t allow automatic checks. That\'s normal, and nothing is wrong with your brand.' : 'It didn\'t open. Check the spelling, or try again in a few minutes.';
-    ['fix', 'good', 'skipped'].forEach((n) => { $(n).hidden = true; });
-    $('advice').textContent = 'I can still look at it myself.';
-    $('advice-link').hidden = true;
-    chosen = '';
-    note = `Please look at my website: ${typed}\n\nThe brand check couldn't open it.`;
-  };
+    link.hidden = !o;
+    if (o) { link.href = `/services/#${o.p.id}`; link.textContent = `${o.p.name}, from ${o.p.price}`; }
+    chosen = o ? o.p.name : '';
+    const said = window.BrandReport.asked(answers).map((q) => `- ${q.ask} ${(q.options.find(([v]) => v === answers[q.id]) || ['', 'No answer'])[1]}`);
+    note = `Please look at my brand: ${brand}${typed ? `\nWebsite: ${typed}` : ''}\n\n${report.areas.map((a) => `${a.name}: ${report.level(a)}`).join('\n')}\n\n${said.join('\n')}${all.some((c) => c.state === 'fail') ? `\n\nWebsite, to fix:\n${all.filter((c) => c.state === 'fail').map((c) => `- ${c.title}: ${c.found}`).join('\n')}` : ''}`;
+    ask.hidden = false; sent.hidden = true;
+    say(askStatus, ''); say($('save-status'), '');
+    quiz.hidden = true; result.hidden = false;
+    go(result, $('result-title'));
+  }
 
-  form.addEventListener('submit', async (event) => {
+  form.addEventListener('submit', (event) => {
     event.preventDefault();
     if (busy) return;
-    const field = form.elements.url, typed = field.value.trim();
-    field.removeAttribute('aria-invalid');
-    const wrong = (reason) => { say(status, PROBLEM[reason], true); if (reason === 'address') { field.setAttribute('aria-invalid', 'true'); field.focus(); } };
-    if (!/^\S+\.\S{2,}$/.test(typed)) { wrong('address'); return; }
-    working(form, button, true);
-    label.textContent = 'Checking';
-    say(status, 'Reading your pages. This can take up to 20 seconds.');
-    const out = await post(form.getAttribute('action'), { url: typed }, 45000);
-    working(form, button, false);
-    label.textContent = 'Check my brand';
+    const wrong = (name, reason) => { say(status, PROBLEM[reason], true); const f = form.elements[name]; f.setAttribute('aria-invalid', 'true'); f.focus(); };
+    [...form.elements].forEach((f) => f.removeAttribute('aria-invalid'));
+    brand = form.elements.brand.value.trim().replace(/\s+/g, ' ');
+    typed = form.elements.url.value.trim();
+    if (!brand) { wrong('brand', 'brand'); return; }
+    if (typed && !/^[^\s@]+\.[^\s@]{2,}$/.test(typed)) { wrong('url', 'address'); return; }
     say(status, '');
-    if (!out.ok && PROBLEM[out.reason]) { result.hidden = true; wrong(out.reason); return; }
-    if (out.ok) show(out); else showClosed(typed, out.reason === 'blocked');
-    ask.hidden = false;
-    sent.hidden = true;
-    say(askStatus, '');
-    result.hidden = false;
-    const title = $('result-title');
-    title.focus({ preventScroll: true });
-    result.scrollIntoView({ behavior: smooth, block: 'start' });
+    run += 1; step = 0; answers = {};
+    reading = typed ? readSite(typed) : null;
+    result.hidden = true; intro.hidden = true; form.closest('section').hidden = true; quiz.hidden = false;
+    askNext();
   });
 
+  save.addEventListener('click', async () => {
+    if (busy || !report) return;
+    const words = save.querySelector('span');
+    busy = true; save.setAttribute('aria-disabled', 'true'); words.textContent = 'Making your PDF';
+    try {
+      const url = URL.createObjectURL(await window.BrandReport.pdf(report, report.site ? seen : null, quote));
+      const a = el('a'); a.href = url; a.download = `${brand.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'my'}-brand-report.pdf`;
+      document.body.append(a); a.click(); a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+      say($('save-status'), 'Your report is in your downloads.');
+    } catch (err) { say($('save-status'), 'The PDF couldn\'t be made on this device. Try another browser.', true); }
+    busy = false; save.removeAttribute('aria-disabled'); words.textContent = 'Download the report';
+  });
+  $('again').addEventListener('click', () => { run += 1; result.hidden = true; form.closest('section').hidden = false; intro.hidden = false; form.scrollIntoView({ behavior: smooth, block: 'center' }); form.elements.brand.focus({ preventScroll: true }); });
   /* "Want me to look at it myself?" goes to the same place as the Contact page. */
   ask.addEventListener('submit', async (event) => {
     event.preventDefault();
