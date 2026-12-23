@@ -161,6 +161,26 @@ function projectHeroStill(project) {
   if (still) return { src: gallerySource(still), alt: still.alt || project.coverAlt || project.title };
   return { src: project.cover, alt: project.coverAlt || project.title };
 }
+// The rhythm of a project page (owner preview 2026-12-23): the hero large, then two side by side, then one large, and so on.
+// Only stills of the same shape are paired; films and images set to "full" or "tall" keep their own layout.
+function pairedMedia(items) {
+  const shape = (item) => {
+    if (!item || item.type === 'video' || ['full', 'tall'].includes(item.layout)) return 0;
+    const d = imageSize(gallerySource(item));
+    return d && d.w && d.h ? d.w / d.h : 0;
+  };
+  const half = new Set();
+  for (let i = 1; i < items.length;) {
+    const a = shape(items[i]);
+    const b = shape(items[i + 1]);
+    if (!a || !b || Math.abs(a - b) > 0.02) { i += 1; continue; }
+    half.add(i).add(i + 1);
+    i += 2;
+    // One large image after each pair, unless exactly two are left: those make the last pair.
+    if (items.length - i !== 2) i += 1;
+  }
+  return half;
+}
 function renderProjectMedia(project) {
   const items = orderedProjectMedia(project);
   // Every still opens the full-screen viewer at that photo (the order of projectStills, which data-photos uses).
@@ -169,7 +189,10 @@ function renderProjectMedia(project) {
     const n = stills.findIndex((x) => cleanPath(x.src) === cleanPath(item.isCover ? project.cover : gallerySource(item)));
     return n < 0 || item.type === 'video' ? html : html.replace(/<div class="gallery-media">(<img[^>]*>)<\/div>/, (all, img) => `<button class="gallery-media" type="button" data-open-photo="${n}" aria-label="Open image ${n + 1} of ${stills.length}">${img}</button>`);
   };
-  return items.map((item, i) => openable(renderMediaItem(item, i, project), item)).join('\n');
+  const half = pairedMedia(items);
+  const HALF_SIZES = 'sizes="(max-width: 640px) 100vw, (max-width: 1296px) 50vw, 636px"';
+  const paired = (html, i) => (half.has(i) ? html.replace('gallery-item wide', 'gallery-item half').replace(/sizes="[^"]*"/, HALF_SIZES) : html);
+  return items.map((item, i) => paired(openable(renderMediaItem(item, i, project), item), i)).join('\n');
 }
 function renderMediaItem(item, i, project) {
     const hero = i === 0;
@@ -418,18 +441,18 @@ const cardLabel = (project) => {
   const whose = client && client !== project.title && !/^self[- ]initiated$/i.test(client) ? client : '';
   return { field: done.length ? field : '', done: done.length ? done.join(', ') : field || '', by: [whose, project.year].filter(Boolean).join(', ') };
 };
-function renderProjectCard(project, index, heading = 'h3', { eager = false, label = false, wide = false } = {}) {
+function renderProjectCard(project, index, heading = 'h3', { eager = false, label = false, wide = false, lead = false } = {}) {
   const esc = escapeHTML;
   const href = `/projects/${esc(project.slug)}/`;
   const heroItem = orderedProjectMedia(project)[0];
   const stills = projectStills(project).slice(0, 5);
-  const sizes = `(max-width: 640px) 100vw, (max-width: 1024px) 50vw, ${wide ? 640 : 420}px`;
+  const sizes = lead ? '(max-width: 1296px) 100vw, 1296px' : `(max-width: 640px) 100vw, (max-width: 1024px) 50vw, ${wide ? 640 : 420}px`;
   const slides = stills.map((s, i) => (i === 0 && heroItem && heroItem.type === 'video'
     ? `<video src="${esc(publicPath(gallerySource(heroItem)))}" poster="${esc(publicPath(s.src))}" autoplay muted loop playsinline preload="metadata"></video>`
     : imgTag(s.src, s.alt, sizes, eager && i === 0 ? { lazy: false, high: index === 0 } : undefined)));
   const many = slides.length > 1;
   const l = label ? cardLabel(project) : null;
-  return `<article class="work-card${l ? ' work-card--label' : ''}" data-category="${esc(project.category || 'other')}">${l ? `
+  return `<article class="work-card${l ? ' work-card--label' : ''}${lead ? ' work-card--lead' : ''}" data-category="${esc(project.category || 'other')}">${l ? `
           <a class="work-link card-row" href="${href}"><${heading} class="work-title">${esc(project.title)}</${heading}>${l.field ? `<span>${esc(l.field)}</span>` : ''}</a>` : ''}
           <div class="card-media"${many ? ' data-carousel' : ''}>
             <div class="card-track">${slides.map((m) => `<a class="card-slide" href="${href}" tabindex="-1" aria-hidden="true">${m}</a>`).join('')}</div>
@@ -727,7 +750,7 @@ function buildWorkPage(site, personLD, projects) {
     TITLE: esc(title), DESCRIPTION: esc(description), OG_IMAGE: SHARE_IMAGE, JSON_LD: ldJSON(jsonLD),
     WORK_LEAD: 'Brand identity and art direction projects, newest first.',
     CHIPS: renderChips(projects),
-    PROJECT_GRID: projects.map((p, i) => renderProjectCard(p, i, 'h2', { eager: i < 3, label: true })).join('\n        ')
+    PROJECT_GRID: projects.map((p, i) => renderProjectCard(p, i, 'h2', { eager: i < 3, label: true, wide: true, lead: i === 0 && projects.length % 2 === 1 })).join('\n        ')
   };
   for (const [key, value] of Object.entries(fill)) html = html.replaceAll(`{{${key}}}`, () => value);
   assertNoPlaceholders(html, 'work');

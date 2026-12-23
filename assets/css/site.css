@@ -187,6 +187,9 @@ main > #work{padding-bottom:var(--space-title)}   /* the other projects follow c
 .work-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-5) var(--space-4)}
 .work-grid--pair{grid-template-columns:repeat(2,minmax(0,1fr))}
 .work-card[hidden]{display:none}
+/* Work page with an odd number of projects: the newest one leads across both columns, so no row is left half empty. */
+.work-card--lead{grid-column:1/-1}
+.work-card--lead .card-media{aspect-ratio:16/9}
 .card-media{position:relative;overflow:hidden;aspect-ratio:4/3;border-radius:var(--corner-box);background:var(--panel)}
 .card-track{display:flex;height:100%;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
 .card-track::-webkit-scrollbar{display:none}
@@ -223,6 +226,7 @@ main > #work{padding-bottom:var(--space-title)}   /* the other projects follow c
 }
 @media(max-width:640px){
   .work-grid,.work-grid--pair{grid-template-columns:minmax(0,1fr)}
+  .work-card--lead .card-media{aspect-ratio:4/3}
 }
 
 /* ===== The designer (homepage and the top of Studio) ===== */
@@ -277,6 +281,8 @@ main > #work{padding-bottom:var(--space-title)}   /* the other projects follow c
 /* ===== About page lists ===== */
 /* The owner's PDF (2026-12-23): a line under every entry. */
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:var(--space-1) var(--space-5);padding:var(--space-4) 0;border-bottom:var(--border)}
+/* Entries of one line sit closer together. */
+.row:not(:has(.note)){padding:var(--space-3) 0}
 .row:first-child{padding-top:0}
 /* Lines stand between entries only, never after the last one, in every list on the site. */
 .row:last-child{padding-bottom:0;border-bottom:0}
@@ -305,12 +311,11 @@ main > #work{padding-bottom:var(--space-title)}   /* the other projects follow c
 .praise figcaption{display:flex;align-items:flex-start;gap:var(--space-3)}
 .praise--lead{justify-content:space-between;gap:var(--space-5);padding:var(--space-5)}
 .praise--lead blockquote{max-width:22em;font-size:clamp(22px,2.2vw,28px);line-height:1.35;letter-spacing:-.02em}
-.praise-rest{display:flex;flex-direction:column;justify-content:center;gap:var(--space-4);padding-left:var(--space-4)}
+.praise-rest{display:flex;flex-direction:column;justify-content:center;gap:var(--space-4)}
 .praise-rest .praise + .praise{padding-top:var(--space-4);border-top:var(--border)}
 @media(max-width:980px){
   .praises{grid-template-columns:minmax(0,1fr)}
   .praise--lead{padding:var(--space-4)}
-  .praise-rest{padding-left:0}
 }
 /* ===== Closing invitation (every page but Contact and 404) ===== */
 .cta h2{font-size:var(--size-0)}
@@ -327,7 +332,7 @@ main > #work{padding-bottom:var(--space-title)}   /* the other projects follow c
 
 .gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-5) var(--space-4)}
 .gallery-item{grid-column:1/-1}
-.gallery-item.tall{grid-column:auto}
+.gallery-item.tall,.gallery-item.half{grid-column:auto}
 .gallery-media{display:block;width:100%;overflow:hidden;padding:0;border:0;border-radius:var(--corner-box);background:var(--panel)}
 button.gallery-media{cursor:zoom-in}
 .gallery-media img,.gallery-media video{width:100%}
@@ -354,7 +359,7 @@ button.gallery-media{cursor:zoom-in}
 }
 @media(max-width:640px){
   .gallery{gap:var(--space-4)}
-  .gallery-item.tall{grid-column:1/-1}
+  .gallery-item.tall,.gallery-item.half{grid-column:1/-1}
 }
 /* Full-screen photo viewer, opened from any gallery image. Dark in both modes. */
 .lightbox{width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border:0;background:var(--photo-dark);color:var(--on-photo)}
@@ -391,7 +396,7 @@ body.lightbox-open{overflow:hidden}
 .plan--compact:hover .link{color:var(--hover)}
 .plan--compact .plan-price{margin-top:var(--space-4)}
 .plan--compact .link{margin-top:var(--space-4)}
-.plans + .note{margin-top:var(--space-4)}
+.plans + .note{margin-top:var(--space-4);text-wrap:balance}
 @media(min-width:981px){
   @supports(grid-template-rows:subgrid){
     .plans{row-gap:0}
@@ -424,7 +429,7 @@ body.lightbox-open{overflow:hidden}
 .contact-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto 1fr;gap:var(--space-5) 80px;align-items:start}
 .contact-form{grid-area:1/2/span 2}
 .contact-lead,.next-steps,.form-alt{font-size:var(--size-5);color:var(--text-2);text-wrap:pretty}
-.contact-lead{max-width:26em;margin-top:var(--space-3)}
+.contact-lead{max-width:26em;margin-top:var(--space-4)}
 .next-steps li{padding:var(--space-3) 0;border-top:var(--border)}
 .form{display:grid;gap:var(--space-4)}
 .form-note{padding:var(--space-3);border-radius:var(--corner-small);background:var(--panel);font-size:var(--size-5)}
@@ -439,7 +444,7 @@ body.lightbox-open{overflow:hidden}
 .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--ink);outline:1px solid var(--ink);outline-offset:0}
 .field [aria-invalid="true"]{border-color:var(--error)}
 .form-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3)}
-.form .form-actions{margin:var(--space-4) 0}
+.form .form-actions{margin-top:var(--space-3)}
 .form-status{font-size:var(--size-5)}
 .form-status[data-state="error"]{color:var(--error)}
 /* While a message goes out: the button says so with a turning ring, and the fields step back. */
