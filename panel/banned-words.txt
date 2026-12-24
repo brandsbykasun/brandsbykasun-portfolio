@@ -1,0 +1,335 @@
+# Words and phrases that never go into an email of the lead engine. One per line. Word endings and capitals don't matter:
+# "elevate" also stops "elevated" and "elevating". A name always wins: a word in the place's own name or address is allowed.
+# Lines with # are notes. After a change here, run build-worker.ps1. Add words only after Kasun says yes.
+
+# 1. Saying "I looked at you" instead of just saying it (Kasun's guide, cold email lists)
+caught my eye
+catch my eye
+catches my eye
+caught my attention
+got my attention
+grabbed my attention
+drew my attention
+drew me in
+piqued my
+stood out
+stand out
+stands out
+standing out
+jumped out
+struck me
+stuck with me
+stayed with me
+got me thinking
+made me smile
+made me stop
+kept coming back to
+keep coming back to
+keep thinking about
+couldn't stop thinking
+couldn't help but
+I noticed
+I couldn't help
+I came across
+I stumbled
+stumbled upon
+I was impressed
+impressive
+I was drawn to
+I'm drawn to
+I was struck
+love what you're doing
+love what you are doing
+love how you
+love that you
+big fan of
+speaks to
+speak volumes
+resonate
+could become your mark
+become your mark
+be your mark
+
+# 2. Designer and agency jargon (Kasun's guide, the engine's own drafts)
+visual system
+visual language
+visual identity
+visual
+visually
+brand touchpoint
+touchpoint
+touch point
+cue
+wordmark
+guest experience
+brand experience
+customer experience
+brand story
+storytelling
+narrative
+motif
+subtle
+branding
+heritage
+homage
+nod to
+playful nod
+subtle nod
+vibe
+cohesive
+cohesion
+silhouette
+aesthetic
+essence
+ethos
+timeless
+iconic
+memorable
+instantly recognizable
+sets you apart
+set you apart
+tells your story
+tell your story
+tells a story
+tell a story
+tells the story
+tell the story
+ties the
+tie the
+tie together
+ties together
+tying the
+brings to life
+bring to life
+brought to life
+bringing to life
+breathe life
+captures the
+capture the
+echo
+evoke
+infuse
+imbue
+
+# 3. Words AI uses far more than people (Kobak and others, Science Advances 2025; Wikipedia, Signs of AI writing; Kasun's guide)
+delve
+elevate
+leverage
+unlock
+empower
+seamless
+robust
+vibrant
+tapestry
+testament
+pivotal
+crucial
+underscore
+showcase
+foster
+enhance
+enhancement
+curate
+craft
+bespoke
+holistic
+synergy
+landscape
+realm
+journey
+captivate
+transform
+transformation
+transformative
+game-changer
+game changer
+game changing
+game-changing
+cutting-edge
+cutting edge
+innovative
+innovation
+unique
+nestled
+moreover
+furthermore
+additionally
+meticulous
+intricate
+intricacies
+intricacy
+interplay
+multifaceted
+nuanced
+nuance
+commendable
+noteworthy
+notable
+notably
+invaluable
+groundbreaking
+unparalleled
+unwavering
+paramount
+comprehensive
+compelling
+enduring
+bolster
+garner
+harness
+harnessing
+embark
+encapsulate
+encompass
+embody
+embodies
+embodiment
+exemplify
+epitomize
+illuminate
+juxtapose
+amplify
+spearhead
+supercharge
+streamline
+optimize
+utilize
+facilitate
+revolutionize
+reimagine
+unveil
+unravel
+uncover
+symbolize
+signify
+boasts
+myriad
+plethora
+kaleidoscope
+symphony
+beacon
+endeavor
+endeavour
+paradigm
+catalyst
+profound
+deeply rooted
+indelible
+renowned
+ever-evolving
+ever evolving
+deep dive
+align with
+aligns with
+valuable insights
+highlighting
+emphasize
+emphasizing
+
+# 4. Brochure words (Wikipedia, Signs of AI writing; plain English lists)
+breathtaking
+bustling
+charming
+delightful
+enchanting
+exquisite
+whimsical
+picturesque
+quaint
+hidden gem
+must-visit
+must visit
+stunning
+remarkable
+exceptional
+extraordinary
+unforgettable
+undeniable
+effortless
+truly
+genuinely
+passion for
+dedication to
+commitment to
+attention to detail
+rich history
+in the heart of
+heart and soul
+a feast for
+warm and inviting
+warm and welcoming
+blend of
+fusion of
+a touch of
+a sense of
+
+# 5. Empty phrases (Kasun's guide, cold email lists)
+I hope this email finds you
+hope this finds you
+hope you're doing well
+hope you are doing well
+hope you're well
+in today's
+take it to the next level
+next level
+more than just
+more than a
+stands as
+stand as
+serves as
+serve as
+acts as
+plays a role
+play a role
+plays a part
+let's connect
+I'd love to
+I would love to
+look no further
+reach out
+reaching out
+quick question
+circle back
+circling back
+touch base
+touching base
+just checking in
+following up
+pick your brain
+I'll be brief
+won't take much of your time
+at the end of the day
+that said
+that being said
+it's worth noting
+worth noting
+important to note
+here's the thing
+imagine a
+picture this
+say goodbye to
+the best part
+the possibilities
+food for thought
+let me know if
+feel free to
+don't hesitate
+
+# 6. Office words (GOV.UK and ONS, words not to use; only those with no plain meaning in a restaurant or hotel)
+collaborate
+collaboration
+incentivize
+overarching
+synergize
+strategic
+strategy
+solution
+stakeholder
+ecosystem
+actionable
+impactful
+scalable
+going forward
+moving forward
+in order to
+ensure

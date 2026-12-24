@@ -1,0 +1,7 @@
+# The only pages the monthly writing check reads. One per line: address | name.
+# With #part at the end, only that part of the page is read. A page that moves is not followed: it is reported in the panel,
+# so the new address can be put here. After a change, run build-worker.ps1.
+
+https://service-manual.ons.gov.uk/content/language/words-not-to-use | ONS, words not to use
+https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/style-guides/a-to-z-style-guide/#words-to-avoid | GOV.UK, words to avoid
+https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing | Wikipedia, signs of AI writing

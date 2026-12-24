@@ -421,7 +421,7 @@ html[data-theme="light"] :is(.ld-ok,.stexp,#orderNote) input{color-scheme:light}
 
 .ld-gap{margin-bottom:22px}
 .ld-more{margin-top:12px}
-.ld-more summary{width:max-content;padding:4px 0;color:var(--ink-2);cursor:pointer}
+.ld-more summary{width:max-content;max-width:100%;padding:4px 0;color:var(--ink-2);cursor:pointer}
 .ld-more[open] summary{margin-bottom:12px}
 .ld-facts{display:grid;gap:12px;margin:0}
 .ld-facts dt{color:var(--muted);font-size:13px}
@@ -2954,7 +2954,7 @@ body [hidden]:not(.mbar *){display:none}
   window.addEventListener('beforeunload', (e) => { if (LOGO_NEW.main || LOGO_NEW.dark) { e.preventDefault(); e.returnValue = ''; } });
 
   // ---------- Leads: the screens of the lead engine. All rules (score, state, what stops an email) come from the server; nothing is sent from here. ----------
-  const LD_TABS = { '': 'Today', all: 'All leads', engine: 'Engine', settings: 'Settings' };
+  const LD_TABS = { '': 'Today', all: 'All leads', engine: 'Engine', words: 'Writing updates', settings: 'Settings' };
   const LD_VIEWS = { ready: 'Ready to write', follow: 'Follow up', wait: 'Waiting', talk: 'Replied', low: 'Lower score', look: 'Needs review', closed: 'Closed' };
   const LD_EMPTY = { ready: 'Nobody is ready to write to yet.', follow: 'No follow-ups are due.', wait: 'Places you wrote to wait here until it\'s time to follow up.', talk: 'When someone answers, mark it on their page and they move here.', low: 'Places that scored lower than you asked for show here.', look: 'Places without a website, an email address or a good idea show here, with the reason.', closed: 'Nothing here.' };
   const LD_COUNTRY = { GB: 'United Kingdom', US: 'United States', AU: 'Australia', ZA: 'South Africa', other: 'Another country' };
@@ -2990,7 +2990,7 @@ body [hidden]:not(.mbar *){display:none}
   // The engine is working: look again every few seconds while this page is open.
   function ldWatch() {
     clearTimeout(ldTimer); if (!LEADS || !LEADS.working || !ldShown() || document.hidden) return;
-    ldTimer = setTimeout(async () => { if (ldTab() === 'engine') { const r = await ldGet('?view=engine'); if (r.ok) ldEng = r.engine; } await loadLeads(); }, 6000);
+    ldTimer = setTimeout(async () => { if (ldTab() === 'engine') { const r = await ldGet('?view=engine'); if (r.ok) ldEng = r.engine; } if (ldTab() === 'words' && !ldWordEdit) await ldWordsLoad(); await loadLeads(); }, 6000);
   }
 
   // ---- Screens ----
@@ -3183,6 +3183,50 @@ body [hidden]:not(.mbar *){display:none}
     return `<div class="sec"><h2 class="ld-h">Tips for better emails</h2>${fresh.length ? `<p class="ld-sub">Used only if you say yes.</p><dl class="ld-facts">${fresh.map((x) => item(x, `${b(x, 1, 'Use it')} ${b(x, 0, 'Leave it out')}`)).join('')}</dl>` : ''}
       ${on.length ? `<details class="ld-more"><summary>In use (${on.length})</summary><dl class="ld-facts">${on.map((x) => item(x, b(x, 0, 'Stop using it'))).join('')}</dl></details>` : ''}</div>`;
   }
+  // Writing updates: words and rules the engine found on the pages in sources.txt. Every rule, and who may do this, is checked on the server.
+  let ldWords = null, ldWordEdit = 0;
+  async function ldWordsLoad() { const r = await ldGet('?view=words'); if (r.ok) ldWords = r.words; else toast(r.error); }
+  const ldWordName = (x) => (x.kind === 'word' ? `"${x.text}"` : x.text);
+  function ldWordHit(x) {
+    if (!x.hit) return 'A rule can\'t be counted. It changes how the next emails are written.';
+    const some = x.hit.of ? x.hit : x.test, ex = some.ex ? ` For example, ${some.ex.name}: "${some.ex.text}"` : '', no = x.hit.of ? '' : 'You have no drafts yet. ';
+    return some.of ? `${no}It would have blocked ${some.n} of ${x.hit.of ? `your last ${n1(some.of, 'draft')}` : n1(some.of, 'test email')}.${ex}` : `${no}It counts them as soon as there are some.`;
+  }
+  function ldWordHTML(x) {
+    const b = (k, t, cls = '') => `<button class="btn small${cls}" type="button" data-ldword="${k}" data-id="${x.id}" aria-label="${t} ${esc(ldWordName(x))}">${t}</button>`, id = `ldWord${x.id}`, label = x.kind === 'word' ? 'Word or phrase to block' : 'Writing rule';
+    return `<div class="sec">${ldWordEdit === x.id ? `<form data-ldwordsave="${x.id}">${ldField(id, label, x.kind === 'word' ? `<input id="${id}" maxlength="60" autocomplete="off" autocapitalize="off" value="${esc(x.text)}">` : `<textarea id="${id}" maxlength="240" rows="3">${esc(x.text)}</textarea>`)}<div class="ld-act"><button class="btn small primary" type="submit">Save and approve</button>${b('cancel', 'Cancel')}</div></form>` : `<h3${ldLevel()}>${esc(ldWordName(x))}</h3>`}
+      <dl class="ld-facts"><div><dt>${x.kind === 'word' ? 'Why block it' : 'Why add this rule'}</dt><dd>${esc(x.why)}</dd></div>${x.example ? `<div><dt>Example</dt><dd>${esc(x.example)}</dd></div>` : ''}<div><dt>Source</dt><dd>${ldOut(x.url, x.from)}, ${ldDay(x.at)}</dd></div><div><dt>Your drafts</dt><dd>${esc(ldWordHit(x))}</dd></div></dl>
+      ${ldWordEdit === x.id ? '' : `<div class="ld-act">${b('yes', 'Approve', ' primary')}${b('edit', 'Edit')}${b('no', 'Reject')}</div>`}</div>`;
+  }
+  // The twelve test places with the rules before and after the last approval.
+  function ldCompareHTML(w) {
+    const c = w.compare, got = (x) => (!x ? 'Not tested' : x.got === 'write' ? 'Email written' : x.got === 'failed' ? 'Did not finish' : 'Left alone'), side = (t, x) => `<div><dt>${t}: ${got(x)}</dt><dd class="ld-mail">${esc(x ? x.mail || x.hold : '')}</dd></div>`; if (!c && !w.run) return '';
+    return `<div class="sec"><h2 class="ld-h">Before and after</h2>${w.run ? `<p class="ld-sub">${LEADS.prefs.pause.all ? 'The 12 test places run again when you start the engine.' : 'The 12 test places run again about ten minutes after your last approval. This can take an hour.'}</p>` : ''}
+      ${c ? `<p class="ld-sub">After you approved ${esc(c.changes.map((t) => `"${t}"`).join(', '))}. ${c.before ? `Before: ${c.before.right} of ${c.before.list.length} right. ` : ''}After: ${c.after.right} of ${c.after.list.length} right.</p>${c.after.list.map((x) => { const old = c.before && c.before.list.find((y) => y.name === x.name); return `<details class="ld-more"><summary>${esc(x.name)}: ${got(old).toLowerCase()} before, ${got(x).toLowerCase()} after</summary><dl class="ld-facts">${side('Before', old)}${side('After', x)}</dl></details>`; }).join('')}` : ''}</div>`;
+  }
+  function ldWordsHTML() {
+    const w = ldWords; if (!w) return '<div class="empty">Loading…</div>'; const off = w.pages.filter((p) => p.why), did = { yes: 'Approved', no: 'Rejected' }, paused = LEADS.prefs.pause.all;
+    return `<div class="sec"><h2 class="ld-h" id="ldWordsTop" tabindex="-1">${w.list.length ? `${n1(w.list.length, 'suggestion')} for you to decide` : 'No suggestions right now'}</h2>
+        <p class="ld-sub" role="status">${w.busy ? (paused ? 'The check starts when you start the engine.' : esc(w.busy.wait || (w.busy.page ? `Reading ${w.busy.page}.` : 'Finishing.'))) : `Nothing changes until you approve it. ${w.at ? `Last check: ${ldDay(w.at)}. ` : 'Nothing has been checked yet. '}${paused ? 'The monthly check waits while the engine is paused.' : `The next check is ${w.next ? `on ${ldDay(w.next)}` : 'tomorrow morning'}, then every month.`}`}</p>
+        ${off.map((p) => `<p class="ld-warn">${esc(p.name)}: ${p.why === 'moved' ? 'this page has a new address, so it wasn\'t read. Ask Claude to update sources.txt.' : p.why === 'empty' ? 'the part to read is no longer on the page. Ask Claude to update sources.txt.' : 'the page didn\'t open. The next check tries it again.'}</p>`).join('')}
+        <div class="ld-act">${w.busy ? '' : ldBtn('wordcheck', 'Check now', w.list.length ? '' : ' primary')}${w.list.length ? ldBtn('wordfile', 'Download as a file') : ''}</div></div>
+      ${w.list.map(ldWordHTML).join('')}${ldCompareHTML(w)}
+      ${w.on.length ? `<div class="sec"><details class="ld-more"><summary>In use (${w.on.length})</summary><dl class="ld-facts">${w.on.map((x) => `<div><dt>${ldOut(x.url, x.from)}</dt><dd>${esc(ldWordName(x))}</dd></div>`).join('')}</dl></details></div>` : ''}
+      ${w.log.length ? `<div class="sec"><h2 class="ld-h">History</h2><dl class="ld-facts ld-scroll">${w.log.map((e) => `<div><dt>${did[e.did]}, ${ldDay(e.at)}${e.undone ? ', undone' : ''}</dt><dd>${esc(e.text)}${e.was ? `, was: ${esc(e.was)}` : ''} ${e.can ? `<button class="ld-link" type="button" data-ldwordundo="${e.id}" aria-label="Undo ${esc(e.text)}">Undo</button>` : ''}</dd></div>`).join('')}</dl></div>` : ''}
+      <div class="sec"><h2 class="ld-h">Pages it reads</h2><dl class="ld-facts">${w.pages.map((p) => `<div><dt>${p.at ? `Read ${ldDay(p.at)}` : 'Not read yet'}</dt><dd>${ldOut(p.url, p.name)}</dd></div>`).join('')}</dl></div>`;
+  }
+  async function ldWordDo(body, said) {
+    const r = await ldPost({ action: 'words', ...body }); if (!r.ok) { toast(r.error); return; }
+    ldWords = r.words; ldWordEdit = 0; LEADS.words = r.words.list.length; if (document.activeElement && $('ldPage').contains(document.activeElement)) document.activeElement.blur(); toast(said); drawLeads(); const top = $('ldWordsTop'); if (top) top.focus({ preventScroll: true });
+  }
+  async function ldWordClick(t) {
+    const b = t.closest('[data-ldword]'), un = t.closest('[data-ldwordundo]'); if (un) { await ldWordDo({ do: 'undo', log: Number(un.dataset.ldwordundo) }, 'Undone. It waits for your decision again.'); return true; }
+    if (t.closest('[data-ld="wordcheck"]')) { await ldWordDo({ do: 'check' }, LEADS.prefs.pause.all ? 'The engine is paused, so this waits until you start it.' : 'Checking. This takes a few minutes.'); loadLeads(); return true; }
+    if (t.closest('[data-ld="wordfile"]')) { const f = await fetch('/api/leads?view=suggested', { credentials: 'same-origin' }).catch(() => null); if (f && f.ok) ldSaveFile('SUGGESTED-UPDATES.md', await f.text(), 'text/markdown'); else toast('The file didn\'t load. Try again.'); return true; }
+    if (!b) return false; const id = Number(b.dataset.id), k = b.dataset.ldword;
+    if (k === 'edit' || k === 'cancel') { ldWordEdit = k === 'edit' ? id : 0; if (document.activeElement) document.activeElement.blur(); drawLeads(); const f = k === 'edit' ? $(`ldWord${id}`) : document.querySelector(`[data-ldword="edit"][data-id="${id}"]`); if (f) f.focus(); return true; }
+    await ldWordDo({ do: k, item: id }, k === 'yes' ? 'Approved. New emails follow it from now on.' : 'Rejected. It won\'t be suggested again.'); return true;
+  }
   // Only what the owner can act on: is it running, what did it find, which AI rests, where it looks.
   function ldEngineHTML() {
     const e = ldEng, p = LEADS.prefs; if (!e) return '<div class="empty">Loading…</div>';
@@ -3213,15 +3257,17 @@ body [hidden]:not(.mbar *){display:none}
     const typing = box.contains(document.activeElement) && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && document.activeElement.type !== 'checkbox' && ldDrawnFor === location.hash;
     if (LEADS && !LEADS.error) { const n = ldNew().length + ldDue().length; setCount('ldTag', n); setCount('mLdTag', n); redraw('dashboard'); }
     if (!ldShown()) return;
-    $('ldTabs').innerHTML = Object.entries(LD_TABS).map(([k, t]) => `<a href="#leads${k ? `/${k}` : ''}"${(id ? ldFrom : tab) === k ? ' aria-current="page"' : ''}>${t}</a>`).join('');
+    $('ldTabs').innerHTML = Object.entries(LD_TABS).map(([k, t]) => `<a href="#leads${k ? `/${k}` : ''}"${(id ? ldFrom : tab) === k ? ' aria-current="page"' : ''}>${t}${k === 'words' && LEADS && LEADS.words ? ` ${LEADS.words}` : ''}</a>`).join('');
+    const here = $('ldTabs').querySelector('[aria-current]'); if (here && $('ldTabs').scrollWidth > $('ldTabs').clientWidth) $('ldTabs').scrollLeft = here.offsetLeft - $('ldTabs').offsetLeft - 20;   // on a phone the open tab is always in view
     box.dataset.open = id || ldAdding ? '1' : '0';
     if (!ONLINE || !LEADS || LEADS.error) { box.className = 'ld-wide'; box.innerHTML = `<div class="sec"><div class="empty">${!ONLINE ? 'Leads show when the panel is online.' : LEADS ? `${esc(LEADS.error)}<div class="ld-act">${ldBtn('reload', 'Try again', ' small')}</div>` : 'Loading…'}</div></div>`; if (ONLINE && !LEADS) loadLeads(); return; }
     ldWatch(); if (typing) return;
     const open = [...box.querySelectorAll('details')].map((d) => d.open), same = ldDrawnFor === location.hash, at = box.querySelector('.ld-list .ld-rows:last-of-type')?.scrollTop || 0; ldDrawnFor = location.hash;
-    if (!id && !ldAdding && (tab === 'engine' || tab === 'settings')) {
+    if (!id && !ldAdding && ['engine', 'words', 'settings'].includes(tab)) {
+      if (tab === 'words' && !same) { ldWords = null; ldWordEdit = 0; ldWordsLoad().then(drawLeads); }
       if (tab === 'engine' && !same) { ldEng = null; ldGet('?view=engine').then((r) => { if (r.ok) { ldEng = r.engine; drawLeads(); } else toast(r.error); }); }
       if (tab === 'settings' && !ldStops) ldGet('?view=stop').then((r) => { if (r.ok) { ldStops = r.stop; drawLeads(); } });
-      box.className = 'ld-wide'; box.innerHTML = tab === 'engine' ? ldEngineHTML() : ldSettingsHTML();
+      box.className = 'ld-wide'; box.innerHTML = tab === 'engine' ? ldEngineHTML() : tab === 'words' ? ldWordsHTML() : ldSettingsHTML();
     } else {
       if (id && (!same || !ldFull || ldFull.id !== id)) { if (!ldFull || ldFull.id !== id) ldFull = null; ldSkipping = false;   // always the latest, also when opened again
         ldGet(`?id=${id}`).then((r) => { if (ldOpenId() !== id) return; if (r.ok) { ldFull = r.lead; drawLeads(); } else { toast(r.error); location.hash = '#leads/all'; } }); }
@@ -3270,6 +3316,7 @@ body [hidden]:not(.mbar *){display:none}
     if (t.closest('.ld-rows a')) { ldAdding = false; return; }
     if (un) { const r = await ldPost({ action: 'unstop', key: un.dataset.ldunstop }); if (r.ok) ldStops = null; toast(r.ok ? 'Taken off the list.' : r.error); drawLeads(); loadLeads(); return; }
     if (re) { let r = { ok: true }; for (const j of ldEng.failed) { r = await ldPost({ action: 'retry', job: j.id }); if (!r.ok) break; } toast(r.ok ? 'Trying again now.' : r.error); ldDrawnFor = ''; loadLeads(); return; }
+    if (await ldWordClick(t)) return;
     if (t.closest('[data-ld="bench"],[data-ld="bench2"]')) { const r = await ldPost({ action: 'bench', set: t.closest('[data-ld="bench2"]') ? 2 : 1 }); toast(!r.ok ? r.error : LEADS.prefs.pause.all ? 'The engine is paused, so this waits until you start it.' : 'Testing. This can take an hour, and you can close the panel.'); const e3 = await ldGet('?view=engine'); if (e3.ok) ldEng = e3.engine; drawLeads(); return; }
     if (les) { const r = await ldPost({ action: 'lesson', lesson: Number(les.dataset.ldlesson), on: Number(les.dataset.on) }); toast(!r.ok ? r.error : les.dataset.on === '1' ? 'It uses this lesson from now on.' : 'Left out.'); const e2 = await ldGet('?view=engine'); if (e2.ok) ldEng = e2.engine; drawLeads(); return; }
     if (felt && l) {
@@ -3328,6 +3375,7 @@ body [hidden]:not(.mbar *){display:none}
     if (await ldChange(l.id, { action: 'save', [f]: v }) && document.activeElement === t) { t.blur(); drawLeads(); }
   });
   $('ldPage').addEventListener('submit', async (e) => {
+    const word = e.target.closest('[data-ldwordsave]'); if (word) { e.preventDefault(); const id = Number(word.dataset.ldwordsave); await ldWordDo({ do: 'yes', item: id, text: $(`ldWord${id}`).value }, 'Approved. New emails follow it from now on.'); return; }
     e.preventDefault(); const b = e.target.querySelector('[type=submit]'); if (b.disabled) return; b.disabled = true;
     if (e.target.id === 'ldStopAdd') { const r = await ldPost({ action: 'stop', key: $('ldStopKey').value }); b.disabled = false; toast(r.ok ? 'Added. They won\'t be shown to you.' : r.error); if (r.ok) { ldStops = null; document.activeElement.blur(); drawLeads(); loadLeads(); } return; }
     const name = $('ldaName').value.trim(), r = await ldPost({ action: 'add', name, website: $('ldaSite').value.trim(), kind: $('ldaKind').value, place: $('ldaPlace').value.trim(), country: $('ldaCountry').value });
