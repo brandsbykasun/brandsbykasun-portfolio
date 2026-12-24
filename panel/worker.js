@@ -684,8 +684,8 @@ async function leadsReady(env) {
   leadsMade = env.VISITS; return db;
 }
 async function leadContext(env, db, now) {
-  const [s, postal, today, stop] = await Promise.all([db.one("SELECT v FROM lead_settings WHERE k = 'prefs'"), env.DRIVE_KV ? kvGet(env, 'leads:postal') : '', db.one('SELECT COUNT(*) AS n FROM leads WHERE first_at >= ?', Date.parse(`${leadDay(now)}T00:00:00Z`) - LEAD_ZONE), db.all('SELECT key FROM lead_stop')]);
-  leadMore(await leadKept(db, 'words', null)); return { stop: new Set(stop.map((x) => x.key)), now, prefs: leadPrefs(s && JSON.parse(s.v)), postal: postal || '', today: today.n };
+  const [words, s, postal, today, stop] = await Promise.all([leadKept(db, 'words', null),db.one("SELECT v FROM lead_settings WHERE k = 'prefs'"), env.DRIVE_KV ? kvGet(env, 'leads:postal') : '', db.one('SELECT COUNT(*) AS n FROM leads WHERE first_at >= ?', Date.parse(`${leadDay(now)}T00:00:00Z`) - LEAD_ZONE), db.all('SELECT key FROM lead_stop')]);
+  leadMore(words); return { words: ((words && words.list) || []).filter((x) => x.state === 'new').length, stop: new Set(stop.map((x) => x.key)), now, prefs: leadPrefs(s && JSON.parse(s.v)), postal: postal || '', today: today.n };
 }
 const leadSay = (db, lead, what) => db.run('INSERT INTO lead_events (lead, at, what) VALUES (?, ?, ?)', lead, Date.now(), clip(what, 300));
 const leadSet = (db, k, v) => db.run('INSERT OR REPLACE INTO lead_settings (k, v) VALUES (?, ?)', k, JSON.stringify(v));
@@ -723,7 +723,8 @@ async function leadTick(env, now = Date.now()) {
   if (job.tries > LEAD_TRIES) { await leadFail(env, db, job, 'It stopped partway four times.'); return 1000; }
   try {
     const data = JSON.parse(job.data), work = LEAD_WORK[job.kind];
-    const r = await Promise.race([work(env, db, { ...job, data }, c), new Promise((x, no) => { setTimeout(() => no(new Error('It took too long')), 120000); })]);
+    // Right after a release the timer can still run the version before it, which doesn't know a new kind of work yet.
+    const r = !work ? { later: Date.now() + 60000, why: 'The engine is updating itself. This starts in a minute.' } : await Promise.race([work(env, db, { ...job, data }, c), new Promise((x, no) => { setTimeout(() => no(new Error('It took too long')), 120000); })]);
     if (r.later) await db.run("UPDATE lead_jobs SET state = 'queued', tries = 0, lease = 0, error = ?, run_at = ? WHERE id = ?", r.why, r.later, job.id);
     else if (r.next) await db.run("UPDATE lead_jobs SET state = 'queued', step = ?, data = ?, tries = 0, lease = 0, error = '' WHERE id = ? AND state = 'running'", r.next, JSON.stringify(r.data), job.id);
     else await db.run("UPDATE lead_jobs SET state = 'done', result = ?, lead = ?, data = '{}', error = '', done_at = ? WHERE id = ?", r.result || '', r.lead || job.lead, Date.now(), job.id);
@@ -1540,11 +1541,12 @@ function leadHit(t, drafts) {
   const re = leadWordRe(t), hits = drafts.filter((d) => { const m = d.text.match(re); return m && !ldPlain(m[0]).split(' ').every((w) => d.own.has(w)); }), d = hits[0]; return { n: hits.length, of: drafts.length, ex: d ? { name: d.name, text: clip(d.text.split(/(?<=[.?!])\s+|\n+/).find((s) => re.test(s)) || '', 240) } : null };
 }
 async function leadWordsView(db) {
-  const k = await leadWordsOf(db), own = (l) => new Set(ldPlain(`${l.name || ''} ${l.company || ''} ${l.address || ''} ${l.place || ''}`).split(' ')), rows = await db.all("SELECT name, company, address, place, body, ideas FROM leads WHERE json_extract(ideas, '$.mail') IS NOT NULL ORDER BY at DESC LIMIT 100");
-  const real = rows.map((l) => { const m = JSON.parse(l.ideas).mail; return { name: l.name, own: own(l), text: l.body ? leadMiddle(l.body) : `${m.subject}.\n${m.why}\n${m.idea}\n${m.next || ''}` }; }), tests = [...((await leadKept(db, 'bench', null)) || { list: [] }).list, ...((await leadKept(db, 'bench:2', null)) || { list: [] }).list].filter((x) => x.mail).map((x) => ({ name: x.name, own: own(x), text: x.mail }));
+  // Asked together: the database is far away, and nine questions one after another took over two seconds.
+  const [k, rows, b1, b2, job, run, compare] = await Promise.all([leadWordsOf(db), db.all("SELECT name, company, address, place, body, ideas FROM leads WHERE json_extract(ideas, '$.mail') IS NOT NULL ORDER BY at DESC LIMIT 100"), leadKept(db, 'bench', null), leadKept(db, 'bench:2', null), db.one("SELECT state, error, data FROM lead_jobs WHERE kind = 'words' AND state IN ('queued', 'running') ORDER BY id DESC LIMIT 1"), leadKept(db, 'words:run', null), leadKept(db, 'words:compare', null)]), own = (l) => new Set(ldPlain(`${l.name || ''} ${l.company || ''} ${l.address || ''} ${l.place || ''}`).split(' '));
+  const real = rows.map((l) => { const m = JSON.parse(l.ideas).mail; return { name: l.name, own: own(l), text: l.body ? leadMiddle(l.body) : `${m.subject}.\n${m.why}\n${m.idea}\n${m.next || ''}` }; }), tests = [...(b1 || { list: [] }).list, ...(b2 || { list: [] }).list].filter((x) => x.mail).map((x) => ({ name: x.name, own: own(x), text: x.mail }));
   const show = (x) => ({ id: x.id, kind: x.kind, text: x.text, why: x.why, example: x.example, url: x.url, from: x.from, at: x.at }), last = new Map(k.log.map((e) => [e.item, e.id])), day = leadDay(Date.now()), next = new Date(Date.UTC(Number(day.slice(0, 4)), Number(day.slice(5, 7)), 1, 6)).getTime();
-  const job = await db.one("SELECT state, error, data FROM lead_jobs WHERE kind = 'words' AND state IN ('queued', 'running') ORDER BY id DESC LIMIT 1"), run = await leadKept(db, 'words:run', null);
-  return { list: k.list.filter((x) => x.state === 'new').map((x) => ({ ...show(x), ...(x.kind === 'word' ? { hit: leadHit(x.text, real), test: leadHit(x.text, tests) } : {}) })), on: k.list.filter((x) => x.state === 'on').map(show).reverse(), log: k.log.slice(-60).reverse().map((e) => ({ ...e, can: !e.undone && last.get(e.item) === e.id ? 1 : 0 })), at: k.at, next: k.at && leadDay(k.at).slice(0, 7) === day.slice(0, 7) ? next : 0, busy: job ? { page: (LEAD_PAGES[JSON.parse(job.data).i || 0] || {}).name || '', wait: job.error || '' } : null, pages: LEAD_PAGES.map((p) => ({ name: p.name, url: p.url, at: 0, why: '', ...k.pages[p.url] })), run: run ? 1 : 0, compare: await leadKept(db, 'words:compare', null) };
+
+  return { list: k.list.filter((x) => x.state === 'new').map((x) => ({ ...show(x), ...(x.kind === 'word' ? { hit: leadHit(x.text, real), test: leadHit(x.text, tests) } : {}) })), on: k.list.filter((x) => x.state === 'on').map(show).reverse(), log: k.log.slice(-60).reverse().map((e) => ({ ...e, can: !e.undone && last.get(e.item) === e.id ? 1 : 0 })), at: k.at, next: k.at && leadDay(k.at).slice(0, 7) === day.slice(0, 7) ? next : 0, busy: job ? { page: (LEAD_PAGES[JSON.parse(job.data).i || 0] || {}).name || '', wait: job.error || '' } : null, pages: LEAD_PAGES.map((p) => ({ name: p.name, url: p.url, at: 0, why: '', ...k.pages[p.url] })), run: run ? 1 : 0, compare };
 }
 // The waiting suggestions as a file, SUGGESTED-UPDATES.md. No drafts and no places in it.
 const leadWordsFile = (w) => `# Suggested updates\n\nMade ${leadDate(leadDay(Date.now()))}. Nothing here is used until you approve it in the panel, under Leads, Writing updates.\n\n${w.list.map((x) => `## ${x.kind === 'word' ? `Stop using "${x.text}"` : x.text}\n\n- Reason: ${x.why}\n${x.example ? `- Example: ${x.example}\n` : ''}- Source: [${x.from}](${x.url}), read ${leadDate(leadDay(x.at))}\n`).join('\n') || 'Nothing is waiting.\n'}`;
@@ -1720,8 +1722,8 @@ async function leadsRoute(request, env, url) {
       if (q.get('view') === 'words') return json({ ok: true, words: await leadWordsView(db) });
       if (q.get('view') === 'suggested') return new Response(leadWordsFile(await leadWordsView(db)), { headers: { ...headers('text/markdown'), 'content-disposition': 'attachment; filename="SUGGESTED-UPDATES.md"' } });
       if (q.get('view') === 'stop') return json({ ok: true, stop: (await db.all('SELECT key, at FROM lead_stop ORDER BY at DESC LIMIT 500')).filter((x) => /@|^[^:]+\.[a-z]+$/.test(x.key)) });
-      const rows = await db.all(`SELECT ${LEAD_LIST} FROM leads ORDER BY CASE WHEN stage IN ('', 'sent', 'replied', 'yes', 'won') THEN 0 ELSE 1 END, at DESC LIMIT 600`);
-      return json({ ok: true, leads: rows.map((x) => leadShort(leadView(x, c), c)), prefs: c.prefs, defaults: LEAD_PREFS, skips: LEAD_SKIPS, postal: c.postal, today: c.today, words: (await leadWordsOf(db)).list.filter((x) => x.state === 'new').length, working: (await db.one("SELECT COUNT(*) AS n FROM lead_jobs WHERE kind != 'brief' AND state IN ('queued', 'running')")).n });
+      const [rows, busy] = await Promise.all([db.all(`SELECT ${LEAD_LIST} FROM leads ORDER BY CASE WHEN stage IN ('', 'sent', 'replied', 'yes', 'won') THEN 0 ELSE 1 END, at DESC LIMIT 600`), db.one("SELECT COUNT(*) AS n FROM lead_jobs WHERE kind != 'brief' AND state IN ('queued', 'running')")]);
+      return json({ ok: true, leads: rows.map((x) => leadShort(leadView(x, c), c)), prefs: c.prefs, defaults: LEAD_PREFS, skips: LEAD_SKIPS, postal: c.postal, today: c.today, words: c.words, working: busy.n });
     }
     if (request.method !== 'POST' || request.headers.get('x-panel') !== '1') return json({ ok: false, error: 'not allowed' }, 403);
     const b = (await request.json().catch(() => null)) || {}, done = (x) => json({ ok: true, at: now, ...x }), no = (error, code = 400) => json({ ok: false, error }, code);
