@@ -391,8 +391,8 @@ This section is the authority on how the site looks and is built. Change logs be
 - `meta theme-color` is `#FFFFFF` (in the templates). There is no dark version and nothing is saved in the browser. Printing is always black on white.
 
 ### Type (1 family, 2 weights)
-- **Schibsted Grotesk only** (owner 2026-12-28, picture 8b; Inter before; weights 400 to 500, one Google Fonts request in `headAssets`; letter spacing -.045em in the homepage sentences, -.03em large, -.011em small). No second font.
-- `--size-letter` 36 to 104px (the sentences on the homepage only), `--size-0` 40 to 76px (closing invitation on the other pages), `--size-1` 40 to 64px (page headline, one per page), `--size-2` 28 to 40px (section titles, price on a pricing box), `--size-3` 20 to 24px (names, prices), `--size-4` 17px (reading), `--size-5` 15px (buttons, menus, notes), `--size-6` 13px (small labels, the smallest allowed).
+- **Schibsted Grotesk only** (owner 2026-12-28, picture 8b; Inter before; weights 400 to 500, one Google Fonts request in `headAssets`; letter spacing -.05em in the homepage sentences, -.03em large, -.011em small). No second font.
+- `--size-letter` 36 to 99px (the sentences on the homepage only), `--size-0` 40 to 76px (closing invitation on the other pages), `--size-1` 40 to 64px (page headline, one per page), `--size-2` 28 to 40px (section titles, price on a pricing box), `--size-3` 20 to 24px (names, prices), `--size-4` 17px (reading), `--size-5` 15px (buttons, menus, notes), `--size-6` 13px (small labels, the smallest allowed).
 - Weights: 400 for text, the role under the name and the lead review, 500 for buttons, names and labels, `--title` 500 for page and section titles, package names and prices. **Nothing above 500 (owner: "way too bold").** Large sizes: line height 1.1. Text: 1.5 and 0. No capitals-only text.
 - **Tap targets at least 24px**; `tools/site-audit.js` checks it.
 

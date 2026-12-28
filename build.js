@@ -452,7 +452,7 @@ const renderLetterProjects = (site, projects) => {
   return `See ${inSentence(links)}. ${projects.length > 3 ? '<a class="letter-link" href="/work/"><span>See all projects.</span></a> ' : ''}<a class="letter-link soft" href="/about/">${photo ? `<img class="letter-face" src="${escapeHTML(photo)}" width="640" height="640" alt="Kasun Ranawake" decoding="async">` : ''}<span>12 years in design,</span> <span>5 at Ogilvy.</span></a>`;
 };
 // The prices as sentences. The words are written for the three packages; a renamed or new package shows its own name.
-const LETTER_PRICES = { 'logo-and-wordmark': 'Logos from', 'brand-identity': 'Brand identities from', 'brand-identity-digital': 'With motion and web, from' };
+const LETTER_PRICES = { 'logo-and-wordmark': 'Logos from', 'brand-identity': 'Identities from', 'brand-identity-digital': 'With digital, from' };
 const renderLetterPrices = (data) => data.packages.map((p, i) => `<a class="letter-link${i ? ' soft' : ''}" href="/services/#${slugOf(p.name)}"><span>${escapeHTML(LETTER_PRICES[slugOf(p.name)] || `${p.name} from`)} ${escapeHTML(usd(p.price))}.</span></a>`).join(' ');
 const renderLetterQuotes = (site, data) => (data.testimonials.length ? `    <section aria-labelledby="home-quotes">
       <div class="wrap">
