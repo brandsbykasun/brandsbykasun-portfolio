@@ -356,7 +356,7 @@ const headAssets = () => `<script>${OPENING}</script>
   <script type="speculationrules">${AHEAD}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..500&display=swap" rel="stylesheet">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -422,6 +422,47 @@ function renderFeature(project) {
           <a class="link" href="${href}">View project</a>
         </div>`;
 }
+// Homepage, "The Letter" (owner 2026-12-28, picture 8b): four words in the first sentence choose which pictures of the three
+// newest projects show under it (site.js). data/letter.json says which picture belongs to which word; a project or a
+// picture that isn't there gets the project's own pictures in order, so a new project works without an entry.
+const LETTER = JSON.parse(read('data/letter.json'));
+const LETTER_WORDS = [['logo', 'logos'], ['type', 'type'], ['color', 'color'], ['rules', 'rules']];
+const LETTER_FIRST = 'color';
+const letterPicture = (project, key, i) => {
+  const stills = projectStills(project);
+  const wanted = cleanPath((LETTER[project.slug] || {})[key]);
+  return stills.find((s) => cleanPath(s.src) === wanted) || stills[i % stills.length];
+};
+const letterName = (project) => (LETTER[project.slug] || {}).name || project.title;
+const inSentence = (list) => (list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', ')} <span class="soft">and</span> ${list[list.length - 1]}`);
+const renderLetterWords = () => {
+  const [logo, type, color, rules] = LETTER_WORDS.map(([key, word]) => `<button class="letter-word" type="button" data-show="${key}" aria-pressed="${key === LETTER_FIRST}">${word}</button>`);
+  return `${logo}, ${type}, ${color} <span class="soft">and the</span> ${rules}`;
+};
+const renderLetterPictures = (projects) => `<div class="letter-pictures">${projects.slice(0, 3).map((project, n) => `
+          <a class="letter-picture"${opensHTML(project)} href="/projects/${escapeHTML(project.slug)}/" aria-label="${escapeHTML(`${project.title}, view project`)}">${LETTER_WORDS.map(([key], i) => {
+    const s = letterPicture(project, key, i);
+    const first = key === LETTER_FIRST;
+    return imgTag(s.src, s.alt, n ? '(max-width: 640px) 50vw, 28vw' : '(max-width: 640px) 100vw, 45vw', first ? { lazy: false, high: n === 0 } : undefined).replace('<img ', `<img data-word="${key}"${first ? ' class="is-on"' : ''} `);
+  }).join('')}</a>`).join('')}
+        </div>`;
+const renderLetterProjects = (site, projects) => {
+  const links = projects.slice(0, 3).map((project) => `<a class="letter-link" href="/projects/${escapeHTML(project.slug)}/">${imgTag(letterPicture(project, 'small', 0).src, '', '150px')}<span>${escapeHTML(letterName(project))}</span></a>`);
+  const photo = (site.profile || {}).photo;
+  return `See ${inSentence(links)}. ${projects.length > 3 ? '<a class="letter-link" href="/work/"><span>See all projects.</span></a> ' : ''}<a class="letter-link soft" href="/about/">${photo ? `<img class="letter-face" src="${escapeHTML(photo)}" width="640" height="640" alt="Kasun Ranawake" decoding="async">` : ''}<span>12 years in design,</span> <span>5 at Ogilvy.</span></a>`;
+};
+// The prices as sentences. The words are written for the three packages; a renamed or new package shows its own name.
+const LETTER_PRICES = { 'logo-and-wordmark': 'Logos from', 'brand-identity': 'Brand identities from', 'brand-identity-digital': 'With motion and web, from' };
+const renderLetterPrices = (data) => data.packages.map((p, i) => `<a class="letter-link${i ? ' soft' : ''}" href="/services/#${slugOf(p.name)}"><span>${escapeHTML(LETTER_PRICES[slugOf(p.name)] || `${p.name} from`)} ${escapeHTML(usd(p.price))}.</span></a>`).join(' ');
+const renderLetterQuotes = (site, data) => (data.testimonials.length ? `    <section aria-labelledby="home-quotes">
+      <div class="wrap">
+        <h2 class="visually-hidden" id="home-quotes">Reviews</h2>
+        ${ratingHTML(site)}
+        <div class="letter-quotes">
+          ${data.testimonials.slice(0, 3).map((t) => praiseHTML(t, false)).join('')}
+        </div>
+      </div>
+    </section>` : '');
 // Closing statement (owner's own words, "On Building Brands") at the end of every page except About, Contact and 404 (one component).
 const ctaHTML = () => `<section class="cta" aria-labelledby="cta-title">
         <div class="wrap">
@@ -661,12 +702,15 @@ const praiseHTML = (t, full, cls = '') => `<figure class="praise${cls}">
           </figure>`;
 const renderPraise = ({ testimonials: [first, ...rest] }, full) => praiseHTML(first, full, ' praise--lead box')
   + (rest.length ? `<div class="praise-rest">${rest.map((t) => praiseHTML(t, full)).join('')}</div>` : '');
+const ratingHTML = (site) => {
+  const up = (site.socials || []).find((s) => /upwork/i.test(String(s.label)));
+  return up ? `<p class="note quotes-from"><span class="stars">${STAR.repeat(5)}</span>5.0 on <a class="inline-link" href="${escapeHTML(up.url)}" target="_blank" rel="noopener noreferrer">Upwork</a></p>` : '';
+};
 const renderReviews = (site, data, id, full = false) => {
   if (!data.testimonials.length) return '';
-  const up = (site.socials || []).find((s) => /upwork/i.test(String(s.label)));
   return `<section aria-labelledby="${id}">
       <div class="wrap">
-        <div class="section-head"><h2 class="section-title" id="${id}">Reviews</h2>${up ? `<p class="note quotes-from"><span class="stars">${STAR.repeat(5)}</span>5.0 on <a class="inline-link" href="${escapeHTML(up.url)}" target="_blank" rel="noopener noreferrer">Upwork</a></p>` : ''}</div>
+        <div class="section-head"><h2 class="section-title" id="${id}">Reviews</h2>${ratingHTML(site)}</div>
         <div class="praises">
           ${renderPraise(data, full)}
         </div>
@@ -883,10 +927,6 @@ async function main() {
   // The CMS appends new projects to the end of the data file.
   // Reverse a copy so the newest additions appear first everywhere (Work grid, homepage, next-project links).
   const orderedProjects = projects.slice().reverse();
-  // The newest project has the slideshow, so it is never in the row under it (owner 2026-12-23: never the same project twice).
-  const viewed = await mostViewed();
-  const place = (p) => (viewed.includes(p.slug) ? viewed.indexOf(p.slug) : viewed.length);
-  const homeGrid = orderedProjects.slice(1).sort((a, b) => place(a) - place(b));
   const site = JSON.parse(read('data/site.json'));
   const esc = escapeHTML;
 
@@ -900,21 +940,18 @@ async function main() {
   const out = (file, html) => { assertNoPlaceholders(html, file); write(file, html); };
   const services = servicesData(site);
 
-  // Homepage (owner 2026-12-18; Apple, Airbnb and Notion direction): headline;
-  // the newest project as a slideshow, then every other project in a sideways strip (no visible title: owner 2026-12-23); the designer card; service tiles;
-  // client words (only when there are any); the belief line; the invitation.
+  // Homepage: The Letter (owner 2026-12-28). Large sentences, pictures that follow a word, prices, reviews, the invitation.
   const homeLD = { '@context': 'https://schema.org', '@graph': [personNode(site), websiteNode(),
-    projectList([orderedProjects[0], ...homeGrid], `${BASE_URL}/#work`, 'Selected work')] };
+    projectList(orderedProjects, `${BASE_URL}/#work`, 'Selected work')] };
   const home = shell(read('index.html'), site)
     .replaceAll('{{HOMEPAGE_DESCRIPTION}}', () => esc(site.metaDescription || 'Selected brand identity, art direction and visual design projects by Kasun Ranawake, a brand identity designer with 12 years in design.'))
     .replaceAll('{{HOMEPAGE_IMAGE}}', SHARE_IMAGE)
     .replace('{{PERSON_SCHEMA}}', () => ldJSON(homeLD))
-    .replace('{{FEATURE}}', () => renderFeature(orderedProjects[0]))
-    .replace('{{PROJECT_GRID}}', () => homeGrid.map((p, i) => renderProjectCard(p, i, 'h3', { wide: true })).join('\n        '))
-    .replace('{{WORK_NAV}}', () => renderWorkNav(homeGrid.length))
-    .replace('{{TILES}}', () => renderTiles(services))
-    .replace('{{DESIGNER}}', () => renderDesigner(site))
-    .replace('{{QUOTES}}', () => renderReviews(site, services, 'home-quotes'));
+    .replace('{{LETTER_WORDS}}', () => renderLetterWords())
+    .replace('{{LETTER_PICTURES}}', () => renderLetterPictures(orderedProjects))
+    .replace('{{LETTER_PROJECTS}}', () => renderLetterProjects(site, orderedProjects))
+    .replace('{{LETTER_PRICES}}', () => renderLetterPrices(services))
+    .replace('{{QUOTES}}', () => renderLetterQuotes(site, services));
   out('index.html', home);
 
   const aboutPage = shell(read('about-template.html'), site)

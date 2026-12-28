@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#FFFFFF">
-  <link rel="expect" href="#designer-title" blocking="render">
+  <link rel="expect" href="#work-title" blocking="render">
   <meta name="author" content="Kasun Ranawake">
   <meta name="robots" content="index, follow">
   <title>Brand Identity & Logo Designer | Kasun Ranawake</title>
@@ -26,39 +26,22 @@
 <body class="page-home">
   {{HEADER}}
   <main id="main">
-    <section class="page-top hero" aria-labelledby="home-title">
+    <section class="letter letter-top" aria-labelledby="home-title">
       <div class="wrap">
-        <h1 id="home-title">Brand identity and logo design by one designer, start to finish.</h1>
-        <div class="actions"><a class="btn btn-primary btn-dot" href="#work">See the work</a><a class="inline-link" href="/services/">Services and prices</a></div>
+        <h1 class="letter-text" id="home-title">I design {{LETTER_WORDS}} <span class="soft">that hold them together.</span></h1>
+        {{LETTER_PICTURES}}
       </div>
     </section>
-    <section id="work" aria-label="Latest work">
-      <div class="wrap">
-        {{FEATURE}}
-      </div>
-    </section>
-    <section aria-labelledby="work-title">
+    <section class="letter" id="work" aria-labelledby="work-title">
       <div class="wrap">
         <h2 class="visually-hidden" id="work-title">Selected work</h2>
-      </div>
-      <div class="work-strip" data-work-strip>
-        {{PROJECT_GRID}}
-      </div>
-      <div class="wrap">
-        {{WORK_NAV}}
+        <p class="letter-text">{{LETTER_PROJECTS}}</p>
       </div>
     </section>
-    <section aria-labelledby="designer-title">
+    <section class="letter letter-last" aria-labelledby="services-title">
       <div class="wrap">
-        {{DESIGNER}}
-      </div>
-    </section>
-    <section aria-labelledby="services-title">
-      <div class="wrap">
-        <div class="section-head"><h2 class="section-title" id="services-title">Services</h2><p class="note">Prices in US dollars.</p></div>
-        <div class="plans">
-          {{TILES}}
-        </div>
+        <h2 class="visually-hidden" id="services-title">Services and prices</h2>
+        <p class="letter-text">{{LETTER_PRICES}}</p>
       </div>
     </section>
 {{QUOTES}}

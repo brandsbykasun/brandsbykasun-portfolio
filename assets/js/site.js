@@ -139,6 +139,18 @@
   });
   window.matchMedia('(min-width: 821px)').addEventListener?.('change', (event) => { if (event.matches) closeMenu(false); });
 
+  /* Homepage, The Letter: a word in the first sentence chooses the pictures under it. Press it, or point at it with a mouse. */
+  const words = [...document.querySelectorAll('[data-show]')];
+  const pictures = [...document.querySelectorAll('[data-word]')];
+  const choose = (word) => {
+    words.forEach((el) => el.setAttribute('aria-pressed', String(el === word)));
+    pictures.forEach((el) => el.classList.toggle('is-on', el.dataset.word === word.dataset.show));
+  };
+  words.forEach((word) => {
+    word.addEventListener('click', () => choose(word));
+    word.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') choose(word); });
+  });
+
   /* Homepage: the project strip. It scrolls by itself (finger, trackpad); this adds the buttons, dragging with a mouse
      and the fade at a side that has more. The next pictures are fetched before they are needed. */
   const strip = document.querySelector('[data-work-strip]');
