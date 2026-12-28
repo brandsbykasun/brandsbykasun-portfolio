@@ -291,7 +291,7 @@ function buildProjectPage(project, index, projects, site, template) {
     TINT_CLASS: TINTS[project.slug] ? ` has-tint tint-${project.slug}` : '',
     PAGE_COLOR: TINTS[project.slug] || '#FFFFFF',
     PROJECT_TITLE: escapeHTML(project.title),
-    OVERVIEW: escapeHTML(overview).replace(/\n/g, '<br>'),
+    PROJECT_TOP: letterTop('project-title', project.title, overview),
     METADATA: renderMetadata(project),
     GALLERY: renderProjectMedia(project),
     PROJECT_NAVIGATION: renderProjectNavigation(projects, index),
@@ -398,6 +398,14 @@ const footerHTML = (site) => `<footer class="site-footer">
         <ul>${(site.socials || []).filter((s) => s.url && !/upwork/i.test(String(s.label))).map((s) => `<li><a href="${escapeHTML(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(s.label)}</a></li>`).join('')}</ul>
       </div>
     </footer>`;
+// The opening of every page but the homepage (owner 2026-12-28): the headline in black, then the first sentence of its
+// introduction in grey, in the same large text. What is left of the introduction stands under it in reading size.
+const letterTop = (id, headline, text = '', { whole = false, attr = '' } = {}) => {
+  const head = String(headline).trim();
+  const [, first, rest] = (!whole && String(text).trim().match(/^(.+?[.!?])\s+(.+)$/s)) || [null, String(text).trim(), ''];
+  return `<div class="letter-text"><h1 id="${id}">${escapeHTML(/[.!?]$/.test(head) ? head : `${head}.`)}</h1>${first ? ` <p class="soft"${attr}>${escapeHTML(first)}</p>` : ''}</div>${rest ? `
+        <p class="lead">${escapeHTML(rest).replace(/\n/g, '<br>')}</p>` : ''}`;
+};
 // Homepage, "The Letter" (owner 2026-12-28, picture 8b): four words in the first sentence choose which pictures of the three
 // newest projects show under it (site.js). data/letter.json says which picture belongs to which word; a project or a
 // picture that isn't there gets the project's own pictures in order, so a new project works without an entry.
@@ -430,15 +438,6 @@ const renderLetterProjects = (site, projects) => {
 // The prices as sentences. The words are written for the three packages; a renamed or new package shows its own name.
 const LETTER_PRICES = { 'logo-and-wordmark': 'Logos from', 'brand-identity': 'Identities from', 'brand-identity-digital': 'With digital, from' };
 const renderLetterPrices = (data) => data.packages.map((p, i) => `<a class="letter-link${i ? ' soft' : ''}" href="/services/#${slugOf(p.name)}"><span>${escapeHTML(LETTER_PRICES[slugOf(p.name)] || `${p.name} from`)} ${escapeHTML(usd(p.price))}.</span></a>`).join(' ');
-const renderLetterQuotes = (site, data) => (data.testimonials.length ? `    <section aria-labelledby="home-quotes">
-      <div class="wrap">
-        <h2 class="visually-hidden" id="home-quotes">Reviews</h2>
-        ${ratingHTML(site)}
-        <div class="letter-quotes">
-          ${data.testimonials.slice(0, 3).map((t) => praiseHTML(t, false)).join('')}
-        </div>
-      </div>
-    </section>` : '');
 // Closing statement (owner's own words, "On Building Brands") at the end of every page except About, Contact and 404 (one component).
 const ctaHTML = () => `<section class="cta" aria-labelledby="cta-title">
         <div class="wrap">
@@ -504,7 +503,7 @@ function renderWorkTile(project, index) {
   const esc = escapeHTML;
   const href = `/projects/${esc(project.slug)}/`;
   const stills = projectStills(project);
-  const sizes = '(max-width: 640px) 100vw, (max-width: 1680px) 33vw, 480px';
+  const sizes = '(max-width: 640px) 100vw, 33vw';
   const client = String(project.client || '').trim();
   const whose = client && client !== project.title && !/^self[- ]initiated$/i.test(client) ? client : '';
   const field = String(lineFor(project) || '').split(/\s*[·•]\s*/).filter(Boolean).join(', ');
@@ -564,10 +563,11 @@ const designerPhoto = (p) => (p.photo ? `<figure class="designer-photo"><img src
 const portrait = (p) => (p.photo ? `<div class="portrait">${designerPhoto(p)}${['pencil', 'cup', 'browser', 'letter'].map((n) => `<span class="portrait-icon portrait-icon--${n}">${symbol(n)}</span>`).join('')}</div>` : '');
 function renderDesigner(site) {
   const p = site.profile || {};
-  return `<div class="studio-top">
+  const [title, lead = ''] = letterTop('about-title', site.aboutHeadline || 'Kasun Ranawake is a brand identity designer and art director.', site.aboutIntro).split(/\n\s*(?=<p class="lead">)/);
+  return `${title}
+        <div class="studio-top">
           <div>
-            <h1 id="about-title">${escapeHTML(site.aboutHeadline || 'Kasun Ranawake is a brand identity designer and art director.')}</h1>
-            <p class="lead">${escapeHTML(site.aboutIntro || '')}</p>
+            ${lead}
             <div class="actions"><a class="btn btn-primary" href="/contact/">Start a project</a></div>
           </div>
           ${portrait(p)}
@@ -648,32 +648,27 @@ function servicesData(site) {
 const STAR = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8l2.4 5 5.4.7-4 3.8 1 5.4L10 14.1l-4.8 2.6 1-5.4-4-3.8 5.4-.7z"/></svg>';
 // "detail" is "position, company": the company is what follows the last comma and gets its own line.
 const initialsOf = (name) => { const w = name.split(/\s+/); return (w[0][0] + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase(); };
-// Homepage and Services, one design (owner, 2026-12-23): the first review leads in a wide soft box, the others are small and stacked beside it, so
-// the section doesn't look like the three price cards above it. The rating is shown once, beside the title. "short" is a
-// sentence copied word for word from the review; anything that isn't in the review is ignored and the whole review is
-// shown. The homepage shows the short ones, Services the whole reviews.
+// Homepage and Services, one design (owner 2026-12-28): the rating once, then the reviews in three equal columns. "short" is a
+// sentence copied word for word from the review; anything that isn't in the review is ignored. The homepage shows the short
+// ones, Services the whole reviews.
 const praiseText = (t) => { const s = String(t.short || '').trim(); return s && t.quote.includes(s) ? s : t.quote; };
-const praiseHTML = (t, full, cls = '') => `<figure class="praise${cls}">
+const praiseHTML = (t, full) => `<figure class="praise">
             <blockquote><p>&ldquo;${escapeHTML(full ? t.quote : praiseText(t))}&rdquo;</p></blockquote>
             <figcaption><span class="initials" aria-hidden="true">${escapeHTML(initialsOf(t.name))}</span><span class="quote-who"><strong>${escapeHTML(t.name)}</strong>${[t.detail, t.project].filter(Boolean).map((x) => `<span>${escapeHTML(x)}</span>`).join('')}</span></figcaption>
           </figure>`;
-const renderPraise = ({ testimonials: [first, ...rest] }, full) => praiseHTML(first, full, ' praise--lead box')
-  + (rest.length ? `<div class="praise-rest">${rest.map((t) => praiseHTML(t, full)).join('')}</div>` : '');
 const ratingHTML = (site) => {
   const up = (site.socials || []).find((s) => /upwork/i.test(String(s.label)));
   return up ? `<p class="note quotes-from"><span class="stars">${STAR.repeat(5)}</span>5.0 on <a class="inline-link" href="${escapeHTML(up.url)}" target="_blank" rel="noopener noreferrer">Upwork</a></p>` : '';
 };
-const renderReviews = (site, data, id, full = false) => {
-  if (!data.testimonials.length) return '';
-  return `<section aria-labelledby="${id}">
+const renderReviews = (site, data, id, full = false) => (data.testimonials.length ? `    <section aria-labelledby="${id}">
       <div class="wrap">
-        <div class="section-head"><h2 class="section-title" id="${id}">Reviews</h2>${ratingHTML(site)}</div>
-        <div class="praises">
-          ${renderPraise(data, full)}
+        <h2 class="visually-hidden" id="${id}">Reviews</h2>
+        ${ratingHTML(site)}
+        <div class="letter-quotes">
+          ${data.testimonials.slice(0, full ? undefined : 3).map((t) => praiseHTML(t, full)).join('')}
         </div>
       </div>
-    </section>`;
-};
+    </section>` : '');
 function buildServicesPage(site, personLD) {
   const esc = escapeHTML;
   const data = servicesData(site);
@@ -712,8 +707,7 @@ function buildServicesPage(site, personLD) {
   let html = shell(read('services-template.html'), site);
   const fill = {
     TITLE: esc(title), DESCRIPTION: esc(description), OG_IMAGE: SHARE_IMAGE, JSON_LD: ldJSON(jsonLD),
-    SERVICES_HEADLINE: esc(site.servicesHeadline || 'Brand identity and logo design.'),
-    SERVICES_INTRO: esc(site.servicesIntro || ''),
+    SERVICES_TOP: letterTop('services-title', site.servicesHeadline || 'Brand identity and logo design.', site.servicesIntro),
     PACKAGES: packagesHTML, PACKAGES_NOTE: esc(site.packagesNote || ''),
     PROCESS: processHTML, TERMS: termsHTML,
     TESTIMONIALS: testimonialsHTML, FAQ: faqHTML
@@ -746,7 +740,7 @@ function buildContactPage(site, personLD) {
     EMAIL: esc(email), EMAIL_USER: esc(user || ''), EMAIL_DOMAIN: esc(domain || ''),
     SYMBOL_MAIL: symbol('mail'),
     // One sentence, "I'll reply with a price, usually within a day." (owner's picture): replyTime starts in lower case.
-    CONTACT_LEAD: esc(site.replyTime ? `${cta.replace(/\.$/, '')}, ${site.replyTime}` : cta),
+    CONTACT_TOP: letterTop('contact-title', 'Start a project', site.replyTime ? `${cta.replace(/\.$/, '')}, ${site.replyTime}` : cta, { whole: true, attr: ' data-form-lead' }),
     PACKAGE_OPTIONS: data.packages.map((p) => `<option>${esc(p.name)}</option>`).join('')
   };
   for (const [key, value] of Object.entries(fill)) html = html.replaceAll(`{{${key}}}`, () => value);
@@ -771,7 +765,7 @@ function buildWorkPage(site, personLD, projects) {
   let html = shell(read('work-template.html'), site);
   const fill = {
     TITLE: esc(title), DESCRIPTION: esc(description), OG_IMAGE: SHARE_IMAGE, JSON_LD: ldJSON(jsonLD),
-    WORK_LEAD: 'Brand identity and art direction projects, newest first.',
+    WORK_TOP: letterTop('work-title', 'Work', 'Brand identity and art direction projects, newest first.'),
     PROJECT_GRID: projects.map((p, i) => renderWorkTile(p, i)).join('\n        ')
   };
   for (const [key, value] of Object.entries(fill)) html = html.replaceAll(`{{${key}}}`, () => value);
@@ -897,7 +891,7 @@ async function main() {
     .replace('{{LETTER_PICTURES}}', () => renderLetterPictures(orderedProjects))
     .replace('{{LETTER_PROJECTS}}', () => renderLetterProjects(site, orderedProjects))
     .replace('{{LETTER_PRICES}}', () => renderLetterPrices(services))
-    .replace('{{QUOTES}}', () => renderLetterQuotes(site, services));
+    .replace('{{QUOTES}}', () => renderReviews(site, services, 'home-quotes'));
   out('index.html', home);
 
   const aboutPage = shell(read('about-template.html'), site)
@@ -932,8 +926,7 @@ async function main() {
     .replace('{{MAIN}}', `<section class="page-top" aria-labelledby="nf-title">
         <div class="wrap">
           ${symbol('compass')}
-          <h1 id="nf-title">This page doesn't exist.</h1>
-          <p class="lead">The address may have changed.</p>
+          ${letterTop('nf-title', 'This page doesn\'t exist.', 'The address may have changed.')}
           <div class="actions"><a class="btn btn-primary" href="/">Go to the homepage</a></div>
         </div>
       </section>`));

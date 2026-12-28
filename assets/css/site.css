@@ -20,8 +20,7 @@
   --photo-dark:#161617;   /* the photo viewer and arrows over photos */
   /* Type: Schibsted Grotesk only (owner 2026-12-28), 6 sizes, 2 weights (400 and 500; owner: nothing bolder). */
   --font:"Schibsted Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  --size-letter:clamp(36px,5.3vw,99px); /* the sentences on the homepage only */
-  --size-0:clamp(40px,5.6vw,76px); /* the closing invitation (owner) */
+  --size-letter:clamp(36px,5.3vw,99px); /* the homepage sentences, the opening of every page, the closing invitation */
   --size-1:clamp(40px,5vw,64px);   /* the page headline, one per page */
   --size-2:clamp(28px,3vw,40px);   /* section titles, the price on a pricing card */
   --size-3:clamp(20px,2vw,24px);   /* names and prices; smaller on phones, so they stay clearly below section titles */
@@ -44,9 +43,9 @@
   --section:calc(3 * var(--unit));
   --section-in:var(--unit);
   --space-title:calc(1.5 * var(--unit));   /* under a page title, between the homepage slideshow and the projects, between rows of projects */
-  --page:1536px;                   /* content width, the same as the owner's Dribbble page: header, every section and the footer share these two edges */
+  --page:1872px;                   /* content width: header, every section and the footer share these two edges (project pages: 1536px, so pictures stay sharp) */
   --third:calc((100% - 2 * var(--unit)) / 3);   /* one of three columns: cards, reviews and split sections line up on it */
-  --edge:clamp(20px,5vw,72px);     /* the least space beside the content, also as on Dribbble */
+  --edge:clamp(20px,1.7vw,24px);   /* the least space beside the content (owner 2026-12-28) */
   /* Corners (owner 2026-12-23: smooth): boxes and images share one corner, as in the owner's picture. */
   --corner-box:6px;                /* boxes and images (owner 2026-12-28, picture 8b) */
   --corner-small:6px;              /* form fields */
@@ -114,11 +113,9 @@ input,select,textarea{background-color:transparent}
 .icon-btn:disabled{opacity:.35;cursor:default}
 .btn:active,.icon-btn:active,.lightbox-btn:active{transform:scale(.96);transition-duration:var(--press)}
 .actions{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-5)}
-/* A link on its own line, with a small arrow. */
-.link{display:inline-flex;align-items:center;gap:6px;min-height:32px;font-size:var(--size-5);font-weight:var(--strong);text-decoration:none}
-.link::after{content:"";width:14px;height:14px;background:currentColor;-webkit-mask:var(--chevron) center/contain no-repeat;mask:var(--chevron) center/contain no-repeat;transition:transform var(--time) var(--ease)}
-.link:hover::after{transform:translateX(3px)}
-.link:hover{color:var(--hover)}
+/* A link on its own line: underlined, like everything that can be pressed (owner 2026-12-28). */
+.link{display:inline-flex;align-items:center;min-height:32px;font-size:var(--size-5);font-weight:var(--strong);text-underline-offset:4px;text-decoration-color:var(--field)}
+.link:hover{text-decoration-color:currentColor}
 
 /* ===== Header ===== */
 .site-header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--paper) 86%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
@@ -159,10 +156,9 @@ main > section + section{padding-top:0}
 .section-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--space-2) var(--space-4);margin-bottom:var(--section-in)}
 .section-title{font-size:var(--size-2)}
 .lead{max-width:34em;margin-top:var(--space-4);text-wrap:balance}
-.page-top h1{max-width:14em}
 /* A page title belongs to what follows it: the same smaller space under it on every page. Where no content follows
    (Contact, 404) or a new section starts (About), the full space stays. */
-main > .page-top{padding-top:calc(2 * var(--unit))}
+main > .page-top{padding-top:calc(1.5 * var(--unit))}
 main > .page-top:has(+ section:not([hidden])):not(:has(.studio-top)){padding-bottom:var(--space-title)}
 .page-top > .wrap > .symbol{display:block;width:48px;height:48px;margin-bottom:var(--space-4)}   /* 404 only */
 /* One icon family for the whole site: thin round lines (Lucide), the same stroke as .icon. */
@@ -174,15 +170,16 @@ main > .page-top:has(+ section:not([hidden])):not(:has(.studio-top)){padding-bot
   .split{grid-template-columns:minmax(0,1fr);gap:var(--section-in)}
 }
 
-/* ===== The Letter (homepage) ===== */
+/* ===== The Letter (homepage, and the opening of every page) ===== */
 /* Owner 2026-12-28, picture 8b: the homepage is a few large sentences. Black leads, grey follows, and everything underlined can
-   be pressed. The homepage is wider than the other pages; its header and footer follow. */
-.page-home{--page:1872px;--edge:clamp(20px,1.7vw,24px)}
-.page-home .soft{color:var(--field)}
+   be pressed. Every other page opens and closes with the same large text (letterTop and ctaHTML in build.js). */
+.letter-text .soft,.cta .soft{color:var(--field)}
+.has-tint .letter-text .soft{color:var(--text-2)}
+.letter-text :is(h1,p){display:inline;font:inherit;letter-spacing:inherit}
 .letter{padding:0 0 var(--space-5)}
 main > .letter-top{padding:calc(1.5 * var(--unit)) 0 var(--space-4)}
 main > .letter-last{padding-bottom:calc(2 * var(--unit))}
-.letter-text,.page-home .cta h2{font-size:var(--size-letter);font-weight:var(--title);line-height:1.06;letter-spacing:-.05em;text-wrap:wrap}
+.letter-text,.cta h2{font-size:var(--size-letter);font-weight:var(--title);line-height:1.06;letter-spacing:-.05em;text-wrap:wrap}
 .letter-word{padding:0;border:0;background:none;line-height:inherit;cursor:pointer}
 .letter-link{text-decoration:none}
 .letter-word,.letter-link span{text-decoration:underline;text-decoration-color:var(--line);text-decoration-thickness:.03em;text-underline-offset:.13em;transition:color var(--time) var(--ease),text-decoration-color var(--time) var(--ease)}
@@ -193,7 +190,7 @@ main > .letter-last{padding-bottom:calc(2 * var(--unit))}
 .letter-link .letter-face{width:.78em;border-radius:50%;background:var(--panel)}
 @media(hover:hover){
   .letter-link:hover span,.letter-word:hover{text-decoration-color:currentColor}
-  .page-home .letter-link.soft:hover{color:var(--ink)}
+  .letter-text .letter-link.soft:hover{color:var(--ink)}
 }
 .letter-pictures{display:grid;grid-template-columns:1.6fr 1fr 1fr;grid-auto-rows:clamp(200px,23vw,430px);gap:var(--space-2);margin-top:var(--space-4)}
 .letter-picture{position:relative;display:block;overflow:hidden;border-radius:var(--corner-box);background:var(--panel);transition:transform var(--release) var(--glide)}
@@ -251,7 +248,7 @@ main > .letter-last{padding-bottom:calc(2 * var(--unit))}
 /* ===== The designer (the top of About) ===== */
 /* The photo is round, the only round image (owner 2026-12-19), inside two thin rings with four small icon tiles. On About the words
    are on the left and the photo graphic on the right; the homepage has the band further down. */
-.studio-top{display:flex;align-items:center;justify-content:space-between;gap:var(--space-6)}
+.studio-top{display:flex;align-items:center;margin-top:var(--unit);justify-content:space-between;gap:var(--space-6)}
 .studio-top .portrait{flex:none}
 .portrait{position:relative;padding:56px}
 .portrait::before,.portrait::after{content:"";position:absolute;inset:0;border:var(--border);border-radius:50%;pointer-events:none}
@@ -319,29 +316,18 @@ main > .letter-last{padding-bottom:calc(2 * var(--unit))}
 .initials{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:color-mix(in srgb,var(--ink) 9%,var(--paper));font-size:var(--size-5);font-weight:var(--strong)}
 .quote-who span{display:block;font-size:var(--size-5);line-height:1.4;color:var(--text-2)}
 .quote-who strong{font-weight:var(--strong)}
-/* Homepage and Services (owner 2026-12-23): the first review leads in a wide soft box over two of the three columns, the others are
-   small and stacked in the third, with a thin line between. Nothing here is outlined, so it can't be mistaken for the
-   price cards above. The rating stands once, beside the title. */
-.praises{display:grid;grid-template-columns:minmax(0,1fr) var(--third);gap:var(--unit)}
+/* Homepage and Services (owner 2026-12-28): three equal columns (.letter-quotes), the rating once above them. */
 .praise{display:flex;flex-direction:column;gap:var(--space-3)}
 .praise blockquote{text-wrap:pretty}
 .praise figcaption{display:flex;align-items:flex-start;gap:var(--space-3)}
-.praise--lead{justify-content:space-between;gap:var(--space-5);padding:var(--space-5)}
-.praise--lead blockquote{max-width:22em;font-size:clamp(22px,2.2vw,28px);line-height:1.35;letter-spacing:-.02em}
-.praise-rest{display:flex;flex-direction:column;justify-content:center;gap:32px}
-.praise-rest .praise + .praise{padding-top:32px;border-top:var(--border)}
-@media(max-width:980px){
-  .praises{grid-template-columns:minmax(0,1fr)}
-  .praise--lead{padding:var(--space-4)}
-}
 /* ===== Closing invitation (every page but Contact and 404) ===== */
-.cta h2{font-size:var(--size-0)}
 /* Typed out by site.js: letters to come are see-through, with a caret after the last one while it types. */
 .untyped{opacity:0}
 .is-typing::after{content:"";position:absolute;width:.05em;height:1em;margin-left:.06em;background:var(--ink)}
 .cta .soft{display:block}
 
 /* ===== Project page ===== */
+.page-project{--page:1536px}   /* not wider, so the pictures stay sharp and fit the screen */
 /* Title, one line, then the work straight away. Details and price come after the images. */
 /* The page takes a pale colour from the project's own pictures (data/tints.json, added by the build) and fades back to
    white when the images end (site.js, .is-past-work). The grey is a little darker there, so small text stays readable. */
@@ -451,10 +437,10 @@ body.lightbox-open{overflow:hidden}
 /* ===== Contact page ===== */
 /* Owner's picture, 2026-12-23: title, grey sentence and three steps on the left, the form on the right (5 to 7). On
    phones the form comes straight after the title, the steps after it. */
-.contact-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto 1fr;gap:var(--unit) calc(1.5 * var(--unit));align-items:start}
-.contact-form{grid-area:1/2/span 2}
-.contact-lead,.next-steps,.form-alt{font-size:var(--size-5);color:var(--text-2);text-wrap:pretty}
-.contact-lead{max-width:26em;margin-top:var(--space-4)}
+.contact-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--unit) calc(1.5 * var(--unit));align-items:start}
+.contact-intro{grid-column:1/-1}
+.contact-form{grid-area:2/2}
+.next-steps,.form-alt{font-size:var(--size-5);color:var(--text-2);text-wrap:pretty}
 .next-steps li{padding:var(--space-3) 0;border-top:var(--border)}
 .form{display:grid;gap:var(--space-4)}
 .form-note{padding:var(--space-3);border-radius:var(--corner-small);background:var(--panel);font-size:var(--size-5)}
@@ -477,7 +463,7 @@ body.lightbox-open{overflow:hidden}
 .form .btn[aria-disabled="true"]{cursor:progress}
 .form .btn[aria-disabled="true"]::before{content:"";width:14px;height:14px;margin-right:10px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%}
 /* Then the form gives way to this panel: what was sent, and where the reply goes. */
-.form[hidden],.sent[hidden],.contact-lead[hidden],.form-alt[hidden]{display:none}
+.form[hidden],.sent[hidden],.letter-text [hidden],.form-alt[hidden]{display:none}
 .sent{display:grid;justify-items:start;gap:var(--space-3);padding:var(--space-5);border-radius:var(--corner-box);background:var(--panel)}
 .sent h2:focus{outline:none}
 .sent strong{font-weight:var(--strong);overflow-wrap:anywhere}
@@ -490,7 +476,7 @@ body.lightbox-open{overflow:hidden}
 .form-alt a{display:inline-block;padding:var(--space-2) 0;text-underline-offset:3px;overflow-wrap:anywhere}
 .form-alt a:hover{color:var(--ink)}
 @media(max-width:960px){
-  .contact-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
+  .contact-grid{grid-template-columns:minmax(0,1fr)}
   .contact-form{grid-area:auto}
 }
 @media(max-width:640px){
