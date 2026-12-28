@@ -286,6 +286,7 @@ main > .letter-last{padding-bottom:calc(2 * var(--unit))}
 }
 @media(max-width:640px){
   .studio-top{flex-direction:column;align-items:flex-start;gap:var(--space-5)}
+  .studio-top .portrait{align-self:center}   /* owner 2026-12-28 */
   .studio-top > div:first-child{max-width:none}
 }
 /* ===== About page lists ===== */
