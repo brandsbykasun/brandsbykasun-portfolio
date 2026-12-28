@@ -20,6 +20,7 @@
   --photo-dark:#161617;   /* the photo viewer and arrows over photos */
   /* Type: Schibsted Grotesk only (owner 2026-12-28), 6 sizes, 2 weights (400 and 500; owner: nothing bolder). */
   --font:"Schibsted Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --size-letter:clamp(36px,5.3vw,99px); /* the sentences on the homepage only */
   --size-0:clamp(40px,5.6vw,76px); /* the closing invitation (owner) */
   --size-1:clamp(40px,5vw,64px);   /* the page headline, one per page */
   --size-2:clamp(28px,3vw,40px);   /* section titles, the price on a pricing card */
