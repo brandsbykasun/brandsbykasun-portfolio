@@ -431,7 +431,6 @@ const ctaHTML = () => `<section class="cta" aria-labelledby="cta-title">
       </section>`;
 // The website is white, with no dark version (owner 2026-12-23).
 const shell = (html, site) => html
-  .replaceAll('{{CHECK_LINE}}', () => checkLine)
   .replaceAll('{{HEAD_ASSETS}}', () => headAssets())
   .replaceAll('{{HEADER}}', () => headerHTML(site))
   .replaceAll('{{FOOTER}}', () => footerHTML(site))
@@ -754,31 +753,6 @@ function buildContactPage(site, personLD) {
   write('contact/index.html', html);
 }
 
-// ---------- Brand check (/brand-check/, owner's plan 2026-12-23) ----------
-// A small helper, not the main thing: reached from one line under the prices, never from the menu. The checking itself
-// runs in the browser (assets/js/brand-read.js, files come through functions/api/brand-check.js); assets/js/brand-check.js shows the steps and the result, assets/js/brand-report.js holds the questions, the report and its PDF. Package names and prices come from site.json.
-const checkLine = '<p class="note">Not sure what you need? <a class="inline-link" href="/brand-check/">Check your brand for free</a></p>';
-function buildCheckPage(site, personLD) {
-  const esc = escapeHTML;
-  const pageURL = `${BASE_URL}/brand-check/`;
-  const title = 'Free Brand Identity Check and Report | Kasun Ranawake';
-  const description = 'Answer a few questions, add your website, and get a brand identity report as a PDF: what works, what to fix first and a plan. Free, no email needed.';
-  const jsonLD = { '@context': 'https://schema.org', '@graph': [
-    { '@type': 'WebPage', '@id': `${pageURL}#page`, url: pageURL, name: title, description, isPartOf: { '@id': WEBSITE_ID }, author: { '@id': PERSON_ID } },
-    ...personLD['@graph'],
-    breadcrumbs([['Home', `${BASE_URL}/`], ['Brand check', pageURL]])
-  ] };
-  let html = shell(read('brand-check-template.html'), site);
-  const fill = {
-    TITLE: esc(title), DESCRIPTION: esc(description), OG_IMAGE: SHARE_IMAGE, JSON_LD: ldJSON(jsonLD),
-    CHECK_PACKAGES: esc(JSON.stringify(servicesData(site).packages.map((p) => ({ id: slugOf(p.name), name: p.name, price: usd(p.price), time: p.time, includes: p.includes })))),
-    CHECK_QUOTE: esc(JSON.stringify(servicesData(site).testimonials[0] || null))
-  };
-  for (const [key, value] of Object.entries(fill)) html = html.replaceAll(`{{${key}}}`, () => value);
-  assertNoPlaceholders(html, 'brand-check');
-  write('brand-check/index.html', html);
-}
-
 // ---------- Work page (/work/, owner 2026-12-19) ----------
 // The homepage row under the slideshow (owner 2026-12-23): every other project in one strip that scrolls sideways.
 // Most viewed first, then newest first. The panel only gives the names of projects opened by enough people, never figures.
@@ -963,7 +937,6 @@ async function main() {
   buildWorkPage(site, personLD, orderedProjects);
   buildServicesPage(site, personLD);
   buildContactPage(site, personLD);
-  buildCheckPage(site, personLD);
 
   const layout = shell(read('layout.html'), site);
   out('404.html', layout
@@ -991,7 +964,7 @@ async function main() {
   // /projects/ itself has no page (each project lives under it): send it to the Work page (2026-12-18).
   // /services/ is a real page since 2026-12-18 (it used to send people to /about/).
   // /work/ is a real page again (2026-12-19; it sent people to the homepage for a day); /contact/ too (2026-12-18).
-  write('_redirects', '/approach/ /about/ 301\n/projects/ /work/ 301\n');
+  write('_redirects', '/approach/ /about/ 301\n/projects/ /work/ 301\n/brand-check/ /services/ 301\n');
   // The Cloudflare *.pages.dev addresses (production and branch previews) serve full copies of the site;
   // tell search engines not to index them, so only brandsbykasun.com is indexed. The real domain is unaffected.
   // HSTS (2026-12-15): browsers always use https for this domain and its subdomains for a year.
@@ -1015,7 +988,7 @@ async function main() {
   ].join('; ');
   // An uploaded logo gets its own rules: it may use its own styles, can run nothing, and its name changes with its content.
   write('_headers', '/*\n  Strict-Transport-Security: max-age=31536000; includeSubDomains\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  Content-Security-Policy: ' + csp + '\n\nhttps://:project.pages.dev/*\n  X-Robots-Tag: noindex\n\nhttps://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex\n\n/assets/logo/*\n  ! Content-Security-Policy\n  Content-Security-Policy: default-src \'none\'; style-src \'unsafe-inline\'; sandbox\n  Cache-Control: public, max-age=31536000, immutable\n');
-  const urls = [`${BASE_URL}/`, `${BASE_URL}/work/`, `${BASE_URL}/services/`, `${BASE_URL}/about/`, `${BASE_URL}/contact/`, `${BASE_URL}/brand-check/`, ...projects.map((project) => `${BASE_URL}/projects/${project.slug}/`)];
+  const urls = [`${BASE_URL}/`, `${BASE_URL}/work/`, `${BASE_URL}/services/`, `${BASE_URL}/about/`, `${BASE_URL}/contact/`, ...projects.map((project) => `${BASE_URL}/projects/${project.slug}/`)];
   // Image sitemap: each project page lists its still images (hero first), so the work can be found in Google Images.
   const pageImages = {};
   orderedProjects.forEach((project) => {

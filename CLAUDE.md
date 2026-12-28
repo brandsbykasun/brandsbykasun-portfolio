@@ -327,6 +327,8 @@ This file is the permanent project memory for Claude on this repository. It hold
   - `SUGGESTED-UPDATES.md` is made when it is downloaded, not committed: this repo is public, and every commit builds the site again.
   - Approved words live in the panel's database and work at once, on top of `banned-words.txt`, so Undo is one click and needs no publish.
   - Published 2026-12-24 after the owner's "Yes, publish it".
+- 2026-12-28 (owner: "remove brand check from the website"): **the Brand check is gone from the website**: page, line under the prices (`checkLine`), styles (`.check-*`), `assets/js/brand-check.js` and the function `/api/brand-check`. `/brand-check/` redirects to `/services/`. Older entries about it are history.
+  - **Kept: `assets/js/brand-read.js`, `assets/js/brand-report.js` and `assets/fonts/report-fonts.json`.** No page loads them, but the Lead Engine is built from the first two and the panel's PDFs need all three. Don't delete them.
 
 ## Working agreement (from the owner)
 
@@ -390,7 +392,6 @@ This section is the authority on how the site looks and is built. Change logs be
 - **Tap targets at least 24px**; `tools/site-audit.js` checks it.
 
 ### Space, corners, lines
-- Brand check components (`.check-*`): answers to a question about the link are `.btn-secondary` buttons under the status line (`.check-choices`); one question at a time with grey option buttons (`.check-option`, black when chosen); three-bar levels (`.check-bars`, ink on `--line`); four areas in a row (2 up to 980px, 1 up to 640px); cards three in a row with the real thing on `--panel`. The only colour is `--error` on "To fix". Logo pictures use the same cards: `.check-cover` beside the headline (`.check-head`, two columns, one up to 980px), `.check-size` (slider), `.check-circles`, `.check-paper`, `.check-app`; `.is-dark` puts a nearly white logo on ink. `.check-add` is the button to add or change the logo file, `.check-why` the small "See why" that opens under an area. The PDF uses the same ink, greys and Inter 400/500, A4, left aligned, no lines between items, always real text.
 - Space inside components: `--space-1…7` = 4, 8, 16, 24, 40, 64, 96. **Space between things follows one number, `--unit`** (32px on phones to 48px on computers; owner 2026-12-23: "thoughtful spacing with a logic"): **1x** between columns, between project images and between a section's title and its content (`--section-in`); **1.5x** (`--space-title`) between things that belong together: under a page title, between the homepage slideshow and the projects, between rows of projects; **2x** above a page title; **3x** (`--section`, 96 to 144px) between separate sections and above the footer (About, Contact, Brand check and 404 also keep it under the title). Never give a section its own space. Content width `--page:1536px`, the same as the owner's Dribbble page (owner's request), side margin `--edge` 20 to 72px (1.5x on computers).
 - Corners (owner 2026-12-23: "not overly rounded"): `--corner-box` 12px for every box, tile and image, `--corner-small` 8px for form fields, `--corner-button` 10px for every button. Only the portrait, the initials and the slide dots are round.
 - **No outlines round boxes** (owner 2026-12-23): the grey tone separates them. Only the recommended package (white, `--field` edge) and the form fields have one. One line style, `--border` (1px `--line`), only between entries of a list, in the file tree and the portrait rings. **No shadows, no gradients.**
@@ -714,7 +715,7 @@ Keep this snapshot true. Update it whenever anything below changes, and add a li
 - **Email Routing:** enabled. `hello@brandsbykasun.com` forwards to `brandsbykasun@gmail.com` (verified destination). The catch-all is disabled, so other addresses bounce with `550 5.1.1`. The Activity log has proven unreliable (it stayed empty while mail was delivered); test with a real email and a bounce test instead.
 - **Web Analytics:** on for brandsbykasun.com (automatic setup).
 - **Pages projects:**
-  - `brandsbykasun-portfolio`: production (builds `main`) plus branch previews at `<branch>.brandsbykasun-portfolio.pages.dev`. It's connected to the GitHub repo. It has one Pages Function, `/api/brand-check` (`functions/`), with no bindings or secrets, which only passes public files on (about 25 requests for each brand check); it shares the free 100,000 requests a day with the Worker.
+  - `brandsbykasun-portfolio`: production (builds `main`) plus branch previews at `<branch>.brandsbykasun-portfolio.pages.dev`. It's connected to the GitHub repo. It has no Pages Functions (the only one, `/api/brand-check`, was removed 2026-12-28).
   - `brandsbykasun-preview`: old and unused. Automatic deployments are disabled, so it no longer builds. It can't be deleted from the dashboard ("too many deployments"); full removal needs an API script that deletes its deployments first. Its pages.dev root still serves an old copy.
 - **Workers:** `studio-panel` (the private Studio panel; see How changes are shipped → Studio panel).
   - Deployed by Workers Builds from GitHub `main`, path `/panel`. Its build token is named `studio-panel builds`; there are no preview builds.
@@ -790,6 +791,7 @@ Newest last. Every dashboard or API change that affects the site, with old value
 - **2026-12-24 (Groq key added):** Worker `studio-panel`: the owner entered the secret `GROQ_API_KEY` (old value: none). Groq answered right away. Groq's human check fails in the desktop app's own browser; a normal browser works. Undo: delete the secret and the key at console.groq.com.
 - **2026-12-24 (blocked words, writing updates):** D1 `studio-panel-visits`: new rows `words`, `words:page:<n>`, `words:run` and `words:compare` in `lead_settings`, and a new job kind `words` in `lead_jobs`; the Worker makes them itself. Old value: none. The monthly check uses the engine's own timer: no new cron, secret, service or dashboard setting, no cost. Undo: put the earlier `panel/worker.js` back; the rows do no harm.
 - **2026-12-24 (panel clean-up):** only code from `panel/`. No dashboard setting changed. The Worker no longer calls the World Bank. Undo: put the earlier `panel/worker.js` back.
+- **2026-12-28 (Brand check removed):** Pages project `brandsbykasun-portfolio`: the Pages Function `/api/brand-check` removed through the repo, and a 301 from `/brand-check/` to `/services/` added in `_redirects`. Old value: one function, no such redirect. No dashboard setting changed. Undo: restore the files from commit 604647d.
 ## Site map
 
 - `/`: home: headline, Selected work (three to a row, six at a time), Services price list, client quotes (when any), belief line, closing invitation.
