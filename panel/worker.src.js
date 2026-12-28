@@ -3060,6 +3060,27 @@ function usedAssets(projects) {
   return used;
 }
 
+// The homepage names its pictures in data/letter.json. An edit in the panel renames or moves files, so each choice follows
+// its own picture (same content, new name). A new picture put in the same place keeps the choice; a deleted one loses it,
+// and the site then uses the project's pictures in order. A short name that no longer fits the title goes too.
+const LETTER_FILE = 'data/letter.json';
+function followLetter(letter, projects, have, add) {
+  const now = (path) => add[path] || have.get(path), old = new Set(have.values()), out = {};
+  for (const p of projects) {
+    const was = letter[p.slug], next = {};
+    if (!was) continue;
+    const paths = [p.cover, ...p.gallery.map((g) => (g.type === 'video' ? g.poster : g.src))].filter(Boolean).map((s) => decodeURIComponent(s.slice(1)));
+    for (const [key, value] of Object.entries(was)) {
+      if (key === 'name') { if (p.title.toLowerCase().includes(String(value).toLowerCase())) next.name = value; continue; }
+      const path = String(value).slice(1), sha = have.get(path), same = paths.includes(path);
+      const found = same && now(path) === sha ? path : paths.find((x) => sha && now(x) === sha);
+      if (found) next[key] = `/${found}`; else if (same && !old.has(now(path))) next[key] = value;
+    }
+    out[p.slug] = next;
+  }
+  return out;
+}
+
 async function workCommit(request, env) {
   let body;
   try { body = await request.json(); } catch (e) { return json({ ok: false, error: 'bad body' }, 400); }
@@ -3088,6 +3109,12 @@ async function workCommit(request, env) {
     ...Object.entries(add).map(([path, sha]) => ({ path, mode: '100644', type: 'blob', sha })),
     ...gone.map((path) => ({ path, mode: '100644', type: 'blob', sha: null })),
   ];
+  if (have.has(LETTER_FILE)) {
+    try {
+      const letter = JSON.parse(b64ToText((await gh(env, `/git/blobs/${have.get(LETTER_FILE)}`)).data.content)), next = followLetter(letter, projects, have, add);
+      if (JSON.stringify(next) !== JSON.stringify(letter)) entries.push({ path: LETTER_FILE, mode: '100644', type: 'blob', content: `${JSON.stringify(next, null, 2)}\n` });
+    } catch (err) { /* saving a project never stops for this: the homepage then uses the pictures in order */ }
+  }
   const newTree = (await gh(env, '/git/trees', { method: 'POST', body: { base_tree: commit.tree.sha, tree: entries } })).data;
   const made = (await gh(env, '/git/commits', { method: 'POST', body: { message, tree: newTree.sha, parents: [head] } })).data;
   try {
