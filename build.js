@@ -398,30 +398,6 @@ const footerHTML = (site) => `<footer class="site-footer">
         <ul>${(site.socials || []).filter((s) => s.url && !/upwork/i.test(String(s.label))).map((s) => `<li><a href="${escapeHTML(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(s.label)}</a></li>`).join('')}</ul>
       </div>
     </footer>`;
-// Homepage "Latest work" (owner 2026-12-23: "restore the previous slideshow"): the newest project's images as a fast
-// slideshow (site.js steps it; reduced motion keeps the first image), with its name and a link under it. With a single
-// image it falls back to the hero.
-function renderFeature(project) {
-  const esc = escapeHTML;
-  const href = `/projects/${esc(project.slug)}/`;
-  const heroItem = orderedProjectMedia(project)[0];
-  const still = projectHeroStill(project);
-  const stills = projectStills(project).slice(0, 6);
-  const sizes = '(max-width: 1680px) 100vw, 1536px';
-  const media = stills.length > 1
-    ? `<span class="feature-slides" data-slides>${stills.map((s, i) => imgTag(s.src, s.alt, sizes, { lazy: false, high: i === 0 }).replace('<img ', `<img class="${i === 0 ? 'is-on' : ''}" `)).join('')}</span>`
-    : heroItem && heroItem.type === 'video'
-      ? `<video src="${esc(publicPath(gallerySource(heroItem)))}" poster="${esc(publicPath(still.src))}" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>`
-      : imgTag(still.src, still.alt, sizes, { lazy: false, high: true });
-  return `<a class="feature-media"${opensHTML(project)} href="${href}" tabindex="-1" aria-hidden="true">${media}</a>
-        <div class="feature-caption">
-          <div>
-            <h2><span class="visually-hidden">Latest work: </span>${esc(project.title)}</h2>
-            <p class="note">${esc(lineFor(project))}</p>
-          </div>
-          <a class="link" href="${href}">View project</a>
-        </div>`;
-}
 // Homepage, "The Letter" (owner 2026-12-28, picture 8b): four words in the first sentence choose which pictures of the three
 // newest projects show under it (site.js). data/letter.json says which picture belongs to which word; a project or a
 // picture that isn't there gets the project's own pictures in order, so a new project works without an entry.
@@ -545,12 +521,12 @@ function renderWorkTile(project, index) {
 // no dots (owner 2026-12-23: "you just need to click on the project"). Pointing at it zooms the picture a little and shows
 // "View project". If the hero is a film (Name-00.mp4) it plays muted on a loop (owner rule 2026-12-14).
 // The text is the one accessible link; the picture repeats it for mouse and touch, hidden from screen readers.
-function renderProjectCard(project, index, heading = 'h3', { eager = false, wide = false } = {}) {
+function renderProjectCard(project, index, heading = 'h3', { eager = false } = {}) {
   const esc = escapeHTML;
   const href = `/projects/${esc(project.slug)}/`;
   const heroItem = orderedProjectMedia(project)[0];
   const still = projectStills(project)[0];
-  const sizes = `(max-width: 640px) 100vw, (max-width: 1024px) 50vw, ${wide ? 744 : 480}px`;
+  const sizes = `(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 480px`;
   const picture = !still ? '' : heroItem && heroItem.type === 'video'
     ? `<video src="${esc(publicPath(gallerySource(heroItem)))}" poster="${esc(publicPath(still.src))}" autoplay muted loop playsinline preload="metadata"></video>`
     : imgTag(still.src, still.alt, sizes, eager ? { lazy: false, high: index === 0 } : undefined);
@@ -562,17 +538,9 @@ function renderProjectCard(project, index, heading = 'h3', { eager = false, wide
           </a>
         </article>`;
 }
-// The price and the grey line under it, the same on the homepage and on Services (owner's picture, 2026-12-23).
+// The price and the grey line under it, the same on project pages and on Services (owner's picture, 2026-12-23).
 const planPrice = (p) => `<p class="plan-price"><strong>${escapeHTML(usd(p.price))}</strong></p>
               <p class="plan-text">${['From, per project', p.time, p.featured && 'Recommended'].filter(Boolean).map(escapeHTML).join('. ')}</p>`;
-// Services on the homepage: a compact version of the pricing cards (owner). Name, summary, price and time only; the
-// whole card opens the full card on /services/, where the list of what's included is.
-const renderTiles = (data) => data.packages.map((p) => `<a class="plan plan--compact${p.featured ? ' plan--featured' : ''}" href="/services/#${slugOf(p.name)}">
-              <h3>${escapeHTML(p.name)}</h3>
-              <p class="plan-text">${escapeHTML(p.summary)}</p>
-              ${planPrice(p)}
-              <span class="link">See what's included</span>
-            </a>`).join('\n            ');
 // The site's icons: one family of thin, round lines from Lucide (lucide.dev, ISC; licence in tools/lucide-LICENSE.txt), 24 x 24.
 // Decoration only. They replaced the pixel icons (owner 2026-12-23).
 const SYMBOLS = {
@@ -590,28 +558,17 @@ const symbol = (name) => {
   if (!SYMBOLS[name]) throw new Error(`No icon called "${name}".`);
   return `<svg class="symbol" viewBox="0 0 24 24" aria-hidden="true">${SYMBOLS[name]}</svg>`;
 };
-// The designer. Homepage: round photo in the middle of two thin rings with four icon tiles, then name, role, one
-// sentence (profile.intro). Studio: the page headline and intro with the same photo graphic beside them (owner).
+// The top of About: the headline and introduction, and the photo inside two thin rings with four icon tiles (owner).
 const designerPhoto = (p) => (p.photo ? `<figure class="designer-photo"><img src="${escapeHTML(p.photo)}" width="640" height="640" alt="Kasun Ranawake" decoding="async"></figure>` : '');
-// The photo inside two rings with the four icon tiles: the homepage and the top of Studio, nowhere else.
+// The photo inside two rings with the four icon tiles: the top of About, nowhere else.
 const portrait = (p) => (p.photo ? `<div class="portrait">${designerPhoto(p)}${['pencil', 'cup', 'browser', 'letter'].map((n) => `<span class="portrait-icon portrait-icon--${n}">${symbol(n)}</span>`).join('')}</div>` : '');
-function renderDesigner(site, opts = {}) {
+function renderDesigner(site) {
   const p = site.profile || {};
-  if (opts.studio) {
-    return `<div class="studio-top">
+  return `<div class="studio-top">
           <div>
             <h1 id="about-title">${escapeHTML(site.aboutHeadline || 'Kasun Ranawake is a brand identity designer and art director.')}</h1>
             <p class="lead">${escapeHTML(site.aboutIntro || '')}</p>
             <div class="actions"><a class="btn btn-primary" href="/contact/">Start a project</a></div>
-          </div>
-          ${portrait(p)}
-        </div>`;
-  }
-  return `<div class="designer">
-          <h2 class="section-title" id="designer-title">Kasun Ranawake <span class="soft">${escapeHTML(p.role || 'Brand identity designer')}</span></h2>
-          <div class="designer-text">
-            ${p.intro ? `<p class="lead">${escapeHTML(p.intro)}</p>` : ''}
-            <div class="actions"><a class="btn btn-secondary" href="/about/">About me</a></div>
           </div>
           ${portrait(p)}
         </div>`;
@@ -798,17 +755,6 @@ function buildContactPage(site, personLD) {
 }
 
 // ---------- Work page (/work/, owner 2026-12-19) ----------
-// The homepage row under the slideshow (owner 2026-12-23): every other project in one strip that scrolls sideways.
-// Most viewed first, then newest first. The panel only gives the names of projects opened by enough people, never figures.
-// If it can't be reached, the row is newest first and the build goes on.
-async function mostViewed() {
-  try {
-    const res = await fetch('https://admin.brandsbykasun.com/api/popular', { signal: AbortSignal.timeout(5000) });
-    const list = res.ok ? (await res.json()).projects : [];
-    return Array.isArray(list) ? list.map(String) : [];
-  } catch (err) { console.warn('Most viewed projects not available, so the homepage row is newest first.'); return []; }
-}
-const renderWorkNav = (count) => (count > 1 ? `<div class="work-nav" data-work-nav hidden><a class="link" href="/work/">See all projects</a><div class="work-steps"><button class="icon-btn" type="button" data-work-prev aria-label="Previous project"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><button class="icon-btn" type="button" data-work-next aria-label="Next project"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div></div>` : '');
 // The Work page: every project, newest first.
 const projectList = (projects, id, name) => ({ '@type': 'ItemList', '@id': id, name, itemListElement: projects.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${BASE_URL}/projects/${p.slug}/`, name: p.title })) });
 function buildWorkPage(site, personLD, projects) {
@@ -955,7 +901,7 @@ async function main() {
   out('index.html', home);
 
   const aboutPage = shell(read('about-template.html'), site)
-    .replace('{{DESIGNER}}', () => renderDesigner(site, { studio: true }))
+    .replace('{{DESIGNER}}', () => renderDesigner(site))
     .replace('{{HANDOVER}}', () => renderHandover(site))
     .replace('{{ABOUT_APPROACH}}', () => esc(site.aboutApproach || 'Approach'))
     .replace('{{CAPABILITIES}}', () => plainRows(site.capabilities))

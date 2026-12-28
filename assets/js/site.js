@@ -1,14 +1,14 @@
 /* Kasun Ranawake: site script (2026-12-18). No dependencies.
-   Phone menu, the project strip on the homepage, the photo viewer,
+   Phone menu, the words on the homepage, the photo viewer,
    the enquiry form, the visit counter, project colours, year, calm videos for reduced motion. */
 (() => {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* The designer's words and the reviews settle into place the first time they are scrolled to (styles: "Motion" in
+  /* The reviews settle into place the first time they are scrolled to (styles: "Motion" in
      site.css); everything else is simply there (owner 2026-12-23: ready when you arrive). Only things below the
      first screen wait, each arrives once, and neighbours in a row follow each other. Not inside a frame (site audit). */
   if (!reduceMotion && 'IntersectionObserver' in window && window === window.top) {
-    const pieces = '.designer, .praise';
+    const pieces = '.praise';
     const waiting = [...document.querySelectorAll(pieces)].filter((el) => !el.parentElement.closest('.is-waiting') && el.getBoundingClientRect().top > window.innerHeight && (el.classList.add('is-waiting'), true));
     const arrive = new IntersectionObserver((entries) => {
       entries.filter((e) => e.isIntersecting || e.boundingClientRect.top < 0).forEach((e, i) => {
@@ -151,87 +151,6 @@
     word.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') choose(word); });
   });
 
-  /* Homepage: the project strip. It scrolls by itself (finger, trackpad); this adds the buttons, dragging with a mouse
-     and the fade at a side that has more. The next pictures are fetched before they are needed. */
-  const strip = document.querySelector('[data-work-strip]');
-  const stripNav = document.querySelector('[data-work-nav]');
-  if (strip && stripNav) {
-    const all = [...strip.children];
-    const back = stripNav.querySelector('[data-work-prev]');
-    const on = stripNav.querySelector('[data-work-next]');
-    const end = () => strip.scrollWidth - strip.clientWidth;
-    const step = () => all[1].offsetLeft - all[0].offsetLeft;
-    let lead = 0;   /* how much of a neighbour shows beside the ones in view */
-    let goal = null;   /* the card the buttons are moving to, so quick clicks add up */
-    let rest;
-    const at = () => Math.round((strip.scrollLeft + lead) / step());
-    const go = (i) => {
-      goal = Math.max(0, Math.min(i, Math.round((end() + lead) / step())));
-      strip.scrollTo({ left: aim(), behavior: reduceMotion ? 'auto' : 'smooth' });
-    };
-    const draw = () => {
-      const x = strip.scrollLeft;
-      const more = end() - x;
-      const fade = all[0].offsetLeft - strip.offsetLeft + lead - (step() - all[0].offsetWidth);
-      strip.style.setProperty('--from', `${Math.max(0, Math.min(x, fade))}px`);
-      strip.style.setProperty('--to', `${Math.max(0, Math.min(more, fade))}px`);
-      const focused = document.activeElement;
-      back.disabled = x < 2;
-      on.disabled = more < 2;
-      if (on.disabled && focused === on) back.focus({ preventScroll: true });
-      if (back.disabled && focused === back) on.focus({ preventScroll: true });
-    };
-    const measure = () => {
-      stripNav.hidden = end() < 2;
-      const room = strip.clientWidth - 2 * parseFloat(getComputedStyle(strip).paddingLeft) + step() - all[0].offsetWidth;
-      lead = Math.max(0, (room - Math.floor(room / step() + 0.01) * step()) / 2);
-      draw();
-    };
-    const aim = () => Math.max(0, Math.min(goal * step() - lead, end()));
-    const settled = () => { if (goal !== null && Math.abs(strip.scrollLeft - aim()) < 3) goal = null; strip.classList.remove('is-held'); };
-    ['wheel', 'touchstart', 'pointerdown', 'focusin'].forEach((type) => strip.addEventListener(type, () => { goal = null; }, { passive: true }));
-    strip.addEventListener('scroll', () => { draw(); clearTimeout(rest); if (!hand) rest = setTimeout(settled, 160); }, { passive: true });
-    back.addEventListener('click', () => go((goal ?? at()) - 1));
-    on.addEventListener('click', () => go((goal ?? at()) + 1));
-    let hand = null;
-    strip.addEventListener('dragstart', (e) => e.preventDefault());
-    strip.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'mouse' && e.button === 0 && end() > 1) hand = { x: e.clientX, from: strip.scrollLeft, card: at(), moved: false };
-    });
-    window.addEventListener('pointermove', (e) => {
-      if (!hand) return;
-      const by = hand.x - e.clientX;
-      if (!hand.moved && Math.abs(by) < 6) return;
-      hand.moved = true;
-      strip.classList.add('is-held');
-      strip.scrollLeft = hand.from + by;
-    });
-    const letGo = (e) => {
-      if (!hand) return;
-      const { x, card, moved } = hand;
-      hand = null;
-      if (!moved) return;
-      const by = x - e.clientX;
-      const near = at();
-      go(near === card && Math.abs(by) > 56 ? card + Math.sign(by) : near);
-      clearTimeout(rest);
-      rest = setTimeout(settled, 700);
-      window.addEventListener('click', (c) => { c.preventDefault(); c.stopPropagation(); }, { capture: true, once: true, signal: AbortSignal.timeout(100) });
-    };
-    window.addEventListener('pointerup', letGo);
-    window.addEventListener('pointercancel', letGo);
-    window.addEventListener('resize', measure);
-    measure();
-    if ('IntersectionObserver' in window) {
-      const eye = new IntersectionObserver((seen) => seen.forEach((e) => {
-        if (!e.isIntersecting) return;
-        eye.unobserve(e.target);
-        const img = (all[all.indexOf(e.target) + 1] || e.target).querySelector('img');
-        if (img) img.loading = 'eager';
-      }));
-      all.forEach((card) => eye.observe(card));
-    }
-  }
   /* Project page: the full-screen photo viewer. A photo opens from its place on the page and closes back into it; arrows,
      swipe, and on a touch screen drag down to close. Without view transitions or with reduced motion it opens at once. */
   const viewer = document.querySelector('[data-lightbox]');
@@ -357,20 +276,6 @@
     viewer.addEventListener('touchend', release);
     viewer.addEventListener('touchcancel', release);
   }
-  /* Homepage "Latest work": a fast slideshow of the project's images (owner 2026-12-19, back on 2026-12-23). It pauses
-     while the tab is hidden; with reduced motion it stays on the first image. */
-  document.querySelectorAll('[data-slides]').forEach((box) => {
-    const slides = [...box.querySelectorAll('img')];
-    if (slides.length < 2 || reduceMotion) return;
-    let at = 0;
-    setInterval(() => {
-      if (document.hidden) return;
-      slides[at].classList.remove('is-on');
-      at = (at + 1) % slides.length;
-      slides[at].classList.add('is-on');
-    }, 1400);
-  });
-
   /* Contact page: the email link (address joined here), and the enquiry form (package and project carried
      over from the link that brought the visitor, clear errors next to the field, email as the fallback). */
   const mail = document.querySelector('[data-mail]');
@@ -469,6 +374,6 @@
   /* Reduced motion: films hold still (with controls on project pages). */
   if (reduceMotion) {
     document.querySelectorAll('.gallery-media video[autoplay]').forEach((v) => { v.removeAttribute('autoplay'); v.pause(); v.controls = true; });
-    document.querySelectorAll('.card-media video[autoplay], .feature-media video[autoplay]').forEach((v) => { v.removeAttribute('autoplay'); v.pause(); });
+    document.querySelectorAll('.card-media video[autoplay]').forEach((v) => { v.removeAttribute('autoplay'); v.pause(); });
   }
 })();
