@@ -43,7 +43,7 @@
   --section:calc(3 * var(--unit));
   --section-in:var(--unit);
   --space-title:calc(1.5 * var(--unit));   /* under a page title, between the homepage slideshow and the projects, between rows of projects */
-  --page:1872px;                   /* content width: header, every section and the footer share these two edges (project pages: 1536px, so pictures stay sharp) */
+  --page:1872px;                   /* content width: header, every section and the footer share these two edges */
   --third:calc((100% - 2 * var(--unit)) / 3);   /* one of three columns: cards, reviews and split sections line up on it */
   --edge:clamp(20px,1.7vw,24px);   /* the least space beside the content (owner 2026-12-28) */
   /* Corners (owner 2026-12-23: smooth): boxes and images share one corner, as in the owner's picture. */
@@ -63,14 +63,11 @@
   --press:90ms;                    /* going down */
   --release:420ms;                 /* coming back, and the line in the menu */
   --picture:520ms;                 /* a picture opening or closing */
-  --fade:900ms;                    /* a project's page colour turning white */
   color-scheme:light;
   /* The two arrows drawn by CSS: beside links, and on questions that open. */
   --chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E");
 }
 
-/* The page colour can fade from one to another (project pages). */
-@property --paper{syntax:"<color>";inherits:true;initial-value:#FFFFFF}
 
 /* ===== Base ===== */
 *,*::before,*::after{box-sizing:border-box}
@@ -174,7 +171,6 @@ main > .page-top:has(+ section:not([hidden])):not(:has(.studio-top)){padding-bot
 /* Owner 2026-12-28, picture 8b: the homepage is a few large sentences. Black leads, grey follows, and everything underlined can
    be pressed. Every other page opens and closes with the same large text (letterTop and ctaHTML in build.js). */
 .letter-text .soft,.cta .soft{color:var(--field)}
-.has-tint .letter-text .soft{color:var(--text-2)}
 .letter-text :is(h1,p){display:inline;font:inherit;letter-spacing:inherit}
 .letter{padding:0 0 var(--space-5)}
 main > .letter-top{padding:calc(1.5 * var(--unit)) 0 var(--space-4)}
@@ -327,29 +323,29 @@ main > .letter-last{padding-bottom:calc(2 * var(--unit))}
 .cta .soft{display:block}
 
 /* ===== Project page ===== */
-.page-project{--page:1536px}   /* not wider, so the pictures stay sharp and fit the screen */
-/* Title, one line, then the work straight away. Details and price come after the images. */
-/* The page takes a pale colour from the project's own pictures (data/tints.json, added by the build) and fades back to
-   white when the images end (site.js, .is-past-work). The grey is a little darker there, so small text stays readable. */
-.has-tint{transition:--paper var(--fade) var(--ease)}
-.has-tint:not(.is-past-work){--panel:color-mix(in srgb,var(--ink) 5%,var(--paper));--text-2:#636368;--hover:#636368}
+/* Owner 2026-12-28: name, idea, facts and price on the left; every picture on the right, all the same size, no large first one.
+   The left side stays in view: it rests under the header, and when it is taller than the window it stops at its own end. */
+main > .project{padding-top:calc(1.5 * var(--unit))}
+.project-in{display:grid;grid-template-columns:var(--third) minmax(0,1fr);gap:var(--unit)}
+.project-side{position:sticky;bottom:var(--space-4);align-self:end;min-height:calc(100svh - 64px - 2 * var(--space-4))}
+.project-head .letter-text{font-size:var(--size-2);line-height:1.1;letter-spacing:var(--track-large)}
+.project-head .lead{margin-top:var(--space-3)}
+.project-info{display:grid;gap:var(--space-5);margin-top:var(--space-5)}
+.side-title{margin-bottom:var(--space-3);font-size:var(--size-4);font-weight:var(--strong);line-height:var(--lead-text);letter-spacing:var(--track-text)}
+.idea p{font-size:var(--size-5);text-wrap:pretty}
+.idea p + p{margin-top:var(--space-3)}
 .crumbs{display:flex;gap:var(--space-2);margin-bottom:var(--space-3);font-size:var(--size-5);color:var(--text-2)}
 .crumbs a{display:inline-block;padding:4px 0;margin:-4px 0;text-decoration:none}
 .crumbs a:hover{color:var(--ink)}
 
-.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--unit)}
-.gallery-item{grid-column:1/-1}
-.gallery-item.tall,.gallery-item.half{grid-column:auto}
+.gallery{display:grid;gap:var(--space-4);align-content:start}
 .gallery-media{display:block;width:100%;overflow:hidden;padding:0;border:0;border-radius:var(--corner-box);background:var(--panel)}
 button.gallery-media{cursor:zoom-in}
-.gallery-media img,.gallery-media video{width:100%}
+.gallery-media{aspect-ratio:4/3}
+.gallery-media img,.gallery-media video{width:100%;height:100%;object-fit:cover}
+.gallery-item.tall img{object-fit:contain}
 .caption{margin-top:var(--space-2);font-size:var(--size-5);color:var(--text-2)}
-.details{display:grid;grid-template-columns:minmax(0,1fr) var(--third);gap:var(--unit);align-items:start}
-/* The idea behind a project, above its facts. */
-/* Between the opening picture and the rest: the space of a section above and below, minus the gap of the gallery. */
-.idea{grid-column:1/-1;margin:calc(var(--section) - var(--unit)) 0}
-.idea-text{display:grid;gap:var(--space-3)}
-.fact-rows > div{display:grid;align-items:baseline;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:var(--space-3);padding:var(--space-3) 0;border-bottom:var(--border)}
+.fact-rows > div{display:grid;align-items:baseline;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:var(--space-3);padding:var(--space-2) 0;border-bottom:var(--border);font-size:var(--size-5)}
 .fact-rows > div:first-child{padding-top:0}
 .fact-rows > div:last-child{padding-bottom:0;border-bottom:0}
 .fact-rows dt{font-size:var(--size-5);color:var(--text-2)}
@@ -360,14 +356,14 @@ button.gallery-media{cursor:zoom-in}
 .book .link{align-self:flex-start;margin-top:var(--space-2)}
 .book-bar{display:none}
 @media(max-width:960px){
-  .details{grid-template-columns:minmax(0,1fr)}
+  /* One column: the name, the pictures, then the rest. */
+  .project-in{grid-template-columns:minmax(0,1fr)}
+  .project-side{display:contents}
+  .project-info{order:1;margin-top:0}
   .book-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);padding:var(--space-2) var(--edge);background:var(--panel)}
   .book-bar p{display:flex;flex-direction:column;font-size:var(--size-6);line-height:1.3;color:var(--text-2)}
   .book-bar strong{font-size:var(--size-4);font-weight:var(--strong);color:var(--ink)}
   body.page-project{padding-bottom:61px}
-}
-@media(max-width:640px){
-  .gallery-item.tall,.gallery-item.half{grid-column:1/-1}
 }
 /* Full-screen photo viewer, opened from any gallery image. Dark in both modes. */
 .lightbox{width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border:0;--clear:0%;touch-action:pinch-zoom;background:color-mix(in srgb,var(--photo-dark),transparent var(--clear));color:var(--on-photo)}
@@ -549,6 +545,6 @@ body.lightbox-open{overflow:hidden}
   .faq-item summary::after{transition-duration:var(--open)}
 }
 @media(prefers-reduced-motion:reduce){
-  :root{--time:0s;--press:0s;--release:0s;--open:0s;--settle:0s;--picture:0s;--fade:0s}
+  :root{--time:0s;--press:0s;--release:0s;--open:0s;--settle:0s;--picture:0s}
   *,*::before,*::after{transition-duration:0s;transition-delay:0s;animation-duration:0s;animation-iteration-count:1;scroll-behavior:auto}
 }

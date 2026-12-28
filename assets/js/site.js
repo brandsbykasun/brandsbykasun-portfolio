@@ -84,23 +84,11 @@
     if (!box || fetched.has(box)) return;
     fetched.add(box);
     const picture = new Image();
-    if (box.dataset.pictures) { picture.sizes = '(max-width: 1680px) 100vw, 1536px'; picture.srcset = box.dataset.pictures; }
+    if (box.dataset.pictures) { picture.sizes = '(max-width: 960px) 100vw, 66vw'; picture.srcset = box.dataset.pictures; }
     picture.src = box.dataset.picture;
   };
   document.addEventListener('pointerover', fetchAhead, { passive: true });
   document.addEventListener('touchstart', fetchAhead, { passive: true });
-
-  /* Project page: its pale colour fades back to white where the images end, and returns on the way up. */
-  const pastWork = document.querySelector('.has-tint [data-past-work]');
-  if (pastWork && 'IntersectionObserver' in window) {
-    const bar = document.querySelector('meta[name="theme-color"]');
-    const tint = bar.content;
-    new IntersectionObserver(([e]) => {
-      const past = e.isIntersecting || e.boundingClientRect.top < 0;
-      document.body.classList.toggle('is-past-work', past);
-      bar.content = past ? '#FFFFFF' : tint;
-    }, { rootMargin: '0px 0px -35% 0px' }).observe(pastWork);
-  }
 
   /* Keep keyboard focus inside an open sheet or viewer. */
   const trapTab = (box, event) => {

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="{{PAGE_COLOR}}">
+  <meta name="theme-color" content="#FFFFFF">
   <link rel="expect" href="#opening" blocking="render">
   <meta name="description" content="{{SEO_DESCRIPTION}}">
   <title>{{SEO_TITLE}}</title>
@@ -21,31 +21,30 @@
   <script type="application/ld+json">{{JSON_LD}}</script>
   {{HEAD_ASSETS}}
 </head>
-<body class="page-project{{TINT_CLASS}}">
+<body class="page-project">
   {{HEADER}}
   <main id="main">
-    <section class="page-top project-top" aria-labelledby="project-title">
-      <div class="wrap">
-        <nav class="crumbs" aria-label="Breadcrumb"><a href="/work/">Work</a><span aria-hidden="true">/</span><span aria-current="page">{{PROJECT_TITLE}}</span></nav>
-        {{PROJECT_TOP}}
-      </div>
-    </section>
-    <section class="gallery-section" aria-label="The work">
-      <div class="wrap">
+    <section class="project" aria-labelledby="project-title">
+      <div class="wrap project-in">
+        <div class="project-side">
+          <div class="project-head">
+            <nav class="crumbs" aria-label="Breadcrumb"><a href="/work/">Work</a><span aria-hidden="true">/</span><span aria-current="page">{{PROJECT_TITLE}}</span></nav>
+            {{PROJECT_TOP}}
+          </div>
+          <div class="project-info">
+            {{IDEA}}
+            <div>
+              <h2 class="side-title">Details</h2>
+              <dl class="fact-rows">{{METADATA}}</dl>
+            </div>
+            <aside class="box book" aria-label="Start a similar project">
+              {{BOOK_CARD}}
+            </aside>
+          </div>
+        </div>
         <div class="gallery" data-photos="{{PHOTOS_JSON}}">
 {{GALLERY}}
         </div>
-      </div>
-    </section>
-    <section aria-labelledby="details-title" data-past-work>
-      <div class="wrap details">
-        <div>
-          <div class="section-head"><h2 class="section-title" id="details-title">Details</h2></div>
-          <dl class="fact-rows">{{METADATA}}</dl>
-        </div>
-        <aside class="box book" aria-label="Start a similar project">
-          {{BOOK_CARD}}
-        </aside>
       </div>
     </section>
     <section aria-labelledby="more-title">
