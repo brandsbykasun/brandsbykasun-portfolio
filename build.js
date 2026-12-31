@@ -388,10 +388,10 @@ const footerHTML = (site) => {
 };
 // The opening of every page but the homepage: the headline, then the first sentence of its introduction, in the same large
 // text. What is left of the introduction stands under it in reading size.
-const letterTop = (id, headline, text = '', { whole = false, attr = '' } = {}) => {
+const letterTop = (id, headline, text = '', { whole = false, attr = '', lines = false } = {}) => {
   const head = String(headline).trim();
   const [, first, rest] = (!whole && String(text).trim().match(/^(.+?[.!?])\s+(.+)$/s)) || [null, String(text).trim(), ''];
-  return `<div class="letter-text"><h1 id="${id}">${escapeHTML(/[.!?]$/.test(head) ? head : `${head}.`)}</h1>${first ? ` <p class="soft"${attr}>${escapeHTML(first)}</p>` : ''}</div>${rest ? `
+  return `<div class="letter-text${lines ? ' letter-text--lines' : ''}"><h1 id="${id}">${escapeHTML(/[.!?]$/.test(head) ? head : `${head}.`)}</h1>${first ? ` <p class="soft"${attr}>${escapeHTML(first)}</p>` : ''}</div>${rest ? `
         <p class="lead">${escapeHTML(rest).replace(/\n/g, '<br>')}</p>` : ''}`;
 };
 // The wide pictures (owner's draft, 2027-01-01). data/letter.json says which project gives which picture: logo, type, color and
@@ -699,7 +699,7 @@ function buildServicesPage(site, personLD, projects) {
   let html = shell(read('services-template.html'), site);
   const fill = {
     TITLE: esc(title), DESCRIPTION: esc(description), OG_IMAGE: SHARE_IMAGE, JSON_LD: ldJSON(jsonLD),
-    SERVICES_TOP: letterTop('services-title', site.servicesHeadline || 'Brand identity and logo design.', site.servicesIntro),
+    SERVICES_TOP: letterTop('services-title', site.servicesHeadline || 'Brand identity and logo design.', site.servicesIntro, { lines: true }),
     PACKAGES: packagesHTML, PACKAGES_NOTE: esc(site.packagesNote || ''),
     PROCESS: processHTML, TERMS: termsHTML,
     STAGE: renderServicesStage(projects, lowest), BAND: renderBand(data), BOARD: renderBoard(projects), FAQ: faqHTML

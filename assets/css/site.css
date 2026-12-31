@@ -172,8 +172,9 @@ main > .page-top:has(+ section:not([hidden])):not(:has(.studio-top)){padding-bot
 /* The opening of every page (letterTop in build.js) and the statements between sections: Inter 400, tight. */
 .letter-text{font-size:var(--size-1);font-weight:var(--title);line-height:1.04;letter-spacing:-.045em;text-wrap:balance}
 .letter-text :is(h1,p){display:inline;font:inherit;letter-spacing:inherit}
+.letter-text--lines p{display:block}
 .home-title{font-size:var(--size-hero);line-height:1;letter-spacing:-.05em;text-wrap:wrap}
-.say{max-width:17em;font-size:var(--size-say);line-height:1.13;letter-spacing:-.04em;text-wrap:pretty}
+.say{max-width:17em;font-size:var(--size-say);line-height:1.13;letter-spacing:-.04em;text-wrap:balance}
 .say-more{max-width:32em;margin-top:var(--space-4);color:var(--text-2);text-wrap:pretty}
 .say-more + .link{margin-top:var(--space-3)}
 main > .home-top{padding:calc(1.5 * var(--unit)) 0 var(--unit)}
@@ -345,7 +346,7 @@ button.notch:focus-visible{outline-offset:-3px}
 .stars svg{width:18px;height:18px;fill:var(--ink)}
 .praise{display:flex;flex-direction:column;justify-content:space-between;gap:var(--unit);width:clamp(290px,31vw,470px);min-height:clamp(300px,27vw,400px);height:100%;padding:clamp(20px,2vw,32px);background:var(--ink);color:var(--paper)}
 .praise blockquote{font-size:var(--size-3);line-height:1.32;letter-spacing:-.02em;text-wrap:pretty}
-.praise figcaption{display:flex;align-items:center;gap:var(--space-3)}
+.praise figcaption{display:flex;align-items:flex-start;min-height:68px;gap:var(--space-3)}
 .initials{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--accent);color:var(--ink);font-size:var(--size-5);font-weight:var(--strong)}
 .quote-who span{display:block;font-size:var(--size-5);line-height:1.4;color:var(--on-dark)}
 .quote-who strong{font-weight:var(--strong)}
@@ -549,7 +550,7 @@ body.lightbox-open{overflow:hidden}
 /* ===== Footer ===== */
 /* The yellow strip, then black: the name large, where to go, and the button (owner's draft, 2027-01-01). */
 .site-footer{padding:var(--space-5) 0 var(--space-4);background:var(--ink);color:var(--paper);font-size:var(--size-5)}
-.foot{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr)) auto;gap:var(--unit) var(--space-4);align-items:start}
+.foot{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.7fr) minmax(0,1fr) minmax(0,1.3fr) auto;gap:var(--unit) var(--space-4);align-items:start}
 .foot-name{margin-top:-.16em;font-size:clamp(72px,8.2vw,156px);font-weight:var(--strong);line-height:1;letter-spacing:-.07em}
 .foot-title{display:flex;align-items:center;gap:var(--space-2);margin-bottom:var(--space-2);font-size:var(--size-4);font-weight:var(--strong)}
 .foot-title::before{content:"";width:9px;height:9px;background:var(--accent)}
