@@ -140,7 +140,7 @@
     };
     words.forEach((word) => word.addEventListener('click', () => { held = true; choose(word); }));
     /* The other pictures are fetched once the page itself is here. */
-    const fetchRest = () => pictures.forEach((el) => { el.querySelector('img').loading = 'eager'; });
+    const fetchRest = () => pictures.forEach((el) => { const img = el.querySelector('img'); img.decoding = 'sync'; img.loading = 'eager'; });
     if (document.readyState === 'complete') fetchRest(); else window.addEventListener('load', fetchRest, { once: true });
     if (!reduceMotion && window === window.top) {
       if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { inView = e.isIntersecting; }).observe(stage);
@@ -149,7 +149,8 @@
         const at = words.findIndex((el) => el.getAttribute('aria-pressed') === 'true');
         const word = words[(at + 1) % words.length];
         const img = pictures.find((el) => el.dataset.word === word.dataset.show)?.querySelector('img');
-        if (img?.complete && img.naturalWidth) choose(word);
+        /* Only once it is ready to be drawn, so no empty strip slides in. */
+        if (img?.complete && img.naturalWidth) img.decode().then(() => { if (!held) choose(word); }, () => {});
       }, 2000);
     }
   }
