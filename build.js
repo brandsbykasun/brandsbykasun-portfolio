@@ -410,7 +410,7 @@ const chosenPicture = (projects, key, i = 0) => {
   const stills = projectStills(project);
   return { project, still: stills[i % stills.length] };
 };
-const WIDE_SIZES = '(max-width: 820px) 150vw, 100vw';
+const WIDE_SIZES = '(max-width: 820px) 150vw, (max-width: 1440px) 100vw, 1400px';
 const renderStage = (projects) => `<div class="stage">${LETTER_WORDS.map(([key], i) => {
   const { project, still } = chosenPicture(projects, key, i);
   const first = key === LETTER_FIRST;
@@ -418,7 +418,7 @@ const renderStage = (projects) => `<div class="stage">${LETTER_WORDS.map(([key],
 }).join('')}
           <div class="notches" role="group" aria-label="Choose what to see">${LETTER_WORDS.map(([key, word]) => `<button class="notch" type="button" data-show="${key}" aria-pressed="${key === LETTER_FIRST}">${word}</button>`).join('')}</div>
         </div>`;
-// Services: one wide picture from edge to edge, with three facts on its steps.
+// Services: one wide picture, with three facts on its steps.
 const renderServicesStage = (projects, lowest) => {
   const { still } = chosenPicture(projects, 'services', 1);
   return `<div class="stage">${imgTag(still.src, still.alt, WIDE_SIZES, { lazy: false, high: true })}
@@ -432,11 +432,9 @@ const renderBoard = (projects) => {
   const project = enough.find((p) => (LETTER[p.slug] || {}).board) || enough[0];
   return `<section aria-labelledby="board-title">
       <div class="wrap">
-        <div class="inset">
-          <h2 class="section-title" id="board-title">One idea, used everywhere.</h2>
-          <div class="board">${projectStills(project).slice(0, 7).map((s, i) => `<div class="shot">${imgTag(s.src, s.alt, i < 2 ? '(max-width: 640px) 100vw, 40vw' : '(max-width: 640px) 50vw, 30vw')}</div>`).join('')}</div>
-          <p class="note board-note"><a class="inline-link" href="/projects/${escapeHTML(project.slug)}/">${escapeHTML(project.title)}</a>, a brand I made for myself.</p>
-        </div>
+        <h2 class="section-title" id="board-title">One idea, used everywhere.</h2>
+        <div class="board">${projectStills(project).slice(0, 7).map((s, i) => `<div class="shot">${imgTag(s.src, s.alt, i < 2 ? '(max-width: 640px) 100vw, (max-width: 1440px) 50vw, 700px' : i === 6 ? '(max-width: 640px) 50vw, (max-width: 1440px) 66vw, 930px' : '(max-width: 640px) 50vw, (max-width: 1440px) 33vw, 470px')}</div>`).join('')}</div>
+        <p class="note board-note"><a class="inline-link" href="/projects/${escapeHTML(project.slug)}/">${escapeHTML(project.title)}</a>, a brand I made for myself.</p>
       </div>
     </section>`;
 };
@@ -650,13 +648,13 @@ const ratingHTML = (site) => {
 const renderReviews = (site, data, id) => (data.testimonials.length ? `    <section class="home-reviews" aria-labelledby="${id}">
       <h2 class="visually-hidden" id="${id}">Reviews</h2>
       <div class="wrap reviews-head">${ratingHTML(site)}${PAUSE}</div>
-      ${driftHTML(data.testimonials.map((t) => praiseHTML(t)), { cls: 'drift--reviews', width: 306, speed: 28 })}
+      <div class="wrap">${driftHTML(data.testimonials.map((t) => praiseHTML(t)), { cls: 'drift--reviews', width: 306, speed: 28 })}</div>
     </section>` : '');
-// Services: the first review, large on a black band.
+// Services: the first review, large on a black box.
 const renderBand = (data) => {
   const t = data.testimonials[0];
-  return t ? `    <section class="band" aria-label="Client review">
-      <div class="wrap"><figure class="inset">
+  return t ? `    <section aria-label="Client review">
+      <div class="wrap"><figure class="band">
         <blockquote><p>&ldquo;${escapeHTML(praiseText(t))}&rdquo;</p></blockquote>
         <figcaption class="quote-who"><strong>${escapeHTML(t.name)}</strong>${t.detail ? `<span>${escapeHTML(t.detail)}</span>` : ''}</figcaption>
       </figure></div>
