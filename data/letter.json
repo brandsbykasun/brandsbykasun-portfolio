@@ -1,26 +1,14 @@
 {
   "formwork": {
-    "name": "Formwork",
-    "small": "/assets/Formwork-06.webp",
-    "logo": "/assets/Formwork-01.webp",
-    "type": "/assets/Formwork-04.webp",
-    "color": "/assets/Formwork-08.webp",
-    "rules": "/assets/Formwork-07.webp"
+    "logo": "/assets/Formwork-06.webp",
+    "services": "/assets/Formwork-03.webp"
   },
   "gudfellas": {
-    "name": "Gudfellas",
-    "small": "/assets/posters/Studio-00-poster.webp",
-    "logo": "/assets/gudfellas-brand-identity-01.webp",
-    "type": "/assets/gudfellas-brand-identity-02.webp",
-    "color": "/assets/gudfellas-brand-identity-08.webp",
-    "rules": "/assets/gudfellas-brand-identity-05.webp"
+    "rules": "/assets/gudfellas-brand-identity-04.webp"
   },
   "aterra": {
-    "name": "Aterra",
-    "small": "/assets/Aterra-01.webp",
-    "logo": "/assets/Aterra-01.webp",
-    "type": "/assets/Aterra-04.webp",
-    "color": "/assets/Aterra-08.webp",
-    "rules": "/assets/Aterra-02.webp"
+    "type": "/assets/Aterra-02.webp",
+    "color": "/assets/Aterra-01.webp",
+    "board": "/assets/Aterra-01.webp"
   }
 }

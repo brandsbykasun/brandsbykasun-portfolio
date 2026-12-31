@@ -26,26 +26,51 @@
 <body class="page-home">
   {{HEADER}}
   <main id="main">
-    <section class="letter letter-top" aria-labelledby="home-title">
+    <section class="home-top" aria-labelledby="home-title">
       <div class="wrap">
-        <h1 class="letter-text" id="home-title">I design {{LETTER_WORDS}} <span class="soft">that hold them together.</span></h1>
-        {{LETTER_PICTURES}}
+        <h1 class="home-title" id="home-title"><span>I design logos, type,</span> <span>color &amp; the rules that</span> <span>hold them together.</span></h1>
       </div>
     </section>
-    <section class="letter" id="work" aria-labelledby="work-title">
+    <section aria-label="What I design">
+      <div class="wrap">
+        {{STAGE}}
+      </div>
+    </section>
+    <section aria-label="How I work">
+      <div class="wrap">
+        <div class="inset">
+          <p class="say">A logo is never the goal. Recognition is. So I start with one idea about your business and build everything on it.</p>
+          {{REACH}}
+        </div>
+      </div>
+    </section>
+    <section id="work" aria-labelledby="work-title">
       <div class="wrap">
         <h2 class="visually-hidden" id="work-title">Selected work</h2>
-        <p class="letter-text">{{LETTER_PROJECTS}}</p>
+        <div class="work-grid">
+          {{PROJECTS}}
+        </div>
+        {{ALL_WORK}}
       </div>
     </section>
-    <section class="letter letter-last" aria-labelledby="services-title">
+    <section aria-labelledby="services-title">
       <div class="wrap">
-        <h2 class="visually-hidden" id="services-title">Services and prices</h2>
-        <p class="letter-text">{{LETTER_PRICES}}</p>
+        <div class="inset">
+          {{STAIRS}}
+        </div>
       </div>
     </section>
 {{QUOTES}}
-    {{CTA}}
+    <section aria-labelledby="who-title">
+      <div class="wrap">
+        <div class="inset">
+          <h2 class="say" id="who-title">12 years in design, 5 of them at Ogilvy.</h2>
+          <p class="say-more">{{WHO}}</p>
+          <a class="link" href="/about/">More about me</a>
+          {{CAREER}}
+        </div>
+      </div>
+    </section>
   </main>
   {{FOOTER}}
   <script src="/assets/js/site.js?v={{ASSET_VERSION}}" defer></script>

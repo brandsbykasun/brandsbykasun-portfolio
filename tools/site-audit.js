@@ -34,7 +34,7 @@ async function siteAudit(opts = {}) {
     const tag = `${theme} ${w}x${h} ${u}`;
     const vis = (e) => { const cs = win.getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
     const skip = (e) => e.closest('.site-menu,[hidden]');
-    const allowedBg = (e) => e.closest('.btn,.icon-btn,.site-header,.skip-link,.box,.form-note,.card-media,.letter-picture,.gallery-media,.designer-photo,.book-bar,.lightbox,.initials');
+    const allowedBg = (e) => e.closest('.btn,.icon-btn,.site-header,.skip-link,.box,.form-note,.card-media,.stage,.stairs,.praise,.strip,.band,.board,.reach,.site-footer,.plan,.portrait-icon,.gallery-media,.designer-photo,.book-bar,.lightbox,.initials');
     if (d.documentElement.scrollWidth > w + 1) issues.push(`${tag}: horizontal overflow (${d.documentElement.scrollWidth}px)`);
     const paper = win.getComputedStyle(d.body).backgroundColor;
     for (const e of d.querySelectorAll('body, body *')) {
@@ -48,6 +48,7 @@ async function siteAudit(opts = {}) {
       if (e.childElementCount || !e.textContent.trim()) continue;
       const fs = parseFloat(win.getComputedStyle(e).fontSize);
       if (w <= 1024 && fs < 12) issues.push(`${tag}: text ${fs}px "${e.textContent.trim().slice(0, 24)}"`);
+      if (e.closest('.drift')) continue; // drifts past the edges on purpose
       const r = e.getBoundingClientRect();
       if ((r.right > w + 1 || r.left < -1)) issues.push(`${tag}: off-screen "${e.textContent.trim().slice(0, 24)}"`);
     }
@@ -61,7 +62,7 @@ async function siteAudit(opts = {}) {
         if (r.left < lr.right + 8 && r.right > lr.left && r.top < lr.bottom && r.bottom > lr.top) issues.push(`${tag}: header overlap ${e.className || e.textContent.trim()}`);
       }
     }
-    const cols = [...d.querySelectorAll('.site-footer .wrap > *')].filter(vis).map((e) => e.getBoundingClientRect());
+    const cols = [...d.querySelectorAll('.foot > *, .foot-end')].filter(vis).map((e) => e.getBoundingClientRect());
     for (let i = 0; i < cols.length; i++) for (let j = i + 1; j < cols.length; j++) { const a = cols[i], b = cols[j]; if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) issues.push(`${tag}: footer columns overlap`); }
     if (w <= 1024) for (const a of d.querySelectorAll('a[href],button,summary')) {
       if (skip(a) || !vis(a) || a.getAttribute('aria-hidden') === 'true' || a.classList.contains('skip-link')) continue;

@@ -1,57 +1,36 @@
 /* Kasun Ranawake: site script (2026-12-18). No dependencies.
-   Phone menu, the words on the homepage, the photo viewer,
+   Phone menu, the steps on the homepage picture, what drifts, the photo viewer,
    the enquiry form, the visit counter, project colours, year, calm videos for reduced motion. */
 (() => {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* The reviews settle into place the first time they are scrolled to (styles: "Motion" in
-     site.css); everything else is simply there (owner 2026-12-23: ready when you arrive). Only things below the
-     first screen wait, each arrives once, and neighbours in a row follow each other. Not inside a frame (site audit). */
+  /* Pictures, lines and steps below the first screen wait under their yellow and are uncovered once, when scrolled to (styles:
+     "Motion" in site.css). Not inside a frame (site audit). */
   if (!reduceMotion && 'IntersectionObserver' in window && window === window.top) {
-    const pieces = '.praise';
-    const waiting = [...document.querySelectorAll(pieces)].filter((el) => !el.parentElement.closest('.is-waiting') && el.getBoundingClientRect().top > window.innerHeight && (el.classList.add('is-waiting'), true));
-    const arrive = new IntersectionObserver((entries) => {
-      entries.filter((e) => e.isIntersecting || e.boundingClientRect.top < 0).forEach((e, i) => {
-        const el = e.target;
-        arrive.unobserve(el);
-        el.style.setProperty('--i', String(Math.min(i, 4)));
-        el.classList.add('is-arriving');
-        el.classList.remove('is-waiting');
-        el.addEventListener('transitionend', (event) => { if (event.target === el && event.propertyName === 'transform') { el.classList.remove('is-arriving'); el.style.removeProperty('--i'); } });
-      });
-    }, { rootMargin: '0px 0px -8% 0px' });
-    waiting.forEach((el) => arrive.observe(el));
-
-    /* Closing invitation: typed out once, the first time it is in view (owner 2026-12-23). The letters still to come are
-       there but see-through, so nothing moves while it types and screen readers get the whole sentence. */
-    const say = document.querySelector('.cta h2');
-    if (say) {
-      const lines = [say.firstChild, say.querySelector('.soft').firstChild].map((node) => {
-        const text = node.textContent, typed = document.createElement('span'), rest = document.createElement('span');
-        rest.className = 'untyped';
-        rest.textContent = text;
-        node.replaceWith(typed, rest);
-        return { text, typed, rest };
-      });
-      const pause = (ms) => new Promise((done) => { window.setTimeout(done, ms); });
-      const start = new IntersectionObserver(async (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        start.disconnect();
-        for (const line of lines) {
-          line.typed.classList.add('is-typing');
-          await pause(300);
-          for (let n = 1; n <= line.text.length; n++) {
-            line.typed.textContent = line.text.slice(0, n);
-            line.rest.textContent = line.text.slice(n);
-            await pause(40);
-          }
-          if (line === lines[lines.length - 1]) await pause(1600);
-          line.typed.classList.remove('is-typing');
-        }
-      }, { threshold: 0.6 });
-      start.observe(say);
-    }
+    const uncover = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (!e.isIntersecting && e.boundingClientRect.top > 0) return;
+      uncover.unobserve(e.target);
+      e.target.classList.remove('is-waiting');
+    }), { rootMargin: '0px 0px -12% 0px' });
+    document.querySelectorAll('.shot, .reach, .stairs').forEach((el) => {
+      if (el.getBoundingClientRect().top < window.innerHeight) return;
+      el.classList.add('is-waiting');
+      uncover.observe(el);
+    });
   }
+
+  /* Reviews and the strip drift at their own speed whatever their length, and any "Pause motion" button stops them all. */
+  document.querySelectorAll('[data-drift]').forEach((el) => {
+    const track = el.firstElementChild;
+    const pace = () => { track.style.animationDuration = `${Math.round(track.scrollWidth / 2 / Number(el.dataset.drift))}s`; };
+    pace();
+    document.fonts?.ready.then(pace);
+  });
+  const pauses = [...document.querySelectorAll('[data-pause]')];
+  pauses.forEach((button) => button.addEventListener('click', () => {
+    const still = document.body.classList.toggle('is-paused');
+    pauses.forEach((el) => { el.textContent = still ? 'Play motion' : 'Pause motion'; });
+  }));
 
   /* Visit counter for the owner's Studio panel: which page was opened, and clicks on email and profile links.
      No cookies and nothing saved on the visitor's device. The owner's own devices (marked by the panel) are never
@@ -127,7 +106,7 @@
   });
   window.matchMedia('(min-width: 821px)').addEventListener?.('change', (event) => { if (event.matches) closeMenu(false); });
 
-  /* Homepage, The Letter: a word in the first sentence chooses the pictures under it. Press it, or point at it with a mouse. */
+  /* Homepage: a step on the wide picture chooses what it shows. Press it, or point at it with a mouse. */
   const words = [...document.querySelectorAll('[data-show]')];
   const pictures = [...document.querySelectorAll('[data-word]')];
   const choose = (word) => {

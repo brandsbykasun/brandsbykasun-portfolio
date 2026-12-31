@@ -213,7 +213,7 @@ function renderMediaItem(item, i, project) {
 function renderProjectNavigation(projects, index) {
   const others = [];
   for (let k = 1; k < projects.length && others.length < 2; k++) others.push(projects[(index + k) % projects.length]);
-  return others.map((p) => renderProjectCard(p, 1, 'h3')).join('\n');
+  return others.map((p, i) => renderWorkTile(p, i, 'h3')).join('\n');
 }
 
 // Keywords for structured data: the scope, plus the project's own keywords (set in the Studio panel).
@@ -268,7 +268,6 @@ function buildProjectPage(project, index, projects, site, template) {
     IDEA: ideaHTML(project),
     GALLERY: renderProjectMedia(project),
     PROJECT_NAVIGATION: renderProjectNavigation(projects, index),
-    CTA: ctaHTML(),
     ...listingParts(project, site)
   };
   for (const [key, value] of Object.entries(replacements)) html = html.replaceAll(`{{${key}}}`, () => value);
@@ -326,7 +325,7 @@ const headAssets = () => `<script>${OPENING}</script>
   <script type="speculationrules">${AHEAD}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..500&display=swap" rel="stylesheet">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -341,7 +340,7 @@ const NAV = [['/work/', 'work', 'Work'], ['/services/', 'services', 'Services'],
 function logoHTML(site) {
   const logo = site && site.logo;
   const good = (src) => /^\/assets\/logo\/[a-z0-9-]+\.svg$/.test(String(src || '')) && fs.existsSync(path.join(ROOT, cleanPath(src)));
-  if (!logo || !good(logo.src)) return 'Kasun Ranawake';
+  if (!logo || !good(logo.src)) return 'kasun';
   const img = (src, w, h, cls) => `<img${cls ? ` class="${cls}"` : ''} src="${src}" width="${Math.round(Number(w)) || 160}" height="${Math.round(Number(h)) || 32}" alt="Kasun Ranawake">`;
   return img(logo.src, logo.width, logo.height, '');
 }
@@ -356,71 +355,118 @@ const headerHTML = (site) => `<a class="skip-link" href="#main">Skip to content<
       </div>
     </header>
     <div class="site-menu" id="site-menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>
-      <div class="site-menu-top"><a class="site-logo" href="/">${logoHTML(site)}</a><button class="icon-btn" type="button" data-menu-close aria-label="Close menu">${ICONS.close}</button></div>
+      <div class="site-menu-top"><a class="site-logo" href="/" aria-label="Kasun Ranawake, home">${logoHTML(site)}</a><button class="icon-btn" type="button" data-menu-close aria-label="Close menu">${ICONS.close}</button></div>
       <nav class="site-menu-nav" aria-label="Menu links">${NAV.map(([href, key, label]) => `<a href="${href}" data-nav="${key}">${label}</a>`).join('')}</nav>
     </div>`;
 // SITE-WIDE FOOTER RULE: this is the only footer markup for the whole site (every template uses {{FOOTER}}).
-// One line (owner's picture, 2026-12-23): name and place on the left, profiles on the right, no page links. Upwork is not
-// here: its link stands beside the Reviews title.
-const footerHTML = (site) => `<footer class="site-footer">
-      <div class="wrap">
-        <p>© <span data-year>${new Date().getFullYear()}</span> Kasun Ranawake, Colombo, <span data-clock>GMT+5:30</span></p>
-        <ul>${(site.socials || []).filter((s) => s.url && !/upwork/i.test(String(s.label))).map((s) => `<li><a href="${escapeHTML(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(s.label)}</a></li>`).join('')}</ul>
+// The yellow strip with what a client can count on, then the black footer (owner's draft, 2027-01-01). Every line of the strip
+// must be true on Services too: change both together.
+const STRIP = ['One designer, start to finish', 'A fixed quote before we start', 'Two rounds of changes', '50% to start', 'You own the final files', 'Working worldwide', '12 years in design'];
+const footerHTML = (site) => {
+  const link = (href, text, out) => `<li><a href="${escapeHTML(href)}"${out ? ' target="_blank" rel="noopener noreferrer"' : ''}>${escapeHTML(text)}</a></li>`;
+  const list = (title, links) => `<div><p class="foot-title">${title}</p><ul>${links.join('')}</ul></div>`;
+  const email = String(site.email || '').trim();
+  return `<footer id="site-footer">
+      ${driftHTML(STRIP.map(escapeHTML), { cls: 'strip', width: 230, speed: 40 })}
+      <div class="site-footer">
+        <div class="wrap">
+          <div class="foot">
+            <p class="foot-name" aria-hidden="true">kasun</p>
+            ${list('Pages', NAV.map(([href, , label]) => link(href, label)))}
+            ${list('Services', servicesData(site).packages.map((p) => link(`/services/#${slugOf(p.name)}`, p.name)))}
+            ${list('Connect', [...(email ? [link(`mailto:${email}`, email)] : []), ...(site.socials || []).filter((s) => s.url).map((s) => link(s.url, s.label, true))])}
+            <a class="btn btn-accent" href="/contact/">Start a project</a>
+          </div>
+          <div class="foot-end">
+            <p>&copy; <span data-year>${new Date().getFullYear()}</span> Kasun Ranawake, Colombo, <span data-clock>GMT+5:30</span></p>
+            ${PAUSE}
+            <a href="#top">Back to top</a>
+          </div>
+        </div>
       </div>
     </footer>`;
-// The opening of every page but the homepage (owner 2026-12-28): the headline in black, then the first sentence of its
-// introduction in grey, in the same large text. What is left of the introduction stands under it in reading size.
+};
+// The opening of every page but the homepage: the headline, then the first sentence of its introduction, in the same large
+// text. What is left of the introduction stands under it in reading size.
 const letterTop = (id, headline, text = '', { whole = false, attr = '' } = {}) => {
   const head = String(headline).trim();
   const [, first, rest] = (!whole && String(text).trim().match(/^(.+?[.!?])\s+(.+)$/s)) || [null, String(text).trim(), ''];
   return `<div class="letter-text"><h1 id="${id}">${escapeHTML(/[.!?]$/.test(head) ? head : `${head}.`)}</h1>${first ? ` <p class="soft"${attr}>${escapeHTML(first)}</p>` : ''}</div>${rest ? `
         <p class="lead">${escapeHTML(rest).replace(/\n/g, '<br>')}</p>` : ''}`;
 };
-// Homepage, "The Letter" (owner 2026-12-28, picture 8b): four words in the first sentence choose which pictures of the three
-// newest projects show under it (site.js). data/letter.json says which picture belongs to which word; a project or a
-// picture that isn't there gets the project's own pictures in order, so a new project works without an entry.
+// The wide pictures (owner's draft, 2027-01-01). data/letter.json says which project gives which picture: logo, type, color and
+// rules on the homepage, "services" on Services, and "board" marks the project shown on the board there. A choice that isn't
+// there (any more) gets another project's picture, so the site never waits for an entry.
 const LETTER = JSON.parse(read('data/letter.json'));
-const LETTER_WORDS = [['logo', 'logos'], ['type', 'type'], ['color', 'color'], ['rules', 'rules']];
+const LETTER_WORDS = [['logo', 'Logos'], ['type', 'Type'], ['color', 'Color'], ['rules', 'The rules']];
 const LETTER_FIRST = 'color';
-const letterPicture = (project, key, i) => {
+const chosenPicture = (projects, key, i = 0) => {
+  for (const project of projects) {
+    const wanted = cleanPath((LETTER[project.slug] || {})[key]);
+    const still = wanted && projectStills(project).find((s) => cleanPath(s.src) === wanted);
+    if (still) return { project, still };
+  }
+  const project = projects[i % projects.length];
   const stills = projectStills(project);
-  const wanted = cleanPath((LETTER[project.slug] || {})[key]);
-  return stills.find((s) => cleanPath(s.src) === wanted) || stills[i % stills.length];
+  return { project, still: stills[i % stills.length] };
 };
-const letterName = (project) => (LETTER[project.slug] || {}).name || project.title;
-const inSentence = (list) => (list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', ')} <span class="soft">and</span> ${list[list.length - 1]}`);
-const renderLetterWords = () => {
-  const [logo, type, color, rules] = LETTER_WORDS.map(([key, word]) => `<button class="letter-word" type="button" data-show="${key}" aria-pressed="${key === LETTER_FIRST}">${word}</button>`);
-  return `${logo}, ${type}, ${color} <span class="soft">and the</span> ${rules}`;
-};
-const renderLetterPictures = (projects) => `<div class="letter-pictures">${projects.slice(0, 3).map((project, n) => `
-          <a class="letter-picture"${opensHTML(project)} href="/projects/${escapeHTML(project.slug)}/" aria-label="${escapeHTML(`${project.title}, view project`)}">${LETTER_WORDS.map(([key], i) => {
-    const s = letterPicture(project, key, i);
-    const first = key === LETTER_FIRST;
-    return imgTag(s.src, s.alt, n ? '(max-width: 640px) 50vw, 28vw' : '(max-width: 640px) 100vw, 45vw', first ? { lazy: false, high: n === 0 } : undefined).replace('<img ', `<img data-word="${key}"${first ? ' class="is-on"' : ''} `);
-  }).join('')}</a>`).join('')}
+const WIDE_SIZES = '(max-width: 640px) 150vw, 100vw';
+const renderStage = (projects) => `<div class="stage">${LETTER_WORDS.map(([key], i) => {
+  const { project, still } = chosenPicture(projects, key, i);
+  const first = key === LETTER_FIRST;
+  return `<a class="stage-picture${first ? ' is-on' : ''}" data-word="${key}" href="/projects/${escapeHTML(project.slug)}/" aria-label="${escapeHTML(`${project.title}, view project`)}">${imgTag(still.src, still.alt, WIDE_SIZES, first ? { lazy: false, high: true } : undefined)}</a>`;
+}).join('')}
+          <div class="notches" role="group" aria-label="Choose what to see">${LETTER_WORDS.map(([key, word]) => `<button class="notch" type="button" data-show="${key}" aria-pressed="${key === LETTER_FIRST}">${word}</button>`).join('')}</div>
         </div>`;
-const renderLetterProjects = (site, projects) => {
-  const links = projects.slice(0, 3).map((project) => `<a class="letter-link" href="/projects/${escapeHTML(project.slug)}/">${imgTag(letterPicture(project, 'small', 0).src, '', '150px')}<span>${escapeHTML(letterName(project))}</span></a>`);
-  const photo = (site.profile || {}).photo;
-  return `See ${inSentence(links)}. ${projects.length > 3 ? '<a class="letter-link" href="/work/"><span>See all projects.</span></a> ' : ''}<a class="letter-link soft" href="/about/">${photo ? `<img class="letter-face" src="${escapeHTML(photo)}" width="640" height="640" alt="Kasun Ranawake" decoding="async">` : ''}<span>12 years in design,</span> <span>5 at Ogilvy.</span></a>`;
+// Services: one wide picture from edge to edge, with three facts on its steps.
+const renderServicesStage = (projects, lowest) => {
+  const { still } = chosenPicture(projects, 'services', 1);
+  return `<div class="stage">${imgTag(still.src, still.alt, WIDE_SIZES, { lazy: false, high: true })}
+        <div class="notches">${[`From ${usd(lowest)}`, 'Two rounds of changes', 'One designer, start to finish'].map((x) => `<span class="notch">${escapeHTML(x)}</span>`).join('')}</div>
+      </div>`;
 };
-// The prices as sentences. The words are written for the three packages; a renamed or new package shows its own name.
-const LETTER_PRICES = { 'logo-and-wordmark': 'Logos from', 'brand-identity': 'Identities from', 'brand-identity-digital': 'With digital, from' };
-const renderLetterPrices = (data) => data.packages.map((p, i) => `<a class="letter-link${i ? ' soft' : ''}" href="/services/#${slugOf(p.name)}"><span>${escapeHTML(LETTER_PRICES[slugOf(p.name)] || `${p.name} from`)} ${escapeHTML(usd(p.price))}.</span></a>`).join(' ');
-// Closing statement (owner's own words, "On Building Brands") at the end of every page except About, Contact and 404 (one component).
-const ctaHTML = () => `<section class="cta" aria-labelledby="cta-title">
-        <div class="wrap">
-          <h2 id="cta-title">A logo is never the goal. <span class="soft">Recognition is.</span></h2>
-          <div class="actions"><a class="btn btn-primary" href="/contact/">Start a project</a></div>
+// Services: seven pictures of one project. Left out when no project has that many.
+const renderBoard = (projects) => {
+  const enough = projects.filter((p) => projectStills(p).length >= 7);
+  if (!enough.length) return '';
+  const project = enough.find((p) => (LETTER[p.slug] || {}).board) || enough[0];
+  return `<section aria-labelledby="board-title">
+      <div class="wrap">
+        <div class="inset">
+          <h2 class="section-title" id="board-title">One idea, used everywhere.</h2>
+          <div class="board">${projectStills(project).slice(0, 7).map((s, i) => `<div class="shot">${imgTag(s.src, s.alt, i < 2 ? '(max-width: 640px) 100vw, 40vw' : '(max-width: 640px) 50vw, 30vw')}</div>`).join('')}</div>
+          <p class="note board-note"><a class="inline-link" href="/projects/${escapeHTML(project.slug)}/">${escapeHTML(project.title)}</a>, a brand I made for myself.</p>
         </div>
-      </section>`;
+      </div>
+    </section>`;
+};
+// A line with two ends: from here to there.
+const reachHTML = (from, to) => `<div class="reach"><p><span>${escapeHTML(from)}</span><span>${escapeHTML(to)}</span></p><span class="reach-line" aria-hidden="true"></span></div>`;
+// How long each package takes, as steps on one scale: the longest is the full width. Times and prices come from site.json.
+const weeksOf = (p) => Math.max(0, ...(String(p.time).match(/\d+/g) || []).map(Number));
+const mainPackage = (data) => data.packages.find((p) => p.featured) || data.packages[Math.min(1, data.packages.length - 1)];
+const renderStairs = (data) => {
+  const most = Math.max(...data.packages.map(weeksOf)) || 1;
+  const main = mainPackage(data), first = data.packages[0];
+  const title = weeksOf(first) && weeksOf(main) && main !== first ? `A logo takes about ${weeksOf(first)} weeks. A full identity, about ${weeksOf(main)}.` : 'You know the time and the price before we start.';
+  const part = (p) => Math.min(12, Math.max(2, Math.round((12 * (weeksOf(p) || most)) / most)));
+  return `<h2 class="say" id="services-title">${escapeHTML(title)}</h2>
+          <ol class="stairs">${data.packages.map((p) => `<li><a${part(p) < 12 ? ` class="part-${part(p)}"` : ''} href="/services/#${slugOf(p.name)}"><strong>${escapeHTML(p.name)}</strong><span>${escapeHTML(p.time)}</span></a></li>`).join('')}</ol>
+          <p class="gets-title">${escapeHTML(main.name)}, from ${escapeHTML(usd(main.price))}, includes:</p>
+          <ul class="gets">${main.includes.map((x) => `<li>${escapeHTML(x)}</li>`).join('')}</ul>`;
+};
+// A list that drifts from right to left without an end. It is repeated until half of it is wider than any screen; only the
+// first copy is read by screen readers. `width` is about how wide one entry is, `speed` pixels a second.
+const driftHTML = (items, { cls = '', width = 200, speed = 40 } = {}) => {
+  const copies = 2 * Math.ceil(4000 / (items.length * width));
+  return `<div class="drift${cls ? ` ${cls}` : ''}" data-drift="${speed}"><div class="drift-track">${Array.from({ length: copies }, (_, i) => `<ul class="drift-group"${i ? ' aria-hidden="true"' : ''}>${items.map((x) => `<li>${x}</li>`).join('')}</ul>`).join('')}</div></div>`;
+};
+const PAUSE = '<button class="pause" type="button" data-pause>Pause motion</button>';
 // The website is white, with no dark version (owner 2026-12-23).
 const shell = (html, site) => html
   .replaceAll('{{HEAD_ASSETS}}', () => headAssets())
   .replaceAll('{{HEADER}}', () => headerHTML(site))
   .replaceAll('{{FOOTER}}', () => footerHTML(site))
-  .replaceAll('{{CTA}}', () => ctaHTML())
   .replaceAll('{{ASSET_VERSION}}', ASSET_VERSION);
 
 // Branded share image (1200x630, the name in Inter inside the line frame) for every page but projects, which use their cover.
@@ -468,46 +514,16 @@ const imgTag = (src, alt, sizes, { lazy = true, high = false } = {}) => {
 // "Self-initiated" is shown inside each project only (Details), not on the cards (owner 2026-12-19).
 const lineFor = (project) => project.discipline || categoryLabel(project.category);
 const fieldFor = (project) => String(lineFor(project) || '').split(/\s*[·•]\s*/).filter(Boolean).join(', ');
-// Work page (owner's picture, 2026-12-23): a plain tile. One image, then name and year, field and number of images.
-// No swiping, no large first project. The image turns monochrome when pointed at (CSS).
-function renderWorkTile(project, index) {
+// Project card, one component for the homepage, Work and "More work" (owner's draft, 2027-01-01): one picture and the name on a
+// white label. The field and the year are there for screen readers and stand on the project's own page.
+function renderWorkTile(project, index, heading = 'h2', first = 0) {
   const esc = escapeHTML;
-  const href = `/projects/${esc(project.slug)}/`;
-  const stills = projectStills(project);
-  const sizes = '(max-width: 640px) 100vw, 33vw';
-  const client = String(project.client || '').trim();
-  const whose = client && client !== project.title && !/^self[- ]initiated$/i.test(client) ? client : '';
-  const image = stills.length ? imgTag(stills[0].src, stills[0].alt, sizes, index < 3 ? { lazy: false, high: index === 0 } : undefined) : '';
-  return `<article class="work-card work-tile">
-          <a class="card-media"${opensHTML(project)} href="${href}" tabindex="-1" aria-hidden="true">${image}</a>
-          <a class="work-link" href="${href}">
-            <span class="work-meta"><h2 class="work-title">${esc(project.title)}</h2><span class="work-year">${esc([whose, project.year].filter(Boolean).join(', '))}</span></span>
-            <span class="work-info"><span>${esc(fieldFor(project))}</span><span>${stills.length} ${stills.length === 1 ? 'image' : 'images'}</span></span>
-          </a>
-        </article>`;
-}
-// Project card, one component for the homepage row and "More work": one picture, then title, year and discipline. No sliding,
-// no dots (owner 2026-12-23: "you just need to click on the project"). Pointing at it zooms the picture a little and shows
-// "View project". If the hero is a film (Name-00.mp4) it plays muted on a loop (owner rule 2026-12-14).
-// The text is the one accessible link; the picture repeats it for mouse and touch, hidden from screen readers.
-function renderProjectCard(project, index, heading = 'h3', { eager = false } = {}) {
-  const esc = escapeHTML;
-  const href = `/projects/${esc(project.slug)}/`;
-  const heroItem = orderedProjectMedia(project)[0];
   const still = projectStills(project)[0];
-  const sizes = `(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 480px`;
-  const picture = !still ? '' : heroItem && heroItem.type === 'video'
-    ? `<video src="${esc(publicPath(gallerySource(heroItem)))}" poster="${esc(publicPath(still.src))}" autoplay muted loop playsinline preload="metadata"></video>`
-    : imgTag(still.src, still.alt, sizes, eager ? { lazy: false, high: index === 0 } : undefined);
-  return `<article class="work-card">
-          <a class="card-media"${opensHTML(project)} href="${href}" tabindex="-1" aria-hidden="true" draggable="false">${picture}<span class="card-open">View project</span></a>
-          <a class="work-link" href="${href}">
-            <span class="work-meta"><${heading} class="work-title">${esc(project.title)}</${heading}><span class="work-year">${esc(project.year || '')}</span></span>
-            <span class="work-line">${esc(fieldFor(project))}</span>
-          </a>
-        </article>`;
+  const image = still ? imgTag(still.src, still.alt, '(max-width: 640px) 100vw, 50vw', index < first ? { lazy: false, high: index === 0 } : undefined) : '';
+  return `<article class="work-card"><a class="card-media shot"${opensHTML(project)} href="/projects/${esc(project.slug)}/">${image}<${heading} class="tag">${esc(project.title)}<span class="visually-hidden">, ${esc([fieldFor(project), project.year].filter(Boolean).join(', '))}</span></${heading}></a></article>`;
 }
-// The price and the grey line under it, the same on project pages and on Services (owner's picture, 2026-12-23).
+// An odd number of projects leaves one place free, and a yellow invitation fills it.
+const nextTile = (count) => (count % 2 ? '<a class="card-media next-tile" href="/contact/"><p>Yours could be next.</p><span class="tag">Start a project</span></a>' : '');// The price and the grey line under it, the same on project pages and on Services (owner's picture, 2026-12-23).
 const planPrice = (p) => `<p class="plan-price"><strong>${escapeHTML(usd(p.price))}</strong></p>
               <p class="plan-text">${['From, per project', p.time, p.featured && 'Recommended'].filter(Boolean).map(escapeHTML).join('. ')}</p>`;
 // The site's icons: one family of thin, round lines from Lucide (lucide.dev, ISC; licence in tools/lucide-LICENSE.txt), 24 x 24.
@@ -622,24 +638,31 @@ const initialsOf = (name) => { const w = name.split(/\s+/); return (w[0][0] + (w
 // sentence copied word for word from the review; anything that isn't in the review is ignored. The homepage shows the short
 // ones, Services the whole reviews.
 const praiseText = (t) => { const s = String(t.short || '').trim(); return s && t.quote.includes(s) ? s : t.quote; };
-const praiseHTML = (t, full) => `<figure class="praise">
-            <blockquote><p>&ldquo;${escapeHTML(full ? t.quote : praiseText(t))}&rdquo;</p></blockquote>
-            <figcaption><span class="initials" aria-hidden="true">${escapeHTML(initialsOf(t.name))}</span><span class="quote-who"><strong>${escapeHTML(t.name)}</strong>${[t.detail, t.project].filter(Boolean).map((x) => `<span>${escapeHTML(x)}</span>`).join('')}</span></figcaption>
+const praiseHTML = (t) => `<figure class="praise">
+            <blockquote><p>&ldquo;${escapeHTML(praiseText(t))}&rdquo;</p></blockquote>
+            <figcaption><span class="initials" aria-hidden="true">${escapeHTML(initialsOf(t.name))}</span><span class="quote-who"><strong>${escapeHTML(t.name)}</strong>${t.detail ? `<span>${escapeHTML(t.detail)}</span>` : ''}</span></figcaption>
           </figure>`;
 const ratingHTML = (site) => {
   const up = (site.socials || []).find((s) => /upwork/i.test(String(s.label)));
   return up ? `<p class="note quotes-from"><span class="stars">${STAR.repeat(5)}</span>5.0 on <a class="inline-link" href="${escapeHTML(up.url)}" target="_blank" rel="noopener noreferrer">Upwork</a></p>` : '';
 };
-const renderReviews = (site, data, id, full = false) => (data.testimonials.length ? `    <section aria-labelledby="${id}">
-      <div class="wrap">
-        <h2 class="visually-hidden" id="${id}">Reviews</h2>
-        ${ratingHTML(site)}
-        <div class="letter-quotes">
-          ${data.testimonials.slice(0, full ? undefined : 3).map((t) => praiseHTML(t, full)).join('')}
-        </div>
-      </div>
+// Homepage: black boxes that drift slowly from right to left; a new review in the panel joins them by itself (owner 2027-01-01).
+const renderReviews = (site, data, id) => (data.testimonials.length ? `    <section aria-labelledby="${id}">
+      <h2 class="visually-hidden" id="${id}">Reviews</h2>
+      <div class="wrap reviews-head">${ratingHTML(site)}${PAUSE}</div>
+      ${driftHTML(data.testimonials.map((t) => praiseHTML(t)), { cls: 'drift--reviews', width: 306, speed: 28 })}
     </section>` : '');
-function buildServicesPage(site, personLD) {
+// Services: the first review, large on a black band.
+const renderBand = (data) => {
+  const t = data.testimonials[0];
+  return t ? `    <section class="band" aria-label="Client review">
+      <div class="wrap"><figure class="inset">
+        <blockquote><p>&ldquo;${escapeHTML(praiseText(t))}&rdquo;</p></blockquote>
+        <figcaption class="quote-who"><strong>${escapeHTML(t.name)}</strong>${t.detail ? `<span>${escapeHTML(t.detail)}</span>` : ''}</figcaption>
+      </figure></div>
+    </section>` : '';
+};
+function buildServicesPage(site, personLD, projects) {
   const esc = escapeHTML;
   const data = servicesData(site);
   if (!data.packages.length) throw new Error('data/site.json: the Services page needs at least one package with a name and a price.');
@@ -660,7 +683,6 @@ function buildServicesPage(site, personLD) {
   const processHTML = data.process.map((s, i) => `<li><span>${i + 1}</span><p>${esc(s)}</p></li>`).join('');
   const termsHTML = data.terms.map((s) => `<li>${esc(s)}</li>`).join('');
   const faqHTML = data.faq.map((f) => `<details class="faq-item"><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('\n          ');
-  const testimonialsHTML = renderReviews(site, data, 'quotes-title', true);
   const jsonLD = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'WebPage', '@id': `${pageURL}#page`, url: pageURL, name: title, isPartOf: { '@id': WEBSITE_ID }, about: { '@id': `${pageURL}#service` } },
     { '@type': 'Service', '@id': `${pageURL}#service`, name: 'Brand identity and logo design', serviceType: 'Brand identity design',
@@ -680,7 +702,7 @@ function buildServicesPage(site, personLD) {
     SERVICES_TOP: letterTop('services-title', site.servicesHeadline || 'Brand identity and logo design.', site.servicesIntro),
     PACKAGES: packagesHTML, PACKAGES_NOTE: esc(site.packagesNote || ''),
     PROCESS: processHTML, TERMS: termsHTML,
-    TESTIMONIALS: testimonialsHTML, FAQ: faqHTML
+    STAGE: renderServicesStage(projects, lowest), BAND: renderBand(data), BOARD: renderBoard(projects), FAQ: faqHTML
   };
   for (const [key, value] of Object.entries(fill)) html = html.replaceAll(`{{${key}}}`, () => value);
   assertNoPlaceholders(html, 'services');
@@ -736,7 +758,7 @@ function buildWorkPage(site, personLD, projects) {
   const fill = {
     TITLE: esc(title), DESCRIPTION: esc(description), OG_IMAGE: SHARE_IMAGE, JSON_LD: ldJSON(jsonLD),
     WORK_TOP: letterTop('work-title', 'Work', 'Brand identity and art direction projects, newest first.'),
-    PROJECT_GRID: projects.map((p, i) => renderWorkTile(p, i)).join('\n        ')
+    PROJECT_GRID: projects.map((p, i) => renderWorkTile(p, i, 'h2', 2)).join('\n        ') + nextTile(projects.length)
   };
   for (const [key, value] of Object.entries(fill)) html = html.replaceAll(`{{${key}}}`, () => value);
   assertNoPlaceholders(html, 'work');
@@ -849,17 +871,20 @@ async function main() {
   const out = (file, html) => { assertNoPlaceholders(html, file); write(file, html); };
   const services = servicesData(site);
 
-  // Homepage: The Letter (owner 2026-12-28). Large sentences, pictures that follow a word, prices, reviews, the invitation.
+  // Homepage (owner's draft, 2027-01-01): headline, the picture with steps, statement, projects, times, reviews, who I am.
   const homeLD = { '@context': 'https://schema.org', '@graph': [personNode(site), websiteNode(),
     projectList(orderedProjects, `${BASE_URL}/#work`, 'Selected work')] };
   const home = shell(read('index.html'), site)
     .replaceAll('{{HOMEPAGE_DESCRIPTION}}', () => esc(site.metaDescription || 'Selected brand identity, art direction and visual design projects by Kasun Ranawake, a brand identity designer with 12 years in design.'))
     .replaceAll('{{HOMEPAGE_IMAGE}}', SHARE_IMAGE)
     .replace('{{PERSON_SCHEMA}}', () => ldJSON(homeLD))
-    .replace('{{LETTER_WORDS}}', () => renderLetterWords())
-    .replace('{{LETTER_PICTURES}}', () => renderLetterPictures(orderedProjects))
-    .replace('{{LETTER_PROJECTS}}', () => renderLetterProjects(site, orderedProjects))
-    .replace('{{LETTER_PRICES}}', () => renderLetterPrices(services))
+    .replace('{{STAGE}}', () => renderStage(orderedProjects))
+    .replace('{{REACH}}', () => reachHTML('Your first message', `Final files, ${mainPackage(services).time || 'on the agreed date'}`))
+    .replace('{{PROJECTS}}', () => orderedProjects.slice(0, 4).map((p, i) => renderWorkTile(p, i, 'h3')).join('\n          ') + nextTile(Math.min(4, orderedProjects.length)))
+    .replace('{{ALL_WORK}}', () => (orderedProjects.length > 4 ? '<p class="board-note"><a class="link" href="/work/">All projects</a></p>' : ''))
+    .replace('{{STAIRS}}', () => renderStairs(services))
+    .replace('{{WHO}}', () => esc((site.profile || {}).intro || 'You talk to the person doing the design.'))
+    .replace('{{CAREER}}', () => reachHTML('12 years ago', 'Now'))
     .replace('{{QUOTES}}', () => renderReviews(site, services, 'home-quotes'));
   out('index.html', home);
 
@@ -881,7 +906,7 @@ async function main() {
     ] }));
   out('about/index.html', aboutPage);
   buildWorkPage(site, personLD, orderedProjects);
-  buildServicesPage(site, personLD);
+  buildServicesPage(site, personLD, orderedProjects);
   buildContactPage(site, personLD);
 
   const layout = shell(read('layout.html'), site);
