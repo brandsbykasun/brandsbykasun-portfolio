@@ -305,7 +305,9 @@ const ASSET_VERSION = Date.now().toString(36);
 // picture (.is-opening); the movement is in site.css, "Motion". Browsers without page transitions ignore it.
 // Its second line allows page transitions before any stylesheet is here: when Google's font file arrived before site.css, the
 // browser found no permission yet and skipped the movement, about every second time (measured 2026-12-23).
+// Its first line marks a visit that comes from somewhere else, for which the header drops in (site.css, "Motion").
 const OPENING = `(()=>{
+if(!document.referrer.startsWith(location.origin+'/'))document.documentElement.classList.add('is-arriving');
 if(!('onpagereveal' in window))return;
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)try{const s=new CSSStyleSheet();s.replaceSync('@view-transition{navigation:auto}');document.adoptedStyleSheets=[s]}catch(e){}
 const slug=(u)=>((String(u||'').match(/\\/projects\\/([^\\/?#]+)/)||[])[1]||'');
@@ -366,9 +368,8 @@ const footerHTML = (site) => {
   const link = (href, text, out) => `<li><a href="${escapeHTML(href)}"${out ? ' target="_blank" rel="noopener noreferrer"' : ''}>${escapeHTML(text)}</a></li>`;
   const list = (title, links) => `<div><p class="foot-title">${title}</p><ul>${links.join('')}</ul></div>`;
   const email = String(site.email || '').trim();
-  return `<footer id="site-footer">
-      ${driftHTML(STRIP.map(escapeHTML), { cls: 'strip', width: 230, speed: 40 })}
-      <div class="site-footer">
+  return `${driftHTML(STRIP.map(escapeHTML), { cls: 'strip', width: 270, speed: 80 })}
+    <footer class="site-footer" id="site-footer">
         <div class="wrap">
           <div class="foot">
             <p class="foot-name" aria-hidden="true">kasun</p>
@@ -383,7 +384,6 @@ const footerHTML = (site) => {
             <a href="#top">Back to top</a>
           </div>
         </div>
-      </div>
     </footer>`;
 };
 // The opening of every page but the homepage: the headline, then the first sentence of its introduction, in the same large
@@ -410,7 +410,7 @@ const chosenPicture = (projects, key, i = 0) => {
   const stills = projectStills(project);
   return { project, still: stills[i % stills.length] };
 };
-const WIDE_SIZES = '(max-width: 640px) 150vw, 100vw';
+const WIDE_SIZES = '(max-width: 820px) 150vw, 100vw';
 const renderStage = (projects) => `<div class="stage">${LETTER_WORDS.map(([key], i) => {
   const { project, still } = chosenPicture(projects, key, i);
   const first = key === LETTER_FIRST;
@@ -647,7 +647,7 @@ const ratingHTML = (site) => {
   return up ? `<p class="note quotes-from"><span class="stars">${STAR.repeat(5)}</span>5.0 on <a class="inline-link" href="${escapeHTML(up.url)}" target="_blank" rel="noopener noreferrer">Upwork</a></p>` : '';
 };
 // Homepage: black boxes that drift slowly from right to left; a new review in the panel joins them by itself (owner 2027-01-01).
-const renderReviews = (site, data, id) => (data.testimonials.length ? `    <section aria-labelledby="${id}">
+const renderReviews = (site, data, id) => (data.testimonials.length ? `    <section class="home-reviews" aria-labelledby="${id}">
       <h2 class="visually-hidden" id="${id}">Reviews</h2>
       <div class="wrap reviews-head">${ratingHTML(site)}${PAUSE}</div>
       ${driftHTML(data.testimonials.map((t) => praiseHTML(t)), { cls: 'drift--reviews', width: 306, speed: 28 })}

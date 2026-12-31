@@ -4,21 +4,36 @@
 (() => {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* Pictures, lines and steps below the first screen wait under their yellow and are uncovered once, when scrolled to (styles:
-     "Motion" in site.css). Not inside a frame (site audit). */
+  /* Things below the first screen wait, and move once when scrolled to (styles: "Motion" in site.css), at the same moments as on
+     primary.studio: a picture when two fifths of it show, a line and the time steps a little way up the screen, and the steps
+     on the wide picture one by one, each as its place comes into view. Not inside a frame (site audit). */
   if (!reduceMotion && 'IntersectionObserver' in window && window === window.top) {
-    const uncover = new IntersectionObserver((entries) => entries.forEach((e) => {
-      if (!e.isIntersecting && e.boundingClientRect.top > 0) return;
-      uncover.unobserve(e.target);
-      e.target.classList.remove('is-waiting');
-    }), { rootMargin: '0px 0px -12% 0px' });
-    document.querySelectorAll('.shot, .reach, .stairs').forEach((el) => {
-      if (el.getBoundingClientRect().top < window.innerHeight) return;
-      el.classList.add('is-waiting');
-      uncover.observe(el);
+    const reveal = (selector, ratio, rootMargin) => {
+      const watch = new IntersectionObserver((entries) => entries.forEach((e) => {
+        if (e.intersectionRatio < ratio && e.boundingClientRect.top > 0) return;
+        watch.unobserve(e.target);
+        e.target.classList.remove('is-waiting');
+      }), { threshold: ratio, rootMargin });
+      document.querySelectorAll(selector).forEach((el) => {
+        if (el.getBoundingClientRect().top < window.innerHeight) return;
+        el.classList.add('is-waiting');
+        watch.observe(el);
+      });
+    };
+    reveal('.shot', 0.4, '0px');
+    reveal('.reach', 0.01, '0px 0px -10% 0px');
+    reveal('.stairs', 0.01, '0px 0px -20% 0px');
+    document.querySelectorAll('.notches').forEach((box) => {
+      const steps = [...box.children];
+      steps.forEach((el) => el.classList.add('is-waiting'));
+      const watch = new IntersectionObserver(([e]) => {
+        const past = e.boundingClientRect.top < 0;
+        steps.forEach((el, i) => { if (past || e.intersectionRatio >= (i + 0.9) / steps.length) el.classList.remove('is-waiting'); });
+        if (!steps.some((el) => el.classList.contains('is-waiting'))) watch.disconnect();
+      }, { threshold: steps.flatMap((el, i) => [(i + 0.9) / steps.length, (i + 0.95) / steps.length]) });
+      watch.observe(box);
     });
   }
-
   /* Reviews and the strip drift at their own speed whatever their length, and any "Pause motion" button stops them all. */
   document.querySelectorAll('[data-drift]').forEach((el) => {
     const track = el.firstElementChild;
@@ -106,18 +121,44 @@
   });
   window.matchMedia('(min-width: 821px)').addEventListener?.('change', (event) => { if (event.matches) closeMenu(false); });
 
-  /* Homepage: a step on the wide picture chooses what it shows. Press it, or point at it with a mouse. */
+  /* Homepage: the wide picture moves on every two seconds and the yellow step says what it shows. Pressing a step shows its
+     picture and stops there. It rests while out of view, paused ("Pause motion") or with reduced motion. */
   const words = [...document.querySelectorAll('[data-show]')];
   const pictures = [...document.querySelectorAll('[data-word]')];
-  const choose = (word) => {
-    words.forEach((el) => el.setAttribute('aria-pressed', String(el === word)));
-    pictures.forEach((el) => el.classList.toggle('is-on', el.dataset.word === word.dataset.show));
-  };
-  words.forEach((word) => {
-    word.addEventListener('click', () => choose(word));
-    word.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') choose(word); });
-  });
+  const stage = pictures[0]?.closest('.stage');
+  if (stage) {
+    let held = false, inView = true;
+    const choose = (word) => {
+      const now = pictures.find((el) => el.classList.contains('is-on'));
+      const next = pictures.find((el) => el.dataset.word === word.dataset.show);
+      words.forEach((el) => el.setAttribute('aria-pressed', String(el === word)));
+      if (!next || next === now) return;
+      next.classList.remove('is-past');
+      next.getBoundingClientRect();   /* back to its place at the right first, then in */
+      now?.classList.replace('is-on', 'is-past');
+      next.classList.add('is-on');
+    };
+    words.forEach((word) => word.addEventListener('click', () => { held = true; choose(word); }));
+    /* The other pictures are fetched once the page itself is here. */
+    const fetchRest = () => pictures.forEach((el) => { el.querySelector('img').loading = 'eager'; });
+    if (document.readyState === 'complete') fetchRest(); else window.addEventListener('load', fetchRest, { once: true });
+    if (!reduceMotion && window === window.top) {
+      if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { inView = e.isIntersecting; }).observe(stage);
+      window.setInterval(() => {
+        if (held || !inView || document.hidden || document.body.classList.contains('is-paused') || stage.querySelector('.stage-picture:focus-visible')) return;
+        const at = words.findIndex((el) => el.getAttribute('aria-pressed') === 'true');
+        const word = words[(at + 1) % words.length];
+        const img = pictures.find((el) => el.dataset.word === word.dataset.show)?.querySelector('img');
+        if (img?.complete && img.naturalWidth) choose(word);
+      }, 2000);
+    }
+  }
 
+  /* The footer lies under the page on computers: reaching it with the keyboard brings it into view. */
+  const footer = document.getElementById('site-footer');
+  footer?.addEventListener('focusin', (event) => {
+    if (event.target.matches(':focus-visible') && getComputedStyle(footer).position === 'sticky') window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+  });
   /* Project page: the full-screen photo viewer. A photo opens from its place on the page and closes back into it; arrows,
      swipe, and on a touch screen drag down to close. Without view transitions or with reduced motion it opens at once. */
   const viewer = document.querySelector('[data-lightbox]');

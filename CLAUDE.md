@@ -341,6 +341,9 @@ This file is the permanent project memory for Claude on this repository. It hold
   - Taken from the drafts: Inter, the picture with steps, statements a quarter in, two projects to a row with white labels, touching on Work, black drifting reviews, the quote band and the board on Services, the yellow strip and the black footer with "kasun".
   - Changed on purpose: none of Primary's words or pictures; the THEM/YOU bar became the real time each package takes; the steps on the homepage picture are buttons; the empty fourth place says "Yours could be next."
   - Replaces older owner rules: no large picture on the homepage, the orange word, Schibsted Grotesk, three columns on Work, the closing statement at the end of each page (its words now stand on the homepage).
+- 2027-01-02 (owner: "follow exact text sizes, margins, spaces and exact animations", primary.studio): **sizes, spaces and motion measured on primary.studio** and used here: type and space tokens, 20px edges, 1400px content, the edge-to-edge picture that moves on every two seconds, springs, labels that slide in and grow, lines that lengthen, the footer that lies under the page. Previewed on `page-check`.
+  - Kept from the owner's drafts: menu on the right, black reviews that drift slowly, the yellow, "kasun", the black footer with columns. Kept from the site: the four steps as buttons, Inter (Primary's font is paid), white, reduced motion, "Pause motion".
+  - Their words, pictures, logo and code are not used.
 
 ## Working agreement (from the owner)
 
@@ -397,23 +400,28 @@ This section is the authority on how the site looks and is built. Change logs be
 
 ### Type (1 family, 2 weights)
 - **Inter only**, with its optical sizes (`opsz` 14 to 32, weights 400 to 500, one Google Fonts request in `headAssets`). It replaced Schibsted Grotesk on 2027-01-01, to match the owner's drafts. Primary's own font (Suisse Int'l) is paid.
-- `--size-hero` 40 to 128px (homepage headline), `--size-1` 33 to 92px (opening of every other page), `--size-say` 28 to 76px (statements), `--size-2` 26 to 40px, `--size-3` 20 to 24px, `--size-4` 17px, `--size-5` 15px, `--size-6` 13px (the smallest).
+- **Measured on primary.studio (2027-01-02), as computers from 1200px / tablets / phones up to 820px:** `--size-hero` 110/80/50px (homepage headline), `--size-1` 70/60/40px (opening of every other page), `--size-say` 60/52/30px (statements), `--size-quote` 44/35/28px (review band), `--size-read` 24/24/20px (text and lists beside a statement), `--size-name` 20/20/16px, `--size-label` 14px and `--size-label-small` 12px (capitals), `--size-end` 10px (only the two ends of a line).
+- The site's own, for everything else: `--size-2` 26 to 40px, `--size-3` 20 to 24px, `--size-4` 17px, `--size-5` 15px, `--size-6` 13px.
 - Titles, large words and prices are 400 and tight (-.035em to -.05em). 500 for buttons, names and labels. Nothing above 500.
 - **Capitals only on labels** (`.notch`, `.tag`, `.strip`), with an arrow, as in the owner's drafts. Nowhere else; the arrow is drawn by CSS.
 - Tap targets at least 24px.
 
 ### Space, corners, lines
-- Inside components `--space-1…7`. Between things `--unit` (32 to 48px): 1x, 1.5x (`--space-title`), 3x (`--section`) between sections.
-- `--page` 1720px, `--edge` 20 to 88px: header, sections and footer share the same two edges. Edge to edge only: the picture on Services, the quote band, the reviews, the strip and the footer.
-- `.inset`: large statements start a quarter in from the left (not up to 820px). `.split`: title left, content on the right half.
+- Inside components `--space-1` to `--space-7`, columns `--unit` (32 to 48px). Measured on primary.studio (computers / phones): `--top` 120/100px and `--top-end` 100/50px round a page's headline, `--before` 160/60px and `--after` 120/60px round a statement, `--part` 80px between a statement and what belongs to it, `--gap` 20px between pictures, review band 220/120px, `--section` 160/96px on the other pages.
+- `--page` 1400px, `--edge` 20px, header 80px: header, sections and footer share the same two edges. Edge to edge: the wide picture on the homepage and Services, the quote band, the reviews, the strip and the footer.
+- `.inset`: statements start a fifth and 30px in from the left (at the edge up to 1199px). `.split`: title left, content on the right half.
 - Pictures and boxes are square; buttons and fields have 3px. No shadows, no gradients, no outlines except the recommended package and form fields.
 
 ### Feedback
-- Current page: a 2px line under it. Buttons press to 0.96, pictures to 0.985. Focus: 2px outline.
+- Menu names have a thin pill round them, black when pointed at and on the current page. A project label turns yellow and grows to the full width of its picture. Buttons press to 0.96, photos on project pages to 0.985. Focus: 2px outline.
 
 ### Motion
-- **Drifting** (`driftHTML`, `.drift`): the reviews (28px a second) and the strip (40px a second) move from right to left without an end. The list is repeated until half of it is wider than any screen; `site.js` sets the time from the length, so new reviews join by themselves and the speed stays the same. They rest when pointed at. **"Pause motion" (`data-pause`) stops both; keep it (WCAG 2.2.2).** Copies are hidden from screen readers.
-- **Uncovering** (`.is-waiting`, `site.js`, `--wipe` 900ms): pictures of projects and the board (`.shot`) lose a yellow cover, lines (`.reach`) and timeline steps (`.stairs`) draw themselves, once, only below the first screen. Don't add others.
+- **Drifting** (`driftHTML`, `.drift`): the reviews (28px a second) and the strip (80px a second) move from right to left without an end. The list is repeated until half of it is wider than any screen; `site.js` sets the time from the length, so new reviews join by themselves and the speed stays the same. They rest when pointed at. **"Pause motion" (`data-pause`) stops both; keep it (WCAG 2.2.2).** Copies are hidden from screen readers.
+- **Springs as on primary.studio**, written as CSS `linear()` curves: `--arrive` (stiffness 400, damping 60) headlines, steps, lines; `--quick` (500, 60) yellow covers, time steps, labels; `--slide` (200, 40) the homepage picture.
+- **Opening a page:** the headline rises 50px, the wide picture follows after 0.3 seconds; the header drops in only for visits from elsewhere (`.is-arriving`, set in `OPENING`).
+- **The homepage picture** moves on every two seconds; the yellow step says which one is shown; pressing a step stops it there; "Pause motion" stops it too.
+- **Waiting** (`.is-waiting`, `reveal` in `site.js`), once, only below the first screen: a project picture loses its yellow cover while its label rises (two fifths in view), a line grows from 200px with its end word, time steps grow from 100px, steps on the wide picture slide in one by one. Don't add others.
+- **The footer lies under the page** on computers (sticky, from 961 x 700px); keyboard focus brings it into view.
 - With reduced motion nothing drifts or is covered: the reviews become one row that scrolls by hand. Nothing is ever hidden without JavaScript, in print or in a frame.
 - A picture opens into its project (`data-opens`, `OPENING` in the head: don't move it), the photo viewer (`morph`), and pages change with view transitions, as before. The typed closing statement is gone.
 
@@ -423,18 +431,18 @@ This section is the authority on how the site looks and is built. Change logs be
 ### Shared components (one source each)
 - **Buttons:** `.btn-primary`, `.btn-secondary`, `.btn-accent` (yellow, only on black), `.icon-btn`. "Start a project" is the only label that opens the contact form. `.link` on its own line, `.inline-link` in a sentence, `.inline-button` for an action in a sentence.
 - **Header** (`headerHTML`): "kasun", Work, Services, About, Contact. No button. Up to 820px a menu button and sheet.
-- **Footer** (`footerHTML`): the yellow strip (`STRIP` in `build.js`: every line must also be true on Services), then black: "kasun" large, Pages, Services, Connect (email and profiles), a yellow "Start a project"; below, the year, name and Colombo time, "Pause motion", "Back to top". It is on every page and replaced the closing statement as the last invitation.
-- **Picture with steps** (`.stage`, `.notches`; `renderStage`, `renderServicesStage`): a wide picture (2.3 to 1, 4 to 5 on phones) with its lower left corner cut in steps.
+- **Footer** (`footerHTML`; the strip stands before the footer element): the yellow strip (`STRIP` in `build.js`: every line must also be true on Services), then black: "kasun" large, Pages, Services, Connect (email and profiles), a yellow "Start a project"; below, the year, name and Colombo time, "Pause motion", "Back to top". It is on every page and replaced the closing statement as the last invitation.
+- **Picture with steps** (`.stage`, `.notches`; `renderStage`, `renderServicesStage`): from edge to edge, 90% of the screen high (65% tablets, 50% phones), its lower left corner cut in 40px steps.
 - **Line** (`reachHTML`), **timeline steps** (`renderStairs`): each package as long as it takes, on one scale of twelve parts, from `time` in `site.json`. On phones the steps only keep their order.
-- **Project card** (`renderWorkTile`): one 3 to 2 picture with the name on a white label, two to a row, one below 640px. The same on the homepage, Work and More work. Field and year are only read by screen readers there. An odd number gets the yellow tile "Yours could be next." (`nextTile`), so there is never a hole.
+- **Project card** (`renderWorkTile`): one 10 to 7 picture with the name on a white label, two to a row, one below 640px. The same on the homepage, Work and More work. Field and year are only read by screen readers there. An odd number gets the yellow tile "Yours could be next." (`nextTile`), so there is never a hole.
 - **Reviews** (`renderReviews`, `praiseHTML`): black boxes that drift; all of them, `short` when it is word for word in `quote`. The rating and "Pause motion" above. **Services** shows the first one large on a black band (`renderBand`).
 - **Board** (`renderBoard`): seven pictures of one project on Services, always with "a brand I made for myself".
 - **Page opening** (`letterTop`): headline and first sentence in one large black text (the sentence is grey on project pages only). `.box`, `.row`, `.steps`, `.plain-list`, `.faq` (a plus that turns) as before.
 
 ### Pages
-- **Home `/`:** headline; the picture with four steps (Logos, Type, Color, The rules: buttons that change the picture, which opens its project); the owner's statement with a line from "Your first message" to "Final files"; up to four projects; how long it takes and what Brand identity includes; reviews; "12 years in design, 5 of them at Ogilvy." with `profile.intro`. No prices except Brand identity's.
+- **Home `/`:** headline; the moving picture with four steps (Logos, Type, Color, The rules: buttons; the picture opens its project); the owner's statement with a line from "Your first message" to "Final files"; up to four projects; how long it takes and what Brand identity includes; reviews; "12 years in design, 5 of them at Ogilvy." with `profile.intro`. No prices except Brand identity's.
   - `data/letter.json`: which project gives which picture (`logo`, `type`, `color`, `rules`, `services`), and `board` marks the project on the board. The newest project with an entry wins; without one the site picks by itself. `followLetter` in the panel keeps the file names right.
-- **Work `/work/`:** headline, then every project newest first, two to a row, touching. No paging.
+- **Work `/work/`:** headline, then every project newest first, two to a row, 20px apart. No paging.
 - **Project pages:** one of three columns on the left (breadcrumb, name and first sentence at `--size-2`, idea, details, price box; stays in view), every picture the same size on the right. More work below. Up to 960px: name, pictures, the rest, and the price bar at the bottom.
 - **Services `/services/`:** headline on two lines; the picture from edge to edge with three facts; three price cards (unchanged: `.plan`, one shared subgrid); How it works; Good to know; Questions; the review band; the board. Data from `site.json`. The build fails on purpose with no package.
 - **About `/about/`** (labelled "Studio" until 2026-12-20; layout from the owner's PDF, 2026-12-23): headline, introduction and "Start a project" beside the photo graphic; then `.split` sections with space between them, no lines: `aboutApproach` as a title beside the `principles` (the first sentence is the title, the rest the grey line), **Who I work with** (`goodFit`), What I do (`capabilities`), Experience (role and details in one grey line, `period` on the right), **What you receive** (`renderHandover`, `handover` in `site.json`: one line with "See the packages", then a file tree of the Brand identity package's deliverables, **always open, no animation** (owner), not even the site's settling motion; only list what the packages on Services promise), "Have a brand to build?" with a button. Every list uses `rowHTML` / `.row`: title 17px, grey line 15px, lines between entries; final full stops of titles are dropped. JSON-LD: ProfilePage.

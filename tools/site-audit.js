@@ -47,7 +47,7 @@ async function siteAudit(opts = {}) {
       }
       if (e.childElementCount || !e.textContent.trim()) continue;
       const fs = parseFloat(win.getComputedStyle(e).fontSize);
-      if (w <= 1024 && fs < 12) issues.push(`${tag}: text ${fs}px "${e.textContent.trim().slice(0, 24)}"`);
+      if (w <= 1024 && fs < 12 && !e.closest('.reach')) issues.push(`${tag}: text ${fs}px "${e.textContent.trim().slice(0, 24)}"`);
       if (e.closest('.drift')) continue; // drifts past the edges on purpose
       const r = e.getBoundingClientRect();
       if ((r.right > w + 1 || r.left < -1)) issues.push(`${tag}: off-screen "${e.textContent.trim().slice(0, 24)}"`);
