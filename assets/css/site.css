@@ -191,6 +191,7 @@ main > .home-top{padding:calc(1.5 * var(--unit)) 0 var(--unit)}
 .stage-picture.is-on{z-index:1;opacity:1;visibility:visible;transition:opacity var(--open) var(--ease)}
 .notches{position:absolute;inset:auto 0 -1px -1px;z-index:2;display:grid;justify-items:start;pointer-events:none}
 .notch{display:flex;align-items:center;justify-content:flex-end;width:62%;min-width:max-content;min-height:36px;padding:0 14px;border:0;border-radius:0;background:var(--paper);text-align:left}
+.notch + .notch{margin-top:-1px}   /* no hairline between two white steps */
 .notch:nth-child(1){width:16%}
 .notch:nth-child(2){width:31%}
 .notch:nth-child(3){width:47%}
@@ -411,7 +412,7 @@ button.gallery-media{cursor:zoom-in}
 .gallery-media img,.gallery-media video{width:100%;height:100%;object-fit:cover}
 .gallery-item.tall img{object-fit:contain}
 .caption{margin-top:var(--space-2);font-size:var(--size-5);color:var(--text-2)}
-.fact-rows > div{display:grid;align-items:baseline;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:var(--space-3);padding:var(--space-2) 0;border-bottom:var(--border);font-size:var(--size-5)}
+.fact-rows > div{display:grid;align-items:baseline;grid-template-columns:minmax(76px,1fr) minmax(0,3fr);gap:var(--space-3);padding:var(--space-2) 0;border-bottom:var(--border);font-size:var(--size-5)}
 .fact-rows > div:first-child{padding-top:0}
 .fact-rows > div:last-child{padding-bottom:0;border-bottom:0}
 .fact-rows dt{font-size:var(--size-5);color:var(--text-2)}
@@ -570,6 +571,7 @@ body.lightbox-open{overflow:hidden}
   .foot{grid-template-columns:repeat(2,minmax(0,1fr))}
   .foot-name{grid-column:1/-1}
   .foot > .btn{grid-column:1/-1;grid-row:2;justify-self:stretch}
+  .foot > :nth-child(4){grid-column:1/-1}   /* the email address needs the room */
 }
 
 /* ===== Motion ===== */
