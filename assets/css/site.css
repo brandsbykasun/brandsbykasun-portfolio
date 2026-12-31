@@ -292,7 +292,8 @@ button.notch{font-size:var(--size-label-small)}
 }
 @media(max-width:640px){
   /* No room for the true scale: the steps keep their order. */
-  .stairs li a{grid-column:1/-1;gap:var(--space-3);width:100%;padding:0 12px;font-size:var(--size-6);letter-spacing:0;text-transform:none}
+  .stairs li{display:block}
+  .stairs li a{gap:var(--space-3);width:100%;padding:0 12px;font-size:var(--size-6);letter-spacing:0;text-transform:none}
   .stairs li:nth-child(1) a{width:82%}
   .stairs li:nth-child(2) a{width:91%}
   .gets{grid-template-columns:minmax(0,1fr)}
