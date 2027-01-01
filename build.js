@@ -394,46 +394,61 @@ const letterTop = (id, headline, text = '', { whole = false, attr = '', lines = 
   return `<div class="letter-text${lines ? ' letter-text--lines' : ''}"><h1 id="${id}">${escapeHTML(/[.!?]$/.test(head) ? head : `${head}.`)}</h1>${first ? ` <p class="soft"${attr}>${escapeHTML(first)}</p>` : ''}</div>${rest ? `
         <p class="lead">${escapeHTML(rest).replace(/\n/g, '<br>')}</p>` : ''}`;
 };
-// The wide pictures (owner's draft, 2027-01-01). data/letter.json says which project gives which picture: logo, type, color and
-// rules on the homepage, "services" on Services, and "board" marks the project shown on the board there. A choice that isn't
-// there (any more) gets another project's picture, so the site never waits for an entry.
+// The wide pictures always show the newest project (owner, 2027-01-01), so new work appears in them by itself: logo, type, color
+// and rules on the homepage, "services" on Services. A picture chosen for that project in data/letter.json comes first, then one
+// whose description fits the word, then the next one not used yet. Older projects only help out when the newest has too few.
 const LETTER = JSON.parse(read('data/letter.json'));
 const LETTER_WORDS = [['logo', 'Logos'], ['type', 'Type'], ['color', 'Color'], ['rules', 'The rules']];
 const LETTER_FIRST = 'color';
-const chosenPicture = (projects, key, i = 0) => {
-  for (const project of projects) {
-    const wanted = cleanPath((LETTER[project.slug] || {})[key]);
-    const still = wanted && projectStills(project).find((s) => cleanPath(s.src) === wanted);
-    if (still) return { project, still };
+const LETTER_FITS = {
+  logo: [/\b(logo|wordmark|monogram|emblem)/i],
+  type: [/\b(typograph|typeface|lettering|font)/i, /\beditorial/i],
+  color: [/\b(palette|swatch)/i, /\bcolou?rs?\b/i],
+  rules: [/\b(guideline|brand book|manual)/i, /\b(book|catalog|layout)/i]
+};
+const widePictures = (projects) => {
+  const pool = projects.flatMap((project) => projectStills(project).map((still) => ({ project, still })));
+  const newest = pool.filter((x) => x.project === projects[0]);
+  const keys = [...LETTER_WORDS.map(([key]) => key), 'services'], used = new Set(), out = {};
+  const take = (key, found) => { if (found && !out[key]) { out[key] = found; used.add(found); } };
+  const free = (list, test = () => true) => list.find((x) => !used.has(x) && test(x.still));
+  for (const key of keys) {
+    const wanted = cleanPath((LETTER[projects[0].slug] || {})[key]);
+    if (wanted) take(key, free(newest, (s) => cleanPath(s.src) === wanted));
   }
-  const project = projects[i % projects.length];
-  const stills = projectStills(project);
-  return { project, still: stills[i % stills.length] };
+  for (const key of keys) for (const fits of LETTER_FITS[key] || []) if (!out[key]) take(key, free(newest, (s) => fits.test(s.alt)));
+  for (const key of keys) if (!out[key]) take(key, free(pool) || pool[0]);
+  return out;
 };
 const WIDE_SIZES = '(max-width: 820px) 150vw, (max-width: 1440px) 100vw, 1400px';
-const renderStage = (projects) => `<div class="stage">${LETTER_WORDS.map(([key], i) => {
-  const { project, still } = chosenPicture(projects, key, i);
+const renderStage = (projects) => {
+  const wide = widePictures(projects);
+  return `<div class="stage">${LETTER_WORDS.map(([key]) => {
+  const { project, still } = wide[key];
   const first = key === LETTER_FIRST;
   return `<a class="stage-picture${first ? ' is-on' : ''}" data-word="${key}" href="/projects/${escapeHTML(project.slug)}/" aria-label="${escapeHTML(`${project.title}, view project`)}">${imgTag(still.src, still.alt, WIDE_SIZES, first ? { lazy: false, high: true } : undefined)}</a>`;
 }).join('')}
           <div class="notches" role="group" aria-label="Choose what to see">${LETTER_WORDS.map(([key, word]) => `<button class="notch" type="button" data-show="${key}" aria-pressed="${key === LETTER_FIRST}">${word}</button>`).join('')}</div>
         </div>`;
+};
 // Services: one wide picture, with three facts on its steps.
 const renderServicesStage = (projects, lowest) => {
-  const { still } = chosenPicture(projects, 'services', 1);
+  const { still } = widePictures(projects).services;
   return `<div class="stage">${imgTag(still.src, still.alt, WIDE_SIZES, { lazy: false, high: true })}
         <div class="notches">${[`From ${usd(lowest)}`, 'Two rounds of changes', 'One designer, start to finish'].map((x) => `<span class="notch">${escapeHTML(x)}</span>`).join('')}</div>
       </div>`;
 };
-// Services: seven pictures of one project. Left out when no project has that many.
+// Services: seven pictures of the newest project that has that many. Left out when none has. The wide picture above isn't repeated
+// when there are enough others.
 const renderBoard = (projects) => {
   const enough = projects.filter((p) => projectStills(p).length >= 7);
   if (!enough.length) return '';
-  const project = enough.find((p) => (LETTER[p.slug] || {}).board) || enough[0];
+  const project = enough[0], wide = widePictures(projects).services.still.src, all = projectStills(project), others = all.filter((s) => s.src !== wide);
+  const stills = (others.length >= 7 ? others : all).slice(0, 7);
   return `<section aria-labelledby="board-title">
       <div class="wrap">
         <h2 class="section-title" id="board-title">One idea, used everywhere.</h2>
-        <div class="board">${projectStills(project).slice(0, 7).map((s, i) => `<div class="shot">${imgTag(s.src, s.alt, i < 2 ? '(max-width: 640px) 100vw, (max-width: 1440px) 50vw, 700px' : i === 6 ? '(max-width: 640px) 50vw, (max-width: 1440px) 66vw, 930px' : '(max-width: 640px) 50vw, (max-width: 1440px) 33vw, 470px')}</div>`).join('')}</div>
+        <div class="board">${stills.map((s, i) => `<div class="shot">${imgTag(s.src, s.alt, i < 2 ? '(max-width: 640px) 100vw, (max-width: 1440px) 50vw, 700px' : i === 6 ? '(max-width: 640px) 50vw, (max-width: 1440px) 66vw, 930px' : '(max-width: 640px) 50vw, (max-width: 1440px) 33vw, 470px')}</div>`).join('')}</div>
         <p class="note board-note"><a class="inline-link" href="/projects/${escapeHTML(project.slug)}/">${escapeHTML(project.title)}</a>, a brand I made for myself.</p>
       </div>
     </section>`;
