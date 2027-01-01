@@ -561,7 +561,7 @@ body.lightbox-open{overflow:hidden}
 .contact-intro{grid-column:1/-1}
 .contact-form{grid-area:2/2}
 .contact-aside{display:flex;flex-direction:column;align-self:stretch;padding:var(--pad);background:var(--ink);color:var(--paper)}
-.next-steps{display:grid;gap:var(--space-4);margin:var(--space-4) 0 var(--space-6);font-size:var(--size-3);line-height:1.32;letter-spacing:-.02em;text-wrap:pretty}
+.next-steps{display:grid;gap:var(--unit);margin:var(--space-4) 0 var(--space-6);font-size:var(--size-2);line-height:1.2;letter-spacing:-.03em;text-wrap:pretty}
 .form-alt{margin-top:auto}
 .form-alt a{display:inline-block;padding:var(--space-2) 0;text-underline-offset:4px;text-decoration-color:var(--field);overflow-wrap:anywhere}
 .form-alt a:hover{text-decoration-color:currentColor}

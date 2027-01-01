@@ -337,7 +337,7 @@
     if (pkg) {
       const pick = [...form.elements.package].find((el) => el.value === pkg);
       if (pick) pick.checked = true;
-      if (note) { note.textContent = fromProject ? `About a project like ${fromProject}, ${pkg} package.` : `About the ${pkg} package.`; note.hidden = false; }
+      if (note && fromProject) { note.textContent = `About a project like ${fromProject}.`; note.hidden = false; }
     }
     if (fromProject) form.elements.project.value = fromProject;
     const say = (text, state) => { status.textContent = text; status.dataset.state = state || ''; };
