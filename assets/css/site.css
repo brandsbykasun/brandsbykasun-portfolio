@@ -99,7 +99,7 @@ p,li{text-wrap:pretty}
 .intro{display:none}
 @media(prefers-reduced-motion:no-preference){
   .is-entering .intro{position:fixed;inset:0;z-index:110;display:grid;place-items:center;background:var(--paper);animation:lift var(--move) var(--even) calc(var(--fill) + 250ms) both}
-  .intro svg{display:block;width:min(44vw,320px);height:auto}
+  .intro svg{display:block;width:min(32vw,220px);height:auto}
   .intro rect{fill:var(--line)}
   .intro .intro-fill{fill:var(--accent);animation:fill var(--fill) var(--even) 100ms both}
   .is-entering .home-top .hero{animation-delay:calc(var(--fill) + 450ms)}
@@ -222,7 +222,16 @@ p,li{text-wrap:pretty}
 .tile:focus-visible .tile-words{min-width:100%;background:var(--accent);color:var(--paper)}
 @media(hover:hover){.tile:hover .tile-words{min-width:100%;background:var(--accent);color:var(--paper)}.tile:hover .tile-words > [aria-hidden]{color:inherit}}
 .tile:focus-visible .tile-words > [aria-hidden]{color:inherit}
-@media(max-width:700px){.tiles{grid-template-columns:minmax(0,1fr)}}
+/* Four projects at a time on the homepage, from the fifth on. */
+.js .tiles--pages:not(.is-ready) > :nth-child(n+5){display:none}
+.tiles-nav{display:none;justify-content:space-between;margin-top:12px}
+.js .tiles-nav{display:flex}
+.tiles-nav button{min-height:32px;padding:0;border:0;background:none;color:var(--ink);cursor:pointer;transition:color var(--time) var(--ease)}
+.tiles-nav span{color:var(--accent)}
+.tiles-nav [aria-disabled="true"]{color:var(--grey);opacity:.5;cursor:default}
+.tiles-nav [aria-disabled="true"] span{color:inherit}
+@media(hover:hover){.tiles-nav button:not([aria-disabled="true"]):hover{color:var(--accent)}}
+@media(max-width:700px){.tiles{grid-template-columns:minmax(0,1fr)}.tiles-nav button{min-height:44px}}
 
 /* ===== Pointer ===== */
 /* A ring that follows the mouse (site.js), and the dark circle it becomes on the wide picture and the project pictures. */

@@ -199,7 +199,7 @@ function renderMediaItem(item, i, project) {
     return hero ? opening(html.replace('loading="lazy"', 'fetchpriority="high"')) : html;
 }
 
-// "More work" at the end of a project page: two pictures in the same grid as the homepage, starting with the next
+// "More work" at the end of a project page: up to two other projects in the same grid as the homepage, starting with the next
 // project. Left out while there is only one project.
 function renderMoreWork(projects, index) {
   const tiles = gridPictures([...projects.slice(index + 1), ...projects.slice(0, index)], 2);
@@ -430,29 +430,25 @@ const imgTag = (src, alt, sizes, { lazy = true, high = false } = {}) => {
 const lineFor = (project) => project.discipline || categoryLabel(project.category);
 const fieldFor = (project) => String(lineFor(project) || '').split(/\s*[·•]\s*/).filter(Boolean).join(', ');
 // ---------- The project grid ----------
-// Always full (owner's draft: four on the homepage). Newest project first. While there are fewer projects than places, the same projects
-// come back with another of their pictures; each new project takes the place of a repeat by itself. Pictures: `first` and `second` in
-// data/letter.json, else the project's own order. The panel keeps those names right when pictures are renamed (followLetter).
+// Every project once, newest first, so new work always stands top left (owner). Empty places stay empty. The picture: `first` in
+// data/letter.json, else the project's own first one. The panel keeps that name right when pictures are renamed (followLetter).
 const LETTER = JSON.parse(read('data/letter.json'));
-const gridPictures = (projects, places) => {
-  const tiles = [], used = new Set();
-  const take = (project, round) => {
-    const all = projectStills(project).filter((s) => !used.has(s.src));
-    const wish = Object.values(LETTER[project.slug] || {})[round];
-    const still = all.find((s) => wish && cleanPath(s.src) === cleanPath(wish)) || all[0];
-    if (still) { used.add(still.src); tiles.push({ project, still, again: round > 0 }); }
-    return Boolean(still);
-  };
-  for (let round = 0, found = true; found && tiles.length < places; round++) {
-    found = false;
-    for (const project of round % 2 ? [...projects].reverse() : projects) if (tiles.length < places && take(project, round)) found = true;
-  }
-  return tiles;
-};
+const gridPictures = (projects, places) => projects.map((project) => {
+  const all = projectStills(project), wish = (LETTER[project.slug] || {}).first;
+  return { project, still: all.find((s) => wish && cleanPath(s.src) === cleanPath(wish)) || all[0] };
+}).filter((tile) => tile.still).slice(0, places);
 const TILE_SIZES = '(max-width: 700px) 100vw, (max-width: 1480px) 50vw, 670px';
-const tilesHTML = (tiles) => `<ul class="tiles">${tiles.map(({ project, still, again }) => `
-        <li><a class="tile" href="/projects/${escapeHTML(project.slug)}/"><span class="tile-picture"${opensHTML(project)}>${imgTag(still.src, still.alt, TILE_SIZES)}</span><span class="tile-words"><span aria-hidden="true">&rarr;</span> ${escapeHTML(project.title)}<span class="visually-hidden">${again ? ', more pictures' : `, ${escapeHTML([fieldFor(project), project.year].filter(Boolean).join(', '))}`}</span></span></a></li>`).join('')}
+const tilesHTML = (tiles, paged = false) => `<ul class="tiles${paged ? ' tiles--pages" data-pages="4' : ''}">${tiles.map(({ project, still }) => `
+        <li><a class="tile" href="/projects/${escapeHTML(project.slug)}/"><span class="tile-picture"${opensHTML(project)}>${imgTag(still.src, still.alt, TILE_SIZES)}</span><span class="tile-words"><span aria-hidden="true">&rarr;</span> ${escapeHTML(project.title)}<span class="visually-hidden">, ${escapeHTML([fieldFor(project), project.year].filter(Boolean).join(', '))}</span></span></a></li>`).join('')}
       </ul>`;
+// The homepage's grid: four projects at a time. From the fifth on, Previous and Next stand under it (site.js). Without JavaScript
+// every project simply shows.
+const workHTML = (tiles) => (tiles.length <= 4 ? tilesHTML(tiles) : `${tilesHTML(tiles, true)}
+      <div class="tiles-nav" role="group" aria-label="More projects">
+        <button class="label" type="button" data-go="-1" aria-disabled="true"><span aria-hidden="true">&larr;</span> Previous</button>
+        <p class="visually-hidden" role="status"></p>
+        <button class="label" type="button" data-go="1">Next <span aria-hidden="true">&rarr;</span></button>
+      </div>`);
 // The homepage's wide picture: every picture of every project, newest project first, one after the other (site.js). The three
 // steps on it are still words: what the work does for a business.
 const PROMISES = ['Be recognized', 'Look the same everywhere', 'Work well on every screen'];
@@ -703,7 +699,7 @@ async function main() {
   const out = (file, html) => { assertNoPlaceholders(html, file); write(file, html); };
   const services = servicesData(site);
 
-  // Homepage, in the order of the owner's draft (2027-01-01): who, facts, wide picture, one sentence, four pictures, about, reviews.
+  // Homepage, in the order of the owner's draft (2027-01-01): who, facts, wide picture, one sentence, projects, about, reviews.
   const homeLD = { '@context': 'https://schema.org', '@graph': [personNode(site), websiteNode(),
     projectList(orderedProjects, `${BASE_URL}/#work`, 'Work')] };
   const home = shell(read('index.html'), site)
@@ -712,7 +708,7 @@ async function main() {
     .replace('{{PERSON_SCHEMA}}', () => ldJSON(homeLD))
     .replace('{{STAGE}}', () => renderStage(orderedProjects))
     .replace('{{FACTS}}', () => factsHTML([['Experience', '12 years in design'], ['Focus', 'Logos and brand identities'], ['Work', 'Remote, worldwide']]))
-    .replace('{{PROJECTS}}', () => tilesHTML(gridPictures(orderedProjects, 4)))
+    .replace('{{PROJECTS}}', () => workHTML(gridPictures(orderedProjects, Infinity)))
     .replace('{{QUOTES}}', () => renderReviews(site, services.testimonials))
     .replace('{{WHO}}', () => sectionHTML('who-title', 'You talk to the person doing the design.', `<p class="grey who-text">${esc((site.profile || {}).intro || '')}</p>
         ${pairsHTML(cleanList(site.capabilities).map(noStop), 'What I do', goHTML('/services/', 'See all packages and prices'))}`, dotBox(), 'About'));

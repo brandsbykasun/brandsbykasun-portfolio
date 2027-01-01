@@ -58,7 +58,7 @@ async function siteAudit(opts = {}) {
     // The text stands on the right of its title, where the second package starts.
     const two = edge(1400) + (Math.min(d.documentElement.clientWidth - 2 * edge(1400), 1400) + 20) / 3;
     for (const e of d.querySelectorAll('.page-lead.lead > p,.section:not(.section--side) > .section-main')) if (w > 1000 && vis(e) && Math.abs(e.getBoundingClientRect().left - two) > 1) issues.push(`${tag}: text not right of its title: ${e.className || e.parentElement.className}`);
-    if (u === '/' && d.querySelectorAll('.tile').length !== 4) issues.push(tag + ': not four places in the grid');
+    const tiles = [...d.querySelectorAll('.tile')].map((t) => t.pathname); if ((u === '/' && !tiles.length) || new Set(tiles).size !== tiles.length || tiles.includes(u)) issues.push(tag + ': a project missing or repeated in the grid');
     const apart = (list, what) => { const all = [...d.querySelectorAll(list)].filter(vis).map((e) => e.getBoundingClientRect()); for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) { const a = all[i], b = all[j]; if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) issues.push(`${tag}: ${what} overlap`); } };
     apart(w <= 700 ? '.bar-name,.bar-menu' : '.bar-name,.site-nav a', 'menu words');
     apart('.site-footer > *', 'footer parts');

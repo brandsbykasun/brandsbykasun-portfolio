@@ -33,6 +33,32 @@
     });
   }
 
+  /* The homepage's grid: four projects at a time, with Previous and Next under it. A change starts at the top of the grid,
+     and the new pictures come in like the ones further down the page (styles: .is-below). */
+  const pages = document.querySelector('[data-pages]');
+  if (pages) {
+    const places = [...pages.children], size = Number(pages.dataset.pages), nav = pages.nextElementSibling;
+    const total = pages.querySelectorAll('.tile').length, lastPage = Math.ceil(total / size) - 1;
+    let page = Math.min(Number(window.history.state?.projects) || 0, lastPage);   /* the same four after Back: only in this entry of the history */
+    const show = () => {
+      places.forEach((el, i) => { el.hidden = Math.floor(i / size) !== page; });
+      pages.classList.add('is-ready');
+      nav.querySelectorAll('[data-go]').forEach((b) => b.setAttribute('aria-disabled', String(b.dataset.go < 0 ? page === 0 : page === lastPage)));
+    };
+    show();
+    nav.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-go]');
+      if (!button || button.getAttribute('aria-disabled') === 'true') return;
+      page += Number(button.dataset.go);
+      show();
+      window.history.replaceState({ ...window.history.state, projects: page }, '');
+      nav.querySelector('[role="status"]').textContent = `Projects ${page * size + 1} to ${Math.min(total, (page + 1) * size)} of ${total}`;
+      const fresh = places.filter((el) => !el.hidden && el.firstElementChild).map((el) => el.firstElementChild);
+      if (!reduceMotion) { fresh.forEach((el) => el.classList.add('is-below')); window.setTimeout(() => fresh.forEach((el) => el.classList.remove('is-below')), 60); }
+      pages.scrollIntoView({ block: 'start', behavior: 'instant' });   /* like turning a page */
+    });
+  }
+
   /* A thin ring follows the pointer a moment later. On the wide picture and the project pictures it grows into a dark circle that says
      Open, and the arrow goes. Only with a mouse (measured on manner.framer.website, owner). */
   if (!reduceMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
