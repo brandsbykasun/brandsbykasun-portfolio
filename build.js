@@ -394,17 +394,16 @@ const letterTop = (id, headline, text = '', { whole = false, attr = '', lines = 
   return `<div class="letter-text${lines ? ' letter-text--lines' : ''}"><h1 id="${id}">${escapeHTML(/[.!?]$/.test(head) ? head : `${head}.`)}</h1>${first ? ` <p class="soft"${attr}>${escapeHTML(first)}</p>` : ''}</div>${rest ? `
         <p class="lead">${escapeHTML(rest).replace(/\n/g, '<br>')}</p>` : ''}`;
 };
-// The wide pictures always show the newest project (owner, 2027-01-01), so new work appears in them by itself: logo, type, color
-// and rules on the homepage, "services" on Services. A picture chosen for that project in data/letter.json comes first, then one
-// whose description fits the word, then the next one not used yet. Older projects only help out when the newest has too few.
+// The wide pictures always show the newest project (owner, 2027-01-01), so new work appears in them by itself: one for each
+// step on the homepage, "services" on Services. A picture chosen for that project in data/letter.json comes first, then one
+// whose description fits the step, then the next one not used yet. Older projects only help out when the newest has too few.
 const LETTER = JSON.parse(read('data/letter.json'));
-const LETTER_WORDS = [['logo', 'Logos'], ['type', 'Type'], ['color', 'Color'], ['rules', 'The rules']];
-const LETTER_FIRST = 'color';
+// Three promises, one for each package on Services, in the same order: logo, full identity, identity with digital.
+const LETTER_WORDS = [['logo', 'Be recognized at a glance'], ['use', 'Look the same everywhere'], ['screen', 'Work well on every screen']];
 const LETTER_FITS = {
-  logo: [/\b(logo|wordmark|monogram|emblem)/i],
-  type: [/\b(typograph|typeface|lettering|font)/i, /\beditorial/i],
-  color: [/\b(palette|swatch)/i, /\bcolou?rs?\b/i],
-  rules: [/\b(guideline|brand book|manual)/i, /\b(book|catalog|layout)/i]
+  logo: [/\b(signs?|signage|billboard|storefront|facade)\b/i, /\b(logo|wordmark|monogram|emblem)/i],
+  use: [/\b(brochure|stationery|business card|letterhead|poster|bag|label|uniform|menu)/i, /\b(brand book|guideline|book|catalog|magazine|editorial|print)/i],
+  screen: [/\b(website|web page|homepage|app|phone|laptop|screen)\b/i, /\b(digital|social media|interface|motion)\b/i]
 };
 const widePictures = (projects) => {
   const pool = projects.flatMap((project) => projectStills(project).map((still) => ({ project, still })));
@@ -423,12 +422,12 @@ const widePictures = (projects) => {
 const WIDE_SIZES = '(max-width: 820px) 150vw, (max-width: 1440px) 100vw, 1400px';
 const renderStage = (projects) => {
   const wide = widePictures(projects);
-  return `<div class="stage">${LETTER_WORDS.map(([key]) => {
+  return `<div class="stage">${LETTER_WORDS.map(([key], i) => {
   const { project, still } = wide[key];
-  const first = key === LETTER_FIRST;
+  const first = i === 0;
   return `<a class="stage-picture${first ? ' is-on' : ''}" data-word="${key}" href="/projects/${escapeHTML(project.slug)}/" aria-label="${escapeHTML(`${project.title}, view project`)}">${imgTag(still.src, still.alt, WIDE_SIZES, first ? { lazy: false, high: true } : undefined)}</a>`;
 }).join('')}
-          <div class="notches" role="group" aria-label="Choose what to see">${LETTER_WORDS.map(([key, word]) => `<button class="notch" type="button" data-show="${key}" aria-pressed="${key === LETTER_FIRST}">${word}</button>`).join('')}</div>
+          <div class="notches" role="group" aria-label="Choose what to see">${LETTER_WORDS.map(([key, word], i) => `<button class="notch" type="button" data-show="${key}" aria-pressed="${i === 0}">${word}</button>`).join('')}</div>
         </div>`;
 };
 // Services: one wide picture, with three facts on its steps.

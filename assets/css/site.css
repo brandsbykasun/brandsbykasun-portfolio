@@ -216,7 +216,7 @@ main > .home-reviews{padding:0}
 
 /* ===== The picture with steps ===== */
 /* As wide as the header, its lower left corner cut in steps, each with a label (owner's draft; sizes from primary.studio). On the
-   homepage four pictures slide by, one every two seconds, and the steps are buttons: the yellow one is what you see, and pressing
+   homepage three pictures slide by, one every two seconds, and the steps are buttons: the yellow one is what you see, and pressing
    one stops there (site.js). On Services there is one picture and three facts. */
 .stage{position:relative;overflow:hidden;height:90svh;background:var(--panel)}
 .stage img{width:100%;height:100%;object-fit:cover}
@@ -230,8 +230,6 @@ main > .home-reviews{padding:0}
 .notch + .notch{margin-top:-1px}   /* no hairline between two white steps */
 .notch:nth-child(1){width:15%}
 .notch:nth-child(2){width:30%}
-.notch:nth-child(3){width:45%}
-.notches:not(:has(:nth-child(4))) .notch:nth-child(3){width:60%}
 /* A step comes in from the left as soon as its place is on the screen. */
 .notch.is-waiting{transform:translateX(-101%);transition:none}
 button.notch{cursor:pointer;pointer-events:auto}
@@ -248,10 +246,7 @@ button.notch{font-size:var(--size-label-small)}
   .stage{height:50svh;min-height:340px}
   .notch{width:100%;font-size:var(--size-label-small)}
   .notch:nth-child(1){width:40%}
-  .notch:nth-child(2){width:60%}
-  .notch:nth-child(3){width:80%}
-  .notches:not(:has(:nth-child(4))) .notch:nth-child(2){width:70%}
-  .notches:not(:has(:nth-child(4))) .notch:nth-child(3){width:100%}
+  .notch:nth-child(2){width:70%}
 }
 /* ===== A line with two ends ===== */
 /* From here to there: how long a project takes, how long the career is. It starts 200px long and grows once, and the word at its
