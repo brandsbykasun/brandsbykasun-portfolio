@@ -65,7 +65,7 @@
     nav.addEventListener('pointerleave', () => place(home));
     nav.addEventListener('focusout', (event) => { if (!nav.contains(event.relatedTarget) && !nav.matches(':hover')) place(home); });
   }
-  /* Reviews drift at their own speed whatever their length, and any "Pause motion" button stops them all. */
+  /* Reviews and the strip drift at their own speed whatever their length, and any "Pause motion" button stops them all. */
   document.querySelectorAll('[data-drift]').forEach((el) => {
     const track = el.firstElementChild;
     const pace = () => { track.style.animationDuration = `${Math.round(track.scrollWidth / 2 / Number(el.dataset.drift))}s`; };
@@ -78,10 +78,10 @@
     pauses.forEach((el) => { el.textContent = still ? 'Play motion' : 'Pause motion'; });
   }));
 
-  /* Pixel icons: 20px, 5 by 5 squares, drawn for this site. Used by the small stack beside "Sound familiar?". */
+  /* Pixel icons: 20px, 5 by 5 squares, drawn for this site. Used by the small stack and by the field in the footer. */
   const pixels = ['#..../##.../.##../..##./...##', '##.##/#...#/...../#...#/##.##', '..#../.#.#./#...#/.#.#./..#..', '....#/..#.#/..#.#/#.#.#/#.#.#', '.#.../..#../...#./..#../.#...', '##.../##.../...../...##/...##']
     .map((s) => s.split('/').flatMap((row, y) => [...row].flatMap((c, x) => (c === '#' ? [[x * 4, y * 4]] : []))));
-  const inks = getComputedStyle(document.documentElement), black = inks.getPropertyValue('--ink').trim(), yellow = inks.getPropertyValue('--accent').trim();
+  const inks = getComputedStyle(document.documentElement), black = inks.getPropertyValue('--ink').trim(), yellow = inks.getPropertyValue('--accent').trim(), white = inks.getPropertyValue('--paper').trim();
   const pixel = (pen, n, left, top, color) => { pen.fillStyle = color; pixels[n % pixels.length].forEach(([x, y]) => pen.fillRect(left + x, top + y, 4, 4)); };
   /* A canvas as sharp as the screen. */
   const sharpen = (canvas, pen, width, height) => {
@@ -113,49 +113,56 @@
       draw();
     }, 200);
   });
-  /* The box behind the homepage headline: it grows once by itself (site.css). Its black corner can be dragged; let go, and the
-     box grows back. A plain click plays it again. */
-  document.querySelectorAll('[data-grow]').forEach((area) => {
-    const box = area.querySelector('.grow-box'), corner = box.firstElementChild;
-    let from = null, moved = false;
-    area.classList.add('is-live');
-    corner.addEventListener('pointerdown', (event) => {
-      if (event.button) return;
-      from = area.getBoundingClientRect();
-      moved = false;
-      corner.setPointerCapture(event.pointerId);
-    });
-    corner.addEventListener('pointermove', (event) => {
-      if (!from) return;
-      moved = true;
-      area.classList.remove('is-back');
-      area.classList.add('is-held');
-      area.style.setProperty('--wide-box', `${Math.max(60, Math.min(from.width, event.clientX - from.left))}px`);
-      area.style.setProperty('--high-box', `${Math.max(50, Math.min(from.height, event.clientY - from.top))}px`);
-    });
-    const drop = () => {
-      if (!from) return;
-      from = null;
-      if (moved) {
-        area.classList.replace('is-held', 'is-back');
-        box.getBoundingClientRect();
-      } else {
-        area.classList.remove('is-back');
-        area.style.animation = 'none';
-        box.getBoundingClientRect();
-        area.style.animation = '';
-      }
-      ['--wide-box', '--high-box'].forEach((name) => area.style.removeProperty(name));
+  /* The field of pixel icons behind the large button in the footer. It lights up while the button is pointed at or reached by
+     keyboard; on touch screens while it is in view. A few icons are white or yellow and keep changing, the rest are faint and still. */
+  document.querySelectorAll('[data-field]').forEach((field) => {
+    const canvas = field.querySelector('canvas'), button = field.querySelector('a'), pen = canvas.getContext('2d');
+    if (!pen) return;
+    const across = 82, down = 75, size = 20; // about as far apart as on primary.studio
+    let cells = [], lit = [], timer = 0, turn = 0;
+    const any = () => Math.floor(Math.random() * cells.length);
+    const lay = () => {
+      const box = field.getBoundingClientRect(), b = button.getBoundingClientRect(), high = b.top - box.top, low = b.bottom - box.top;
+      sharpen(canvas, pen, box.width, box.height);
+      const many = Math.round((b.width - size) / across) + 1, wide = (b.width - size) / (many - 1), left = b.left - box.left, rows = [];
+      /* The first and last icon stand on the edges of the button; whole rows above and below it. */
+      for (let d = ((high - size) % down) / 2; d + size <= high; d += down) rows.push(d, low + d);
+      cells = rows.flatMap((y, r) => Array.from({ length: many }, (_, c) => ({ x: Math.round(left + c * wide), y: Math.round(y), shape: c + r * 2 })));
+      lit = reduceMotion ? [] : Array.from({ length: Math.ceil(cells.length / 9) }, any);
     };
-    corner.addEventListener('pointerup', drop);
-    corner.addEventListener('pointercancel', drop);
+    const draw = () => {
+      pen.clearRect(0, 0, canvas.width, canvas.height);
+      cells.forEach((cell, i) => {
+        const at = lit.indexOf(i);
+        pixel(pen, cell.shape + (at < 0 ? 0 : turn), cell.x, cell.y, at < 0 ? 'rgba(255,255,255,.12)' : at % 2 ? yellow : white);
+      });
+    };
+    const tick = () => {
+      if (document.hidden || document.body.classList.contains('is-paused')) return;
+      turn += 1;
+      if (cells.length) lit[turn % lit.length] = any();
+      draw();
+    };
+    const light = (on) => {
+      if (on === field.classList.contains('is-lit')) return;
+      field.classList.toggle('is-lit', on);
+      window.clearInterval(timer);
+      if (!on) return;
+      lay();
+      draw();
+      if (!reduceMotion) timer = window.setInterval(tick, 150);
+    };
+    if (window.matchMedia('(hover: none)').matches && 'IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => light(e.isIntersecting), { threshold: 0.3 }).observe(field);
+    } else {
+      button.addEventListener('pointerenter', () => light(true));
+      button.addEventListener('pointerleave', () => light(button.matches(':focus-visible')));
+      button.addEventListener('focus', () => light(button.matches(':focus-visible')));
+      button.addEventListener('blur', () => light(button.matches(':hover')));
+    }
+    window.addEventListener('resize', () => { if (field.classList.contains('is-lit')) { lay(); draw(); } });
   });
-  /* The footer turns yellow when its button is pointed at (site.css). Touch screens have no pointing: there it grows when the
-     page has been scrolled off it. The page is watched, not the footer, because on tablets the footer lies under the page. */
-  const foot = document.getElementById('site-footer'), page = document.querySelector('main');
-  if (foot && page && !reduceMotion && window.matchMedia('(hover: none)').matches && 'IntersectionObserver' in window) {
-    new IntersectionObserver(([e]) => foot.classList.toggle('is-full', !e.isIntersecting && e.boundingClientRect.top < 0), { rootMargin: '-62% 0px 0px 0px' }).observe(page);
-  }
+
   /* Visit counter for the owner's Studio panel: which page was opened, and clicks on email and profile links.
      No cookies and nothing saved on the visitor's device. The owner's own devices (marked by the panel) are never
      counted, nor are pages inside a frame (the site audit). A page opened in a background tab counts when it is first looked at. */
