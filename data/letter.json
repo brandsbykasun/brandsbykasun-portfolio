@@ -1,14 +1,14 @@
 {
-  "formwork": {
-    "logo": "/assets/Formwork-06.webp",
-    "services": "/assets/Formwork-03.webp"
-  },
-  "gudfellas": {
-    "rules": "/assets/gudfellas-brand-identity-04.webp"
-  },
   "aterra": {
     "type": "/assets/Aterra-02.webp",
     "color": "/assets/Aterra-01.webp",
     "board": "/assets/Aterra-01.webp"
+  },
+  "gudfellas": {
+    "rules": "/assets/gudfellas-brand-identity-04.webp"
+  },
+  "formwork": {
+    "logo": "/assets/Formwork-06.webp",
+    "services": "/assets/Formwork-03.webp"
   }
 }
