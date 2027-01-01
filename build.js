@@ -465,13 +465,14 @@ const renderPrinciples = (site) => `<ol>${cleanList(site.principles).map((p) => 
   const [, title, rest] = p.match(/^(.+?)\.\s+(.+)$/s) || [null, noStop(p), ''];
   return `<li class="row row--pair"><h3 class="lead">${escapeHTML(title)}</h3><p class="grey">${escapeHTML(rest)}</p></li>`;
 }).join('')}</ol>`;
-// Experience: the years, where, and what. Older entries that only have "Company, Role" in `role` still work.
+// Experience, one row for each job as on a CV: the years, the role, and the company with what was done, each on its own line.
+// Older entries that only have "Company, Role" in `role` still work.
 const renderExperience = (site) => (site.experience || []).map((e) => {
   let company = String(e.company || '').trim();
   let role = String(e.role || '').trim();
   if (!company && role.includes(',')) [company, role] = [role.slice(0, role.indexOf(',')).trim(), role.slice(role.indexOf(',') + 1).trim()];
-  const details = cleanList(Array.isArray(e.details) ? e.details : [e.details]).join(' ');
-  return rowHTML(String(e.period || '').trim(), [role && `${noStop(role)}.`, details].filter(Boolean).join(' '), noStop(company));
+  const details = cleanList(Array.isArray(e.details) ? e.details : [e.details]);
+  return `<li class="row"><p class="grey">${escapeHTML(String(e.period || '').trim())}</p><h3 class="lead">${escapeHTML(noStop(role || company))}</h3><div class="job">${role && company ? `<p>${escapeHTML(company)}</p>` : ''}${details.length ? `<ul class="grey">${details.map((d) => `<li>${escapeHTML(d)}</li>`).join('')}</ul>` : ''}</div></li>`;
 }).join('');
 // Four figures on About. Each is said elsewhere on the site or can be checked on Upwork.
 const FIGURES = [['12', 'Years in design'], ['1', 'Designer, start to finish'], ['2', 'Rounds of changes in every package'], ['5.0', 'On Upwork']];

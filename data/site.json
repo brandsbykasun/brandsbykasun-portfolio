@@ -165,23 +165,75 @@
   "experience": [
     {
       "company": "Independent",
-      "role": "Brand identity and art direction for business owners worldwide",
+      "role": "Brand Identity Designer",
       "period": "Now",
-      "details": []
-    },
-    {
-      "company": "Art Director",
-      "role": "",
-      "period": "2021 to 2026",
       "details": [
-        "Campaign, digital and social work, from first concept to client approval. Reviewed junior designers' work."
+        "I design logos and brand identity systems for local and international clients, from first ideas to final files.",
+        "I extend them across social media, motion and web.",
+        "Recent work: brand identity systems, animated logos and brand motion."
       ]
     },
     {
-      "company": "Earlier roles",
-      "role": "Creative Consultant and Senior Creative Designer at Woodalls Lanka, SAS Sport, Codeways Digital and Crystald Digital",
-      "period": "2017 to 2021",
-      "details": []
+      "company": "Ogilvy",
+      "role": "Art Director",
+      "period": "2021 to 2026",
+      "details": [
+        "Art directed campaign artwork for brands.",
+        "Developed the visual direction for digital campaigns, social media and web banners.",
+        "Worked with copywriters, account teams and clients, from brief to approval.",
+        "Presented ideas, managed revisions and reviewed junior designers' work."
+      ]
+    },
+    {
+      "company": "Woodalls Lanka",
+      "role": "Creative Consultant",
+      "period": "2020 to 2021",
+      "details": [
+        "Advised on the creative direction of marketing work.",
+        "Designed marketing materials for print and digital."
+      ]
+    },
+    {
+      "company": "SAS Sport",
+      "role": "Senior Creative Designer",
+      "period": "2019 to 2020",
+      "details": [
+        "Designed marketing artwork for print and social media.",
+        "Took designs from brief to final artwork."
+      ]
+    },
+    {
+      "company": "Codeways Digital",
+      "role": "Senior Creative Designer",
+      "period": "2018 to 2019",
+      "details": [
+        "Designed social media posts, web banners and web pages for clients.",
+        "Made changes from client feedback and prepared the final files."
+      ]
+    },
+    {
+      "company": "Crystald Digital",
+      "role": "Creative Designer",
+      "period": "2017 to 2018",
+      "details": [
+        "Designed social media posts and online ads for clients."
+      ]
+    },
+    {
+      "company": "Inmarc Advertising",
+      "role": "Graphic Designer",
+      "period": "2016",
+      "details": [
+        "Designed ads and layouts, and prepared artwork for print."
+      ]
+    },
+    {
+      "company": "Printwell",
+      "role": "Printing Assistant",
+      "period": "2015 to 2016",
+      "details": [
+        "Helped prepare files for print and checked the printed work."
+      ]
     }
   ],
   "handover": {

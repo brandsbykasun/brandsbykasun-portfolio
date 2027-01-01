@@ -285,6 +285,8 @@ p,li{text-wrap:pretty}
 /* A number or years, large words, and grey text, which starts where the third package does. */
 .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px var(--gap);align-items:baseline;padding:var(--row) 0;border-top:1px solid var(--line)}
 .row > :nth-child(3){grid-column:span 2}
+/* A job: the company, then what was done, one line each. */
+.job ul{display:grid;gap:8px;max-width:34em;margin-top:12px}
 .row--text{grid-template-columns:32px minmax(0,1fr)}
 .row--pair{grid-template-columns:repeat(2,minmax(0,1fr))}
 .facts > div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:var(--gap);padding:12px 0;border-top:1px solid var(--line)}
