@@ -47,7 +47,7 @@
   --hover:400ms;           /* the ring */
   --time:200ms;
   --move:500ms;
-  --fill:1700ms;           /* the name on arrival */
+  --fill:2200ms;           /* the name on arrival */
   --arrive:900ms;          /* what comes into view */
   --slide:1200ms;          /* the wide picture */
   --open:320ms;            /* between pages */
@@ -95,28 +95,17 @@ p,li{text-wrap:pretty}
 @media(hover:hover){.link:hover{color:var(--accent)}}
 
 /* ===== Arrival ===== */
-/* KASUN fills like water from left to right, with surges and rests, then the sheet goes up. Only for who arrives or reloads (ENTERING in build.js). Styles only, so it can't get stuck. */
+/* KASUN fills from left to right with a straight edge, then the sheet goes up. Only for who arrives or reloads (ENTERING in build.js). Styles only, so it can't get stuck. */
 .intro{display:none}
 @media(prefers-reduced-motion:no-preference){
   .is-entering .intro{position:fixed;inset:0;z-index:110;display:grid;place-items:center;background:var(--paper);animation:lift var(--move) var(--even) calc(var(--fill) + 250ms) both}
-  .intro svg{display:block;width:min(60vw,480px);height:auto}
+  .intro svg{display:block;width:min(44vw,320px);height:auto}
   .intro rect{fill:var(--line)}
-  .intro-flow{fill:var(--accent);animation:flow var(--fill) 100ms both}
-  .intro-flow--ahead{opacity:.35;translate:150px}
-  .intro path{animation:ripple 1100ms linear infinite}
-  .intro-flow--ahead path{animation-duration:1500ms;animation-direction:reverse}
+  .intro .intro-fill{fill:var(--accent);animation:fill var(--fill) var(--even) 100ms both}
   .is-entering .home-top .hero{animation-delay:calc(var(--fill) + 450ms)}
   .is-entering .home-top .stage{animation-delay:calc(var(--fill) + 600ms)}
 }
-@keyframes flow{
-  0%{transform:translateX(-240px);animation-timing-function:ease-in-out}
-  26%{transform:translateX(560px);animation-timing-function:ease-in-out}
-  42%{transform:translateX(760px);animation-timing-function:ease-in-out}
-  66%{transform:translateX(1640px);animation-timing-function:ease-in-out}
-  78%{transform:translateX(1790px);animation-timing-function:ease-in-out}
-  100%{transform:translateX(2480px)}
-}
-@keyframes ripple{to{transform:translateY(438px)}}
+@keyframes fill{from{transform:translateX(-2347px)}}
 @keyframes lift{to{transform:translateY(-100%);visibility:hidden}}
 
 /* ===== Header ===== */
@@ -323,7 +312,7 @@ button.gallery-media{cursor:zoom-in}
 .strip ul{display:flex;flex:none}
 .strip li{display:flex;align-items:center;height:38px;white-space:nowrap}
 .strip li::after{content:"";width:5px;height:5px;margin:0 32px;border-radius:50%;background:var(--accent)}
-.site-footer{width:min(100% - 2 * var(--edge),var(--page));margin-inline:auto;padding:24px 0 32px}
+.site-footer{width:min(100% - 2 * var(--edge),var(--page));margin-inline:auto;padding-top:24px}   /* the name is cut by the end of the page */
 .foot-cols{display:grid;grid-template-columns:3.9fr 2.45fr 2.34fr 1.72fr 3fr;gap:40px var(--gap)}
 .foot-cols .label{margin-bottom:10px}
 .foot-cols p:not(.label) + p{margin-top:8px}
