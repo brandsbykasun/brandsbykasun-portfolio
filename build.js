@@ -485,7 +485,7 @@ const shell = (html, site) => html
 const SHARE_IMAGE = `${BASE_URL}/assets/og/og-image.png`;
 // Share image size and description, written next to every og:image (see write()), so link previews
 // (LinkedIn, Facebook, WhatsApp, X) know the picture before downloading it and can describe it.
-const SHARE_DETAILS = new Map([[SHARE_IMAGE, { w: 1200, h: 630, alt: 'Kasun Ranawake, Brand Identity & Art Direction' }]]);
+const SHARE_DETAILS = new Map([[SHARE_IMAGE, { w: 1200, h: 630, alt: 'kasun, the name mark of Kasun Ranawake: logo design, brand identity, art direction' }]]);
 const withShareDetails = (html) => String(html).replace(/(\n?)([ \t]*)<meta property="og:image" content="([^"]+)">/, (all, nl, indent, url) => {
   const d = SHARE_DETAILS.get(url);
   if (!d) return all;

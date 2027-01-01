@@ -8,23 +8,14 @@ This file is the permanent project memory for Claude on this repository. It hold
    - All CSS lives in `assets/css/site.css`. Colours, fonts, type sizes and spacing come from CSS variables in `:root`; never hard-code a value that has a variable.
    - New or changed CSS never uses `!important`. If an existing rule blocks a change, fix that rule where it is (lower its specificity, remove its `!important`); never stack another override on top.
    - **Status (2026-12-14):** 0 `!important` (was 1,068). `build.js` (`assertStylesheetHealthy`) FAILS THE BUILD if `!important` appears.
-   - **How `site.css` is organised (grouped 2026-12-14):**
-     1. **Design tokens** in the first `:root`: colours `--color-*`, fonts `--font-display` / `--font-text` / `--font-mono`, type scale `--text-1` (10px) … `--text-13` (106px), spacing scale `--space-1` (4px) … `--space-16` (38px), and `--gutter` (the page inset, `clamp(10px,1vw,20px)`). Theme colours stay `--paper`, `--ink`, `--muted` and `--line`.
-     2. **One section per component**, headed `/* ===== Name ===== */`: Base, Header, Phone menu, Contact panel, Footer, Homepage, Homepage intro, Homepage slideshow, Work cards, Project page, Project navigation, Studio page, 404 page, Cursor. Then the animations and fonts.
-     3. Inside a section, rules sit in `@layer legacy { … }` (the base rules) and `@layer win { … }` (the rules that used to need `!important`). Declared order is `@layer legacy, win;`, so win always beats legacy; inside a layer, normal specificity and order apply.
-     4. A few sections are marked "(continued: must come after the rules above)": small sets of rules that must stay after another component's rules to keep the current look. Leave them where they are.
-   - **To change something:** find the component's section and edit the rule there (in `win` if it's in `win`). Use the tokens. Never add an overriding rule elsewhere; never use `!important`.
-   - **How it was proven:** a computed-style comparison of the old and new file on 7 pages × 7 sizes × light/dark (8.3M values), plus the contact panel and phone menu open (1.3M) and every intro state with animations frozen (1.2M). The only differences were timing noise that also happens with the old file (slideshow, typing line) and the removed unused colour variables.
-   - **Removed on purpose (no element on any page):** CSS for old designs: services, process steps, facts, the old hero, the old About and 404 classes, `.cta-line`, `.intro-tagline`/`.intro-hint`, `.nav-label`/`.nav-title`, `.project-navigation`/`.project-next-link`. If an old feature ever returns, write its CSS fresh, in its own component section.
+   - **How `site.css` is organised (rebuilt 2026-12-19, corrected here 2027-01-01):** the tokens in `:root`, then Base, then one section per component in page order, each headed `/* ===== Name ===== */`, then Motion. No `@layer`. The tokens are listed in "Design system (current truth)".
+   - **To change something:** find the component's section and edit the rule there, with the tokens. Never add an overriding rule elsewhere.
 2. **One component for each repeated thing.** Every repeated block is rendered by one function in `build.js`, and pages call it rather than copying markup:
-   - header, phone menu and contact panel: `headerHTML`
-   - footer: `footerHTML`
-   - Work card: `renderProjectCard`
-   - project media: `orderedProjectMedia` / `renderProjectMedia`
-   - project nav strip: `renderProjectNavigation`
-   - experience list: `renderExperience`
-   - capabilities: `renderCapabilities`
-
+   - header and phone menu: `headerHTML`; footer: `footerHTML`; the opening of a page: `letterTop`
+   - project card: `renderWorkTile`; project pictures: `orderedProjectMedia` / `renderProjectMedia`
+   - wide pictures with steps: `renderStage`, `renderServicesStage`; board: `renderBoard`
+   - time: `reachHTML` (line), `renderStairs` (steps); reviews: `renderReviews`, `praiseHTML`, `renderBand`; anything that drifts: `driftHTML`
+   - lists: `rowHTML`, `renderExperience`; file tree: `renderHandover`; icons: `symbol`
    A new repeated element gets its own function, and its CSS is one block named after it.
 3. **Keep a short log of decisions in this file, always.** Every decision gets one dated line in **Decision log** below, in the same commit as the change. The long Change log keeps the detail.
 
@@ -351,6 +342,7 @@ This file is the permanent project memory for Claude on this repository. It hold
   - After Delete forever in the panel, remove `assets/og/<slug>.jpg`, the page in `tools/site-audit.js` and the Drive project folder by hand: the panel doesn't.
 - 2027-01-01 (owner: "everytime i updat with the new work all the sliders should automatically update to the new work"): **all wide pictures follow the newest project**, on the homepage and Services. Before, they mixed projects and new work only appeared after a choice in `data/letter.json`. Previewed on `page-check`; tried with an example project on `newest-demo` (audit no issues). Published on "Yes, publish it"; the branch was deleted.
 - 2027-01-01 (owner, with a picture of the four steps: "follow the concept, structure of the header slider in primary.studio", "shouldnt have same wordings", "the images should rely on the services i offere"): **three promises instead of four topics** on the homepage picture, one for each package, each with a picture that shows that service. Own words, never Primary's. Kept: the yellow step says which one is shown, because it joins the picture to the service. Previewed on `page-check` (audit no issues). Published on "Yes, publish it"; the branch was deleted.
+- 2027-01-01 (owner: design system check, "check any issues", then "Yes, preview it"): **tab icon, phone icon and share picture redrawn** to match "kasun"; one line thickness for every icon; menu, mark and header sizes are tokens now; unused tokens and a price card hover that did nothing are gone; this file's old rules corrected (`@layer`, old token names, old components, light and dark, page titles, "Colombo, Sri Lanka"). Previewed on `page-check`.
 
 ## Working agreement (from the owner)
 
@@ -374,9 +366,9 @@ This file is the permanent project memory for Claude on this repository. It hold
 ## Rules (do not break)
 
 1. **Do not change the site's appearance unless the owner explicitly asks.** Visible changes go to a branch preview first and to `main` only after the owner says "Yes, publish it". Run `siteAudit()` (`tools/site-audit.js`) on the preview first; it must return an empty list.
-2. **Test on the preview before publishing:** phone (320–412px), tablet (768) and desktop, light and dark, plus the audit.
+2. **Test on the preview before publishing:** phone (320 to 412px), tablet (768) and desktop, plus the audit.
 3. **No `!important`** in `site.css` (the build rejects it). Change a rule at its source; use the tokens.
-4. **Header, phone menu, footer and the closing invitation live only in `build.js`** (`headerHTML`, `footerHTML`, `ctaHTML`, the `NAV` list). Never add page-specific copies.
+4. **Header, phone menu and footer live only in `build.js`** (`headerHTML`, `footerHTML`, the `NAV` list). Never add page-specific copies.
 5. **Font: Inter for everything, 400 and 500** (see Design system → Type). Don't add fonts.
 6. **The website is white with black surfaces and one yellow** (owner 2027-01-01): one set of colour tokens in `:root`, no theme switch, no `data-theme`. Use the tokens, never hard-coded colours.
 7. **Keep CSS braces balanced** (`assertStylesheetHealthy` fails the build otherwise). Keep `data/*.json` valid JSON.
@@ -392,9 +384,9 @@ This section is the authority on how the site looks and is built. Change logs be
 - **A rule for everything, no one-off styles.** If a new part needs a size, colour, space or corner that isn't a token, use the nearest token.
 - **Header:** full-width bar, "kasun" on the left, no pill around it (owner).
 - **Everything is left-aligned (owner, 2026-12-23; replaces the four centred places):** every page. Nothing is centred except the words inside a button and, up to 640px, the portrait graphic on About (owner 2026-12-28).
-- **Icons** (`SYMBOLS` and `symbol()` in `build.js`; owner 2026-12-23, instead of the pixel icons): one family of thin round lines from **Lucide** (ISC, `tools/lucide-LICENSE.txt`). Take any new one from the same set. Always `--ink`, never coloured or animated. Letter, pencil, cup and browser window (28px) sit on four small `--panel` tiles (52px, 12px corners) on the ring round the portrait; folders and files (22px) in About's "What you receive"; an envelope in the contact thank-you; a compass on the 404 page (48px). Nowhere else. The arrows beside links and on questions are drawn by CSS from `--chevron`.
+- **Icons** (`SYMBOLS` and `symbol()` in `build.js`; owner 2026-12-23, instead of the pixel icons): one family of thin round lines from **Lucide** (ISC, `tools/lucide-LICENSE.txt`). Take any new one from the same set. Always `--ink`, never coloured or animated. Letter, pencil, cup and browser window (28px) sit on four small `--panel` tiles (52px, square) on the ring round the portrait; folders and files (22px) in About's "What you receive"; an envelope in the contact thank-you; a compass on the 404 page (48px). Nowhere else. One line thickness for all of them, `--stroke` 1.6, also in the menu button, the plus on questions (`--plus`) and the arrow in a select. Links have no arrows.
 - **Honesty:** the projects (Formwork Architects, Aterra) are **self-initiated** ("I made for myself" in the first sentence of each project page since 2026-12-20, "concept" before; "Self-initiated" in each project page's Details; **not on cards or lists**, owner 2026-12-19, so it must stay on the project pages). Never imply client work. Never claim more than the CV supports ("12 years in design", confirmed by the owner 2026-12-20; the Experience list starts at 2017, the earlier roles are still to be added).
-- **Privacy:** never publish the phone number or the street address (Padukka). Location is shown as "Colombo, Sri Lanka".
+- **Privacy:** never publish the phone number or the street address. Location is shown as "Colombo" only, with the time, in the footer.
 - **"Sri Lanka" appears only in the experience entry "Ogilvy Sri Lanka"** (the Contact page line went on 2026-12-23). Not in headlines, intros, meta/OG descriptions or JSON-LD.
 - **No client or brand names from past agency work** (owner, 2026-12-14), anywhere (copy, alt text, meta, JSON-LD, file names).
 - **Reviews are real only**, from `site.json` `testimonials`. A shortened one (`short`) is a whole sentence copied word for word, never reworded. Never publish sample or invented reviews.
@@ -408,14 +400,14 @@ This section is the authority on how the site looks and is built. Change logs be
 ### Type (1 family, 2 weights)
 - **Inter only**, with its optical sizes (`opsz` 14 to 32, weights 400 to 500, one Google Fonts request in `headAssets`). It replaced Schibsted Grotesk on 2027-01-01, to match the owner's drafts. Primary's own font (Suisse Int'l) is paid.
 - **Measured on primary.studio (2027-01-02), as computers from 1200px / tablets / phones up to 820px:** `--size-hero` 110/80/50px (homepage headline), `--size-1` 70/60/40px (opening of every other page), `--size-say` 60/52/30px (statements), `--size-quote` 44/35/28px (review band), `--size-read` 24/24/20px (text and lists beside a statement), `--size-name` 20/20/16px, `--size-label` 14px and `--size-label-small` 12px (capitals), `--size-end` 10px (only the two ends of a line).
-- The site's own, for everything else: `--size-2` 26 to 40px, `--size-3` 20 to 24px, `--size-4` 17px, `--size-5` 15px, `--size-6` 13px.
+- The site's own, for everything else: `--size-2` 26 to 40px, `--size-3` 20 to 24px, `--size-4` 17px, `--size-5` 15px, `--size-6` 13px; menu names `--size-menu` 16px (`--size-menu-phone` 40px); "kasun" `--size-logo` 28px in the header, `--size-foot` 72 to 156px in the footer.
 - Titles, large words and prices are 400 and tight (-.035em to -.05em). 500 for buttons, names and labels. Nothing above 500.
 - **Capitals only on labels** (`.notch`, `.tag`, `.strip`), with an arrow, as in the owner's drafts. Nowhere else; the arrow is drawn by CSS.
 - Tap targets at least 24px.
 
 ### Space, corners, lines
-- Inside components `--space-1` to `--space-7`, columns `--unit` (32 to 48px). Measured on primary.studio (computers / phones): `--top` 120/100px and `--top-end` 100/50px round a page's headline, `--before` 160/60px and `--after` 120/60px round a statement, `--part` 80px between a statement and what belongs to it, `--gap` 20px between pictures, review box on Services 160/80px, `--section` 160/96px on the other pages.
-- `--page` 1400px, `--edge` 20px, header 80px: **everything starts and ends with the header (owner, 2027-01-01)**: pictures, reviews, statements, lines, the board. Only the footer and the strip on top of it go from edge to edge.
+- Inside components `--space-1` to `--space-6`, `--pad` 32px inside a price card and between menu names, columns `--unit` (32 to 48px). Measured on primary.studio (computers / phones): `--top` 120/100px and `--top-end` 100/50px round a page's headline, `--before` 160/60px and `--after` 120/60px round a statement, `--part` 80px between a statement and what belongs to it, `--part-in` 50px between large words and the smaller ones under them, `--gap` 20px between pictures, review box on Services 160/80px, `--section` 160/96px on the other pages.
+- `--page` 1400px, `--edge` 20px, `--header` 80px: **everything starts and ends with the header (owner, 2027-01-01)**: pictures, reviews, statements, lines, the board. Only the footer and the strip on top of it go from edge to edge.
 - Nothing is indented. `.split`: title left, content on the right half.
 - Pictures and boxes are square; buttons and fields have 3px. No shadows, no gradients, no outlines except the recommended package and form fields.
 
@@ -433,7 +425,8 @@ This section is the authority on how the site looks and is built. Change logs be
 - A picture opens into its project (`data-opens`, `OPENING` in the head: don't move it), the photo viewer (`morph`), and pages change with view transitions, as before. The typed closing statement is gone.
 
 ### Brand mark
-- **"kasun" in small letters**, Inter 500, in the header and large in the footer (owner's draft, 2027-01-01), or the owner's uploaded SVG in the header (`logoHTML`, `logo` in `site.json`). Page titles, share image and structured data keep the full name. Tab icon and share image are still the older ones.
+- **"kasun" in small letters**, Inter 500, in the header and large in the footer (owner's draft, 2027-01-01), or the owner's uploaded SVG in the header (`logoHTML`, `logo` in `site.json`). Page titles and structured data keep the full name.
+- **Tab icon and phone icon:** the white "k" of that mark on a black square (`favicon.svg`, `favicon.ico` 16, 32 and 48px, `apple-touch-icon.png` 180px). **Share picture** `assets/og/og-image.png`, 1200 x 630: black, "Kasun Ranawake" small, "kasun" large, the yellow strip with Logo design, Brand identity, Art direction. Redrawn 2027-01-01. Always redraw all of them together, when the mark changes.
 
 ### Shared components (one source each)
 - **Buttons:** `.btn-primary`, `.btn-secondary`, `.btn-accent` (yellow, only on black), `.icon-btn`. "Start a project" is the only label that opens the contact form. `.link` on its own line, `.inline-link` in a sentence, `.inline-button` for an action in a sentence.
@@ -467,7 +460,7 @@ This section is the authority on how the site looks and is built. Change logs be
 ### SEO
 - JSON-LD as listed per page; one Person (`/#person`) and WebSite (`/#website`) referenced by `@id`. Never the street address, phone or "Sri Lanka" in structured data.
 - `sitemap.xml`: home, services, about, contact and every project, with each project's still images.
-- Titles: Home "Kasun Ranawake | Brand Identity & Art Direction"; Services "Brand Identity & Logo Design Services | Kasun Ranawake"; Studio "Studio | Kasun Ranawake, Brand Identity & Art Direction"; Contact "Contact | Kasun Ranawake, Brand Identity Designer"; projects from `seoTitle`. Descriptions at most about 155 characters. Share image size/alt added by `write()` (`SHARE_DETAILS`).
+- Titles: Home "Brand Identity & Logo Designer | Kasun Ranawake"; Work "Brand Identity Projects | Kasun Ranawake"; Services "Brand Identity & Logo Design Services | Kasun Ranawake"; About "About Kasun Ranawake | Brand Identity Designer"; Contact "Contact | Kasun Ranawake, Brand Identity Designer"; projects from `seoTitle`. Descriptions at most about 155 characters. Share image size/alt added by `write()` (`SHARE_DETAILS`).
 - Bing Webmaster Tools and Google Search Console: as set up on 2026-12-15 (Domain property, sitemap submitted). Claude uses Search Console only when the owner is signed in.
 
 ### Security headers (current truth, 2026-12-15)
@@ -479,7 +472,7 @@ This section is the authority on how the site looks and is built. Change logs be
 ### CSS conventions
 - One stylesheet, `assets/css/site.css`: tokens, then base, then one `/* ===== Name ===== */` section per component in page order. No `@layer`, no `!important`, no page-specific overrides of shared components; a page-only element gets its own class.
 - Use the tokens for every colour, size, space and radius.
-- `site.js` holds only live behaviour: phone menu, the homepage strip, the photo viewer, fetching a project's first picture, project colours, the visit counter, year, the footer clock, Contact email, reduced-motion videos.
+- `site.js` holds only live behaviour: phone menu, the homepage picture, drifting, things that wait below the first screen, the photo viewer, fetching a project's first picture, the visit counter, year, the footer clock, Contact email, reduced-motion videos.
 
 ### Content and build conventions
 - Content comes only from `data/site.json` and `data/projects.json` (edited in the Studio panel). Templates hold structure; `build.js` renders: `index.html` (home), `project-template.html`, `services-template.html`, `about-template.html`, `contact-template.html`, `layout.html` (404).
@@ -501,14 +494,12 @@ To commit without git, use the GitHub Git Data API via `gh api`:
 5. Update the ref with `PATCH git/refs/heads/main` and `force:false`.
 6. Watch `commits/<sha>/check-runs` until the Cloudflare Pages check (`brandsbykasun-portfolio`) shows `success`, then verify on the live site. Cloudflare can serve the previous build for ~10–20s after success; re-check before concluding something failed.
 
-**Site audit, required before publishing any visible change:** open the branch preview, paste `tools/site-audit.js` into the browser console and run `await siteAudit()`. It must return an empty list. It checks 7 page types × 6 sizes (320×568 … 768×1024) × light/dark for:
+**Site audit, required before publishing any visible change:** open the branch preview, paste `tools/site-audit.js` into the browser console and run `await siteAudit()`. It must return an empty list. It checks 8 pages at 11 sizes (320 x 568 to 1920 x 1080) for:
 - horizontal overflow and off-screen text
-- text under 11px (phones and tablet)
+- text under 12px (phones and tablet), except the 10px ends of a line
 - header and footer overlaps
-- the phone homepage fitting one screen
 - tap targets under 24px
 - off-colour backgrounds
-
 It takes about 75s. In the built-in browser, start it with `window.siteAudit().then(r => window.__r = r)` and read `__r` later, because one call times out at 45s. `/tools` is not deployed.
 
 Because there is no local Node.js, `build.js` can't be run locally; the Cloudflare build is the check. If that build fails, Cloudflare keeps serving the previous deployment.
@@ -884,7 +875,7 @@ Newest last. Every dashboard or API change that affects the site, with old value
     - 404: "Nothing here. See the work ↗"
   - Also rewritten: the project overviews, every meta description and the schema jobTitle.
   - Footer, after Domino's: left corner "Independent / Design practice", then © 2026 Kasun Ranawake, then Work, Studio, Contact (commas via CSS on desktop only; phones would be too tight). The right corner is "Colombo, Sri Lanka" plus a live Asia/Colombo clock (`[data-local-time]` in `site.js`, `.footer-clock` CSS). The corner-label positions and homepage behaviour are unchanged.
-  - Location: the owner lives in Padukka, which is in Colombo District. "Colombo, Sri Lanka" is shown; never publish the street address or phone number.
+  - Location: only "Colombo" is shown (corrected 2027-01-01); never publish the street address or phone number.
 - **0be552d (2026-12-14), phone improvements, approved by the owner**
   - One-screen phone homepage: at 760px wide or less and 540px tall or more, `main#main.home-main` is a flex column with no scroll. The headline, belief and footer take their natural height, and the reel fills the rest (minimum 150px, images `object-fit:contain`). Sections drop their old `left:50%` and negative-margin centring inside the column. Shorter screens scroll as before.
   - The desktop homepage still scrolls inside `main`; the owner chose to leave it.
