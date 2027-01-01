@@ -112,7 +112,7 @@ function gallerySource(item) {
 }
 
 // Every picture of a project has the same size, in the two right columns of three (owner 2026-12-28). site.js fetches ahead with the same sizes.
-const PIECE_SIZES = '(max-width: 700px) 100vw, 66vw';
+const PIECE_SIZES = '(max-width: 700px) 100vw, (max-width: 1248px) 66vw, 797px';
 function renderGalleryItem(item, index, project) {
   const source = gallerySource(item);
   const src = publicPath(source);
@@ -203,7 +203,7 @@ function renderMediaItem(item, i, project) {
     return hero ? opening(html.replace('loading="lazy"', 'fetchpriority="high"')) : html;
 }
 
-// "More work" at the end of a project page: three pictures of the other projects, in the same grid as the homepage, starting with
+// "More work" at the end of a project page: up to three other projects, in the same grid as the homepage, starting with
 // the next project. Left out while there is only one project.
 function renderMoreWork(projects, index) {
   const others = [...projects.slice(index + 1), ...projects.slice(0, index)];
@@ -397,32 +397,17 @@ const imgTag = (src, alt, sizes, { lazy = true, high = false } = {}) => {
 const lineFor = (project) => project.discipline || categoryLabel(project.category);
 const fieldFor = (project) => String(lineFor(project) || '').split(/\s*[·•]\s*/).filter(Boolean).join(', ');
 // ---------- The project grid (owner's picture, 2027-01-01) ----------
-// Three pictures in a row, close together, each with the project's name, what the picture shows and a plus. Every project gives three,
-// so the rows are always full, however many projects there are. The projects take turns, newest first.
-// Which three: `first`, `second` and `third` in data/letter.json, else the project's pictures in order. The panel keeps those
-// names right when pictures are renamed (followLetter); new projects need nothing.
+// Every project once, newest first, three places in a row. A place without a project stays empty until the next project (owner: "no need
+// fillers"). Its picture is `first` in data/letter.json, else the project's first picture. The panel keeps that name right when pictures
+// are renamed (followLetter); new projects need nothing.
 const LETTER = JSON.parse(read('data/letter.json'));
-const EACH = 3;
-function gridPictures(projects) {
-  const rows = projects.map((project) => {
-    const all = projectStills(project), chosen = LETTER[project.slug] || {};
-    const picked = ['first', 'second', 'third'].map((k) => all.find((s) => chosen[k] && cleanPath(s.src) === cleanPath(chosen[k]))).filter(Boolean);
-    return [...picked, ...all.filter((s) => !picked.includes(s))].map((still) => ({ project, still }));
-  });
-  const tiles = [];
-  const most = Math.max(0, ...rows.map((r) => r.length));
-  const wanted = projects.length * EACH;
-  // A project with fewer pictures is made up for by the others. With a multiple of three projects each round starts one further,
-  // so a project isn't three times in the same column.
-  for (let n = 0; n < most && tiles.length < wanted; n++) {
-    const turn = rows.length % 3 === 0 ? n % rows.length : 0;
-    for (const row of [...rows.slice(turn), ...rows.slice(0, turn)]) if (row[n] && tiles.length < wanted) tiles.push(row[n]);
-  }
-  return tiles.length > EACH ? tiles.slice(0, tiles.length - (tiles.length % EACH)) : tiles;
-}
-const TILE_SIZES = '(max-width: 700px) 50vw, 33vw';
+const gridPictures = (projects) => projects.map((project) => {
+  const all = projectStills(project), { first } = LETTER[project.slug] || {};
+  return { project, still: all.find((s) => first && cleanPath(s.src) === cleanPath(first)) || all[0] || { src: project.cover, alt: project.coverAlt || project.title } };
+});
+const TILE_SIZES = '(max-width: 700px) 100vw, (max-width: 1248px) 33vw, 393px';
 const tilesHTML = (tiles, high = 0) => `<ul class="tiles">${tiles.map(({ project, still }, i) => {
-  const what = still.caption ? lowerFirst(still.caption) : fieldFor(project).split(', ').map(lowerFirst).join(', ');
+  const what = fieldFor(project).split(', ').map(lowerFirst).join(', ');
   return `
         <li><a class="tile" href="/projects/${escapeHTML(project.slug)}/"><span class="tile-picture"${opensHTML(project)}>${imgTag(still.src, still.alt, TILE_SIZES, i < high ? { lazy: false, high: i === 0 } : undefined)}</span><span class="tile-name"><span><strong>${escapeHTML(project.title)}</strong>${what ? `, ${escapeHTML(what)}` : ''}</span><span class="tile-plus" aria-hidden="true"></span></span></a></li>`;
 }).join('')}
@@ -675,7 +660,7 @@ async function main() {
     .replaceAll('{{HOMEPAGE_IMAGE}}', SHARE_IMAGE)
     .replace('{{PERSON_SCHEMA}}', () => ldJSON(homeLD))
     .replace('{{WHO}}', () => esc((site.profile || {}).intro || 'You talk to the person doing the design.'))
-    .replace('{{PROJECTS}}', () => tilesHTML(gridPictures(orderedProjects), EACH))
+    .replace('{{PROJECTS}}', () => tilesHTML(gridPictures(orderedProjects), 3))
     .replace('{{PACKAGES}}', () => sectionHTML('services-title', 'Services', renderPackageRows(services), '<p><a class="link" href="/services/">What you get</a></p>'))
     .replace('{{QUOTES}}', () => renderReviews(site, services));
   out('index.html', home);

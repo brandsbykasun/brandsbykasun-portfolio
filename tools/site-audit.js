@@ -13,7 +13,7 @@
  *  - the logo never overlaps the header buttons
  *  - the three footer parts never overlap
  *  - tap targets at least 24px tall/wide (links/buttons; aria-hidden duplicates excluded)
- *  - every section starts on the header's left edge, and the project grid has no empty place
+ *  - every section starts on the header's left edge, and no project stands twice in the grid
  *  - backgrounds: no visible element with a background different from the page, except the allowed ones:
  *    the button, the block in the menu, choices in the form, reviews, image holders and the photo viewer (see allowedBg)
  * This file lives in /tools (not deployed; build.js only copies /assets).
@@ -54,10 +54,10 @@ async function siteAudit(opts = {}) {
     }
     // Pricing cards: the price must stay inside its card (it spilled out at laptop-window widths once).
     for (const p of d.querySelectorAll('.package')) { const pr = p.getBoundingClientRect(); for (const x of p.querySelectorAll('.title')) { if (x.getBoundingClientRect().right > pr.right + 1) issues.push(`${tag}: price spills out of its card`); } }
-    // Every section starts on the same left edge as the header, and the project grid has no empty place.
+    // Every section starts on the same left edge as the header, and no project stands twice in the grid.
     const left = d.querySelector('.site-header .site-name').getBoundingClientRect().left;
     for (const e of d.querySelectorAll('main > section > *, .tiles')) if (vis(e) && !e.matches('.visually-hidden,.main') && Math.abs(e.getBoundingClientRect().left - left) > 3) issues.push(`${tag}: not on the left edge: ${e.className}`);
-    for (const g of d.querySelectorAll('.tiles')) if (Math.abs(g.lastElementChild.getBoundingClientRect().right - g.getBoundingClientRect().right) > 2) issues.push(`${tag}: empty place in the project grid`);
+    for (const g of d.querySelectorAll('.tiles')) { const all = [...g.querySelectorAll('.tile')].map((a) => a.pathname); if (new Set(all).size !== all.length) issues.push(`${tag}: a project stands twice in the grid`); }
     const logo = d.querySelector('.site-header .site-name');
     if (logo) {
       const lr = logo.getBoundingClientRect();

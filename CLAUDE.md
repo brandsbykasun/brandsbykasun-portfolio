@@ -361,6 +361,8 @@ This file is the permanent project memory for Claude on this repository. It hold
 
 - 2027-01-01 (owner: "swiss grid it is", idea 34 of 50, "Yes, build it", later "lets get back to our held swiss design"; he wants a portfolio for clients and full-time jobs that doesn't "look like a mini agency"): **the whole site stands on a Swiss grid.** The homepage is the Work page, the full name stands in the header instead of "kasun", and nothing moves by itself. Gone: the homepage slider and its steps, the strip, drifting reviews and "Pause motion", "Sound familiar?" with the email, the closing invitation, the board and wide pictures, the price box on project pages, "Who I work with", "What you receive", the portrait graphic and its icons, the menu button on phones. This replaces every earlier layout entry above. Words, prices, terms and reviews are unchanged.
 - 2027-01-01 (owner, with a picture of three pictures side by side: "make the project grid look like this please instead project by project scroll"): **three pictures in a row, 10px apart, with the name and a small plus under each.** The header and every section stand on the same three columns. White and photos in colour stay. Every project gives three pictures and projects take turns, so rows are always full. `/work/` goes to `/`, and the panel no longer checks it. `data/letter.json` now has `first`, `second`, `third` per project; `followLetter` keeps the names right. Both checked on the owner's computer, no branch (audit no issues at 13 sizes, picture movement 16 of 16 in Edge, form tested with sending faked). Published on "Yes, publish it".
+- 2027-01-01 (owner: "just keep it 2 projects as it is, no need fillers", "website is bit too full width"): **every project once in the grid, and the page 1200px wide** instead of edge to edge. Replaces "every project gives three pictures" above. `letter.json` keeps only `first`. Checked on the owner's computer, no branch (audit no issues at 13 sizes). Published on "Yes, publish it".
+
 ## Working agreement (from the owner)
 
 - **Start here.** Treat this file as the main reference. Continue the existing work; don't start over after a context reset.
@@ -399,7 +401,7 @@ This section is the authority on how the site looks and is built. Change logs be
 - **The aim (owner, 2027-01-01): a personal portfolio, never something that looks like a small agency.** It has to work for clients and for full-time jobs. The work first, one person, few words, a Swiss grid.
 - **No CV** to download: the About page does that (owner).
 - **A rule for everything, no one-off styles.** If a new part needs a size, colour or space that isn't a token, use the nearest token.
-- **Three equal columns carry everything**, from edge to edge: header, pictures, titles, lists, packages, reviews, footer. A title stands in the first column and its content on the second and third. Nothing is indented, nothing is centred except the word inside a button.
+- **Three equal columns carry everything**, 1200px wide in the middle of the window (only the black of the footer runs from edge to edge): header, pictures, titles, lists, packages, reviews, footer. A title stands in the first column and its content on the second and third. Nothing is indented, nothing is centred except the word inside a button.
 - **Everything is square (owner):** no round corners anywhere, also not the photo.
 - **The project grid follows the owner's picture of 2027-01-01:** three pictures side by side, very close together, the name and a small plus under each. Not one project after another.
 - **Turned down by the owner, don't suggest again:** pixel icons, a large button or a large "kasun" in the footer, a box that grows, a picture that grows while scrolling, a text above the homepage projects, a giant photo or hero on the homepage, pills round menu names, another font.
@@ -418,21 +420,21 @@ This section is the authority on how the site looks and is built. Change logs be
 
 ### Type (1 family, 2 weights, 4 sizes)
 - **Inter only**, with its optical sizes (400 and 500, one Google Fonts request in `headAssets`). Nothing above 500.
-- `--size-title` 36 to 48px (section titles, large words, prices), `--size-large` 20 to 26px (package names on the homepage, steps, reviews, form fields), `--size-text` 17px (nearly everything: header, menu, lists), `--size-small` 15px (names under pictures, what is in a package, footer).
+- `--size-title` 36 to 44px (section titles, large words, prices), `--size-large` 20 to 24px (package names on the homepage, steps, reviews, form fields), `--size-text` 17px (nearly everything: header, menu, lists), `--size-small` 15px (names under pictures, what is in a package, footer).
 - Titles, names and labels are 500; large words (`.say`) are 400, **first sentence black, second grey**.
 - No capitals, no labels above titles, no arrows. The only sign is the plus under a picture.
 - Tap targets at least 24px.
 
 ### Space and lines
-- `--edge` 12px beside the page (16px on phones), `--gap` 10px between columns and pictures, `--page` 1920px at most, `--air` 24px that text keeps free before the next column and inside black boxes, `--between` 22px between paragraphs, `--section` 140/96px between sections, `--top` 112/64px under the header (56/40px on the homepage, so the pictures come early).
-- One breakpoint, 700px: one column, and two pictures in a row.
+- `--edge` 24px beside the page (16px on phones), `--gap` 10px between columns and pictures, `--page` 1248px (1200px of content; owner found the full width too wide), `--air` 24px that text keeps free before the next column and inside black boxes, `--between` 22px between paragraphs, `--section` 140/96px between sections, `--top` 112/64px under the header (56/40px on the homepage, so the pictures come early).
+- One breakpoint, 700px: one column.
 - Lines are thin and only stand above the entries of a list (`--line`) or a package (`--ink`).
 
 ### Feedback and movement
 - **Nothing moves by itself.** No slider, no strip, no drifting, nothing that appears on scrolling. So there is no pause button.
 - **Menu:** one orange block (`.site-nav::before`; `site.js` sets `--at` and `--wide`) stands on the current page, moves to the word pointed at or reached by keyboard, and goes back. Without JavaScript the current page is simply orange.
 - **Pictures in the grid:** orange runs in from the left behind the name and the plus turns a quarter. Form choices do the same.
-- Pages fade into each other. **A picture opens into its project and goes back** (`data-opens`, `OPENING` in the head: don't move it; a project has several pictures, so it remembers which one was pressed). A photo opens into the viewer (`morph` in `site.js`).
+- Pages fade into each other. **A picture opens into its project and goes back** (`data-opens`, `OPENING` in the head: don't move it). A photo opens into the viewer (`morph` in `site.js`).
 - Focus: 2px outline. With reduced motion nothing moves. Nothing is ever hidden without JavaScript.
 
 ### Brand mark
@@ -443,7 +445,7 @@ This section is the authority on how the site looks and is built. Change logs be
 - **Grid:** `.grid` (three columns), `.three` (three boxes), `.tiles` (pictures). A section is `sectionHTML(id, title, content, extra)`: title and extra in the first column (`.side`), content on two columns (`.main`). `.section--wide`: the title above three boxes. `.grid--tall`: something more under the title (the photo on About, "What happens next" on Contact).
 - **Header** (`headerHTML`, `NAV`): name and role, menu under each other in the second column, email at the right edge. On phones name and menu side by side, no email (the footer has it). **No menu button and no sheet on phones.** It scrolls away with the page.
 - **Footer** (`footerHTML`): one black bar: email, profiles, and the year, name and Colombo time. **Keep it this empty (owner).**
-- **Project grid** (`gridPictures`, `tilesHTML`): every project gives three pictures (`EACH`), chosen in `data/letter.json` (`first`, `second`, `third` per project), else its first stills. Projects take turns, newest first; one with fewer pictures is filled up by the others, so **every row is always full** and there is never a filler box (tested with 1 to 9 projects). New work joins by itself. Under a picture: the project and, on its first picture, field and discipline, else the caption of that picture.
+- **Project grid** (`gridPictures`, `tilesHTML`): **every project once, newest first, three places in a row, no fillers (owner).** A place without a project stays empty and white until the next one; never repeat a project or put a box there. The picture is `first` in `data/letter.json`, else the first picture of the project. New work joins by itself. Under it: the project, its field and discipline, and a plus. Under each other on phones.
 - **List row** (`rowHTML`): two parts on the second and third column; `number` for steps, `whole` for one part.
 - **Large words** (`sayHTML`): first sentence black, second grey, and optionally a paragraph.
 - **Packages** (`renderPackageRows` on the homepage, `renderPackages` on Services). **Reviews** (`renderReviews`): three black boxes, `short` when it is word for word in `quote`.
@@ -451,7 +453,7 @@ This section is the authority on how the site looks and is built. Change logs be
 
 ### Pages
 - **Home `/` is the Work page** (owner's wish: the gallery as the home). The sentence "Brand identity for growing businesses that have outgrown their logo." (h1) with `profile.intro` in grey, in the first column and in text size; the project grid; Services, one line per package with time and price; Reviews.
-- **Project pages:** in the first column the name, the sentence, the idea and the facts in grey (stays in view on computers); every picture the same size on two columns with its caption under it; then "More work", a row of three. No price on project pages.
+- **Project pages:** in the first column the name, the sentence, the idea and the facts in grey (stays in view on computers); every picture the same size on two columns with its caption under it; then "More work", up to three other projects. No price on project pages.
 - **Services `/services/`:** opening words; Packages (`packagesNote`, three columns: for whom, price, time, what is in it, "Start a project" which opens Contact with the package chosen); How it works; Good to know; Questions with "Ask me something else"; Reviews. Data from `site.json`. The build fails on purpose with no package.
 - **About `/about/`:** opening words with the Ogilvy line, the photo under the title; How I work (`principles`, with `aboutApproach` in grey under the title); What I do (`capabilities`); Experience. JSON-LD: ProfilePage.
 - **Contact `/contact/`:** `servicesCta` joined with `replyTime` as the large words; left the address and "What happens next"; right the form: package, budget and start as choices (`.pick`, real radio buttons; "Not sure yet" sends nothing), then message, name and email on a line. `?package=` and `?project=` prefill it; posted by `site.js` to `https://admin.brandsbykasun.com/api/enquiry`; errors next to the field. JSON-LD: ContactPage. **Sending:** the button says "Sending" with a turning ring; after 5 seconds "Still sending"; a failure keeps every word and the button says "Try again". **Sent:** the form and its large words give way to `.sent`: "Your message is sent", the address the reply goes to, "Correct it and send again", a copy of what was sent, "See my work" and "Send another message". Focus moves to its title.
@@ -510,7 +512,7 @@ To commit without git, use the GitHub Git Data API via `gh api`:
 - header and footer overlaps
 - tap targets under 24px
 - off-colour backgrounds
-- sections that don't start on the header's left edge, and empty places in the project grid
+- sections that don't start on the header's left edge, and a project that stands twice in the grid
 It takes about 75s. In the built-in browser, start it with `window.siteAudit().then(r => window.__r = r)` and read `__r` later, because one call times out at 45s. `/tools` is not deployed.
 
 Because there is no local Node.js, `build.js` can't be run locally; the Cloudflare build is the check. If that build fails, Cloudflare keeps serving the previous deployment.

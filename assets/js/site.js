@@ -61,7 +61,7 @@
     if (!box || fetched.has(box)) return;
     fetched.add(box);
     const picture = new Image();
-    if (box.dataset.pictures) { picture.sizes = '(max-width: 700px) 100vw, 66vw'; picture.srcset = box.dataset.pictures; }
+    if (box.dataset.pictures) { picture.sizes = '(max-width: 700px) 100vw, (max-width: 1248px) 66vw, 797px'; picture.srcset = box.dataset.pictures; }
     picture.src = box.dataset.picture;
   };
   document.addEventListener('pointerover', fetchAhead, { passive: true });

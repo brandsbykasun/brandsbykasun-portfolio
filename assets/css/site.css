@@ -17,8 +17,8 @@
   --error:#C4271C;        /* form errors only */
   /* Type: Inter, 400 and 500. Four sizes. */
   --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  --size-title:clamp(36px,3.06vw,48px);   /* titles, large words, prices */
-  --size-large:clamp(20px,1.67vw,26px);   /* rows and reviews */
+  --size-title:clamp(36px,3.06vw,44px);   /* titles, large words, prices */
+  --size-large:clamp(20px,1.67vw,24px);   /* rows and reviews */
   --size-text:17px;
   --size-small:15px;                      /* names under pictures, lists in a package, the footer */
   --strong:500;
@@ -26,9 +26,9 @@
   --track-large:-.03em;
   --track-text:-.011em;
   /* Space */
-  --edge:12px;            /* beside the page */
+  --edge:24px;            /* beside the page */
   --gap:10px;             /* between columns and between pictures */
-  --page:1920px;
+  --page:1248px;          /* 1200px of content between the edges, in the middle of the window */
   --air:24px;             /* what text keeps free before the next column, and inside black boxes */
   --between:22px;         /* between paragraphs and groups */
   --section:140px;        /* between sections */
@@ -69,7 +69,7 @@ p,li{text-wrap:pretty}
 .skip-link:focus{top:var(--edge)}
 
 /* ===== The grid ===== */
-/* Three equal columns from edge to edge. The header, every section, the pictures and the footer share them. */
+/* Three equal columns. The header, every section, the pictures and the footer share them. */
 .grid,.three,.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--gap)}
 .grid,.section--wide{width:100%;max-width:var(--page);margin-inline:auto;padding-inline:var(--edge)}
 .grid{align-items:start}
@@ -130,7 +130,7 @@ p,li{text-wrap:pretty}
 }
 
 /* ===== Project grid ===== */
-/* Three pictures in a row, close together, a name and a plus under each (owner's picture, 2027-01-01). Two in a row on phones. */
+/* Three pictures in a row, close together, a name and a plus under each (owner's picture, 2027-01-01). Under each other on phones. */
 .intro{margin-bottom:56px}
 .page-home .site-header{margin-bottom:56px}
 .tiles{row-gap:var(--air)}
@@ -151,8 +151,7 @@ p,li{text-wrap:pretty}
 }
 @media(max-width:700px){
   .page-home .site-header,.intro{margin-bottom:40px}
-  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:16px}
-  .tiles > :first-child:nth-last-child(odd){grid-column:1/-1}   /* an odd number still fills every row */
+  .tiles{grid-template-columns:minmax(0,1fr)}
 }
 
 /* ===== Lists ===== */
