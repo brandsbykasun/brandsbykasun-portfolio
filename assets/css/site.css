@@ -146,7 +146,7 @@ p,li{text-wrap:pretty}
 .page-lead{padding:var(--part) 0 var(--section)}
 /* The title over two thirds and the introduction beside it, first lines on one line. Under each other up to 1000px. */
 .page-head{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--part) var(--gap);align-items:baseline;padding:var(--top) 0 var(--section)}
-.page-head .hero{grid-column:span 2;text-wrap:balance}
+.page-head .hero{grid-column:span 2;max-width:16em;text-wrap:balance}
 .page-head .lead{text-wrap:pretty}
 @media(max-width:1000px){.page-head > *,.page-head .hero{grid-column:1/-1}.page-head .lead{max-width:30em}}
 /* One sentence before the projects, with a grey line beside it. */
