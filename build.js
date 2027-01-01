@@ -637,7 +637,7 @@ const praiseHTML = (t) => `<figure class="praise">
           </figure>`;
 const ratingHTML = (site) => {
   const up = (site.socials || []).find((s) => /upwork/i.test(String(s.label)));
-  return up ? `<p class="note quotes-from"><span class="stars">${STAR.repeat(5)}</span>5.0 on <a class="inline-link" href="${escapeHTML(up.url)}" target="_blank" rel="noopener noreferrer">Upwork</a></p>` : '';
+  return up ? `<p class="note quotes-from"><span class="stars">${STAR.repeat(5)}</span>5.0 on Upwork</p>` : '';
 };
 // Homepage: black boxes that drift slowly from right to left; a new review in the panel joins them by itself (owner 2027-01-01).
 const renderReviews = (site, data, id) => (data.testimonials.length ? `    <section class="home-reviews" aria-labelledby="${id}">

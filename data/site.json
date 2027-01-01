@@ -29,7 +29,7 @@
   ],
   "goodFit": [
     "Owners who make the decisions themselves.",
-    "Businesses that are launching, or ready to refresh their brand.",
+    "Growing businesses that have outgrown their logo.",
     "People who want to be part of the process."
   ],
   "capabilities": [
@@ -45,14 +45,14 @@
     "intro": "12 years in design. A fixed quote before we start, two rounds of changes, and you own the final files."
   },
   "servicesHeadline": "Brand identity and logo design.",
-  "servicesIntro": "Three packages with set starting prices. I do the work myself and I work remotely.",
+  "servicesIntro": "For businesses that have outgrown their logo. Three packages with set starting prices. I do the work myself and I work remotely.",
   "packages": [
     {
       "name": "Logo & wordmark",
       "price": 650,
       "time": "1 to 2 weeks",
       "summary": "A logo and the files to use it.",
-      "bestFor": "New businesses that need a logo fast.",
+      "bestFor": "Businesses that need a proper logo first.",
       "includes": [
         "Two logo directions",
         "Two rounds of changes",
@@ -66,7 +66,7 @@
       "price": 1500,
       "time": "3 to 4 weeks",
       "summary": "Logo, type, color and guidelines.",
-      "bestFor": "Brands that need a full identity.",
+      "bestFor": "Businesses that look different everywhere.",
       "includes": [
         "Everything in Logo & wordmark",
         "Primary logo, secondary version and symbol",
@@ -108,7 +108,7 @@
     "You own the final logo and files once the final payment is made.",
     "The timeline starts once I have your brief and the first 50%."
   ],
-  "servicesCta": "Tell me what you need. I'll reply with a price.",
+  "servicesCta": "Tell me where your brand is letting you down. I'll reply with a price.",
   "replyTime": "usually within a day.",
   "testimonials": [
     {
