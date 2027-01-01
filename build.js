@@ -359,7 +359,8 @@ const footerHTML = (site) => {
 // The opening of every page but the homepage and projects: a large sentence and the rest of its introduction.
 const splitIntro = (text) => { const m = String(text || '').trim().match(/^(.+?[.!?])\s+(.+)$/s); return m ? { first: m[1], rest: m[2] } : { first: String(text || '').trim(), rest: '' }; };
 const sayHTML = (id, words, attr = '') => `<h1 class="hero page-top" id="${id}"${attr}>${escapeHTML(words.filter(Boolean).join(' '))}</h1>`;
-const leadHTML = (text) => (text ? `<div class="lead page-lead"><p>${escapeHTML(text).replace(/\n/g, '<br>')}</p></div>` : '');
+// The same with its introduction beside it, on one line with the first words of the title.
+const headHTML = (id, title, text) => `<div class="inner page-head"><h1 class="hero" id="${id}">${escapeHTML(title)}</h1>${text ? `<p class="lead">${escapeHTML(text).replace(/\n/g, '<br>')}</p>` : ''}</div>`;
 // A section: the large title on the left, with six small drawings under it or nothing, and what belongs to it on the right.
 // `name` puts a small name and the drawings on the left instead, and the title above the content.
 const dotBox = () => `<div class="dot-box">${Object.keys(DOTS).map(dotIcon).join('')}</div>`;
@@ -544,7 +545,7 @@ function buildServicesPage(site, personLD, projects) {
   const fill = {
     TITLE: esc(title), DESCRIPTION: esc(description), OG_IMAGE: SHARE_IMAGE, JSON_LD: ldJSON(jsonLD),
     // The homepage already opens with the headline and the first sentence, so this page opens with the second.
-    SERVICES_TOP: sayHTML('services-title', [more.first || site.servicesHeadline]) + leadHTML([more.rest, site.packagesNote].filter(Boolean).join(' ')),
+    SERVICES_TOP: headHTML('services-title', more.first || site.servicesHeadline, [more.rest, site.packagesNote].filter(Boolean).join(' ')),
     PACKAGES: `<section class="inner" aria-labelledby="packages-title"><h2 class="visually-hidden" id="packages-title">Packages</h2>${renderPackages(data)}</section>`,
     PROCESS: data.process.length ? sectionHTML('process-title', 'How it works', `<ol>${data.process.map((s, i) => rowHTML(String(i + 1), s)).join('')}</ol>`) : '',
     TERMS: data.terms.length ? sectionHTML('terms-title', 'Good to know', pairsHTML(data.terms)) : '',
@@ -717,7 +718,7 @@ async function main() {
   const photo = (site.profile || {}).photo;
   const aboutIntro = splitIntro(site.aboutIntro);
   const aboutPage = shell(read('about-template.html'), site)
-    .replace('{{ABOUT_TOP}}', () => sayHTML('about-title', [site.aboutHeadline || 'I\'m Kasun Ranawake, a brand identity designer.']) + leadHTML(aboutIntro.first))
+    .replace('{{ABOUT_TOP}}', () => headHTML('about-title', site.aboutHeadline || 'I\'m Kasun Ranawake, a brand identity designer.', aboutIntro.first))
     .replace('{{WHO}}', () => `<section class="inner who" aria-label="Kasun Ranawake">${photo ? `<img src="${esc(photo)}" width="${imageSize(photo).w}" height="${imageSize(photo).h}" alt="Kasun Ranawake" decoding="async">` : ''}<div><p class="say">${esc(aboutIntro.rest)}</p>${renderFigures()}</div></section>`)
     .replace('{{PRINCIPLES}}', () => sectionHTML('approach-title', site.aboutApproach || 'How I work', renderPrinciples(site), dotBox()))
     .replace('{{EXPERIENCE}}', () => sectionHTML('experience-title', 'Experience', `<ol>${renderExperience(site)}</ol>`))

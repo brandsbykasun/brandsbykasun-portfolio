@@ -57,7 +57,11 @@ async function siteAudit(opts = {}) {
     for (const e of d.querySelectorAll('.sheet,.inner,.section,.hero.page-top,.bar-name,.foot-cols,.page-lead,.section-side')) if (vis(e) && ![edge(1400)].some((x) => Math.abs(e.getBoundingClientRect().left - x) <= 1)) issues.push(`${tag}: not on a left edge: ${e.className}`);
     // The text stands on the right of its title, where the second package starts.
     const two = edge(1400) + (Math.min(d.documentElement.clientWidth - 2 * edge(1400), 1400) + 20) / 3;
-    for (const e of d.querySelectorAll('.page-lead.lead > p,.section:not(.section--side) > .section-main')) if (w > 1000 && vis(e) && Math.abs(e.getBoundingClientRect().left - two) > 1) issues.push(`${tag}: text not right of its title: ${e.className || e.parentElement.className}`);
+    for (const e of d.querySelectorAll('.section:not(.section--side) > .section-main')) if (w > 1000 && vis(e) && Math.abs(e.getBoundingClientRect().left - two) > 1) issues.push(`${tag}: text not right of its title: ${e.className || e.parentElement.className}`);
+    // The introduction of a page stands beside its title, in the last third, and never drops under it.
+    const title = d.querySelector('.page-head .hero'), intro = d.querySelector('.page-head .lead');
+    if (w > 1000 && title && intro) { const a = title.getBoundingClientRect(), b = intro.getBoundingClientRect(); if (b.top >= a.bottom || b.left < a.right || Math.abs(b.left - (2 * two - edge(1400))) > 1) issues.push(tag + ': the introduction is not beside the title'); }
+    const face = d.querySelector('.who img'); if (face && getComputedStyle(face).objectFit === 'cover') issues.push(tag + ': the photo is cropped');
     const tiles = [...d.querySelectorAll('.tile')].map((t) => t.pathname); if ((u === '/' && !tiles.length) || new Set(tiles).size !== tiles.length || tiles.includes(u)) issues.push(tag + ': a project missing or repeated in the grid');
     const apart = (list, what) => { const all = [...d.querySelectorAll(list)].filter(vis).map((e) => e.getBoundingClientRect()); for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) { const a = all[i], b = all[j]; if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) issues.push(`${tag}: ${what} overlap`); } };
     apart(w <= 700 ? '.bar-name,.bar-menu' : '.bar-name,.site-nav a', 'menu words');
