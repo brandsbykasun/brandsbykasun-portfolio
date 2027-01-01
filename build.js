@@ -520,8 +520,9 @@ function renderWorkTile(project, index, heading = 'h2', first = 0) {
   const image = still ? imgTag(still.src, still.alt, '(max-width: 640px) 100vw, 50vw', index < first ? { lazy: false, high: index === 0 } : undefined) : '';
   return `<article class="work-card"><a class="card-media shot"${opensHTML(project)} href="/projects/${esc(project.slug)}/">${image}<${heading} class="tag">${esc(project.title)}<span class="visually-hidden">, ${esc([fieldFor(project), project.year].filter(Boolean).join(', '))}</span></${heading}></a></article>`;
 }
-// An odd number of projects leaves one place free, and a yellow invitation fills it.
-const nextTile = (count) => (count % 2 ? '<a class="card-media next-tile" href="/contact/"><p>Yours could be next.</p><span class="tag">Start a project</span></a>' : '');// The price and the grey line under it, the same on project pages and on Services (owner's picture, 2026-12-23).
+// An odd number of projects leaves one place free. A plain yellow box holds it until the next project takes it.
+const nextTile = (count) => (count % 2 ? '<a class="card-media next-tile" href="/contact/"><p>Yours could be next.</p></a>' : '');
+// The price and the grey line under it, the same on project pages and on Services (owner's picture, 2026-12-23).
 const planPrice = (p) => `<p class="plan-price"><strong>${escapeHTML(usd(p.price))}</strong></p>
               <p class="plan-text">${['From, per project', p.time, p.featured && 'Recommended'].filter(Boolean).map(escapeHTML).join('. ')}</p>`;
 // The site's icons: one family of thin, round lines from Lucide (lucide.dev, ISC; licence in tools/lucide-LICENSE.txt), 24 x 24.

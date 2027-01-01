@@ -298,7 +298,7 @@ button.notch{font-size:var(--size-label-small)}
 /* ===== Project cards (homepage, Work, "More work") ===== */
 /* One picture two to a row, 20px apart, with the name on a white label in its corner (owner's draft, 2027-01-01). Pointed at, the label
    turns yellow and grows to the full width.
-   An empty last place is filled by a yellow invitation (nextTile in build.js). */
+   A plain yellow box holds an empty last place (nextTile in build.js). */
 .work-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
 .card-media{position:relative;display:block;container-type:inline-size;overflow:hidden;aspect-ratio:10/7;background:var(--panel);text-decoration:none}
 .card-media img{width:100%;height:100%;object-fit:cover}
@@ -313,8 +313,7 @@ button.gallery-media:active{transform:scale(.985);transition-duration:var(--pres
 .next-tile{background:var(--accent)}
 .next-tile p{max-width:8em;padding:var(--space-4);font-size:var(--size-say);line-height:1.04;letter-spacing:-.045em}
 @media(hover:hover){
-  .card-media:hover .tag::after{width:100cqi}
-  .card-media:not(.next-tile):hover .tag::after{background:var(--accent)}
+  .card-media:hover .tag::after{width:100cqi;background:var(--accent)}
 }
 @media(max-width:640px){
   .work-grid{grid-template-columns:minmax(0,1fr)}
