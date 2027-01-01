@@ -335,8 +335,8 @@
     const button = form.querySelector('button[type="submit"]');
     const note = form.querySelector('[data-package-note]');
     if (pkg) {
-      const select = form.elements.package;
-      if ([...select.options].some((o) => o.text === pkg)) select.value = pkg;
+      const pick = [...form.elements.package].find((el) => el.value === pkg);
+      if (pick) pick.checked = true;
       if (note) { note.textContent = fromProject ? `About a project like ${fromProject}, ${pkg} package.` : `About the ${pkg} package.`; note.hidden = false; }
     }
     if (fromProject) form.elements.project.value = fromProject;
@@ -366,7 +366,7 @@
       if (busy) return;
       form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
       const data = Object.fromEntries(new FormData(form).entries());
-      const bad = !data.name.trim() ? 'name' : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email.trim()) ? 'email' : data.message.trim().length < 10 ? 'message' : '';
+      const bad = data.message.trim().length < 10 ? 'message' : !data.name.trim() ? 'name' : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email.trim()) ? 'email' : '';
       if (bad) {
         const el = form.elements[bad];
         el.setAttribute('aria-invalid', 'true');

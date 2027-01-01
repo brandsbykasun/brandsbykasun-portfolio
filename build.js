@@ -723,6 +723,9 @@ function buildServicesPage(site, personLD, projects) {
 // ---------- Contact page (/contact/, owner 2026-12-18: a page instead of the pop-up panel) ----------
 // The email address is written split (data-user / data-domain) and joined by site.js, so the page also works
 // with Cloudflare's email protection; the visible address is a normal mailto link.
+// One answer out of a few, as buttons (styles: .pick). An empty value is sent as no answer.
+const picksHTML = (name, answers) => answers.map(([text, value = text]) => `<label class="pick"><input type="radio" name="${name}" value="${escapeHTML(value)}"><span>${escapeHTML(text)}</span></label>`).join('');
+
 function buildContactPage(site, personLD) {
   const esc = escapeHTML;
   const data = servicesData(site);
@@ -744,7 +747,9 @@ function buildContactPage(site, personLD) {
     SYMBOL_MAIL: symbol('mail'),
     // One sentence, "I'll reply with a price, usually within a day." (owner's picture): replyTime starts in lower case.
     CONTACT_TOP: letterTop('contact-title', 'Start a project', site.replyTime ? `${cta.replace(/\.$/, '')}, ${site.replyTime}` : cta, { whole: true, attr: ' data-form-lead' }),
-    PACKAGE_OPTIONS: data.packages.map((p) => `<option>${esc(p.name)}</option>`).join('')
+    PACKAGE_PICKS: picksHTML('package', [...data.packages.map((p) => [p.name]), ['Not sure yet', '']]),
+    BUDGET_PICKS: picksHTML('budget', [['Under $1,000'], ['$1,000 to $3,000'], ['$3,000 to $6,000'], ['$6,000 or more'], ['Not sure yet', '']]),
+    START_PICKS: picksHTML('timeline', [['As soon as possible'], ['Within a month'], ['In 1 to 3 months'], ['Just exploring']])
   };
   for (const [key, value] of Object.entries(fill)) html = html.replaceAll(`{{${key}}}`, () => value);
   assertNoPlaceholders(html, 'contact');

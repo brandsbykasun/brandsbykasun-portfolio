@@ -33,20 +33,18 @@
         <div class="contact-form">
           <form class="form" data-enquiry action="https://admin.brandsbykasun.com/api/enquiry" method="post" novalidate>
             <p class="form-note" data-package-note hidden></p>
+            <fieldset class="field"><legend>What do you need?</legend><div class="picks">{{PACKAGE_PICKS}}</div></fieldset>
+            <fieldset class="field"><legend>Your budget</legend><div class="picks">{{BUDGET_PICKS}}</div></fieldset>
+            <fieldset class="field"><legend>When would you like to start?</legend><div class="picks">{{START_PICKS}}</div></fieldset>
+            <label class="field"><span>About your project</span><textarea name="message" rows="3" maxlength="3000" required></textarea></label>
             <div class="field-row">
               <label class="field"><span>Your name</span><input name="name" type="text" autocomplete="name" maxlength="80" required></label>
               <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" maxlength="120" required></label>
             </div>
-            <div class="field-row">
-              <label class="field"><span>Package</span><select name="package"><option value="">Not sure yet</option>{{PACKAGE_OPTIONS}}</select></label>
-              <label class="field"><span>Budget</span><select name="budget"><option value="">Choose a range</option><option>Under $1,000</option><option>$1,000 to $3,000</option><option>$3,000 to $6,000</option><option>$6,000 or more</option></select></label>
-            </div>
-            <label class="field"><span>When would you like to start?</span><select name="timeline"><option value="">Choose</option><option>As soon as possible</option><option>Within a month</option><option>In 1 to 3 months</option><option>Just exploring</option></select></label>
-            <label class="field"><span>About your project</span><textarea name="message" rows="6" maxlength="3000" required></textarea></label>
             <div class="visually-hidden" aria-hidden="true"><label>Leave this empty <input name="leave_blank" type="text" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true"></label></div>
             <input type="hidden" name="project">
             <div class="form-actions">
-              <button class="btn btn-primary" type="submit"><span data-send-label>Send</span></button>
+              <button class="btn btn-primary btn-block" type="submit"><span data-send-label>Send</span></button>
               <p class="form-status" data-form-status role="status" aria-live="polite"></p>
             </div>
             <p class="note">I only use your details to reply to you.</p>
@@ -63,7 +61,8 @@
             </div>
           </section>
         </div>
-        <aside class="contact-aside" aria-label="What happens next">
+        <aside class="contact-aside" aria-labelledby="next-title">
+          <h2 class="foot-title" id="next-title">What happens next</h2>
           <ol class="next-steps">
             <li>I read your message and reply with questions or a first price.</li>
             <li>We agree on the work, dates and price, by email or on a short call.</li>
