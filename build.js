@@ -361,7 +361,7 @@ const headerHTML = (site) => `<a class="skip-link" href="#main">Skip to content<
       <nav class="site-menu-nav" aria-label="Menu links">${NAV.map(([href, key, label]) => `<a href="${href}" data-nav="${key}">${label}</a>`).join('')}</nav>
     </div>`;
 // SITE-WIDE FOOTER RULE: this is the only footer markup for the whole site (every template uses {{FOOTER}}).
-// The yellow strip with what a client can count on, then the black footer (owner's draft, 2027-01-01). Every line of the strip
+// The orange strip with what a client can count on, then the black footer (owner's draft, 2027-01-01). Every line of the strip
 // must be true on Services too: change both together.
 const STRIP = ['One designer, start to finish', 'A fixed quote before we start', 'Two rounds of changes', '50% to start', 'You own the final files', 'Working worldwide', '12 years in design'];
 const footerHTML = (site) => {
@@ -397,7 +397,7 @@ const servicesPicture = (projects) => {
 };
 const WIDE_SIZES = '(max-width: 820px) 150vw, (max-width: 1440px) 100vw, 1400px';
 // Homepage: every picture of every project, newest project first, one after the other (site.js). The three promises on the steps
-// don't move; the first is yellow.
+// don't move; the first is orange.
 const PROMISES = ['Be recognized', 'Look the same everywhere', 'Work well on every screen'];
 const renderStage = (projects) => {
   const slides = projects.flatMap((project) => projectStills(project).map((still) => ({ project, still })));
@@ -439,7 +439,7 @@ const renderStairs = (data) => {
   const main = mainPackage(data);
   const part = (p) => Math.min(12, Math.max(2, Math.round((12 * (weeksOf(p) || most)) / most)));
   return `<h2 class="say" id="services-title">Pick what your business needs now</h2>
-          <ol class="stairs">${data.packages.map((p) => `<li><a${part(p) < 12 ? ` class="part-${part(p)}"` : ''} href="/services/#${slugOf(p.name)}"><strong>${escapeHTML(p.name)}</strong><span>${escapeHTML(NEEDS[slugOf(p.name)] || p.time)}</span></a></li>`).join('')}</ol>
+          <ol class="stairs">${data.packages.map((p) => `<li><a class="part-${part(p)}${p === main ? ' is-main' : ''}" href="/services/#${slugOf(p.name)}"><strong>${escapeHTML(p.name)}</strong><span>${escapeHTML(NEEDS[slugOf(p.name)] || p.time)}</span></a></li>`).join('')}</ol>
           <p class="gets-title">${escapeHTML(main.name)}, from ${escapeHTML(usd(main.price))}${main.time ? `, ${escapeHTML(main.time)}` : ''}, includes:</p>
           <ul class="gets">${main.includes.map((x) => `<li>${escapeHTML(x)}</li>`).join('')}</ul>`;
 };

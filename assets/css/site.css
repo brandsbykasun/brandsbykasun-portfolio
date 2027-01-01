@@ -5,20 +5,20 @@
 
 /* ===== Tokens ===== */
 :root{
-  /* Colour: black, white and one yellow (owner 2027-01-01). Yellow marks what is chosen, measured or next; never text on white. */
+  /* Colour: black, white and one orange (owner 2027-01-01). Orange marks what is chosen, measured or next; never text on white. */
   --paper:#FFFFFF;        /* the page */
   --ink:#0F0F0F;          /* text, main button, and every dark surface: reviews, the quote band, the footer */
-  --accent:#FFD52E;       /* the one accent */
-  --panel:#F4F4F3;        /* grey tiles and quiet buttons */
+  --accent:#FF6B00;       /* the one accent */
+  --panel:#F5F5F5;        /* grey tiles and quiet buttons */
   --line:#D9D9D6;         /* thin lines inside lists */
   --text-2:#6B6B68;       /* the one grey for small text on white */
   --on-dark:#A9A9A5;      /* the same grey on the dark surfaces */
   --hover:#6B6B68;        /* links when pointed at, and the ring round what is selected; grey links turn --ink instead */
-  --field:#8A8A87;        /* the line under a form field and the edge of the recommended package */
+  --field:#8A8A87;        /* the line under a form field, the edge of the recommended package, and the second voice in large words */
   --error:#C4271C;        /* form errors only */
   --on-photo:#FFFFFF;     /* controls over photos */
   --photo-dark:#0F0F0F;   /* the photo viewer and arrows over photos */
-  /* Type: Inter only (its large sizes switch to the display shapes by themselves). Titles are 400, nothing is above 500. */
+  /* Type: Inter only (its large sizes switch to the display shapes by themselves). Titles are 500, nothing is above that. */
   --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   /* Large sizes, line heights and spaces were measured on primary.studio (owner 2027-01-02): computers from 1200px, tablets, and
      phones up to 820px (the two blocks under :root). */
@@ -37,11 +37,11 @@
   --size-5:15px;                   /* buttons, menus, notes */
   --size-6:13px;                   /* the last line of the footer, the price bar on phones */
   --size-logo:28px;                /* "kasun" in the header */
-  --size-menu:16px;                /* menu names; --size-menu-phone in the phone menu */
+  --size-menu:15px;                /* menu names; --size-menu-phone in the phone menu */
   --size-menu-phone:40px;
   --regular:400;
   --strong:500;
-  --title:400;                     /* page and section titles, names, prices */
+  --title:500;                     /* page and section titles, names, prices */
   --lead-large:1.08;
   --lead-text:1.5;
   --track-large:-.035em;
@@ -53,23 +53,23 @@
   --unit:clamp(32px,3.34vw,48px);
   --section:160px;
   --top:120px;--top-end:100px;     /* above and below a page's headline */
-  --before:160px;--after:120px;    /* above and below a statement */
+  --before:200px;--after:160px;    /* above and below a statement */
   --part:80px;                     /* a statement and what belongs to it */
   --part-in:50px;                  /* large words and the smaller ones under them */
   --pad:32px;                      /* inside a price card, and between menu names */
-  --header:80px;                   /* the height of the header */
+  --header:64px;                   /* the height of the header */
   --gap:20px;                      /* between pictures */
   --section-in:var(--unit);
   --page:1400px;                   /* content width: header, every section and the footer share these two edges */
   --third:calc((100% - 2 * var(--unit)) / 3);   /* one of three columns, on project pages */
   --edge:20px;   /* the space beside the content */
-  /* Corners: pictures and boxes are square; what you press or fill in has a hint of a corner. */
+  /* Corners: everything is square (owner). Only the photo on About is round. */
   --corner-box:0px;
-  --corner-small:3px;
-  --corner-button:3px;
+  --corner-small:0px;
+  --corner-button:0px;
   --border:1px solid var(--line);
   --stroke:1.6;                    /* every icon; --plus carries the same number */
-  --button:44px;
+  --button:52px;
   --button-small:40px;             /* header only */
   /* Motion: one curve for things that change by themselves, one for things that answer a hand or arrive. */
   --ease:cubic-bezier(.25,.1,.25,1);
@@ -80,7 +80,7 @@
   --release:420ms;                 /* coming back, and the line in the menu */
   --picture:520ms;                 /* a picture opening or closing */
   /* Springs, the same as on primary.studio (stiffness/damping). --arrive 400/60: headlines, labels, lines. --quick 500/60: the
-     yellow leaving a picture, time steps, a label pointed at. --slide 200/40: the homepage picture. */
+     orange leaving a picture, time steps, a label pointed at. --slide 200/40: the homepage picture. */
   --arrive:linear(0 0%,0.01 0.8%,0.067 2.5%,0.176 4.8%,0.311 7.6%,0.447 10.9%,0.57 14.6%,0.675 18.6%,0.761 23.1%,0.828 27.9%,0.879 33%,0.917 38.4%,0.944 44.2%,0.963 50.2%,0.976 56.5%,0.985 63.1%,0.99 70%,0.994 77.1%,0.996 84.5%,0.998 92.1%,1 100%);--arrive-time:900ms;
   --quick:linear(0 0%,0.009 0.8%,0.062 2.5%,0.17 4.8%,0.308 7.6%,0.452 10.9%,0.582 14.6%,0.691 18.6%,0.779 23.1%,0.845 27.9%,0.895 33%,0.93 38.4%,0.954 44.2%,0.971 50.2%,0.982 56.5%,0.989 63.1%,0.993 70%,0.996 77.1%,0.998 84.5%,0.999 92.1%,1 100%);--quick-time:750ms;
   --slide:linear(0 0%,0.009 0.8%,0.062 2.5%,0.168 4.8%,0.302 7.6%,0.441 10.9%,0.567 14.6%,0.675 18.6%,0.762 23.1%,0.83 27.9%,0.881 33%,0.919 38.4%,0.946 44.2%,0.965 50.2%,0.977 56.5%,0.986 63.1%,0.991 70%,0.995 77.1%,0.997 84.5%,0.998 92.1%,1 100%);--slide-time:1200ms;
@@ -93,7 +93,7 @@
   :root{--size-hero:80px;--size-1:60px;--size-say:52px;--size-quote:35px}
 }
 @media(max-width:820px){
-  :root{--size-hero:50px;--size-1:40px;--size-say:30px;--size-quote:28px;--size-read:20px;--size-name:16px;--section:96px;--top:100px;--top-end:50px;--before:60px;--after:60px}
+  :root{--size-hero:50px;--size-1:40px;--size-say:30px;--size-quote:28px;--size-read:20px;--size-name:16px;--section:96px;--top:100px;--top-end:50px;--before:100px;--after:80px}
 }
 
 /* ===== Base ===== */
@@ -125,11 +125,11 @@ input,select,textarea{background-color:transparent}
 .inline-link:hover{color:var(--hover)}
 
 /* ===== Buttons and links ===== */
-/* One button, 44px high. Main (ink), yellow (only on black) or quiet (grey). Pressing any button makes it a touch smaller. */
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:var(--button);padding:0 22px;border:1px solid transparent;border-radius:var(--corner-button);font-size:var(--size-5);font-weight:var(--strong);line-height:1;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background-color var(--time) var(--ease),border-color var(--time) var(--ease),transform var(--release) var(--glide)}
+/* One button, 52px high. Main (ink), orange (only on black) or quiet (grey). Pressing any button makes it a touch smaller. */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:var(--button);padding:0 28px;border:1px solid transparent;border-radius:var(--corner-button);font-size:var(--size-4);font-weight:var(--regular);line-height:1;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background-color var(--time) var(--ease),border-color var(--time) var(--ease),transform var(--release) var(--glide)}
 .btn-primary{background:var(--ink);color:var(--paper)}
 .btn-primary:hover{background:color-mix(in srgb,var(--ink) 82%,var(--paper))}
-/* Yellow: only on black, in the footer. */
+/* Orange: only on black, in the footer. */
 .btn-accent{background:var(--accent);color:var(--ink)}
 .btn-accent:hover{background:var(--paper)}
 /* Quiet button: the lighter tone. */
@@ -146,7 +146,8 @@ input,select,textarea{background-color:transparent}
 .link:hover{text-decoration-color:currentColor}
 
 /* ===== Header ===== */
-.site-header{position:sticky;top:0;z-index:50;background:var(--paper)}
+/* A thin sheet of white: the page shows through a little while it passes under. */
+.site-header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--paper) 90%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
 .site-header-in{display:flex;align-items:center;gap:var(--space-4);max-width:calc(var(--page) + 2 * var(--edge));height:var(--header);margin:0 auto;padding:0 var(--edge)}
 /* The brand mark: "kasun" in Inter 500, small letters, here and large in the footer (owner's draft, 2027-01-01). */
 .site-logo{display:inline-block;padding:2px 0;font-size:var(--size-logo);line-height:1.2;font-weight:var(--strong);letter-spacing:-.045em;text-decoration:none;white-space:nowrap}
@@ -155,12 +156,12 @@ input,select,textarea{background-color:transparent}
 .site-logo img{max-height:32px;object-fit:contain;object-position:left center}
 .site-logo .logo-flip{filter:none}
 .site-nav{position:relative;isolation:isolate;display:flex;gap:var(--pad);margin-left:auto}
-/* One yellow block behind the menu: it stands on the page you are on, slides to the word you point at and goes back (site.js sets
-   --at and --wide). On a page that isn't in the menu it grows from the left and leaves to the right, like the yellow on pictures. */
+/* One orange block behind the menu: it stands on the page you are on, slides to the word you point at and goes back (site.js sets
+   --at and --wide). On a page that isn't in the menu it grows from the left and leaves to the right, like the orange on pictures. */
 .site-nav::before{content:"";position:absolute;z-index:-1;left:0;top:calc(50% - 16px);width:var(--wide,0px);height:32px;background:var(--accent);transform:translateX(var(--at,0px));transition:transform var(--quick-time) var(--quick),width var(--quick-time) var(--quick);pointer-events:none}
 .site-nav.is-placing::before{transition:none}
 /* Plain words, no outline (owner 2027-01-01). The last one ends on the right edge. */
-.site-nav a{display:flex;align-items:center;min-height:48px;font-size:var(--size-menu);font-weight:var(--strong);line-height:1;color:var(--ink);text-decoration:none}
+.site-nav a{display:flex;align-items:center;min-height:48px;font-size:var(--size-menu);font-weight:var(--regular);line-height:1;color:var(--ink);text-decoration:none}
 .site-nav:not(.is-live) a[aria-current="page"]{text-decoration:underline;text-underline-offset:7px}   /* without JavaScript */
 .header-actions{display:none}   /* the menu button, small screens only */
 .header-actions .icon-btn,.site-menu-top .icon-btn{width:var(--button-small);height:var(--button-small)}
@@ -199,12 +200,15 @@ main > .page-top:has(+ section:not([hidden])):not(:has(.studio-top)){padding-bot
 }
 
 /* ===== Large words ===== */
-/* The opening of every page (letterTop in build.js) and the statements between sections: Inter 400, tight. */
+/* The opening of every page (letterTop in build.js) and the statements between sections: Inter 500, tight. The second sentence
+   of an opening is grey. */
 .letter-text{font-size:var(--size-1);font-weight:var(--title);line-height:1.05;letter-spacing:var(--track-large);text-wrap:balance}
 .letter-text :is(h1,p){display:inline;font:inherit;letter-spacing:inherit}
+.letter-text .soft,.home-title span + span{color:var(--field)}
 .letter-text--lines p{display:block}
-.home-title{font-size:var(--size-hero);line-height:1;letter-spacing:-.04em;text-wrap:wrap}
-.say{max-width:17em;font-size:var(--size-say);line-height:1.15;letter-spacing:-.03em;text-wrap:balance}
+.home-title{font-size:var(--size-hero);line-height:1;letter-spacing:-.05em;text-wrap:wrap}
+.home-title span{display:block}
+.say{max-width:17em;font-size:var(--size-say);line-height:1.1;letter-spacing:-.045em;text-wrap:balance}
 .say-more{max-width:755px;margin-top:var(--part-in);font-size:var(--size-read);line-height:1.4;letter-spacing:0;color:var(--text-2);text-wrap:pretty}
 .say-more + .link{margin-top:var(--space-3)}
 /* The homepage, section by section. */
@@ -216,19 +220,16 @@ main > .home-time{padding:var(--before) 0}
 main > .home-who{padding:var(--before) 0 0}
 main > .home-close{padding:var(--before) 0 220px}
 main > .home-reviews{padding:0}
-@media(min-width:821px){
-  .home-title span{display:block}
-}
 @media(max-width:820px){
-  .home-title{line-height:1.1;letter-spacing:-.03em}
-  .say{line-height:1.2;letter-spacing:-.02em}
-  main > .home-time{padding-top:30px}
+  .home-title{line-height:1.08;letter-spacing:-.04em}
+  .say{line-height:1.15;letter-spacing:-.035em}
+  main > .home-time{padding-top:80px}
   main > .home-close{padding-bottom:100px}
 }
 
 /* ===== The picture with steps ===== */
 /* As wide as the header, its lower left corner cut in steps, each with a label (owner's draft; sizes from primary.studio). On the
-   homepage all project pictures slide by, one every two seconds (site.js), while the steps stay still and the first is yellow. On
+   homepage all project pictures slide by, one every two seconds (site.js), while the steps stay still and the first is orange. On
    Services there is one picture and three facts. */
 .stage{position:relative;overflow:hidden;height:90svh;background:var(--panel)}
 .stage img{width:100%;height:100%;object-fit:cover}
@@ -245,8 +246,8 @@ main > .home-reviews{padding:0}
 /* A step comes in from the left as soon as its place is on the screen. */
 .notch.is-waiting{transform:translateX(-101%);transition:none}
 .notches--still .notch:first-child{background:var(--accent)}
-/* Labels: small capitals with an arrow (owner's draft). */
-.notch,.tag,.stairs a,.strip li{font-size:var(--size-label);font-weight:var(--strong);line-height:1.1;letter-spacing:.05em;text-transform:uppercase}
+/* Labels on pictures: small capitals with an arrow (owner's draft). Nowhere else. */
+.notch,.tag{font-size:var(--size-label);font-weight:var(--strong);line-height:1.1;letter-spacing:.05em;text-transform:uppercase}
 .notches--still .notch{font-size:var(--size-label-small)}
 .notch::before,.tag::before{content:"\2192" / "";margin-right:8px;font-weight:var(--regular)}
 @media(max-width:1199px){
@@ -269,32 +270,35 @@ main > .home-reviews{padding:0}
 .reach-line::after{left:auto;right:0}
 .reach.is-waiting{width:200px;transition:none}
 /* ===== Timeline steps ===== */
-/* Each package as a yellow step as long as it takes, on one scale of twelve parts (renderStairs in build.js). */
-.stairs,.say + .work-grid{margin-top:var(--part)}
+/* Each package as a grey step as long as it takes, on one scale of twelve parts (renderStairs in build.js). The recommended one
+   is orange. */
+.stairs{margin-top:var(--part)}
 .stairs li{display:grid;grid-template-columns:repeat(12,minmax(0,1fr))}
-.stairs a{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);min-width:max-content;min-height:40px;padding:0 var(--space-3);grid-column:1/-1;background:var(--accent);clip-path:inset(0);text-decoration:none;transition:clip-path var(--quick-time) var(--quick)}
+.stairs a{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);min-width:max-content;min-height:84px;padding:0 var(--space-4);grid-column:1/-1;background:var(--panel);line-height:1.2;clip-path:inset(0);text-decoration:none;transition:clip-path var(--quick-time) var(--quick)}
 /* They start 100px long and grow to their own length, together. */
 .stairs.is-waiting a{clip-path:inset(0 calc(100% - 100px) 0 0);transition:none}
 .stairs .part-2{grid-column:span 2}.stairs .part-3{grid-column:span 3}.stairs .part-4{grid-column:span 4}.stairs .part-5{grid-column:span 5}
 .stairs .part-6{grid-column:span 6}.stairs .part-7{grid-column:span 7}.stairs .part-8{grid-column:span 8}.stairs .part-9{grid-column:span 9}
-.stairs .part-10{grid-column:span 10}.stairs .part-11{grid-column:span 11}
+.stairs .part-10{grid-column:span 10}.stairs .part-11{grid-column:span 11}.stairs .part-12{grid-column:1/-1}
 @media(hover:hover){
   .stairs a:hover strong{text-decoration:underline;text-underline-offset:4px}
 }
-.stairs strong{font-weight:var(--strong)}
+.stairs li + li{margin-top:2px}
+.stairs .is-main{background:var(--accent)}
+.stairs strong{font-size:var(--size-3);font-weight:var(--strong);letter-spacing:var(--track-large)}
 .gets-title{margin-top:var(--part);font-size:var(--size-5);color:var(--text-2)}
 .gets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--gap);margin-top:var(--space-3);font-size:var(--size-read);line-height:1.4;letter-spacing:0}
-.gets li{padding:24px 0;border-top:1px solid var(--field)}
-.gets li:nth-last-child(-n+2){border-bottom:1px solid var(--field)}
+.gets li{padding:24px 0;border-top:var(--border)}
+.gets li:nth-last-child(-n+2){border-bottom:var(--border)}
 
 @media(max-width:820px){
-  .stairs,.gets-title,.say + .work-grid{margin-top:30px}
+  .stairs,.gets-title{margin-top:30px}
   .gets li{padding:20px 0}
 }
 @media(max-width:640px){
   /* No room for the true scale: the steps keep their order, with what each is for under its name. */
   .stairs li{display:block}
-  .stairs li a{flex-direction:column;align-items:flex-start;gap:var(--space-1);width:100%;min-width:0;padding:10px 12px;font-size:var(--size-6);letter-spacing:0;text-transform:none}
+  .stairs li a{flex-direction:column;align-items:flex-start;justify-content:center;gap:var(--space-1);width:100%;min-width:0;padding:var(--space-3);font-size:var(--size-5)}
   .stairs li:nth-child(1) a{width:82%}
   .stairs li:nth-child(2) a{width:91%}
   .gets{grid-template-columns:minmax(0,1fr)}
@@ -303,7 +307,7 @@ main > .home-reviews{padding:0}
 
 /* ===== Project cards (homepage, Work, "More work") ===== */
 /* One picture two to a row, 20px apart, with the name on a white label in its corner (owner's draft, 2027-01-01). Pointed at, the label
-   turns yellow and grows to the full width.
+   turns orange and grows to the full width.
    With an odd number the last place stays empty. */
 .work-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
 .card-media{position:relative;display:block;container-type:inline-size;overflow:hidden;aspect-ratio:10/7;background:var(--panel);text-decoration:none}
@@ -312,7 +316,7 @@ button.gallery-media:active{transform:scale(.985);transition-duration:var(--pres
 .gallery-media{transition:transform var(--release) var(--glide)}
 .tag{position:absolute;left:0;bottom:-1px;z-index:2;isolation:isolate;padding:12px 16px;color:var(--ink);transition:transform var(--quick-time) var(--quick)}
 .tag::after{content:"";position:absolute;inset:0 auto 0 0;z-index:-1;width:100%;background:var(--paper);transition:width var(--quick-time) var(--quick),background-color var(--quick-time) var(--quick)}
-/* It rises while the yellow leaves its picture. */
+/* It rises while the orange leaves its picture. */
 .is-waiting .tag{transform:translateY(100%);transition:none}
 .card-media:focus-visible{outline-offset:-4px}
 .card-media:focus-visible .tag::after{width:100cqi;background:var(--accent)}
@@ -322,7 +326,7 @@ button.gallery-media:active{transform:scale(.985);transition-duration:var(--pres
 @media(max-width:640px){
   .work-grid{grid-template-columns:minmax(0,1fr)}
 }
-/* A picture further down the page arrives under yellow, which leaves to the right. */
+/* A picture further down the page arrives under orange, which leaves to the right. */
 .shot{position:relative}
 .shot::after{content:"";position:absolute;inset:0;z-index:1;background:var(--accent);transform:scaleX(0);transform-origin:right;transition:transform var(--quick-time) var(--quick);pointer-events:none}
 .shot.is-waiting::after{transform:scaleX(1);transition:none}
@@ -400,7 +404,7 @@ button.gallery-media:active{transform:scale(.985);transition-duration:var(--pres
 .praise{display:flex;flex-direction:column;justify-content:space-between;gap:var(--unit);width:clamp(290px,31vw,470px);min-height:clamp(300px,27vw,400px);height:100%;padding:clamp(20px,2vw,32px);background:var(--ink);color:var(--paper)}
 .praise blockquote{font-size:var(--size-3);line-height:1.32;letter-spacing:-.02em;text-wrap:pretty}
 .praise figcaption{display:flex;align-items:flex-start;min-height:68px;gap:var(--space-3)}
-.initials{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--accent);color:var(--ink);font-size:var(--size-5);font-weight:var(--strong)}
+.initials{flex:none;display:grid;place-items:center;width:44px;height:44px;background:var(--accent);color:var(--ink);font-size:var(--size-5);font-weight:var(--strong)}
 .quote-who span{display:block;font-size:var(--size-5);line-height:1.4;color:var(--on-dark)}
 .quote-who strong{font-weight:var(--strong)}
 .band{padding:160px clamp(24px,6vw,100px);background:var(--ink);color:var(--paper)}
@@ -422,7 +426,7 @@ button.gallery-media:active{transform:scale(.985);transition-duration:var(--pres
 .pause:hover{text-decoration-color:currentColor}
 .drift--reviews .drift-group{gap:var(--space-3);padding-right:var(--space-3)}
 .strip{background:var(--accent)}
-.strip li{display:flex;align-items:center;height:50px;white-space:nowrap}
+.strip li{display:flex;align-items:center;height:50px;font-size:var(--size-5);white-space:nowrap}
 .strip li::after{content:"\2192" / "";margin:0 40px;font-weight:var(--regular)}
 
 /* ===== The board ===== */
@@ -486,7 +490,7 @@ button.gallery-media{cursor:zoom-in}
   .book-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);padding:var(--space-2) var(--edge);background:var(--panel)}
   .book-bar p{display:flex;flex-direction:column;font-size:var(--size-6);line-height:1.3;color:var(--text-2)}
   .book-bar strong{font-size:var(--size-4);font-weight:var(--strong);color:var(--ink)}
-  body.page-project{padding-bottom:61px}
+  body.page-project{padding-bottom:69px}
 }
 /* Full-screen photo viewer, opened from any gallery image. Always dark. */
 .lightbox{width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border:0;--clear:0%;touch-action:pinch-zoom;background:color-mix(in srgb,var(--photo-dark),transparent var(--clear));color:var(--on-photo)}
@@ -503,7 +507,7 @@ button.gallery-media{cursor:zoom-in}
 .is-dragged .lightbox-top,.is-dragged .lightbox-cap,.is-dragged .lightbox-btn{opacity:0}
 .lightbox-cap{max-width:40em;margin-top:var(--space-3);font-size:var(--size-5);text-align:center}
 .lightbox-btn{display:grid;place-items:center;width:var(--button);height:var(--button);padding:0;border:0;border-radius:var(--corner-button);background:var(--on-photo);color:var(--photo-dark);cursor:pointer;transition:opacity var(--time) var(--ease),transform var(--release) var(--glide)}
-.lightbox-prev,.lightbox-next{position:absolute;top:50%;margin-top:-22px}
+.lightbox-prev,.lightbox-next{position:absolute;top:50%;margin-top:calc(var(--button) / -2)}
 .lightbox-prev{left:var(--edge)}
 .lightbox-next{right:var(--edge)}
 body.lightbox-open{overflow:hidden}
@@ -576,7 +580,7 @@ body.lightbox-open{overflow:hidden}
 .field > :is(input,textarea):hover{border-color:var(--ink)}
 .field > :is(input,textarea):focus{border-color:var(--ink);outline:none;box-shadow:0 1px 0 var(--ink)}
 .field > [aria-invalid="true"],.field > [aria-invalid="true"]:focus{border-color:var(--error);box-shadow:0 1px 0 var(--error)}
-/* One answer out of a few (picksHTML in build.js): grey buttons, and yellow fills the chosen one from the left, like a project label. */
+/* One answer out of a few (picksHTML in build.js): grey buttons, and orange fills the chosen one from the left, like a project label. */
 .picks{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-2)}
 .pick{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;min-height:var(--button);padding:0 var(--space-3);border-radius:var(--corner-button);background:var(--panel);font-size:var(--size-5);font-weight:var(--strong);line-height:1.2;cursor:pointer;transition:background-color var(--time) var(--ease),transform var(--release) var(--glide)}
 .pick::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform var(--quick-time) var(--quick)}
@@ -614,20 +618,34 @@ body.lightbox-open{overflow:hidden}
 }
 
 /* ===== Sound familiar? ===== */
-/* Three large sentences on the homepage, on the same left edge as everything else. */
-.signs{display:grid;gap:var(--space-5);margin-top:var(--part)}
-.signs li{max-width:24em;font-size:var(--size-quote);line-height:1.2;letter-spacing:-.025em;text-wrap:balance}
+/* The question and three sentences on the left; on the right an email that somebody hesitates to send. It types itself once
+   (site.js) and then stands still. */
+.familiar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--unit) calc(1.5 * var(--unit))}
+.signs{display:grid;gap:1em;margin-top:var(--part-in);font-size:clamp(22px,2.36vw,34px);line-height:1.2;letter-spacing:-.03em}
+.signs li{max-width:18em;text-wrap:pretty}
+.mail{display:flex;flex-direction:column;min-height:clamp(420px,38vw,560px);padding:clamp(24px,2.8vw,40px);background:var(--panel);font-size:clamp(20px,2.1vw,30px);line-height:1.3;letter-spacing:-.03em}
+.mail-to{margin-bottom:var(--space-4);padding-bottom:var(--space-3);border-bottom:var(--border);font-size:var(--size-4);letter-spacing:var(--track-text);color:var(--text-2)}
+.mail-line + .mail-line{margin-top:.75em}
+.mail s{color:var(--text-2);text-decoration-thickness:2px;transition:color var(--time) var(--ease)}
+.mail .is-typing s{color:var(--ink);text-decoration-color:transparent}
+.mail i{visibility:hidden;font-style:normal}
+/* The cursor: behind the letter being typed, at the end behind the last one. */
+.mail-line:last-of-type:not(.is-typing)::after,.mail .is-now b::after{content:"";display:inline-block;width:2px;height:1.05em;margin:0 -4px 0 2px;vertical-align:-.16em;background:var(--ink)}
+.mail b{font-weight:inherit}
+.mail-send{align-self:flex-start;margin-top:auto;padding:14px 26px;background:var(--line);color:var(--ink);font-size:var(--size-5)}
 @media(max-width:820px){
-  .signs{margin-top:var(--space-5)}
+  .familiar{grid-template-columns:minmax(0,1fr)}
+  .signs{margin-top:var(--space-4)}
+  .mail{min-height:380px}
 }
 
 /* ===== Footer ===== */
-/* The yellow strip, then one black line: where to find me, the year and the time. Nothing the menu already has, no large name
+/* The orange strip, then one black line: where to find me, the year and the time. Nothing the menu already has, no large name
    and no button (owner). */
 .site-footer{padding-block:var(--space-5);background:var(--ink);color:var(--paper);font-size:var(--size-5)}
 .foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-4) var(--unit)}
 .foot-links{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-4)}
-/* A small title with a yellow square: "What happens next" on Contact. */
+/* A small title with an orange square: "What happens next" on Contact. */
 .foot-title{display:flex;align-items:center;gap:var(--space-2);margin-bottom:var(--space-2);font-size:var(--size-4);font-weight:var(--strong)}
 .foot-title::before{content:"";width:9px;height:9px;background:var(--accent)}
 .site-footer li a{display:inline-block;padding:3px 0;color:var(--on-dark);text-decoration:none;overflow-wrap:anywhere}

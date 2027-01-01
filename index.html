@@ -38,17 +38,29 @@
     </section>
     <section class="home-how" aria-labelledby="problem-title">
       <div class="wrap">
-        <h2 class="say" id="problem-title">Sound familiar?</h2>
-        <ul class="signs">
-          <li>Your logo looks fine in one place and falls apart in another.</li>
-          <li>Your website, social posts and documents look like three different companies.</li>
-          <li>You hesitate before sending people to your website.</li>
-        </ul>
+        <div class="familiar">
+          <div>
+            <h2 class="say" id="problem-title">Sound familiar?</h2>
+            <ul class="signs">
+              <li>Your logo looks fine in one place and falls apart in another.</li>
+              <li>Your website, social posts and documents look like three different companies.</li>
+              <li>You hesitate before sending people to your website.</li>
+            </ul>
+          </div>
+          <div class="mail" data-mail aria-hidden="true">
+            <p class="mail-to">To: a new customer</p>
+            <p class="mail-line">Thanks for asking. Here's our website.</p>
+            <p class="mail-line"><s>It's a bit out of date.</s></p>
+            <p class="mail-line"><s>Please ignore the old logo.</s></p>
+            <p class="mail-line">Actually, let me send you a PDF</p>
+            <span class="mail-send">Send</span>
+          </div>
+        </div>
       </div>
     </section>
     <section class="home-work" id="work" aria-labelledby="work-title">
       <div class="wrap">
-        <h2 class="say" id="work-title">See it on real things</h2>
+        <h2 class="visually-hidden" id="work-title">Projects</h2>
         <div class="work-grid">
           {{PROJECTS}}
         </div>

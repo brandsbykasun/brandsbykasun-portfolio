@@ -34,7 +34,34 @@
       watch.observe(box);
     });
   }
-  /* The yellow block in the menu (styles: .site-nav::before): on the current page, and on the word pointed at or reached by keyboard. */
+  /* "Sound familiar?": the email types itself once, when it is scrolled to. With reduced motion it is simply there. */
+  const unsent = document.querySelector('[data-mail]');
+  if (unsent && !reduceMotion && 'IntersectionObserver' in window && window === window.top && unsent.getBoundingClientRect().top > window.innerHeight) {
+    const lines = [...unsent.querySelectorAll('.mail-line')].map((p) => {
+      const box = p.firstElementChild || p, text = box.textContent, typed = document.createElement('b'), rest = document.createElement('i');
+      rest.textContent = text;   // unseen, so nothing moves while it types
+      box.replaceChildren(typed, rest);
+      p.classList.add('is-typing');
+      return { p, box, text, typed, rest };
+    });
+    const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
+    const play = async () => {
+      for (const { p, box, text, typed, rest } of lines) {
+        p.classList.add('is-now');
+        for (let n = 1; n <= text.length; n += 1) {
+          typed.textContent = text.slice(0, n);
+          rest.textContent = text.slice(n);
+          await wait(32);
+        }
+        await wait(380);
+        box.textContent = text;
+        p.classList.remove('is-typing', 'is-now');
+      }
+    };
+    const watch = new IntersectionObserver(([e]) => { if (e.isIntersecting) { watch.disconnect(); play(); } }, { threshold: 0.4 });
+    watch.observe(unsent);
+  }
+  /* The orange block in the menu (styles: .site-nav::before): on the current page, and on the word pointed at or reached by keyboard. */
   const nav = document.querySelector('.site-nav');
   if (nav) {
     const room = 8; // on each side of the word
