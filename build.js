@@ -399,7 +399,7 @@ const letterTop = (id, headline, text = '', { whole = false, attr = '', lines = 
 // whose description fits the step, then the next one not used yet. Older projects only help out when the newest has too few.
 const LETTER = JSON.parse(read('data/letter.json'));
 // Three promises, one for each package on Services, in the same order: logo, full identity, identity with digital.
-const LETTER_WORDS = [['logo', 'Be recognized at a glance'], ['use', 'Look the same everywhere'], ['screen', 'Work well on every screen']];
+const LETTER_WORDS = [['logo', 'Be recognized'], ['use', 'Look the same everywhere'], ['screen', 'Work well on every screen']];
 const LETTER_FITS = {
   logo: [/\b(signs?|signage|billboard|storefront|facade)\b/i, /\b(logo|wordmark|monogram|emblem)/i],
   use: [/\b(brochure|stationery|business card|letterhead|poster|bag|label|uniform|menu)/i, /\b(brand book|guideline|book|catalog|magazine|editorial|print)/i],
