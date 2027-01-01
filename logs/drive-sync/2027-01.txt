@@ -1,0 +1,5 @@
+Studio panel: Drive sync runs, January 2027
+Oldest first. Times are Sri Lanka time. The panel shows the last 7 days; this file keeps everything.
+
+2027-01-01 04:12 · After publish · commit 20e81cf · nothing changed
+
