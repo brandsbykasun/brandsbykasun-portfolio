@@ -8,14 +8,13 @@ This file is the permanent project memory for Claude on this repository. It hold
    - All CSS lives in `assets/css/site.css`. Colours, fonts, type sizes and spacing come from CSS variables in `:root`; never hard-code a value that has a variable.
    - New or changed CSS never uses `!important`. If an existing rule blocks a change, fix that rule where it is (lower its specificity, remove its `!important`); never stack another override on top.
    - **Status (2026-12-14):** 0 `!important` (was 1,068). `build.js` (`assertStylesheetHealthy`) FAILS THE BUILD if `!important` appears.
-   - **How `site.css` is organised (rebuilt 2026-12-19, corrected here 2027-01-01):** the tokens in `:root`, then Base, then one section per component in page order, each headed `/* ===== Name ===== */`, then Motion. No `@layer`. The tokens are listed in "Design system (current truth)".
+   - **How `site.css` is organised (rebuilt 2026-12-19, corrected here 2027-01-01):** the tokens in `:root`, then Base, then one section per component, each headed `/* ===== Name ===== */`, then Movement. No `@layer`. The tokens are listed in "Design system (current truth)".
    - **To change something:** find the component's section and edit the rule there, with the tokens. Never add an overriding rule elsewhere.
 2. **One component for each repeated thing.** Every repeated block is rendered by one function in `build.js`, and pages call it rather than copying markup:
-   - header and phone menu: `headerHTML`; footer: `footerHTML`; the opening of a page: `letterTop`
-   - project card: `renderWorkTile`; project pictures: `orderedProjectMedia` / `renderProjectMedia`
-   - wide pictures with steps: `renderStage`, `renderServicesStage`; board: `renderBoard`
-   - time: `reachHTML` (line), `renderStairs` (steps); reviews: `renderReviews`, `praiseHTML`, `renderBand`; anything that drifts: `driftHTML`
-   - lists: `rowHTML`, `renderExperience`; file tree: `renderHandover`; icons: `symbol`
+   - header and menu: `headerHTML`; footer: `footerHTML`; address: `mailLink`
+   - a section: `sectionHTML`; large words: `sayHTML`; a line in a list: `rowHTML`
+   - project grid: `gridPictures` and `tilesHTML` (homepage, More work); pictures of a project: `orderedProjectMedia`, `renderProjectMedia`; its words: `projectText`, `renderFacts`
+   - packages: `renderPackageRows`, `renderPackages`; reviews: `renderReviews`; About: `renderPrinciples`, `renderExperience`
    A new repeated element gets its own function, and its CSS is one block named after it.
 3. **Keep a short log of decisions in this file, always.** Every decision gets one dated line in **Decision log** below, in the same commit as the change. The long Change log keeps the detail.
 
@@ -360,6 +359,8 @@ This file is the permanent project memory for Claude on this repository. It hold
 - 2027-01-01 (owner, after five colors instead of yellow: "make it bright orange"): **the one accent is bright orange, #FF6B00,** everywhere the yellow was, also in the share picture. Words on it stay black. The Studio panel and the phone app keep their yellow for "needs you". Checked on the owner's computer, no branch. Audit no issues. Published on "Yes, publish it".
 - 2027-01-01 (owner: "make the website apple premium looking UI design principles, no need round corners", then "keep the previous header slider with the new direction, also the project grids on the home page same as previous one"): **calmer and square.** Stronger titles with a grey second sentence, more space, a lower glass header, square buttons and initials, packages in grey with one in orange, and "Sound familiar?" as the fifth of ten drawn ideas, the email people hesitate to send (owner: "maybe just option 5 but keep it animated once"). Tried first and not used: one sentence at a time, and a line to drag between two brands. **The homepage picture with its steps and the project cards with their labels stay exactly as they were.** Checked on the owner's computer, no branch. Audit no issues. Published on "Yes, publish it".
 
+- 2027-01-01 (owner: "swiss grid it is", idea 34 of 50, "Yes, build it", later "lets get back to our held swiss design"; he wants a portfolio for clients and full-time jobs that doesn't "look like a mini agency"): **the whole site stands on a Swiss grid.** The homepage is the Work page, the full name stands in the header instead of "kasun", and nothing moves by itself. Gone: the homepage slider and its steps, the strip, drifting reviews and "Pause motion", "Sound familiar?" with the email, the closing invitation, the board and wide pictures, the price box on project pages, "Who I work with", "What you receive", the portrait graphic and its icons, the menu button on phones. This replaces every earlier layout entry above. Words, prices, terms and reviews are unchanged.
+- 2027-01-01 (owner, with a picture of three pictures side by side: "make the project grid look like this please instead project by project scroll"): **three pictures in a row, 10px apart, with the name and a small plus under each.** The header and every section stand on the same three columns. White and photos in colour stay. Every project gives three pictures and projects take turns, so rows are always full. `/work/` goes to `/`, and the panel no longer checks it. `data/letter.json` now has `first`, `second`, `third` per project; `followLetter` keeps the names right. Both checked on the owner's computer, no branch (audit no issues at 13 sizes, picture movement 16 of 16 in Edge, form tested with sending faked). Published on "Yes, publish it".
 ## Working agreement (from the owner)
 
 - **Start here.** Treat this file as the main reference. Continue the existing work; don't start over after a context reset.
@@ -384,7 +385,7 @@ This file is the permanent project memory for Claude on this repository. It hold
 1. **Do not change the site's appearance unless the owner explicitly asks.** Visible changes go to a branch preview first and to `main` only after the owner says "Yes, publish it". Run `siteAudit()` (`tools/site-audit.js`) on the preview first; it must return an empty list.
 2. **Test on the preview before publishing:** phone (320 to 412px), tablet (768) and desktop, plus the audit.
 3. **No `!important`** in `site.css` (the build rejects it). Change a rule at its source; use the tokens.
-4. **Header, phone menu and footer live only in `build.js`** (`headerHTML`, `footerHTML`, the `NAV` list). Never add page-specific copies.
+4. **Header and footer live only in `build.js`** (`headerHTML`, `footerHTML`, the `NAV` list). Never add page-specific copies.
 5. **Font: Inter for everything, 400 and 500** (see Design system → Type). Don't add fonts.
 6. **The website is white with black surfaces and one orange** (owner 2027-01-01): one set of colour tokens in `:root`, no theme switch, no `data-theme`. Use the tokens, never hard-coded colours.
 7. **Keep CSS braces balanced** (`assertStylesheetHealthy` fails the build otherwise). Keep `data/*.json` valid JSON.
@@ -392,82 +393,71 @@ This file is the permanent project memory for Claude on this repository. It hold
 
 ## Design system (current truth)
 
-This section is the authority on how the site looks and is built. Change logs below explain history; this section says what is true NOW. Update it in the same commit whenever any of it changes. **Brand pass 2026-12-19** (owner asked for a brand consistency audit, then approved changes 1 to 9, "All but new artwork"). It replaces the Apple, Airbnb and Daybreak passes; `site.css` was rewritten from the tokens, with nothing layered on top.
+This section is the authority on how the site looks and is built. Change logs below explain history; this section says what is true NOW. Update it in the same commit whenever any of it changes. **Swiss grid, 2027-01-01** (owner: "swiss grid it is", then a picture for the project grid): `site.css`, the templates and the page parts of `build.js` were written new; nothing of the look before it is layered underneath.
 
 ### Never change (without the owner explicitly asking)
-- **The aim (owner, 2026-12-19, look updated 2026-12-23):** the work first, restrained, near monochrome, one type family, short plain copy, strict consistency. White, calm, smooth and friendly, in the spirit of Apple's site (owner's request 2026-12-23), but the owner's own brand: no Apple font, blue links, logos or controls.
-- **What is the owner's own, keep it:** the **one shared left and right edge**, the portrait, first person ("I").
-- **A rule for everything, no one-off styles.** If a new part needs a size, colour, space or corner that isn't a token, use the nearest token.
-- **Header:** full-width bar, "kasun" on the left, no pill around it (owner).
-- **Everything is left-aligned (owner, 2026-12-23; replaces the four centred places):** every page. Nothing is centred except the words inside a button and, up to 640px, the portrait graphic on About (owner 2026-12-28).
-- **Icons** (`SYMBOLS` and `symbol()` in `build.js`; owner 2026-12-23, instead of the pixel icons): one family of thin round lines from **Lucide** (ISC, `tools/lucide-LICENSE.txt`). Take any new one from the same set. Always `--ink`, never coloured or animated. Letter, pencil, cup and browser window (28px) sit on four small `--panel` tiles (52px, square) on the ring round the portrait; folders and files (22px) in About's "What you receive"; an envelope in the contact thank-you; a compass on the 404 page (48px). Nowhere else. One line thickness for all of them, `--stroke` 1.6, also in the menu button, the plus on questions (`--plus`) and the arrow in a select. Links have no arrows.
-- **No pixel icons and no large footer button or large "kasun" in the footer (owner, 2027-01-01).** They were live for a few hours the same day, after primary.studio.
-- **Honesty:** the projects (Formwork Architects, Aterra) are **self-initiated** ("I made for myself" in the first sentence of each project page since 2026-12-20, "concept" before; "Self-initiated" in each project page's Details; **not on cards or lists**, owner 2026-12-19, so it must stay on the project pages). Never imply client work. Never claim more than the CV supports ("12 years in design", confirmed by the owner 2026-12-20; the Experience list starts at 2017, the earlier roles are still to be added).
+- **The aim (owner, 2027-01-01): a personal portfolio, never something that looks like a small agency.** It has to work for clients and for full-time jobs. The work first, one person, few words, a Swiss grid.
+- **No CV** to download: the About page does that (owner).
+- **A rule for everything, no one-off styles.** If a new part needs a size, colour or space that isn't a token, use the nearest token.
+- **Three equal columns carry everything**, from edge to edge: header, pictures, titles, lists, packages, reviews, footer. A title stands in the first column and its content on the second and third. Nothing is indented, nothing is centred except the word inside a button.
+- **Everything is square (owner):** no round corners anywhere, also not the photo.
+- **The project grid follows the owner's picture of 2027-01-01:** three pictures side by side, very close together, the name and a small plus under each. Not one project after another.
+- **Turned down by the owner, don't suggest again:** pixel icons, a large button or a large "kasun" in the footer, a box that grows, a picture that grows while scrolling, a text above the homepage projects, a giant photo or hero on the homepage, pills round menu names, another font.
+- **Honesty:** the projects (Formwork Architects, Aterra) are **self-initiated** ("I made for myself" in the first sentence of each project page and "Self-initiated" in its facts; not on the grid, owner 2026-12-19, so it must stay on the project pages). Never imply client work. Never claim more than the CV supports ("12 years in design", confirmed by the owner 2026-12-20; the Experience list starts at 2017, the earlier roles are still to be added).
 - **Privacy:** never publish the phone number or the street address. Location is shown as "Colombo" only, with the time, in the footer.
-- **"Sri Lanka" appears nowhere on the site** (since 2027-01-01, when the Ogilvy entry in Experience lost its name). The footer says "Colombo" with the time.
+- **"Sri Lanka" appears nowhere on the site**, also not in structured data.
 - **Ogilvy: exactly one line, on About** (owner 2027-01-01): "Before going independent, I spent 5 years as an Art Director at Ogilvy." Never on the homepage, in titles, descriptions, share texts or structured data.
 - **No client or brand names from past agency work** (owner, 2026-12-14), anywhere (copy, alt text, meta, JSON-LD, file names).
-- **Reviews are real only**, from `site.json` `testimonials`. A shortened one (`short`) is a whole sentence copied word for word, never reworded. Never publish sample or invented reviews.
-- **Project images keep their colours on hover, on every page** (the monochrome hover on Work ended with the owner's 2027-01-01 drafts).
+- **Reviews are real only**, from `site.json` `testimonials`, in black boxes (owner). A shortened one (`short`) is a whole sentence copied word for word, never reworded. "5.0 on Upwork" is plain text, never a link (owner).
+- **Project images keep their colours**, also when pointed at.
 
-### Colour (black, white, one orange; owner 2027-01-01)
-- `--paper` #FFFFFF the page, `--ink` #0F0F0F text, main button and every dark surface (reviews, the quote band, footer), `--accent` #FF6B00 **the only accent**, `--panel` #F5F5F5 grey tiles, `--line` #D9D9D6 lines in lists, `--text-2` #6B6B68 the grey for small text on white, `--on-dark` #A9A9A5 the same on black, `--hover` #6B6B68, `--field` #8A8A87 form field edges, the recommended package and the second sentence of large openings (large words only), `--error` form errors only.
-- **Orange is for:** the block in the menu, the first step on the homepage picture, the recommended package among the timeline steps, the strip, initials on reviews, the label of a picture that is pointed at, and the cover that leaves a picture as you scroll. The chosen answer in the contact form too. Never text on white, never a page background, never on fields you type in.
-- Dark links turn `--hover`, grey links turn `--ink`; on black, links turn white. Every page is white. No dark version. Printing is black on white.
+### Colour (black, white, one orange)
+- `--paper` #FFFFFF the page, `--ink` #0F0F0F text, the button, reviews and the footer, `--accent` #FF6B00 **the only accent**, `--panel` #F5F5F5 choices in the form and behind pictures while they load, `--line` #D9D9D6 lines in lists, `--grey` #6B6B68 quiet text on white, `--grey-large` #8A8A87 the second sentence in large words (large words only) and the line under a form field, `--on-dark` #A9A9A5 quiet text on black, `--error` form errors only.
+- **Orange marks what is chosen or pointed at:** the page you are on in the menu, the name under a picture, a link, the button, the chosen answer in the form, and "Recommended" on one package. Never text on white, never a page background, never decoration.
+- White on every page, no dark version.
 
-### Type (1 family, 2 weights)
-- **Inter only**, with its optical sizes (`opsz` 14 to 32, weights 400 to 500, one Google Fonts request in `headAssets`). It replaced Schibsted Grotesk on 2027-01-01, to match the owner's drafts. Host Grotesk was live for a short time the same day; the owner went back to Inter. Primary's own font (Suisse Int'l) is paid.
-- **Measured on primary.studio (2027-01-02), as computers from 1200px / tablets / phones up to 820px:** `--size-hero` 110/80/50px (homepage headline), `--size-1` 70/60/40px (opening of every other page), `--size-say` 60/52/30px (statements), `--size-quote` 44/35/28px (review band), `--size-read` 24/24/20px (text and lists beside a statement), `--size-name` 20/20/16px, `--size-label` 14px and `--size-label-small` 12px (capitals), `--size-end` 10px (only the two ends of a line).
-- The site's own, for everything else: `--size-2` 26 to 40px, `--size-3` 20 to 24px, `--size-4` 17px, `--size-5` 15px, `--size-6` 13px; menu names `--size-menu` 15px (`--size-menu-phone` 40px); "kasun" `--size-logo` 28px in the header.
-- Titles, large words, prices, names and labels are 500, large ones tight (-.035em to -.05em). Text, menu names and buttons are 400. Nothing above 500. **The second sentence of an opening is grey** (`--field`), on every page.
-- **Capitals only on labels that lie on a picture** (`.notch`, `.tag`), with an arrow, as in the owner's drafts. Nowhere else; the arrow is drawn by CSS.
+### Type (1 family, 2 weights, 4 sizes)
+- **Inter only**, with its optical sizes (400 and 500, one Google Fonts request in `headAssets`). Nothing above 500.
+- `--size-title` 36 to 48px (section titles, large words, prices), `--size-large` 20 to 26px (package names on the homepage, steps, reviews, form fields), `--size-text` 17px (nearly everything: header, menu, lists), `--size-small` 15px (names under pictures, what is in a package, footer).
+- Titles, names and labels are 500; large words (`.say`) are 400, **first sentence black, second grey**.
+- No capitals, no labels above titles, no arrows. The only sign is the plus under a picture.
 - Tap targets at least 24px.
 
-### Space, corners, lines
-- Inside components `--space-1` to `--space-6`, `--pad` 32px inside a price card and between menu names, columns `--unit` (32 to 48px). Measured on primary.studio (computers / phones): `--top` 120/100px and `--top-end` 100/50px round a page's headline, `--before` 200/100px and `--after` 160/80px round a statement (larger than there), `--part` 80px between a statement and what belongs to it, `--part-in` 50px between large words and the smaller ones under them, `--gap` 20px between pictures, review box on Services 160/80px, `--section` 160/96px on the other pages.
-- `--page` 1400px, `--edge` 20px, `--header` 64px: **everything starts and ends with the header (owner, 2027-01-01)**: pictures, reviews, statements, lines, the board. Only the footer and the strip on top of it go from edge to edge.
-- Nothing is indented. `.split`: title left, content on the right half.
-- **Everything is square (owner): pictures, boxes, buttons, fields, initials.** Only the photo and its rings on About are round. Buttons are 52px high. No shadows, no gradients, no outlines except the recommended package. Form fields have one line under them.
+### Space and lines
+- `--edge` 12px beside the page (16px on phones), `--gap` 10px between columns and pictures, `--page` 1920px at most, `--air` 24px that text keeps free before the next column and inside black boxes, `--between` 22px between paragraphs, `--section` 140/96px between sections, `--top` 112/64px under the header (56/40px on the homepage, so the pictures come early).
+- One breakpoint, 700px: one column, and two pictures in a row.
+- Lines are thin and only stand above the entries of a list (`--line`) or a package (`--ink`).
 
-### Feedback
-- Menu names are plain words, 32px apart, no outline and no underline (owner). **One orange block, 32px high, stands behind the current page's name, slides to the name pointed at or reached by keyboard, and goes back** (`.site-nav::before`; `site.js` sets `--at` and `--wide`). Never two at once. On pages outside the menu it grows from the left and leaves to the right. Without JavaScript the current page is underlined. A project label turns orange and grows to the full width of its picture. Buttons press to 0.96, photos on project pages to 0.985. Focus: 2px outline.
-
-### Motion
-- **Drifting** (`driftHTML`, `.drift`): the reviews (28px a second) and the strip (80px a second) move from right to left without an end. The list is repeated until half of it is wider than any screen; `site.js` sets the time from the length, so new reviews join by themselves and the speed stays the same. They rest when pointed at. **"Pause motion" (`data-pause`) stops both; keep it (WCAG 2.2.2).** Copies are hidden from screen readers.
-- **Springs as on primary.studio**, written as CSS `linear()` curves: `--arrive` (stiffness 400, damping 60) headlines, steps, lines; `--quick` (500, 60) orange covers, time steps, labels; `--slide` (200, 40) the homepage picture.
-- **Opening a page:** the headline rises 50px, the wide picture follows after 0.3 seconds; the header drops in only for visits from elsewhere (`.is-arriving`, set in `OPENING`).
-- **The homepage picture** shows every project picture, one every two seconds, and starts again after the last (`data-slide`, `site.js`). Only the next one is fetched ahead. It rests out of view, when reached by keyboard and with "Pause motion". **The steps on it never move** (`.notches--still`; owner).
-- **Waiting** (`.is-waiting`, `reveal` in `site.js`), once, only below the first screen: a project picture loses its orange cover while its label rises (two fifths in view), a line grows from 200px with its end word, time steps grow from 100px, steps on the wide picture on Services slide in one by one. Don't add others.
-- **The footer lies under the page** on computers (sticky, from 961 x 700px); keyboard focus brings it into view.
-- With reduced motion nothing drifts or is covered: the reviews become one row that scrolls by hand. Nothing is ever hidden without JavaScript, in print or in a frame.
-- A picture opens into its project (`data-opens`, `OPENING` in the head: don't move it), the photo viewer (`morph`), and pages change with view transitions, as before. The typed closing statement is gone.
+### Feedback and movement
+- **Nothing moves by itself.** No slider, no strip, no drifting, nothing that appears on scrolling. So there is no pause button.
+- **Menu:** one orange block (`.site-nav::before`; `site.js` sets `--at` and `--wide`) stands on the current page, moves to the word pointed at or reached by keyboard, and goes back. Without JavaScript the current page is simply orange.
+- **Pictures in the grid:** orange runs in from the left behind the name and the plus turns a quarter. Form choices do the same.
+- Pages fade into each other. **A picture opens into its project and goes back** (`data-opens`, `OPENING` in the head: don't move it; a project has several pictures, so it remembers which one was pressed). A photo opens into the viewer (`morph` in `site.js`).
+- Focus: 2px outline. With reduced motion nothing moves. Nothing is ever hidden without JavaScript.
 
 ### Brand mark
-- **"kasun" in small letters**, Inter 500, in the header only (owner's draft, 2027-01-01), or the owner's uploaded SVG in the header (`logoHTML`, `logo` in `site.json`). Page titles and structured data keep the full name.
-- **Tab icon and phone icon:** the white "k" of that mark on a black square (`favicon.svg`, `favicon.ico` 16, 32 and 48px, `apple-touch-icon.png` 180px). **Share picture** `assets/og/og-image.png`, 1200 x 630: black, "Kasun Ranawake" small, "kasun" large, the orange strip with Logo design, Brand identity, Art direction. Redrawn 2027-01-01. Always redraw all of them together, when the mark changes.
+- **The full name, "Kasun Ranawake"**, in text size in the header, with "Brand identity designer and art director" under it (`logoHTML`, `headerHTML`), or the owner's uploaded SVG (`logo` in `site.json`).
+- **Tab icon and phone icon:** a white "k" on a black square (`favicon.svg`, `favicon.ico`, `apple-touch-icon.png`). **Share picture** `assets/og/og-image.png`, 1200 x 630: white, role and services in columns, the name large, one orange block. Redrawn 2027-01-01.
 
-### Shared components (one source each)
-- **Buttons:** `.btn-primary`, `.btn-secondary`, `.btn-accent` (orange, only on black), `.icon-btn`. "Start a project" is the only label that opens the contact form. `.link` on its own line, `.inline-link` in a sentence, `.inline-button` for an action in a sentence.
-- **Header** (`headerHTML`), white glass that lets the page shine through a little: "kasun", Work, Services, About, Contact. No button. Up to 820px a menu button and sheet.
-- **Footer** (`footerHTML`; the strip stands before the footer element): the orange strip (`STRIP` in `build.js`: every line must also be true on Services), then one black line: the email and profiles on the left; the year, name, Colombo time and "Pause motion" on the right (`.foot`, `.foot-links`, `.foot-end`; they stand under each other where there is no room). **Keep it this empty (owner): no button, no large name, no page or service links, no column titles, no "Back to top"**; the menu stays in view anyway. It is on every page.
-- **Picture with steps** (`.stage`, `.notches`; `renderStage`, `renderServicesStage`): as wide as the header, 90% of the screen high (65% tablets, 50% phones), its lower left corner cut in 40px steps.
-- **Unsent email** (`.mail`, `index.html`, `site.js`): a grey box with an email to a new customer, two excuses crossed out. It types itself once when scrolled to and then stands still (owner: "keep it animated once"); complete at once with reduced motion, in print and without JavaScript. Hidden from screen readers. The text is not a quote from anyone.
-- **Line** (`reachHTML`), **timeline steps** (`renderStairs`): each package as long as it takes, on one scale of twelve parts, from `time` in `site.json`; grey, 84px high, only the recommended one orange (`.is-main`). On phones the steps only keep their order.
-- **Project card** (`renderWorkTile`): one 10 to 7 picture with the name on a white label, two to a row, one below 640px. The same on the homepage, Work and More work. Field and year are only read by screen readers there. With an odd number the last place stays empty and white until the next project fills it (owner): never put a filler box, text or invitation there.
-- **Reviews** (`renderReviews`, `praiseHTML`): black boxes that drift; all of them, `short` when it is word for word in `quote`. The rating ("5.0 on Upwork", plain text, never a link: owner) and "Pause motion" above. **Services** shows the first one large in a black box (`renderBand`).
-- **Board** (`renderBoard`): seven pictures of one project on Services, always with "a brand I made for myself".
-- **Page opening** (`letterTop`): headline in black and first sentence in grey, in one large text. `.box`, `.row`, `.steps`, `.plain-list`, `.faq` (a plus that turns) as before.
+### Shared components (one source each, in `build.js`)
+- **Grid:** `.grid` (three columns), `.three` (three boxes), `.tiles` (pictures). A section is `sectionHTML(id, title, content, extra)`: title and extra in the first column (`.side`), content on two columns (`.main`). `.section--wide`: the title above three boxes. `.grid--tall`: something more under the title (the photo on About, "What happens next" on Contact).
+- **Header** (`headerHTML`, `NAV`): name and role, menu under each other in the second column, email at the right edge. On phones name and menu side by side, no email (the footer has it). **No menu button and no sheet on phones.** It scrolls away with the page.
+- **Footer** (`footerHTML`): one black bar: email, profiles, and the year, name and Colombo time. **Keep it this empty (owner).**
+- **Project grid** (`gridPictures`, `tilesHTML`): every project gives three pictures (`EACH`), chosen in `data/letter.json` (`first`, `second`, `third` per project), else its first stills. Projects take turns, newest first; one with fewer pictures is filled up by the others, so **every row is always full** and there is never a filler box (tested with 1 to 9 projects). New work joins by itself. Under a picture: the project and, on its first picture, field and discipline, else the caption of that picture.
+- **List row** (`rowHTML`): two parts on the second and third column; `number` for steps, `whole` for one part.
+- **Large words** (`sayHTML`): first sentence black, second grey, and optionally a paragraph.
+- **Packages** (`renderPackageRows` on the homepage, `renderPackages` on Services). **Reviews** (`renderReviews`): three black boxes, `short` when it is word for word in `quote`.
+- `.link` for everything that can be pressed inside text; `.btn` only for Send; `mailLink` for the address. Icons (Lucide, `tools/lucide-LICENSE.txt`) only in the photo viewer.
 
 ### Pages
-- **Home `/`** (words from the owner's brief, 2027-01-01): headline, one sentence with the lowest price (`{{FROM_PRICE}}`, from `packages`) and "Start a project"; the moving picture with three still steps (`PROMISES`); "Sound familiar?" with three sentences on the left (`.signs`) and the unsent email on the right (see Unsent email); up to four projects without a visible title (owner; "Projects" is there for screen readers only); "Pick what your business needs now", each package with what it is for (`NEEDS`, by package name; a renamed package shows its time instead) and what Brand identity includes; reviews; right under them "You talk to the person doing the design." with `profile.intro`; the closing words (`.home-close`) with a button.
-  - **Wide pictures follow the work by themselves (owner).** The homepage shows all stills of all projects, newest project first (`renderStage`). Services and the board show the newest project (`servicesPicture`, `renderBoard`): the picture chosen as `services` in `data/letter.json`, else its second. The board needs seven pictures. `followLetter` in the panel keeps the file name right.
-- **Work `/work/`:** headline, then every project newest first, two to a row, 20px apart. No paging.
-- **Project pages:** one of three columns on the left (breadcrumb, name and first sentence at `--size-2`, idea, details, price box; stays in view), every picture the same size on the right. More work below. Up to 960px: name, pictures, the rest, and the price bar at the bottom.
-- **Services `/services/`:** headline on two lines; the wide picture with three facts; three price cards (unchanged: `.plan`, one shared subgrid); How it works; Good to know; Questions; the review band; the board. Data from `site.json`. The build fails on purpose with no package.
-- **About `/about/`** (labelled "Studio" until 2026-12-20; layout from the owner's PDF, 2026-12-23): headline, introduction and "Start a project" beside the photo graphic; then `.split` sections with space between them, no lines: `aboutApproach` as a title beside the `principles` (the first sentence is the title, the rest the grey line), **Who I work with** (`goodFit`), What I do (`capabilities`), Experience (role and details in one grey line, `period` on the right), **What you receive** (`renderHandover`, `handover` in `site.json`: one line with "See the packages", then a file tree of the Brand identity package's deliverables, **always open, no animation** (owner), not even the site's settling motion; only list what the packages on Services promise), "Has your business outgrown its logo?" with a button. Every list uses `rowHTML` / `.row`: title 17px, grey line 15px, lines between entries; final full stops of titles are dropped. JSON-LD: ProfilePage.
-- **Contact `/contact/`** (redesigned 2027-01-01): `.contact-grid`, 5 to 7, both sides the same height. Headline: "Start a project", `servicesCta` joined with `replyTime` ("usually within a day.", lower case, Contact only). Left: a black box (`.contact-aside`) with "What happens next", three steps at `--size-2` and at the bottom `.form-alt` "Prefer email? Find my address here" (first click shows the address, the next opens an email). Right, easy answers first: package, budget and start as buttons (`.pick`, `picksHTML`; real radio buttons, orange fills the chosen one from the left; "Not sure yet" sends nothing), then the message, name and email at `--size-3` on a thin `--field` line without a box; Send as wide as the form. `?package=` and `?project=` prefill it; posted by `site.js` to `https://admin.brandsbykasun.com/api/enquiry`; errors next to the field; email link as fallback. Up to 960px the form comes straight after the title, the black box last. JSON-LD: ContactPage. **Sending:** the button says "Sending" with a turning ring and the fields fade; after 5 seconds "Still sending"; a failure keeps every word and the button says "Try again". **Sent:** the form, its lead and the email line give way to `.sent`: envelope icon, "Your message is sent", the address the reply goes to, "Correct it and send again", a copy of what was sent, "See my work" and "Send another message". Focus moves to its title.
-- **404:** "This page doesn't exist." and one button home. `noindex`, no canonical.
-- **Redirects** (`_redirects`): `/projects/` → `/work/`, `/approach/` → `/about/`. `/work/` is a real page again since 2026-12-19.
+- **Home `/` is the Work page** (owner's wish: the gallery as the home). The sentence "Brand identity for growing businesses that have outgrown their logo." (h1) with `profile.intro` in grey, in the first column and in text size; the project grid; Services, one line per package with time and price; Reviews.
+- **Project pages:** in the first column the name, the sentence, the idea and the facts in grey (stays in view on computers); every picture the same size on two columns with its caption under it; then "More work", a row of three. No price on project pages.
+- **Services `/services/`:** opening words; Packages (`packagesNote`, three columns: for whom, price, time, what is in it, "Start a project" which opens Contact with the package chosen); How it works; Good to know; Questions with "Ask me something else"; Reviews. Data from `site.json`. The build fails on purpose with no package.
+- **About `/about/`:** opening words with the Ogilvy line, the photo under the title; How I work (`principles`, with `aboutApproach` in grey under the title); What I do (`capabilities`); Experience. JSON-LD: ProfilePage.
+- **Contact `/contact/`:** `servicesCta` joined with `replyTime` as the large words; left the address and "What happens next"; right the form: package, budget and start as choices (`.pick`, real radio buttons; "Not sure yet" sends nothing), then message, name and email on a line. `?package=` and `?project=` prefill it; posted by `site.js` to `https://admin.brandsbykasun.com/api/enquiry`; errors next to the field. JSON-LD: ContactPage. **Sending:** the button says "Sending" with a turning ring; after 5 seconds "Still sending"; a failure keeps every word and the button says "Try again". **Sent:** the form and its large words give way to `.sent`: "Your message is sent", the address the reply goes to, "Correct it and send again", a copy of what was sent, "See my work" and "Send another message". Focus moves to its title.
+- **404:** "This page doesn't exist." and a link to the work. `noindex`, no canonical.
+- **Redirects** (`_redirects`): `/work/` and `/projects/` → `/`, `/approach/` → `/about/`, `/brand-check/` → `/services/`. **The panel must not check `/work/`** (Health and the daily Google check): a redirect would count as an error.
+- **In `site.json` but not shown since the Swiss grid:** `goodFit`, `handover`. Kept, so they can come back.
 
 ### Project images (the owner makes these; agreed rules for new artwork)
 - 4:3 everywhere. Same order for every project: cover, the logo alone, main use, close-up, second use, on screen, colours. Cover: one strong photo to all four edges with the name once and nothing else. Flat panels: the item centred, 60–70% of the height, one panel colour per project. The same palette page for every project. Full colour, soft daylight.
@@ -480,7 +470,7 @@ This section is the authority on how the site looks and is built. Change logs be
 ### SEO
 - JSON-LD as listed per page; one Person (`/#person`) and WebSite (`/#website`) referenced by `@id`. Never the street address, phone or "Sri Lanka" in structured data.
 - `sitemap.xml`: home, services, about, contact and every project, with each project's still images.
-- Titles: Home "Brand Identity & Logo Designer | Kasun Ranawake"; Work "Brand Identity Projects | Kasun Ranawake"; Services "Brand Identity & Logo Design Services | Kasun Ranawake"; About "About Kasun Ranawake | Brand Identity Designer"; Contact "Contact | Kasun Ranawake, Brand Identity Designer"; projects from `seoTitle`. Descriptions at most about 155 characters. Share image size/alt added by `write()` (`SHARE_DETAILS`).
+- Titles: Home "Brand Identity & Logo Designer | Kasun Ranawake"; Services "Brand Identity & Logo Design Services | Kasun Ranawake"; About "About Kasun Ranawake | Brand Identity Designer"; Contact "Contact | Kasun Ranawake, Brand Identity Designer"; projects from `seoTitle`. Descriptions at most about 155 characters. Share image size/alt added by `write()` (`SHARE_DETAILS`).
 - Bing Webmaster Tools and Google Search Console: as set up on 2026-12-15 (Domain property, sitemap submitted). Claude uses Search Console only when the owner is signed in.
 
 ### Security headers (current truth, 2026-12-15)
@@ -492,7 +482,7 @@ This section is the authority on how the site looks and is built. Change logs be
 ### CSS conventions
 - One stylesheet, `assets/css/site.css`: tokens, then base, then one `/* ===== Name ===== */` section per component in page order. No `@layer`, no `!important`, no page-specific overrides of shared components; a page-only element gets its own class.
 - Use the tokens for every colour, size, space and radius.
-- `site.js` holds only live behaviour: phone menu, the email in "Sound familiar?", the homepage picture, drifting, things that wait below the first screen, the photo viewer, fetching a project's first picture, the visit counter, year, the footer clock, Contact email, reduced-motion videos.
+- `site.js` holds only live behaviour: the block in the menu, the visit counter, fetching a project's first picture, the photo viewer, the contact form, year, the footer clock, reduced-motion videos.
 
 ### Content and build conventions
 - Content comes only from `data/site.json` and `data/projects.json` (edited in the Studio panel). Templates hold structure; `build.js` renders: `index.html` (home), `project-template.html`, `services-template.html`, `about-template.html`, `contact-template.html`, `layout.html` (404).
@@ -514,12 +504,13 @@ To commit without git, use the GitHub Git Data API via `gh api`:
 5. Update the ref with `PATCH git/refs/heads/main` and `force:false`.
 6. Watch `commits/<sha>/check-runs` until the Cloudflare Pages check (`brandsbykasun-portfolio`) shows `success`, then verify on the live site. Cloudflare can serve the previous build for ~10–20s after success; re-check before concluding something failed.
 
-**Site audit, required before publishing any visible change:** open the branch preview, paste `tools/site-audit.js` into the browser console and run `await siteAudit()`. It must return an empty list. It checks 8 pages at 11 sizes (320 x 568 to 1920 x 1080) for:
+**Site audit, required before publishing any visible change:** open the branch preview, paste `tools/site-audit.js` into the browser console and run `await siteAudit()`. It must return an empty list. It checks 7 pages at 11 sizes (320 x 568 to 1920 x 1080) for:
 - horizontal overflow and off-screen text
 - text under 12px (phones and tablet), except the 10px ends of a line
 - header and footer overlaps
 - tap targets under 24px
 - off-colour backgrounds
+- sections that don't start on the header's left edge, and empty places in the project grid
 It takes about 75s. In the built-in browser, start it with `window.siteAudit().then(r => window.__r = r)` and read `__r` later, because one call times out at 45s. `/tools` is not deployed.
 
 Because there is no local Node.js, `build.js` can't be run locally; the Cloudflare build is the check. If that build fails, Cloudflare keeps serving the previous deployment.
@@ -757,7 +748,7 @@ Keep this snapshot true. Update it whenever anything below changes, and add a li
   - Cron triggers `30 0 * * *` (daily health check; it only reads) and `15 * * * *` (hourly indexing tick; does nothing unless the site was just published or it is the 01:15 UTC daily page check). Drive sync has no schedule: the GitHub workflow `drive-copy.yml` calls `/api/drive/hook` on publish.
   - Secret `GITHUB_TOKEN` (entered by the owner): fine-grained GitHub token "Studio panel (permanent)", this repository only, Contents: read and write (plus the required Metadata: read), **no expiration** (since 2026-12-18; it replaced a key that ended 2027-12-18). Lets the panel upload, edit, hide and trash projects and save site text. Health checks it daily (it would warn 14 days before an end date, if a future key has one).
 - **Configuration Rules:** one, "Don't count the owner's own visits (Web Analytics)": `(http.cookie contains "kr_owner=1")` → Disable Real User Monitoring (RUM). Active.
-- **Set by the repo, not the dashboard:** `_headers` (security headers including HSTS `max-age=31536000; includeSubDomains` since 2026-12-15, a Content-Security-Policy since 2026-12-15, plus `X-Robots-Tag: noindex` on `*.pages.dev`) and `_redirects` (`/approach/` → `/about/`, `/contact/` → `/`, `/projects/` → `/work/`; `/services/` is a real page since 2026-12-18), both written by `build.js`.
+- **Set by the repo, not the dashboard:** `_headers` (security headers including HSTS `max-age=31536000; includeSubDomains` since 2026-12-15, a Content-Security-Policy since 2026-12-15, plus `X-Robots-Tag: noindex` on `*.pages.dev`) and `_redirects` (`/approach/` to `/about/`, `/work/` and `/projects/` to `/`, `/brand-check/` to `/services/`), both written by `build.js`.
 
 ## Cloudflare log
 
@@ -822,12 +813,13 @@ Newest last. Every dashboard or API change that affects the site, with old value
 - **2026-12-28 (Brand check removed):** Pages project `brandsbykasun-portfolio`: the Pages Function `/api/brand-check` removed through the repo, and a 301 from `/brand-check/` to `/services/` added in `_redirects`. Old value: one function, no such redirect. No dashboard setting changed. Undo: restore the files from commit 604647d.
 ## Site map
 
-- `/`: home: headline, Selected work (three to a row, six at a time), Services price list, client quotes (when any), belief line, closing invitation.
-- `/services/`: packages and prices, how it works, good to know, questions.
-- `/about/` (labelled "Studio"): statement, Disciplines, Approach + principles, Experience.
-- `/contact/`: email, what to include, packages, socials and location.
-- `/projects/<slug>/`: Aterra and Formwork.
-- `/work/` and `/projects/` redirect to `/`; `/approach/` to `/about/`.
+- `/`: the work: one sentence, the project grid, Services in one line per package, Reviews.
+- `/projects/<slug>/`: Formwork and Aterra.
+- `/services/`: packages, how it works, good to know, questions, reviews.
+- `/about/`: photo and introduction, how I work, what I do, experience.
+- `/contact/`: the form, the address, what happens next.
+- `/work/` and `/projects/` redirect to `/`; `/approach/` to `/about/`; `/brand-check/` to `/services/`.
+
 ## Change log
 
 - **91df271 (2026-12-14), bug fixes, no design change**

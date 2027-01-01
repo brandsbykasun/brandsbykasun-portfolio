@@ -25,45 +25,21 @@
 <body class="page-services">
   {{HEADER}}
   <main id="main">
-    <section class="page-top" aria-labelledby="services-title">
-      <div class="wrap">
+    <section class="section grid" aria-labelledby="services-title">
+      <p class="title">Services</p>
+      <div class="main">
         {{SERVICES_TOP}}
       </div>
     </section>
-    <section aria-label="In short">
-      <div class="wrap">{{STAGE}}</div>
-    </section>
-    <section aria-labelledby="packages-title">
-      <div class="wrap">
-        <h2 class="visually-hidden" id="packages-title">Packages</h2>
-        <div class="plans">
-          {{PACKAGES}}
-        </div>
-        <p class="note">{{PACKAGES_NOTE}}</p>
+    <section class="section section--wide" aria-labelledby="packages-title">
+      <div class="side"><h2 class="title" id="packages-title">Packages</h2><p class="grey">{{PACKAGES_NOTE}}</p></div>
+      <div class="three">{{PACKAGES}}
       </div>
     </section>
-    <section aria-labelledby="process-title">
-      <div class="wrap split">
-        <h2 class="section-title" id="process-title">How it works</h2>
-        <ol class="steps">{{PROCESS}}</ol>
-      </div>
-    </section>
-    <section aria-labelledby="terms-title">
-      <div class="wrap split">
-        <h2 class="section-title" id="terms-title">Good to know</h2>
-        <ul class="plain-list">{{TERMS}}</ul>
-      </div>
-    </section>
-    <section aria-labelledby="faq-title">
-      <div class="wrap split">
-        <h2 class="section-title" id="faq-title">Questions</h2>
-        <div class="faq">
-          {{FAQ}}
-        </div>
-      </div>
-    </section>
-{{BAND}}
-    {{BOARD}}
+    {{PROCESS}}
+    {{TERMS}}
+    {{FAQ}}
+    {{QUOTES}}
   </main>
   {{FOOTER}}
   <script src="/assets/js/site.js?v={{ASSET_VERSION}}" defer></script>

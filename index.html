@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#FFFFFF">
-  <link rel="expect" href="#work-title" blocking="render">
+  <link rel="expect" href="#work" blocking="render">
   <meta name="author" content="Kasun Ranawake">
   <meta name="robots" content="index, follow">
   <title>Brand Identity & Logo Designer | Kasun Ranawake</title>
@@ -26,67 +26,18 @@
 <body class="page-home">
   {{HEADER}}
   <main id="main">
-    <section class="home-top" aria-labelledby="home-title">
-      <div class="wrap">
-        <h1 class="home-title" id="home-title"><span>Your business has grown.</span> <span>Make your brand look like it.</span></h1>
-        <p class="say-more">Logos and brand identities for growing businesses, designed by me from first message to final files. From {{FROM_PRICE}}.</p>
-        <div class="actions"><a class="btn btn-primary" href="/contact/">Start a project</a></div>
+    <section class="intro grid" aria-labelledby="home-title">
+      <div class="side">
+        <h1 id="home-title">Brand identity for growing businesses that have outgrown their logo.</h1>
+        <p class="grey">{{WHO}}</p>
       </div>
     </section>
-    <section class="home-picture" aria-label="What I design">
-      <div class="wrap">{{STAGE}}</div>
+    <section class="section section--wide" id="work" aria-labelledby="work-title">
+      <h2 class="visually-hidden" id="work-title">Work</h2>
+      {{PROJECTS}}
     </section>
-    <section class="home-how" aria-labelledby="problem-title">
-      <div class="wrap">
-        <div class="familiar">
-          <div>
-            <h2 class="say" id="problem-title">Sound familiar?</h2>
-            <ul class="signs">
-              <li>Your logo looks fine in one place and falls apart in another.</li>
-              <li>Your website, social posts and documents look like three different companies.</li>
-              <li>You hesitate before sending people to your website.</li>
-            </ul>
-          </div>
-          <div class="mail" data-mail aria-hidden="true">
-            <p class="mail-to">To: a new customer</p>
-            <p class="mail-line">Thanks for asking. Here's our website.</p>
-            <p class="mail-line"><s>It's a bit out of date.</s></p>
-            <p class="mail-line"><s>Please ignore the old logo.</s></p>
-            <p class="mail-line">Actually, let me send you a PDF</p>
-            <span class="mail-send">Send</span>
-          </div>
-        </div>
-      </div>
-    </section>
-    <section class="home-work" id="work" aria-labelledby="work-title">
-      <div class="wrap">
-        <h2 class="visually-hidden" id="work-title">Projects</h2>
-        <div class="work-grid">
-          {{PROJECTS}}
-        </div>
-        {{ALL_WORK}}
-      </div>
-    </section>
-    <section class="home-time" aria-labelledby="services-title">
-      <div class="wrap">
-        {{STAIRS}}
-      </div>
-    </section>
-{{QUOTES}}
-    <section class="home-who" aria-labelledby="who-title">
-      <div class="wrap">
-        <h2 class="say" id="who-title">You talk to the person doing the design.</h2>
-        <p class="say-more">{{WHO}}</p>
-        <a class="link" href="/about/">More about me</a>
-        {{CAREER}}
-      </div>
-    </section>
-    <section class="home-close" aria-label="Start a project">
-      <div class="wrap">
-        <p class="say">Tell me where your brand is letting you down. I'll tell you which package fits, or if you don't need one yet.</p>
-        <div class="actions"><a class="btn btn-primary" href="/contact/">Start a project</a></div>
-      </div>
-    </section>
+    {{PACKAGES}}
+    {{QUOTES}}
   </main>
   {{FOOTER}}
   <script src="/assets/js/site.js?v={{ASSET_VERSION}}" defer></script>

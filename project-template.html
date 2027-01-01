@@ -24,40 +24,19 @@
 <body class="page-project">
   {{HEADER}}
   <main id="main">
-    <section class="project" aria-labelledby="project-title">
-      <div class="wrap project-in">
-        <div class="project-side">
-          <div class="project-head">
-            <nav class="crumbs" aria-label="Breadcrumb"><a href="/work/">Work</a><span aria-hidden="true">/</span><span aria-current="page">{{PROJECT_TITLE}}</span></nav>
-            {{PROJECT_TOP}}
-          </div>
-          <div class="project-info">
-            {{IDEA}}
-            <div>
-              <h2 class="side-title">Details</h2>
-              <dl class="fact-rows">{{METADATA}}</dl>
-            </div>
-            <aside class="box book" aria-label="Start a similar project">
-              {{BOOK_CARD}}
-            </aside>
-          </div>
-        </div>
-        <div class="gallery" data-photos="{{PHOTOS_JSON}}">
+    <section class="section grid" aria-labelledby="project-title">
+      <div class="side project-text">
+          <h1 class="title" id="project-title">{{PROJECT_TITLE}}</h1>
+          {{PROJECT_TEXT}}
+          {{FACTS}}
+      </div>
+      <div class="main gallery" data-photos="{{PHOTOS_JSON}}">
 {{GALLERY}}
-        </div>
       </div>
     </section>
-    <section aria-labelledby="more-title">
-      <div class="wrap">
-        <div class="section-head"><h2 class="section-title" id="more-title">More work</h2><a class="link" href="/work/">All work</a></div>
-        <div class="work-grid">
-        {{PROJECT_NAVIGATION}}
-        </div>
-      </div>
-    </section>
+    {{MORE_WORK}}
   </main>
   {{FOOTER}}
-  {{BOOK_BAR}}
   <dialog class="lightbox" data-lightbox aria-label="Photos of {{PROJECT_TITLE}}">
     <div class="lightbox-top"><span class="lightbox-count" data-lb-count></span><button class="lightbox-btn" type="button" data-lb-close aria-label="Close photos"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <figure class="lightbox-stage"><img data-lb-img alt=""><figcaption class="lightbox-cap" data-lb-cap></figcaption></figure>

@@ -15,10 +15,9 @@ const write = (file, content) => {
   fs.mkdirSync(path.dirname(target), { recursive: true });
   if (file.endsWith('.html')) {
     content = withShareDetails(content);
-    // The current page is marked here, not by script, so the line under it is there from the first moment and can
-    // slide from page to page.
-    const key = (file.match(/^(work|projects|services|about|contact)\//) || [])[1];
-    if (key) content = content.replaceAll(`data-nav="${key === 'projects' ? 'work' : key}"`, (nav) => `${nav} aria-current="page"`);
+    // The current page is marked here, not by script. The homepage is the Work page; a project belongs to it.
+    const key = file === 'index.html' ? 'work' : (file.match(/^(projects|services|about|contact)\//) || [])[1];
+    if (key) content = content.replaceAll(`data-nav="${key === 'projects' ? 'work' : key}"`, (nav) => `${nav} aria-current="${key === 'projects' ? 'true' : 'page'}"`);
     for (const m of String(content).matchAll(/<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/gi)) {
       if (/type=["']?application\/ld\+json/i.test(m[1]) || !m[2].trim()) continue;
       inlineScriptHashes.add(`'sha256-${crypto.createHash('sha256').update(m[2], 'utf8').digest('base64')}'`);
@@ -91,22 +90,19 @@ const clientURL = (project) => {
   return url;
 };
 
-// Project facts: a row of label/value pairs under the introduction (Client, Discipline, Year, Scope).
-function renderMetadata(project) {
-  const category = project.discipline || project.category || '';
-  const services = String(project.scope || '').split(/\s*[·•]\s*/).map((item) => item.trim()).filter(Boolean);
-  const rows = [];
-  if (project.client && String(project.client).trim()) {
-    // A client website (optional, set in the Studio panel) makes the name a link to their site.
-    const url = clientURL(project);
-    const name = escapeHTML(project.client);
-    rows.push(`<div><dt>Client</dt><dd>${url ? `<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${name}</a>` : name}</dd></div>`);
-  }
-  if (category) rows.push(`<div><dt>Discipline</dt><dd>${escapeHTML(category).replace(/\s*·\s*/g, ', ')}</dd></div>`);
-  if (project.year) rows.push(`<div><dt>Year</dt><dd>${escapeHTML(project.year)}</dd></div>`);
-  if (services.length) rows.push(`<div><dt>Scope</dt><dd>${services.map((item) => escapeHTML(item)).join(', ')}</dd></div>`);
-  return rows.join('\n');
+// Who it was for, the year and the scope, in grey under the text of a project. The client's name links to their site when one is
+// set in the Studio panel.
+function renderFacts(project) {
+  const url = clientURL(project);
+  const name = escapeHTML(String(project.client || '').trim());
+  const who = url ? `<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${name}</a>` : name;
+  const scope = String(project.scope || '').split(/\s*[·•]\s*/).map((item) => item.trim()).filter(Boolean)
+    .map((item, i) => escapeHTML(i ? lowerFirst(item) : item)).join(', ');
+  const lines = [[who, project.year && escapeHTML(project.year)].filter(Boolean).join(', '), scope].filter(Boolean);
+  return lines.length ? `<p class="grey">${lines.join('<br>')}</p>` : '';
 }
+// "Book spread" inside a sentence: small first letter, except for names in capitals.
+const lowerFirst = (s) => (/^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
 function gallerySource(item) {
   // New Pages CMS entries use dedicated image/video fields. Keep `src`
   // as a fallback so every existing project entry remains compatible.
@@ -116,7 +112,7 @@ function gallerySource(item) {
 }
 
 // Every picture of a project has the same size, in the two right columns of three (owner 2026-12-28). site.js fetches ahead with the same sizes.
-const PIECE_SIZES = '(max-width: 960px) 100vw, 66vw';
+const PIECE_SIZES = '(max-width: 700px) 100vw, 66vw';
 function renderGalleryItem(item, index, project) {
   const source = gallerySource(item);
   const src = publicPath(source);
@@ -180,11 +176,10 @@ function renderProjectMedia(project) {
   };
   return items.map((item, i) => openable(renderMediaItem(item, i, project), item)).join('\n');
 }
-// The idea behind the project: one paragraph per blank line. Left out when empty.
-function ideaHTML(project) {
-  const idea = String(project.idea || '').trim();
-  if (!idea) return '';
-  return `<div class="idea"><h2 class="side-title">The idea</h2>${idea.split(/\n\s*\n/).map((p) => `<p>${escapeHTML(p.trim())}</p>`).join('')}</div>`;
+// The text of a project: what it is, then the idea (one paragraph per blank line).
+function projectText(project) {
+  return [project.overview || project.summary, ...String(project.idea || '').split(/\n\s*\n/)].map((p) => String(p || '').trim()).filter(Boolean)
+    .map((p) => `<p>${escapeHTML(p)}</p>`).join('\n          ');
 }
 // The first picture of a project page: the one a card's picture grows into (see OPENING).
 const opening = (html) => html.replace('<figure ', '<figure id="opening" ').replace('decoding="async"', 'decoding="sync"');
@@ -208,12 +203,15 @@ function renderMediaItem(item, i, project) {
     return hero ? opening(html.replace('loading="lazy"', 'fetchpriority="high"')) : html;
 }
 
-// "More work" at the end of a project page: the next two projects as the same cards as the homepage
-// (one component), wrapping around so every page has some. With a single project there's nothing to show.
-function renderProjectNavigation(projects, index) {
-  const others = [];
-  for (let k = 1; k < projects.length && others.length < 2; k++) others.push(projects[(index + k) % projects.length]);
-  return others.map((p, i) => renderWorkTile(p, i, 'h3')).join('\n');
+// "More work" at the end of a project page: three pictures of the other projects, in the same grid as the homepage, starting with
+// the next project. Left out while there is only one project.
+function renderMoreWork(projects, index) {
+  const others = [...projects.slice(index + 1), ...projects.slice(0, index)];
+  const tiles = gridPictures(others).slice(0, 3);
+  return tiles.length ? `<section class="section section--wide" aria-labelledby="more-title">
+      <h2 class="title" id="more-title">More work</h2>
+      ${tilesHTML(tiles)}
+    </section>` : '';
 }
 
 // Keywords for structured data: the scope, plus the project's own keywords (set in the Studio panel).
@@ -247,7 +245,7 @@ function buildProjectPage(project, index, projects, site, template) {
       ...(project.year ? { dateCreated: String(project.year) } : {}),
       ...(project.client && !selfInitiated ? { sourceOrganization: { '@type': 'Organization', name: String(project.client), ...(clientURL(project) ? { url: clientURL(project) } : {}) } } : {})
     },
-    breadcrumbs([['Home', `${BASE_URL}/`], ['Work', `${BASE_URL}/work/`], [project.title, pageURL]])
+    breadcrumbs([['Work', `${BASE_URL}/`], [project.title, pageURL]])
   ] };
   let html = template;
   const replacements = {
@@ -256,42 +254,19 @@ function buildProjectPage(project, index, projects, site, template) {
     CANONICAL: pageURL,
     ABSOLUTE_COVER: shareImage,
     JSON_LD: ldJSON(jsonLD),
-    COVER: publicPath(project.cover),
-    COVER_SRCSET: escapeHTML(responsiveSrcset(project.cover)),
-    COVER_ALT: escapeHTML(project.coverAlt || project.title),
-    COVER_WIDTH: String(imageSize(project.cover).w),
-    COVER_HEIGHT: String(imageSize(project.cover).h),
-    PROJECT_NUMBER: String(index + 1).padStart(2, '0'),
     PROJECT_TITLE: escapeHTML(project.title),
-    PROJECT_TOP: letterTop('project-title', project.title, overview),
-    METADATA: renderMetadata(project),
-    IDEA: ideaHTML(project),
+    PROJECT_TEXT: projectText(project),
+    FACTS: renderFacts(project),
     GALLERY: renderProjectMedia(project),
-    PROJECT_NAVIGATION: renderProjectNavigation(projects, index),
-    ...listingParts(project, site)
+    MORE_WORK: renderMoreWork(projects, index),
+    // For the full-screen viewer.
+    PHOTOS_JSON: escapeHTML(JSON.stringify(projectStills(project).map((s) => ({ src: publicPath(s.src), srcset: responsiveSrcset(s.src), alt: s.alt }))))
   };
   for (const [key, value] of Object.entries(replacements)) html = html.replaceAll(`{{${key}}}`, () => value);
   assertNoPlaceholders(html, `projects/${project.slug}`);
   write(`projects/${project.slug}/index.html`, html);
 }
 
-// Project page parts: the photos for the full-screen viewer, and the price box after the images (a bar at the bottom on
-// phones and tablets) with the closest package and a link that carries it to the Contact form.
-function listingParts(project, site) {
-  const esc = escapeHTML;
-  const stills = projectStills(project);
-  const pkg = packageFor(project, servicesData(site).packages);
-  const contact = pkg ? `/contact/?package=${encodeURIComponent(pkg.name)}&project=${encodeURIComponent(project.title)}` : '/contact/';
-  return {
-    PHOTOS_JSON: escapeHTML(JSON.stringify(stills.map((s) => ({ src: publicPath(s.src), srcset: responsiveSrcset(s.src), alt: s.alt })))),
-    BOOK_CARD: `<h3>${pkg ? esc(pkg.name) : 'Start a project'}</h3>
-          <p class="plan-text">Want something similar?</p>
-          ${pkg ? planPrice({ ...pkg, featured: false }) : ''}
-          <a class="btn btn-primary btn-block" href="${contact}">Start a project</a>
-          ${pkg ? `<a class="link" href="/services/#${slugOf(pkg.name)}">See what's included</a>` : ''}`,
-    BOOK_BAR: pkg ? `<div class="book-bar"><p><strong>From ${esc(usd(pkg.price))}</strong><span>${esc(pkg.name)}</span></p><a class="btn btn-primary" href="${contact}">Start a project</a></div>` : ''
-  };
-}
 function assertNoPlaceholders(html, page) {
   const left = html.match(/\{\{[A-Z0-9_]+\}\}/g);
   if (left) throw new Error(`Unresolved placeholder(s) in ${page}: ${[...new Set(left)].join(', ')}`);
@@ -305,19 +280,18 @@ const ASSET_VERSION = Date.now().toString(36);
 // picture (.is-opening); the movement is in site.css, "Motion". Browsers without page transitions ignore it.
 // Its second line allows page transitions before any stylesheet is here: when Google's font file arrived before site.css, the
 // browser found no permission yet and skipped the movement, about every second time (measured 2026-12-23).
-// Its first line marks a visit that comes from somewhere else, for which the header drops in (site.css, "Motion").
+// A project has several pictures in the grid: the one that was pressed is the one that moves.
 const OPENING = `(()=>{
-if(!document.referrer.startsWith(location.origin+'/'))document.documentElement.classList.add('is-arriving');
 if(!('onpagereveal' in window))return;
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)try{const s=new CSSStyleSheet();s.replaceSync('@view-transition{navigation:auto}');document.adoptedStyleSheets=[s]}catch(e){}
 const slug=(u)=>((String(u||'').match(/\\/projects\\/([^\\/?#]+)/)||[])[1]||'');
 const seen=(el)=>{if(!el)return null;const r=el.getBoundingClientRect();return r.width&&r.bottom>80&&r.top<innerHeight-20?el:null};
-const card=(s)=>s?seen([...document.querySelectorAll('[data-opens]')].find((el)=>el.dataset.opens===s)):null;
+let last='',pressed=null;
+const card=(s)=>{if(!s)return null;const all=[...document.querySelectorAll('[data-opens]')].filter((el)=>el.dataset.opens===s);return (all.includes(pressed)&&seen(pressed))||all.map(seen).find(Boolean)||null};
 const page=()=>seen(document.querySelector('#opening .gallery-media'));
 const clear=()=>document.querySelectorAll('.is-opening').forEach((el)=>el.classList.remove('is-opening'));
-const mark=(el,t)=>{clear();if(el)el.classList.add('is-opening');t.finished.finally(clear).catch(()=>{})};
-let last='';
-document.addEventListener('click',(e)=>{const a=e.target.closest&&e.target.closest('a[href]');if(a)last=slug(a.href)});
+const mark=(el,t)=>{clear();if(el)el.classList.add('is-opening');t.ready.catch(()=>{});t.finished.finally(clear).catch(()=>{})};
+document.addEventListener('click',(e)=>{const a=e.target.closest&&e.target.closest('a[href]');if(a){last=slug(a.href);pressed=a.querySelector('[data-opens]')}});
 addEventListener('pageswap',(e)=>{if(!e.viewTransition)return;const to=e.activation&&e.activation.entry?slug(e.activation.entry.url):last;mark(card(to)||page(),e.viewTransition)});
 addEventListener('pagereveal',(e)=>{if(!e.viewTransition)return;const n=window.navigation&&navigation.activation;const from=n&&n.from?slug(n.from.url):last;mark(card(from)||page(),e.viewTransition)});
 })();`;
@@ -332,124 +306,45 @@ const headAssets = () => `<script>${OPENING}</script>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="stylesheet" href="/assets/css/site.css?v=${ASSET_VERSION}">`;
-const ICONS = {
-  menu: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>',
-  close: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'
-};
-// The site's main links, in one place: the header and the phone menu use this list.
-const NAV = [['/work/', 'work', 'Work'], ['/services/', 'services', 'Services'], ['/about/', 'about', 'About'], ['/contact/', 'contact', 'Contact']];
-// The brand mark, top left: the owner's own SVG when one was uploaded in the Studio panel (site.json `logo`), else the name as text.
+// The site's main links, in one place. The homepage is the Work page.
+const NAV = [['/', 'work', 'Work'], ['/services/', 'services', 'Services'], ['/about/', 'about', 'About'], ['/contact/', 'contact', 'Contact']];
+// The name, top left: the owner's own SVG when one was uploaded in the Studio panel (site.json `logo`), else the name as text.
 function logoHTML(site) {
   const logo = site && site.logo;
   const good = (src) => /^\/assets\/logo\/[a-z0-9-]+\.svg$/.test(String(src || '')) && fs.existsSync(path.join(ROOT, cleanPath(src)));
-  if (!logo || !good(logo.src)) return 'kasun';
-  const img = (src, w, h, cls) => `<img${cls ? ` class="${cls}"` : ''} src="${src}" width="${Math.round(Number(w)) || 160}" height="${Math.round(Number(h)) || 32}" alt="Kasun Ranawake">`;
-  return img(logo.src, logo.width, logo.height, '');
+  if (!logo || !good(logo.src)) return 'Kasun Ranawake';
+  return `<img src="${logo.src}" width="${Math.round(Number(logo.width)) || 160}" height="${Math.round(Number(logo.height)) || 32}" alt="Kasun Ranawake">`;
 }
+const mailLink = (email) => `<a href="mailto:${escapeHTML(email)}">${escapeHTML(email)}</a>`;
+// The only header: name and profession, the menu, the email address, on the three columns of the grid.
 const headerHTML = (site) => `<a class="skip-link" href="#main">Skip to content</a>
-    <header class="site-header">
-      <div class="site-header-in">
-        <a class="site-logo" href="/" aria-label="Kasun Ranawake, home">${logoHTML(site)}</a>
-        <nav class="site-nav" aria-label="Main navigation">${NAV.map(([href, key, label]) => `<a href="${href}" data-nav="${key}">${label}</a>`).join('')}</nav>
-        <div class="header-actions">
-          <button class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu">${ICONS.menu}</button>
-        </div>
-      </div>
-    </header>
-    <div class="site-menu" id="site-menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>
-      <div class="site-menu-top"><a class="site-logo" href="/" aria-label="Kasun Ranawake, home">${logoHTML(site)}</a><button class="icon-btn" type="button" data-menu-close aria-label="Close menu">${ICONS.close}</button></div>
-      <nav class="site-menu-nav" aria-label="Menu links">${NAV.map(([href, key, label]) => `<a href="${href}" data-nav="${key}">${label}</a>`).join('')}</nav>
-    </div>`;
-// SITE-WIDE FOOTER RULE: this is the only footer markup for the whole site (every template uses {{FOOTER}}).
-// The orange strip with what a client can count on, then the black footer (owner's draft, 2027-01-01). Every line of the strip
-// must be true on Services too: change both together.
-const STRIP = ['One designer, start to finish', 'A fixed quote before we start', 'Two rounds of changes', '50% to start', 'You own the final files', 'Working worldwide', '12 years in design'];
-const footerHTML = (site) => {
-  const link = (href, text, out) => `<li><a href="${escapeHTML(href)}"${out ? ' target="_blank" rel="noopener noreferrer"' : ''}>${escapeHTML(text)}</a></li>`;
-  const email = String(site.email || '').trim();
-  return `${driftHTML(STRIP.map(escapeHTML), { cls: 'strip', width: 270, speed: 80 })}
-    <footer class="site-footer" id="site-footer">
-        <div class="wrap">
-          <div class="foot">
-            <ul class="foot-links">${[...(email ? [link(`mailto:${email}`, email)] : []), ...(site.socials || []).filter((s) => s.url).map((s) => link(s.url, s.label, true))].join('')}</ul>
-            <div class="foot-end">
-              <p>&copy; <span data-year>${new Date().getFullYear()}</span> Kasun Ranawake, Colombo, <span data-clock>GMT+5:30</span></p>
-              ${PAUSE}
-            </div>
-          </div>
-        </div>
-    </footer>`;
-};
-// The opening of every page but the homepage: the headline, then the first sentence of its introduction, in the same large
-// text. What is left of the introduction stands under it in reading size.
-const letterTop = (id, headline, text = '', { whole = false, attr = '', lines = false } = {}) => {
-  const head = String(headline).trim();
-  const [, first, rest] = (!whole && String(text).trim().match(/^(.+?[.!?])\s+(.+)$/s)) || [null, String(text).trim(), ''];
-  return `<div class="letter-text${lines ? ' letter-text--lines' : ''}"><h1 id="${id}">${escapeHTML(/[.!?]$/.test(head) ? head : `${head}.`)}</h1>${first ? ` <p class="soft"${attr}>${escapeHTML(first)}</p>` : ''}</div>${rest ? `
+  <header class="site-header grid">
+    <div><a class="site-name" href="/">${logoHTML(site)}</a><p>Brand identity designer<br>and art director</p></div>
+    <nav class="site-nav" aria-label="Main navigation">${NAV.map(([href, key, label]) => `<a href="${href}" data-nav="${key}">${label}</a>`).join('')}</nav>
+    <p class="site-mail">${mailLink(String(site.email || '').trim())}</p>
+  </header>`;
+// The only footer, on the same three columns.
+const footerHTML = (site) => `<footer class="site-footer" id="site-footer">
+    <div class="grid">
+      <p>${mailLink(String(site.email || '').trim())}</p>
+      <ul>${(site.socials || []).filter((s) => s.url).map((s) => `<li><a href="${escapeHTML(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(s.label)}</a></li>`).join('')}</ul>
+      <p class="foot-end">&copy; <span data-year>${new Date().getFullYear()}</span> Kasun Ranawake<br>Colombo, <span data-clock>GMT+5:30</span></p>
+    </div>
+  </footer>`;
+// The large words that open a page: the headline in black and the first sentence of its introduction in grey. What is left of the
+// introduction stands under it in reading size.
+const sayHTML = (id, headline, text = '', attr = '') => {
+  const [, first, rest] = String(text).trim().match(/^(.+?[.!?])\s+(.+)$/s) || [null, String(text).trim(), ''];
+  return `<div class="say"${attr}><h1 id="${id}">${escapeHTML(headline)}</h1>${first ? ` <p>${escapeHTML(first)}</p>` : ''}</div>${rest ? `
         <p class="lead">${escapeHTML(rest).replace(/\n/g, '<br>')}</p>` : ''}`;
 };
-// The wide pictures follow the work by themselves (owner, 2027-01-01). Services shows one picture of the newest project: the one
-// chosen in data/letter.json, else its second.
-const LETTER = JSON.parse(read('data/letter.json'));
-const servicesPicture = (projects) => {
-  const stills = projectStills(projects[0]), wanted = cleanPath((LETTER[projects[0].slug] || {}).services);
-  return (wanted && stills.find((s) => cleanPath(s.src) === wanted)) || stills[1] || stills[0];
-};
-const WIDE_SIZES = '(max-width: 820px) 150vw, (max-width: 1440px) 100vw, 1400px';
-// Homepage: every picture of every project, newest project first, one after the other (site.js). The three promises on the steps
-// don't move; the first is orange.
-const PROMISES = ['Be recognized', 'Look the same everywhere', 'Work well on every screen'];
-const renderStage = (projects) => {
-  const slides = projects.flatMap((project) => projectStills(project).map((still) => ({ project, still })));
-  return `<div class="stage">${slides.map(({ project, still }, i) => `<a class="stage-picture${i ? '' : ' is-on'}" data-slide href="/projects/${escapeHTML(project.slug)}/" aria-label="${escapeHTML(`${project.title}, view project`)}">${imgTag(still.src, still.alt, WIDE_SIZES, i ? undefined : { lazy: false, high: true })}</a>`).join('')}
-          <div class="notches notches--still">${PROMISES.map((x) => `<span class="notch">${escapeHTML(x)}</span>`).join('')}</div>
-        </div>`;
-};
-// Services: one wide picture, with three facts on its steps.
-const renderServicesStage = (projects, lowest) => {
-  const still = servicesPicture(projects);
-  return `<div class="stage">${imgTag(still.src, still.alt, WIDE_SIZES, { lazy: false, high: true })}
-        <div class="notches">${[`From ${usd(lowest)}`, 'Two rounds of changes', 'One designer, start to finish'].map((x) => `<span class="notch">${escapeHTML(x)}</span>`).join('')}</div>
-      </div>`;
-};
-// Services: seven pictures of the newest project that has that many. Left out when none has. The wide picture above isn't repeated
-// when there are enough others.
-const renderBoard = (projects) => {
-  const enough = projects.filter((p) => projectStills(p).length >= 7);
-  if (!enough.length) return '';
-  const project = enough[0], wide = servicesPicture(projects).src, all = projectStills(project), others = all.filter((s) => s.src !== wide);
-  const stills = (others.length >= 7 ? others : all).slice(0, 7);
-  return `<section aria-labelledby="board-title">
-      <div class="wrap">
-        <h2 class="section-title" id="board-title">One idea, used everywhere.</h2>
-        <div class="board">${stills.map((s, i) => `<div class="shot">${imgTag(s.src, s.alt, i < 2 ? '(max-width: 640px) 100vw, (max-width: 1440px) 50vw, 700px' : i === 6 ? '(max-width: 640px) 50vw, (max-width: 1440px) 66vw, 930px' : '(max-width: 640px) 50vw, (max-width: 1440px) 33vw, 470px')}</div>`).join('')}</div>
-        <p class="note board-note"><a class="inline-link" href="/projects/${escapeHTML(project.slug)}/">${escapeHTML(project.title)}</a>, a brand I made for myself.</p>
-      </div>
+// A section: its title in the first column, its content in the other two.
+const sectionHTML = (id, title, body, aside = '') => `<section class="section grid" aria-labelledby="${id}">
+      <div class="side"><h2 class="title" id="${id}">${escapeHTML(title)}</h2>${aside}</div>
+      <div class="main">${body}</div>
     </section>`;
-};
-// A line with two ends: from here to there.
-const reachHTML = (from, to) => `<div class="reach"><p><span>${escapeHTML(from)}</span><span>${escapeHTML(to)}</span></p><span class="reach-line" aria-hidden="true"></span></div>`;
-// The packages as steps, each as long as it takes, on one scale: the longest is the full width. Times and prices come from site.json.
-// What each one is for (owner's copy, 2027-01-01); a package with another name shows its time instead.
-const NEEDS = { 'logo-and-wordmark': 'For getting started properly', 'brand-identity': 'For looking consistent everywhere', 'brand-identity-digital': 'For launching or relaunching' };
-const weeksOf = (p) => Math.max(0, ...(String(p.time).match(/\d+/g) || []).map(Number));
-const mainPackage = (data) => data.packages.find((p) => p.featured) || data.packages[Math.min(1, data.packages.length - 1)];
-const renderStairs = (data) => {
-  const most = Math.max(...data.packages.map(weeksOf)) || 1;
-  const main = mainPackage(data);
-  const part = (p) => Math.min(12, Math.max(2, Math.round((12 * (weeksOf(p) || most)) / most)));
-  return `<h2 class="say" id="services-title">Pick what your business needs now</h2>
-          <ol class="stairs">${data.packages.map((p) => `<li><a class="part-${part(p)}${p === main ? ' is-main' : ''}" href="/services/#${slugOf(p.name)}"><strong>${escapeHTML(p.name)}</strong><span>${escapeHTML(NEEDS[slugOf(p.name)] || p.time)}</span></a></li>`).join('')}</ol>
-          <p class="gets-title">${escapeHTML(main.name)}, from ${escapeHTML(usd(main.price))}${main.time ? `, ${escapeHTML(main.time)}` : ''}, includes:</p>
-          <ul class="gets">${main.includes.map((x) => `<li>${escapeHTML(x)}</li>`).join('')}</ul>`;
-};
-// A list that drifts from right to left without an end. It is repeated until half of it is wider than any screen; only the
-// first copy is read by screen readers. `width` is about how wide one entry is, `speed` pixels a second.
-const driftHTML = (items, { cls = '', width = 200, speed = 40 } = {}) => {
-  const copies = 2 * Math.ceil(4000 / (items.length * width));
-  return `<div class="drift${cls ? ` ${cls}` : ''}" data-drift="${speed}"><div class="drift-track">${Array.from({ length: copies }, (_, i) => `<ul class="drift-group"${i ? ' aria-hidden="true"' : ''}>${items.map((x) => `<li>${x}</li>`).join('')}</ul>`).join('')}</div></div>`;
-};
-const PAUSE = '<button class="pause" type="button" data-pause>Pause motion</button>';
+// The one list: a thin line above every entry, and up to two parts that stand on the grid's second and third column.
+const rowHTML = (first, second = '', kind = '') => `<li class="row${kind ? ` row--${kind}` : ''}">${first}${second}</li>`;
 // The website is white, with no dark version (owner 2026-12-23).
 const shell = (html, site) => html
   .replaceAll('{{HEAD_ASSETS}}', () => headAssets())
@@ -457,11 +352,11 @@ const shell = (html, site) => html
   .replaceAll('{{FOOTER}}', () => footerHTML(site))
   .replaceAll('{{ASSET_VERSION}}', ASSET_VERSION);
 
-// Branded share image (1200x630, the name in Inter inside the line frame) for every page but projects, which use their cover.
+// Share picture (1200x630) for every page but projects, which use their own.
 const SHARE_IMAGE = `${BASE_URL}/assets/og/og-image.png`;
 // Share image size and description, written next to every og:image (see write()), so link previews
 // (LinkedIn, Facebook, WhatsApp, X) know the picture before downloading it and can describe it.
-const SHARE_DETAILS = new Map([[SHARE_IMAGE, { w: 1200, h: 630, alt: 'kasun, the name mark of Kasun Ranawake: logo design, brand identity, art direction' }]]);
+const SHARE_DETAILS = new Map([[SHARE_IMAGE, { w: 1200, h: 630, alt: 'Kasun Ranawake, brand identity designer and art director' }]]);
 const withShareDetails = (html) => String(html).replace(/(\n?)([ \t]*)<meta property="og:image" content="([^"]+)">/, (all, nl, indent, url) => {
   const d = SHARE_DETAILS.get(url);
   if (!d) return all;
@@ -491,7 +386,7 @@ const breadcrumbs = (items) => ({ '@type': 'BreadcrumbList', itemListElement: it
 function projectStills(project) {
   const seen = new Set();
   return orderedProjectMedia(project)
-    .map((it) => (it.type === 'video' ? (it.poster ? { src: it.poster, alt: it.alt || project.title } : null) : { src: gallerySource(it), alt: it.alt || project.coverAlt || project.title }))
+    .map((it) => (it.type === 'video' ? (it.poster ? { src: it.poster, alt: it.alt || project.title } : null) : { src: gallerySource(it), alt: it.alt || project.coverAlt || project.title, caption: it.caption }))
     .filter((x) => x && x.src && !seen.has(cleanPath(x.src)) && seen.add(cleanPath(x.src)));
 }
 const imgTag = (src, alt, sizes, { lazy = true, high = false } = {}) => {
@@ -499,104 +394,56 @@ const imgTag = (src, alt, sizes, { lazy = true, high = false } = {}) => {
   const srcset = responsiveSrcset(src);
   return `<img src="${escapeHTML(publicPath(src))}"${srcset ? ` srcset="${escapeHTML(srcset)}"` : ''} sizes="${sizes}" width="${dims.w}" height="${dims.h}" alt="${escapeHTML(alt)}"${high ? ' fetchpriority="high"' : lazy ? ' loading="lazy"' : ''} decoding="async">`;
 };
-// "Self-initiated" is shown inside each project only (Details), not on the cards (owner 2026-12-19).
 const lineFor = (project) => project.discipline || categoryLabel(project.category);
 const fieldFor = (project) => String(lineFor(project) || '').split(/\s*[·•]\s*/).filter(Boolean).join(', ');
-// Project card, one component for the homepage, Work and "More work" (owner's draft, 2027-01-01): one picture and the name on a
-// white label. The field and the year are there for screen readers and stand on the project's own page.
-function renderWorkTile(project, index, heading = 'h2', first = 0) {
-  const esc = escapeHTML;
-  const still = projectStills(project)[0];
-  const image = still ? imgTag(still.src, still.alt, '(max-width: 640px) 100vw, 50vw', index < first ? { lazy: false, high: index === 0 } : undefined) : '';
-  return `<article class="work-card"><a class="card-media shot"${opensHTML(project)} href="/projects/${esc(project.slug)}/">${image}<${heading} class="tag">${esc(project.title)}<span class="visually-hidden">, ${esc([fieldFor(project), project.year].filter(Boolean).join(', '))}</span></${heading}></a></article>`;
+// ---------- The project grid (owner's picture, 2027-01-01) ----------
+// Three pictures in a row, close together, each with the project's name, what the picture shows and a plus. Every project gives three,
+// so the rows are always full, however many projects there are. The projects take turns, newest first.
+// Which three: `first`, `second` and `third` in data/letter.json, else the project's pictures in order. The panel keeps those
+// names right when pictures are renamed (followLetter); new projects need nothing.
+const LETTER = JSON.parse(read('data/letter.json'));
+const EACH = 3;
+function gridPictures(projects) {
+  const rows = projects.map((project) => {
+    const all = projectStills(project), chosen = LETTER[project.slug] || {};
+    const picked = ['first', 'second', 'third'].map((k) => all.find((s) => chosen[k] && cleanPath(s.src) === cleanPath(chosen[k]))).filter(Boolean);
+    return [...picked, ...all.filter((s) => !picked.includes(s))].map((still) => ({ project, still }));
+  });
+  const tiles = [];
+  const most = Math.max(0, ...rows.map((r) => r.length));
+  const wanted = projects.length * EACH;
+  // A project with fewer pictures is made up for by the others. With a multiple of three projects each round starts one further,
+  // so a project isn't three times in the same column.
+  for (let n = 0; n < most && tiles.length < wanted; n++) {
+    const turn = rows.length % 3 === 0 ? n % rows.length : 0;
+    for (const row of [...rows.slice(turn), ...rows.slice(0, turn)]) if (row[n] && tiles.length < wanted) tiles.push(row[n]);
+  }
+  return tiles.length > EACH ? tiles.slice(0, tiles.length - (tiles.length % EACH)) : tiles;
 }
-// The price and the grey line under it, the same on project pages and on Services (owner's picture, 2026-12-23).
-const planPrice = (p) => `<p class="plan-price"><strong>${escapeHTML(usd(p.price))}</strong></p>
-              <p class="plan-text">${['From, per project', p.time, p.featured && 'Recommended'].filter(Boolean).map(escapeHTML).join('. ')}</p>`;
-// The site's icons: one family of thin, round lines from Lucide (lucide.dev, ISC; licence in tools/lucide-LICENSE.txt), 24 x 24.
-// Decoration only. They replaced the pixel icons (owner 2026-12-23).
-const SYMBOLS = {
-  pencil: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
-  cup: '<path d="M10 2v2M14 2v2M6 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/>',
-  browser: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4M2 8h20M6 4v4"/>',
-  letter: '<path d="M12 4v16M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2M9 20h6"/>',
-  folder: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
-  folderopen: '<path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/>',
-  file: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>',
-  mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
-  compass: '<circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/>'
-};
-const symbol = (name) => {
-  if (!SYMBOLS[name]) throw new Error(`No icon called "${name}".`);
-  return `<svg class="symbol" viewBox="0 0 24 24" aria-hidden="true">${SYMBOLS[name]}</svg>`;
-};
-// The top of About: the headline and introduction, and the photo inside two thin rings with four icon tiles (owner).
-const designerPhoto = (p) => (p.photo ? `<figure class="designer-photo"><img src="${escapeHTML(p.photo)}" width="640" height="640" alt="Kasun Ranawake" decoding="async"></figure>` : '');
-// The photo inside two rings with the four icon tiles: the top of About, nowhere else.
-const portrait = (p) => (p.photo ? `<div class="portrait">${designerPhoto(p)}${['pencil', 'cup', 'browser', 'letter'].map((n) => `<span class="portrait-icon portrait-icon--${n}">${symbol(n)}</span>`).join('')}</div>` : '');
-function renderDesigner(site) {
-  const p = site.profile || {};
-  const [title, lead = ''] = letterTop('about-title', site.aboutHeadline || 'Kasun Ranawake is a brand identity designer and art director.', site.aboutIntro).split(/\n\s*(?=<p class="lead">)/);
-  return `${title}
-        <div class="studio-top">
-          <div>
-            ${lead}
-            <div class="actions"><a class="btn btn-primary" href="/contact/">Start a project</a></div>
-          </div>
-          ${portrait(p)}
-        </div>`;
-}
-// A folder with folders or files inside is drawn open. Nothing moves (owner 2026-12-23).
-const treeHTML = (entries) => `<ul>${entries.filter((f) => f && f.name).map((f) => {
-  const inner = [...(Array.isArray(f.folders) ? f.folders : []), ...(Array.isArray(f.files) ? f.files.map((x) => ({ ...x, file: true })) : [])];
-  const icon = symbol(inner.length ? 'folderopen' : f.file ? 'file' : 'folder');
-  return `<li>${icon}${f.file ? `<span class="tree-file">${escapeHTML(f.name)}</span>` : `<strong>${escapeHTML(f.name)}</strong>`}${f.contents ? `<span class="tree-note">${escapeHTML(f.contents)}</span>` : ''}${inner.length ? `<div class="tree-sub">${treeHTML(inner)}</div>` : ''}</li>`;
-}).join('')}</ul>`;
-// What the client receives (handover in site.json): one folder with its folders, as a small file tree. Studio only.
-function renderHandover(site) {
-  const h = site.handover || {};
-  const folders = (Array.isArray(h.folders) ? h.folders : []).filter((f) => f && f.name);
-  if (!folders.length) return '';
-  return `<section aria-labelledby="handover-title">
-      <div class="wrap split">
-        <h2 class="section-title" id="handover-title">What you receive</h2>
-        <div>
-          <p class="note">${h.intro ? `${escapeHTML(h.intro)} ` : ''}<a class="inline-link" href="/services/">See the packages</a></p>
-          <div class="tree"><p class="tree-root">${symbol('folder')}<strong>${escapeHTML(h.root || 'Your brand')}</strong></p>
-          ${treeHTML(folders)}</div>
-        </div>
-      </div>
-    </section>`;
-}
-// Which package a project is closest to, for the project page's "Want something similar?" card.
-function packageFor(project, packages) {
-  if (!packages.length) return null;
-  const s = `${project.scope || ''} ${(project.keywords || []).join(' ')} ${project.discipline || ''}`.toLowerCase();
-  const by = (re) => packages.find((p) => re.test(p.name.toLowerCase()));
-  if (/website|web|digital|motion|social/.test(s)) return by(/digital/) || packages[packages.length - 1];
-  if (/identity|brand/.test(s)) return by(/^brand identity$/) || packages[Math.min(1, packages.length - 1)];
-  return packages[0];
-}
-// About page lists (owner's PDF, 2026-12-23): a short title, one grey line under it, and the years on the right.
-const rowHTML = (title, text = '', side = '') => `<li class="row"><div><h3>${escapeHTML(title)}</h3>${text ? `<p class="note">${escapeHTML(text)}</p>` : ''}</div>${side ? `<span class="row-side">${escapeHTML(side)}</span>` : ''}</li>`;
+const TILE_SIZES = '(max-width: 700px) 50vw, 33vw';
+const tilesHTML = (tiles, high = 0) => `<ul class="tiles">${tiles.map(({ project, still }, i) => {
+  const what = still.caption ? lowerFirst(still.caption) : fieldFor(project).split(', ').map(lowerFirst).join(', ');
+  return `
+        <li><a class="tile" href="/projects/${escapeHTML(project.slug)}/"><span class="tile-picture"${opensHTML(project)}>${imgTag(still.src, still.alt, TILE_SIZES, i < high ? { lazy: false, high: i === 0 } : undefined)}</span><span class="tile-name"><span><strong>${escapeHTML(project.title)}</strong>${what ? `, ${escapeHTML(what)}` : ''}</span><span class="tile-plus" aria-hidden="true"></span></span></a></li>`;
+}).join('')}
+      </ul>`;
+
+// ---------- About ----------
 const noStop = (s) => String(s || '').trim().replace(/\.$/, '');
-const plainRows = (list) => (list || []).map(noStop).filter(Boolean).map((x) => rowHTML(x)).join('');
-// A principle's first sentence is its title, the rest goes under it.
-const renderPrinciples = (site) => (site.principles || []).map((p) => String(p || '').trim()).filter(Boolean).map((p) => {
+const strong = (s) => `<h3>${escapeHTML(s)}</h3>`;
+const grey = (s) => (s ? `<p class="grey">${escapeHTML(s)}</p>` : '');
+// A principle's first sentence is its title, the rest stands beside it.
+const renderPrinciples = (site) => cleanList(site.principles).map((p) => {
   const [, title, rest] = p.match(/^(.+?)\.\s+(.+)$/s) || [null, noStop(p), ''];
-  return rowHTML(title, rest);
+  return rowHTML(strong(title), grey(rest));
 }).join('');
-// Experience: the role and the details make one line. Older entries that only have "Company, Role" in `role` still work.
+// Experience: the years, then where and what. Older entries that only have "Company, Role" in `role` still work.
 const renderExperience = (site) => (site.experience || []).map((e) => {
   let company = String(e.company || '').trim();
   let role = String(e.role || '').trim();
-  if (!company && role.includes(',')) {
-    const parts = role.split(',').map((part) => part.trim());
-    company = parts[0];
-    role = parts.slice(1).join(', ');
-  }
-  const details = (Array.isArray(e.details) ? e.details : [e.details]).map((d) => String(d || '').trim()).filter(Boolean).join(' ');
-  return rowHTML(noStop(company), [role && `${noStop(role)}.`, details].filter(Boolean).join(' '), String(e.period || '').trim());
+  if (!company && role.includes(',')) [company, role] = [role.slice(0, role.indexOf(',')).trim(), role.slice(role.indexOf(',') + 1).trim()];
+  const details = cleanList(Array.isArray(e.details) ? e.details : [e.details]).join(' ');
+  return rowHTML(`<p class="grey">${escapeHTML(String(e.period || '').trim())}</p>`, `<div>${strong(noStop(company))}${grey([role && `${noStop(role)}.`, details].filter(Boolean).join(' '))}</div>`);
 }).join('');
 
 // ---------- Services page (/services/, owner 2026-12-18) ----------
@@ -614,42 +461,31 @@ function servicesData(site) {
     .map((t) => ({ quote: String(t.quote).trim(), short: String(t.short || '').trim(), name: String(t.name).trim(), detail: String(t.detail || '').trim(), project: String(t.project || '').trim() }));
   return { packages, faq, testimonials, process: cleanList(site.process), terms: cleanList(site.terms) };
 }
-// Client words: shown on Services (and the homepage) once there is at least one.
-// All the Upwork reviews are 5.0 (owner), so every card has five stars. A review with another rating would need a
-// rating field first. Open rows: the person on the left (initials in a circle, name, position, company), the words on the right with the
-// stars and the project under them. No labels (owner).
-const STAR = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8l2.4 5 5.4.7-4 3.8 1 5.4L10 14.1l-4.8 2.6 1-5.4-4-3.8 5.4-.7z"/></svg>';
-// "detail" is "position, company": the company is what follows the last comma and gets its own line.
-const initialsOf = (name) => { const w = name.split(/\s+/); return (w[0][0] + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase(); };
-// Homepage and Services, one design (owner 2026-12-28): the rating once, then the reviews in three equal columns. "short" is a
-// sentence copied word for word from the review; anything that isn't in the review is ignored. The homepage shows the short
-// ones, Services the whole reviews.
-const praiseText = (t) => { const s = String(t.short || '').trim(); return s && t.quote.includes(s) ? s : t.quote; };
-const praiseHTML = (t) => `<figure class="praise">
-            <blockquote><p>&ldquo;${escapeHTML(praiseText(t))}&rdquo;</p></blockquote>
-            <figcaption><span class="initials" aria-hidden="true">${escapeHTML(initialsOf(t.name))}</span><span class="quote-who"><strong>${escapeHTML(t.name)}</strong>${t.detail ? `<span>${escapeHTML(t.detail)}</span>` : ''}</span></figcaption>
-          </figure>`;
-const ratingHTML = (site) => {
-  const up = (site.socials || []).find((s) => /upwork/i.test(String(s.label)));
-  return up ? `<p class="note quotes-from"><span class="stars">${STAR.repeat(5)}</span>5.0 on Upwork</p>` : '';
-};
-// Homepage: black boxes that drift slowly from right to left; a new review in the panel joins them by itself (owner 2027-01-01).
-const renderReviews = (site, data, id) => (data.testimonials.length ? `    <section class="home-reviews" aria-labelledby="${id}">
-      <h2 class="visually-hidden" id="${id}">Reviews</h2>
-      <div class="wrap reviews-head">${ratingHTML(site)}${PAUSE}</div>
-      <div class="wrap">${driftHTML(data.testimonials.map((t) => praiseHTML(t)), { cls: 'drift--reviews', width: 306, speed: 28 })}</div>
+// Client reviews, one design on the homepage and Services: black boxes, three to a row. "short" is a sentence copied word for word
+// from the review; anything that isn't in the review is ignored.
+const praiseText = (t) => (t.short && t.quote.includes(t.short) ? t.short : t.quote);
+const renderReviews = (site, data) => (data.testimonials.length ? `<section class="section section--wide" aria-labelledby="reviews-title">
+      <div class="side"><h2 class="title" id="reviews-title">Reviews</h2>${(site.socials || []).some((s) => /upwork/i.test(String(s.label))) ? '<p class="grey">5.0 on Upwork</p>' : ''}</div>
+      <div class="three">${data.testimonials.map((t) => `
+        <figure class="review">
+          <blockquote class="large"><p>&ldquo;${escapeHTML(praiseText(t))}&rdquo;</p></blockquote>
+          <figcaption><strong>${escapeHTML(t.name)}</strong>${t.detail ? `<br>${escapeHTML(t.detail)}` : ''}</figcaption>
+        </figure>`).join('')}
+      </div>
     </section>` : '');
-// Services: the first review, large on a black box.
-const renderBand = (data) => {
-  const t = data.testimonials[0];
-  return t ? `    <section aria-label="Client review">
-      <div class="wrap"><figure class="band">
-        <blockquote><p>&ldquo;${escapeHTML(praiseText(t))}&rdquo;</p></blockquote>
-        <figcaption class="quote-who"><strong>${escapeHTML(t.name)}</strong>${t.detail ? `<span>${escapeHTML(t.detail)}</span>` : ''}</figcaption>
-      </figure></div>
-    </section>` : '';
-};
-function buildServicesPage(site, personLD, projects) {
+// Homepage: each package on one line.
+const renderPackageRows = (data) => `<ul>${data.packages.map((p) => rowHTML(`<h3 class="large"><a href="/services/#${slugOf(p.name)}">${escapeHTML(p.name)}</a></h3>`, `<p class="ends"><span class="grey">${escapeHTML(p.time)}</span><span>From ${escapeHTML(usd(p.price))}</span></p>`)).join('')}</ul>`;
+const renderPackages = (data) => data.packages.map((p) => `
+        <article class="package" id="${slugOf(p.name)}" aria-labelledby="package-${slugOf(p.name)}">
+          <div><h3 class="large" id="package-${slugOf(p.name)}">${escapeHTML(p.name)}</h3>${grey(p.bestFor || p.summary)}</div>
+          <div><p class="grey">From</p><p class="title">${escapeHTML(usd(p.price))}</p></div>
+          <p>${escapeHTML(p.time)}${p.featured ? ' <span class="mark">Recommended</span>' : ''}</p>
+          <ul aria-label="Included">${p.includes.map((x) => `<li>${escapeHTML(x)}</li>`).join('')}</ul>
+          <p><a class="link" href="/contact/?package=${encodeURIComponent(p.name)}" aria-label="Start a project: ${escapeHTML(p.name)}">Start a project</a></p>
+        </article>`).join('');
+
+// ---------- Services page (/services/) ----------
+function buildServicesPage(site, personLD) {
   const esc = escapeHTML;
   const data = servicesData(site);
   if (!data.packages.length) throw new Error('data/site.json: the Services page needs at least one package with a name and a price.');
@@ -657,19 +493,6 @@ function buildServicesPage(site, personLD, projects) {
   const lowest = Math.min(...data.packages.map((p) => p.price));
   const title = 'Brand Identity & Logo Design Services | Kasun Ranawake';
   const description = `Brand identity and logo design packages for businesses worldwide, from ${usd(lowest)}. Clear scope, two rounds of changes, by Kasun Ranawake.`;
-  // Pricing cards (owner's picture, 2026-12-23): name, one grey text (summary and who it is best for), price, list,
-  // button. The package marked "featured" in site.json has the white outline and the word "Recommended". The button
-  // takes the package name to the Contact page.
-  const packagesHTML = data.packages.map((p) => `<article class="plan${p.featured ? ' plan--featured' : ''}" id="${slugOf(p.name)}" aria-labelledby="plan-${slugOf(p.name)}">
-              <h3 id="plan-${slugOf(p.name)}">${esc(p.name)}</h3>
-              <p class="plan-text">${esc(p.summary)}${p.bestFor ? ` Best for ${esc(p.bestFor.charAt(0).toLowerCase() + p.bestFor.slice(1))}` : ''}</p>
-              ${planPrice(p)}
-              <ul class="plan-list" aria-label="Included">${p.includes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-              <a class="btn btn-primary" href="/contact/?package=${encodeURIComponent(p.name)}" aria-label="Start a project: ${esc(p.name)}">Start a project</a>
-            </article>`).join('\n          ');
-  const processHTML = data.process.map((s, i) => `<li><span>${i + 1}</span><p>${esc(s)}</p></li>`).join('');
-  const termsHTML = data.terms.map((s) => `<li>${esc(s)}</li>`).join('');
-  const faqHTML = data.faq.map((f) => `<details class="faq-item"><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('\n          ');
   const jsonLD = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'WebPage', '@id': `${pageURL}#page`, url: pageURL, name: title, isPartOf: { '@id': WEBSITE_ID }, about: { '@id': `${pageURL}#service` } },
     { '@type': 'Service', '@id': `${pageURL}#service`, name: 'Brand identity and logo design', serviceType: 'Brand identity design',
@@ -684,12 +507,15 @@ function buildServicesPage(site, personLD, projects) {
     breadcrumbs([['Home', `${BASE_URL}/`], ['Services', pageURL]])
   ] };
   let html = shell(read('services-template.html'), site);
+  const list = (rows) => `<ul>${rows.join('')}</ul>`;
   const fill = {
     TITLE: esc(title), DESCRIPTION: esc(description), OG_IMAGE: SHARE_IMAGE, JSON_LD: ldJSON(jsonLD),
-    SERVICES_TOP: letterTop('services-title', site.servicesHeadline || 'Brand identity and logo design.', site.servicesIntro, { lines: true }),
-    PACKAGES: packagesHTML, PACKAGES_NOTE: esc(site.packagesNote || ''),
-    PROCESS: processHTML, TERMS: termsHTML,
-    STAGE: renderServicesStage(projects, lowest), BAND: renderBand(data), BOARD: renderBoard(projects), FAQ: faqHTML
+    SERVICES_TOP: sayHTML('services-title', site.servicesHeadline || 'Brand identity and logo design.', site.servicesIntro),
+    PACKAGES: renderPackages(data), PACKAGES_NOTE: esc(site.packagesNote || ''),
+    PROCESS: data.process.length ? sectionHTML('process-title', 'How it works', `<ol>${data.process.map((s, i) => rowHTML(`<span>${i + 1}</span>`, `<p class="large">${esc(s)}</p>`, 'number')).join('')}</ol>`) : '',
+    TERMS: data.terms.length ? sectionHTML('terms-title', 'Good to know', list(data.terms.map((s) => rowHTML(`<p>${esc(s)}</p>`, '', 'whole')))) : '',
+    FAQ: data.faq.length ? sectionHTML('faq-title', 'Questions', list(data.faq.map((f) => rowHTML(strong(f.q), grey(f.a)))), '<p><a class="link" href="/contact/">Ask me something else</a></p>') : '',
+    QUOTES: renderReviews(site, data)
   };
   for (const [key, value] of Object.entries(fill)) html = html.replaceAll(`{{${key}}}`, () => value);
   assertNoPlaceholders(html, 'services');
@@ -708,6 +534,9 @@ function buildContactPage(site, personLD) {
   const email = String(site.email || '').trim();
   const [user, domain] = email.split('@');
   const cta = site.servicesCta || 'Tell me what you need. I\'ll reply with a price.';
+  // The first sentence is the headline, the rest goes on in grey.
+  const [, ask, answer] = (site.replyTime ? `${cta.replace(/\.$/, '')}, ${site.replyTime}` : cta).match(/^(.+?[.!?])\s+(.+)$/s) || [null, cta, ''];
+  const contactTop = `<div class="say" data-form-lead><h1 id="contact-title">${esc(ask)}</h1>${answer ? ` <p>${esc(answer)}</p>` : ''}</div>`;
   const pageURL = `${BASE_URL}/contact/`;
   const title = 'Contact | Kasun Ranawake, Brand Identity Designer';
   const description = 'Start a brand identity or logo design project with Kasun Ranawake. Tell me about your business and what you need, and I\'ll reply with next steps and a quote.';
@@ -720,9 +549,7 @@ function buildContactPage(site, personLD) {
   const fill = {
     TITLE: esc(title), DESCRIPTION: esc(description), OG_IMAGE: SHARE_IMAGE, JSON_LD: ldJSON(jsonLD),
     EMAIL: esc(email), EMAIL_USER: esc(user || ''), EMAIL_DOMAIN: esc(domain || ''),
-    SYMBOL_MAIL: symbol('mail'),
-    // One sentence, "I'll reply with a price, usually within a day." (owner's picture): replyTime starts in lower case.
-    CONTACT_TOP: letterTop('contact-title', 'Start a project', site.replyTime ? `${cta.replace(/\.$/, '')}, ${site.replyTime}` : cta, { whole: true, attr: ' data-form-lead' }),
+    CONTACT_TOP: contactTop,
     PACKAGE_PICKS: picksHTML('package', [...data.packages.map((p) => [p.name]), ['Not sure yet', '']]),
     BUDGET_PICKS: picksHTML('budget', [['Under $1,000'], ['$1,000 to $3,000'], ['$3,000 to $6,000'], ['$6,000 or more'], ['Not sure yet', '']]),
     START_PICKS: picksHTML('timeline', [['As soon as possible'], ['Within a month'], ['In 1 to 3 months'], ['Just exploring']])
@@ -732,30 +559,7 @@ function buildContactPage(site, personLD) {
   write('contact/index.html', html);
 }
 
-// ---------- Work page (/work/, owner 2026-12-19) ----------
-// The Work page: every project, newest first.
 const projectList = (projects, id, name) => ({ '@type': 'ItemList', '@id': id, name, itemListElement: projects.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${BASE_URL}/projects/${p.slug}/`, name: p.title })) });
-function buildWorkPage(site, personLD, projects) {
-  const esc = escapeHTML;
-  const pageURL = `${BASE_URL}/work/`;
-  const title = 'Brand Identity Projects | Kasun Ranawake';
-  const description = 'All brand identity and art direction projects by Kasun Ranawake, newest first. See the logo, type, color and applications for each one.';
-  const jsonLD = { '@context': 'https://schema.org', '@graph': [
-    { '@type': 'CollectionPage', '@id': `${pageURL}#page`, url: pageURL, name: title, description, isPartOf: { '@id': WEBSITE_ID }, about: { '@id': PERSON_ID }, mainEntity: { '@id': `${pageURL}#projects` } },
-    projectList(projects, `${pageURL}#projects`, 'All projects'),
-    ...personLD['@graph'],
-    breadcrumbs([['Home', `${BASE_URL}/`], ['Work', pageURL]])
-  ] };
-  let html = shell(read('work-template.html'), site);
-  const fill = {
-    TITLE: esc(title), DESCRIPTION: esc(description), OG_IMAGE: SHARE_IMAGE, JSON_LD: ldJSON(jsonLD),
-    WORK_TOP: letterTop('work-title', 'Work', 'Brand identity and art direction projects, newest first.'),
-    PROJECT_GRID: projects.map((p, i) => renderWorkTile(p, i, 'h2', 2)).join('\n        ')
-  };
-  for (const [key, value] of Object.entries(fill)) html = html.replaceAll(`{{${key}}}`, () => value);
-  assertNoPlaceholders(html, 'work');
-  write('work/index.html', html);
-}
 
 function assertStylesheetHealthy() {
   const css = read('assets/css/site.css');
@@ -863,32 +667,26 @@ async function main() {
   const out = (file, html) => { assertNoPlaceholders(html, file); write(file, html); };
   const services = servicesData(site);
 
-  // Homepage (owner's draft, 2027-01-01): headline, the picture with steps, statement, projects, times, reviews, who I am.
+  // Homepage: what I do in one sentence, the project grid, the packages on one line each, the reviews.
   const homeLD = { '@context': 'https://schema.org', '@graph': [personNode(site), websiteNode(),
-    projectList(orderedProjects, `${BASE_URL}/#work`, 'Selected work')] };
+    projectList(orderedProjects, `${BASE_URL}/#work`, 'Work')] };
   const home = shell(read('index.html'), site)
-    .replaceAll('{{HOMEPAGE_DESCRIPTION}}', () => esc(site.metaDescription || 'Selected brand identity, art direction and visual design projects by Kasun Ranawake, a brand identity designer with 12 years in design.'))
+    .replaceAll('{{HOMEPAGE_DESCRIPTION}}', () => esc(site.metaDescription || 'Brand identity projects by Kasun Ranawake, a brand identity designer with 12 years in design.'))
     .replaceAll('{{HOMEPAGE_IMAGE}}', SHARE_IMAGE)
     .replace('{{PERSON_SCHEMA}}', () => ldJSON(homeLD))
-    .replace('{{FROM_PRICE}}', () => usd(Math.min(...services.packages.map((p) => p.price))))
-    .replace('{{STAGE}}', () => renderStage(orderedProjects))
-    .replace('{{PROJECTS}}', () => orderedProjects.slice(0, 4).map((p, i) => renderWorkTile(p, i, 'h3')).join('\n          '))
-    .replace('{{ALL_WORK}}', () => (orderedProjects.length > 4 ? '<p class="board-note"><a class="link" href="/work/">All projects</a></p>' : ''))
-    .replace('{{STAIRS}}', () => renderStairs(services))
     .replace('{{WHO}}', () => esc((site.profile || {}).intro || 'You talk to the person doing the design.'))
-    .replace('{{CAREER}}', () => reachHTML('12 years ago', 'Now'))
-    .replace('{{QUOTES}}', () => renderReviews(site, services, 'home-quotes'));
+    .replace('{{PROJECTS}}', () => tilesHTML(gridPictures(orderedProjects), EACH))
+    .replace('{{PACKAGES}}', () => sectionHTML('services-title', 'Services', renderPackageRows(services), '<p><a class="link" href="/services/">What you get</a></p>'))
+    .replace('{{QUOTES}}', () => renderReviews(site, services));
   out('index.html', home);
 
+  const photo = (site.profile || {}).photo;
   const aboutPage = shell(read('about-template.html'), site)
-    .replace('{{DESIGNER}}', () => renderDesigner(site))
-    .replace('{{HANDOVER}}', () => renderHandover(site))
-    .replace('{{ABOUT_APPROACH}}', () => esc(site.aboutApproach || 'Approach'))
-    .replace('{{CAPABILITIES}}', () => plainRows(site.capabilities))
-    // Who this suits (goodFit in site.json). Only the welcoming half: the owner's "not a fit" list was left out on purpose.
-    .replace('{{GOOD_FIT}}', () => plainRows(site.goodFit))
-    .replace('{{PRINCIPLES}}', () => renderPrinciples(site))
-    .replace('{{EXPERIENCE_LIST}}', () => renderExperience(site))
+    .replace('{{ABOUT_TOP}}', () => sayHTML('about-title', site.aboutHeadline || 'I\'m Kasun Ranawake, a brand identity designer.', site.aboutIntro))
+    .replace('{{PHOTO}}', () => (photo ? `<figure class="photo"><img src="${esc(photo)}" width="${imageSize(photo).w}" height="${imageSize(photo).h}" alt="Kasun Ranawake" decoding="async"></figure>` : ''))
+    .replace('{{PRINCIPLES}}', () => sectionHTML('approach-title', 'How I work', `<ul>${renderPrinciples(site)}</ul>`, grey(site.aboutApproach)))
+    .replace('{{CAPABILITIES}}', () => sectionHTML('disciplines-title', 'What I do', `<ul>${cleanList(site.capabilities).map((x) => rowHTML(strong(noStop(x)), '', 'whole')).join('')}</ul>`))
+    .replace('{{EXPERIENCE}}', () => sectionHTML('experience-title', 'Experience', `<ol>${renderExperience(site)}</ol>`))
     .replaceAll('{{OG_IMAGE}}', SHARE_IMAGE)
     .replace('{{JSON_LD}}', () => ldJSON({ '@context': 'https://schema.org', '@graph': [
       { '@type': 'ProfilePage', '@id': `${BASE_URL}/about/#page`, url: `${BASE_URL}/about/`, name: 'About Kasun Ranawake',
@@ -897,8 +695,7 @@ async function main() {
       breadcrumbs([['Home', `${BASE_URL}/`], ['About', `${BASE_URL}/about/`]])
     ] }));
   out('about/index.html', aboutPage);
-  buildWorkPage(site, personLD, orderedProjects);
-  buildServicesPage(site, personLD, orderedProjects);
+  buildServicesPage(site, personLD);
   buildContactPage(site, personLD);
 
   const layout = shell(read('layout.html'), site);
@@ -909,13 +706,13 @@ async function main() {
     // A missing page has no canonical address and no structured data.
     .replace(/\n\s*<link rel="canonical"[^>]*>/, '')
     .replace(/\n\s*<script type="application\/ld\+json">\{\{JSON_LD\}\}<\/script>/, '')
-    .replace('{{MAIN}}', `<section class="page-top" aria-labelledby="nf-title">
-        <div class="wrap">
-          ${symbol('compass')}
-          ${letterTop('nf-title', 'This page doesn\'t exist.', 'The address may have changed.')}
-          <div class="actions"><a class="btn btn-primary" href="/">Go to the homepage</a></div>
-        </div>
-      </section>`));
+    .replace('{{MAIN}}', () => `    <section class="section grid" aria-labelledby="nf-title">
+      <p class="title">404</p>
+      <div class="main">
+        ${sayHTML('nf-title', 'This page doesn\'t exist.', 'The address may have changed.')}
+        <p class="lead"><a class="link" href="/">See my work</a></p>
+      </div>
+    </section>`));
 
   const projectTemplate = shell(read('project-template.html'), site);
   // Previous/next links follow the Work page order (newest first) and wrap around.
@@ -923,10 +720,9 @@ async function main() {
 
   // Old addresses from earlier versions of the site, sent somewhere real (the #services section no longer exists).
   // /approach/ was reported as a 404 by Google Search Console (2026-12-15).
-  // /projects/ itself has no page (each project lives under it): send it to the Work page (2026-12-18).
+  // The homepage is the Work page since 2027-01-01, so /work/ and /projects/ go there.
   // /services/ is a real page since 2026-12-18 (it used to send people to /about/).
-  // /work/ is a real page again (2026-12-19; it sent people to the homepage for a day); /contact/ too (2026-12-18).
-  write('_redirects', '/approach/ /about/ 301\n/projects/ /work/ 301\n/brand-check/ /services/ 301\n');
+  write('_redirects', '/approach/ /about/ 301\n/work/ / 301\n/projects/ / 301\n/brand-check/ /services/ 301\n');
   // The Cloudflare *.pages.dev addresses (production and branch previews) serve full copies of the site;
   // tell search engines not to index them, so only brandsbykasun.com is indexed. The real domain is unaffected.
   // HSTS (2026-12-15): browsers always use https for this domain and its subdomains for a year.
@@ -950,7 +746,7 @@ async function main() {
   ].join('; ');
   // An uploaded logo gets its own rules: it may use its own styles, can run nothing, and its name changes with its content.
   write('_headers', '/*\n  Strict-Transport-Security: max-age=31536000; includeSubDomains\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  Content-Security-Policy: ' + csp + '\n\nhttps://:project.pages.dev/*\n  X-Robots-Tag: noindex\n\nhttps://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex\n\n/assets/logo/*\n  ! Content-Security-Policy\n  Content-Security-Policy: default-src \'none\'; style-src \'unsafe-inline\'; sandbox\n  Cache-Control: public, max-age=31536000, immutable\n');
-  const urls = [`${BASE_URL}/`, `${BASE_URL}/work/`, `${BASE_URL}/services/`, `${BASE_URL}/about/`, `${BASE_URL}/contact/`, ...projects.map((project) => `${BASE_URL}/projects/${project.slug}/`)];
+  const urls = [`${BASE_URL}/`, `${BASE_URL}/services/`, `${BASE_URL}/about/`, `${BASE_URL}/contact/`, ...projects.map((project) => `${BASE_URL}/projects/${project.slug}/`)];
   // Image sitemap: each project page lists its still images (hero first), so the work can be found in Google Images.
   const pageImages = {};
   orderedProjects.forEach((project) => {

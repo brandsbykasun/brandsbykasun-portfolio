@@ -1,26 +1,27 @@
 /*
- * brandsbykasun.com: site audit (phones, tablet; light and dark). Updated for the 2026-12-18 redesign.
+ * brandsbykasun.com: site audit (phones, tablet, computers). Updated for the Swiss grid, 2027-01-01.
  *
  * HOW TO RUN: open any page of the site (live, or a branch preview such as
  * https://<branch>.brandsbykasun-portfolio.pages.dev/), open the browser console,
  * paste this whole file, press Enter, then:   await siteAudit()
- * It loads every page type in hidden iframes at 6 sizes x 2 themes and returns a list of problems.
+ * It loads every page type in hidden iframes at 11 sizes and returns a list of problems.
  * An EMPTY list means pass. Run it after any visible change, before publishing.
  *
  * Checks (rules from CLAUDE.md):
  *  - no horizontal overflow, nothing off-screen
  *  - no visible text below 12px on phones/tablet
  *  - the logo never overlaps the header buttons
- *  - the two footer parts never overlap
+ *  - the three footer parts never overlap
  *  - tap targets at least 24px tall/wide (links/buttons; aria-hidden duplicates excluded)
+ *  - every section starts on the header's left edge, and the project grid has no empty place
  *  - backgrounds: no visible element with a background different from the page, except the allowed ones:
- *    buttons, the header and phone price bar, quiet boxes, image holders and the photo viewer (see allowedBg)
+ *    the button, the block in the menu, choices in the form, reviews, image holders and the photo viewer (see allowedBg)
  * This file lives in /tools (not deployed; build.js only copies /assets).
  */
 async function siteAudit(opts = {}) {
-  const pages = opts.pages || ['/', '/work/', '/services/', '/about/', '/contact/', '/projects/formwork/', '/projects/aterra/', '/this-page-does-not-exist/'];
+  const pages = opts.pages || ['/', '/services/', '/about/', '/contact/', '/projects/formwork/', '/projects/aterra/', '/this-page-does-not-exist/'];
   const sizes = opts.sizes || [[320, 568], [360, 640], [375, 667], [390, 844], [412, 915], [768, 1024], [1024, 768], [1280, 800], [1366, 768], [1440, 900], [1920, 1080]];
-  const themes = opts.themes || ['light', 'dark'];
+  const themes = opts.themes || ['light'];
   const issues = [];
   for (const theme of themes) for (const [w, h] of sizes) for (const u of pages) {
     const f = document.createElement('iframe');
@@ -33,8 +34,8 @@ async function siteAudit(opts = {}) {
     await new Promise((r) => setTimeout(r, 450));
     const tag = `${theme} ${w}x${h} ${u}`;
     const vis = (e) => { const cs = win.getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
-    const skip = (e) => e.closest('.site-menu,[hidden]');
-    const allowedBg = (e) => e.closest('.btn,.icon-btn,.site-header,.skip-link,.box,.form-note,.card-media,.stage,.stairs,.praise,.strip,.band,.board,.reach,.site-footer,.plan,.portrait-icon,.gallery-media,.designer-photo,.book-bar,.lightbox,.initials,.pick,.contact-aside,.mail');
+    const skip = (e) => e.closest('[hidden]');
+    const allowedBg = (e) => e.closest('.btn,.site-nav,.skip-link,.form-note,.tile,.review,.mark,.link,.site-footer,.gallery-media,.lightbox,.pick');
     if (d.documentElement.scrollWidth > w + 1) issues.push(`${tag}: horizontal overflow (${d.documentElement.scrollWidth}px)`);
     const paper = win.getComputedStyle(d.body).backgroundColor;
     for (const e of d.querySelectorAll('body, body *')) {
@@ -47,22 +48,25 @@ async function siteAudit(opts = {}) {
       }
       if (e.childElementCount || !e.textContent.trim()) continue;
       const fs = parseFloat(win.getComputedStyle(e).fontSize);
-      if (w <= 1024 && fs < 12 && !e.closest('.reach')) issues.push(`${tag}: text ${fs}px "${e.textContent.trim().slice(0, 24)}"`);
-      if (e.closest('.drift')) continue; // drifts past the edges on purpose
+      if (w <= 1024 && fs < 12) issues.push(`${tag}: text ${fs}px "${e.textContent.trim().slice(0, 24)}"`);
       const r = e.getBoundingClientRect();
       if ((r.right > w + 1 || r.left < -1)) issues.push(`${tag}: off-screen "${e.textContent.trim().slice(0, 24)}"`);
     }
     // Pricing cards: the price must stay inside its card (it spilled out at laptop-window widths once).
-    for (const p of d.querySelectorAll('.plan')) { const pr = p.getBoundingClientRect(); for (const x of p.querySelectorAll('.plan-price span, .plan-price strong')) { if (x.getBoundingClientRect().right > pr.right + 1) issues.push(`${tag}: price spills out of its card`); } }
-    const logo = d.querySelector('.site-header .site-logo');
+    for (const p of d.querySelectorAll('.package')) { const pr = p.getBoundingClientRect(); for (const x of p.querySelectorAll('.title')) { if (x.getBoundingClientRect().right > pr.right + 1) issues.push(`${tag}: price spills out of its card`); } }
+    // Every section starts on the same left edge as the header, and the project grid has no empty place.
+    const left = d.querySelector('.site-header .site-name').getBoundingClientRect().left;
+    for (const e of d.querySelectorAll('main > section > *, .tiles')) if (vis(e) && !e.matches('.visually-hidden,.main') && Math.abs(e.getBoundingClientRect().left - left) > 3) issues.push(`${tag}: not on the left edge: ${e.className}`);
+    for (const g of d.querySelectorAll('.tiles')) if (Math.abs(g.lastElementChild.getBoundingClientRect().right - g.getBoundingClientRect().right) > 2) issues.push(`${tag}: empty place in the project grid`);
+    const logo = d.querySelector('.site-header .site-name');
     if (logo) {
       const lr = logo.getBoundingClientRect();
-      for (const e of d.querySelectorAll('.site-header .site-nav a, .site-header .header-actions > *')) {
+      for (const e of d.querySelectorAll('.site-header .site-nav a, .site-header .site-mail a')) {
         if (!vis(e)) continue; const r = e.getBoundingClientRect();
         if (r.left < lr.right + 8 && r.right > lr.left && r.top < lr.bottom && r.bottom > lr.top) issues.push(`${tag}: header overlap ${e.className || e.textContent.trim()}`);
       }
     }
-    const cols = [...d.querySelectorAll('.foot > *')].filter(vis).map((e) => e.getBoundingClientRect());
+    const cols = [...d.querySelectorAll('.site-footer .grid > *')].filter(vis).map((e) => e.getBoundingClientRect());
     for (let i = 0; i < cols.length; i++) for (let j = i + 1; j < cols.length; j++) { const a = cols[i], b = cols[j]; if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) issues.push(`${tag}: footer columns overlap`); }
     if (w <= 1024) for (const a of d.querySelectorAll('a[href],button,summary')) {
       if (skip(a) || !vis(a) || a.getAttribute('aria-hidden') === 'true' || a.classList.contains('skip-link')) continue;

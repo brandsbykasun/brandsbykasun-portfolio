@@ -587,7 +587,7 @@ function leadDraft(l, p, postal) {
   const subject = m ? m.subject : leadLong(`An idea for ${short}`) < 6 ? `An idea for ${short}` : 'An idea for you', who = leadPick(LEAD_WHO, l), top = m ? `${m.why}\n\n${m.idea}` : '[One line on why them.]\n\n[What one real detail could become, and where people would see it.]', ask = leadPick(LEAD_OFFER, l, 1), proof = m && m.proof && leadLong(`${hi}${top} ${who} ${m.proof} ${ask}`) < 118 ? ` ${m.proof}` : '';
   if (l.sent === 0) return { subject, body: `${hi}${top}\n\n${who}${proof}\n\n${ask}${end}` };
   if (l.sent === 1) return { subject: `Re: ${subject}`, body: `${hi}${m ? `${m.next}\n\nIs this something you're thinking about this year, or is it settled for now?` : `I wrote a few days ago about the ${short} identity.\n\nIs that something you're working on this year, or is it settled for now?`}${end}` };
-  return { subject: `Re: ${subject}`, body: `${hi}This is my last email, so I don't fill your inbox.\n\nIf the identity comes up later, this is how I work: https://brandsbykasun.com/work/\n\nI hope ${l.name} does well.${end}` };
+  return { subject: `Re: ${subject}`, body: `${hi}This is my last email, so I don't fill your inbox.\n\nIf the identity comes up later, this is how I work: https://brandsbykasun.com/\n\nI hope ${l.name} does well.${end}` };
 }
 // ---- The five checks of the outreach guide. They look at the email as it is now, so also at what the owner changed. ----
 const leadLong = (t) => String(t).split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
@@ -3481,7 +3481,7 @@ async function indexRun(env, { submit = false, inspect = false } = {}) {
       run.used += 1;
       const pj = await fetch(`https://raw.githubusercontent.com/${REPO}/main/data/projects.json`, { headers: { 'user-agent': 'studio-panel' } });
       const projects = pj.ok ? (await pj.json()).filter((p) => p && p.slug && !p.hidden && !p.trashed) : []; // hidden or trashed projects have no page
-      const urls = [`${SITE}/`, `${SITE}/work/`, `${SITE}/services/`, `${SITE}/about/`, `${SITE}/contact/`, ...projects.reverse().slice(0, 10).map((p) => `${SITE}/projects/${p.slug}/`)];
+      const urls = [`${SITE}/`, `${SITE}/services/`, `${SITE}/about/`, `${SITE}/contact/`, ...projects.reverse().slice(0, 10).map((p) => `${SITE}/projects/${p.slug}/`)];
       const pages = {};
       for (const u of urls) {
         const before = state.pages[u] || {};
@@ -3715,7 +3715,7 @@ async function healthRun(env, trigger) {
     add(S, 'csp', 'Content Security Policy (limits which scripts can run)', 'GitHub → build.js → _headers', csp ? 'ok' : 'warn', csp ? clip(csp, 160) : 'Not set. The site works, but this is the strongest protection against injected scripts.',
       csp ? '' : 'Ask Claude to add a Content-Security-Policy to build.js (_headers). It needs testing on a preview branch first, so nothing on the site breaks.');
   }
-  const pages = [['/work/', 'Work page'], ['/services/', 'Services page'], ['/about/', 'Studio page'], ['/contact/', 'Contact page']].concat(projects.map((p) => [`/projects/${p.slug}/`, `Project: ${p.title}`]));
+  const pages = [['/services/', 'Services page'], ['/about/', 'Studio page'], ['/contact/', 'Contact page']].concat(projects.map((p) => [`/projects/${p.slug}/`, `Project: ${p.title}`]));
   const pageResults = await Promise.all(pages.map(([path]) => timed(`https://${SITE_HOST}${path}`, { method: 'HEAD' })));
   pages.forEach(([path, name], i) => {
     const { r, err, ms } = pageResults[i];

@@ -1,89 +1,26 @@
-/* Kasun Ranawake: site script (2026-12-18). No dependencies.
-   Phone menu, the steps on the homepage picture, what drifts, the photo viewer,
-   the enquiry form, the visit counter, project colours, year, calm videos for reduced motion. */
+/* Kasun Ranawake: site script. No dependencies. The block in the menu, the visit counter, a project's first picture fetched
+   ahead, the photo viewer, the enquiry form, the year and the time, calm videos for reduced motion. */
 (() => {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* Things below the first screen wait, and move once when scrolled to (styles: "Motion" in site.css), at the same moments as on
-     primary.studio: a picture when two fifths of it show, a line and the time steps a little way up the screen, and the steps
-     on the wide picture one by one, each as its place comes into view. Not inside a frame (site audit). */
-  if (!reduceMotion && 'IntersectionObserver' in window && window === window.top) {
-    const reveal = (selector, ratio, rootMargin) => {
-      const watch = new IntersectionObserver((entries) => entries.forEach((e) => {
-        if (e.intersectionRatio < ratio && e.boundingClientRect.top > 0) return;
-        watch.unobserve(e.target);
-        e.target.classList.remove('is-waiting');
-      }), { threshold: ratio, rootMargin });
-      document.querySelectorAll(selector).forEach((el) => {
-        if (el.getBoundingClientRect().top < window.innerHeight) return;
-        el.classList.add('is-waiting');
-        watch.observe(el);
-      });
-    };
-    reveal('.shot', 0.4, '0px');
-    reveal('.reach', 0.01, '0px 0px -10% 0px');
-    reveal('.stairs', 0.01, '0px 0px -20% 0px');
-    document.querySelectorAll('.notches:not(.notches--still)').forEach((box) => {
-      const steps = [...box.children];
-      steps.forEach((el) => el.classList.add('is-waiting'));
-      const watch = new IntersectionObserver(([e]) => {
-        const past = e.boundingClientRect.top < 0;
-        steps.forEach((el, i) => { if (past || e.intersectionRatio >= (i + 0.9) / steps.length) el.classList.remove('is-waiting'); });
-        if (!steps.some((el) => el.classList.contains('is-waiting'))) watch.disconnect();
-      }, { threshold: steps.flatMap((el, i) => [(i + 0.9) / steps.length, (i + 0.95) / steps.length]) });
-      watch.observe(box);
-    });
-  }
-  /* "Sound familiar?": the email types itself once, when it is scrolled to. With reduced motion it is simply there. */
-  const unsent = document.querySelector('[data-mail]');
-  if (unsent && !reduceMotion && 'IntersectionObserver' in window && window === window.top && unsent.getBoundingClientRect().top > window.innerHeight) {
-    const lines = [...unsent.querySelectorAll('.mail-line')].map((p) => {
-      const box = p.firstElementChild || p, text = box.textContent, typed = document.createElement('b'), rest = document.createElement('i');
-      rest.textContent = text;   // unseen, so nothing moves while it types
-      box.replaceChildren(typed, rest);
-      p.classList.add('is-typing');
-      return { p, box, text, typed, rest };
-    });
-    const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
-    const play = async () => {
-      for (const { p, box, text, typed, rest } of lines) {
-        p.classList.add('is-now');
-        for (let n = 1; n <= text.length; n += 1) {
-          typed.textContent = text.slice(0, n);
-          rest.textContent = text.slice(n);
-          await wait(32);
-        }
-        await wait(380);
-        box.textContent = text;
-        p.classList.remove('is-typing', 'is-now');
-      }
-    };
-    const watch = new IntersectionObserver(([e]) => { if (e.isIntersecting) { watch.disconnect(); play(); } }, { threshold: 0.4 });
-    watch.observe(unsent);
-  }
   /* The orange block in the menu (styles: .site-nav::before): on the current page, and on the word pointed at or reached by keyboard. */
   const nav = document.querySelector('.site-nav');
   if (nav) {
-    const room = 8; // on each side of the word
-    const home = nav.querySelector('[aria-current="page"]');
-    let on = null;
+    const home = nav.querySelector('[aria-current]');
+    const wide = (link) => (link ? `${link.offsetWidth + 12}px` : '0px');
     const place = (link, still) => {
-      if (still || (!on && link)) nav.classList.add('is-placing');
-      if (link) {
-        nav.style.setProperty('--at', `${link.offsetLeft - room}px`);
-        if (still) nav.style.setProperty('--wide', `${link.offsetWidth + 2 * room}px`);
-      } else if (on) nav.style.setProperty('--at', `${on.offsetLeft + on.offsetWidth + room}px`);
-      nav.getBoundingClientRect();
-      window.getComputedStyle(nav, '::before').width;
+      const jump = still || (link && !parseFloat(nav.style.getPropertyValue('--wide')));
+      if (jump) nav.classList.add('is-placing');
+      if (link) nav.style.setProperty('--at', `${link.offsetTop}px`);
+      if (still) nav.style.setProperty('--wide', wide(link));
+      if (jump) window.getComputedStyle(nav, '::before').width;   // the block takes its place before it may move
       nav.classList.remove('is-placing');
-      nav.style.setProperty('--wide', link ? `${link.offsetWidth + 2 * room}px` : '0px');
-      on = link;
+      nav.style.setProperty('--wide', wide(link));
     };
-    const settle = () => place(on || home, true);
     nav.classList.add('is-live');
-    settle();
-    document.fonts?.ready.then(settle);
-    window.addEventListener('resize', settle);
+    place(home, true);
+    document.fonts?.ready.then(() => place(home, true));
+    window.addEventListener('resize', () => place(home, true));
     window.addEventListener('pageshow', (event) => { if (event.persisted) place(home, true); });
     nav.querySelectorAll('a').forEach((link) => {
       link.addEventListener('pointerenter', () => place(link));
@@ -92,18 +29,6 @@
     nav.addEventListener('pointerleave', () => place(home));
     nav.addEventListener('focusout', (event) => { if (!nav.contains(event.relatedTarget) && !nav.matches(':hover')) place(home); });
   }
-  /* Reviews and the strip drift at their own speed whatever their length, and any "Pause motion" button stops them all. */
-  document.querySelectorAll('[data-drift]').forEach((el) => {
-    const track = el.firstElementChild;
-    const pace = () => { track.style.animationDuration = `${Math.round(track.scrollWidth / 2 / Number(el.dataset.drift))}s`; };
-    pace();
-    document.fonts?.ready.then(pace);
-  });
-  const pauses = [...document.querySelectorAll('[data-pause]')];
-  pauses.forEach((button) => button.addEventListener('click', () => {
-    const still = document.body.classList.toggle('is-paused');
-    pauses.forEach((el) => { el.textContent = still ? 'Play motion' : 'Pause motion'; });
-  }));
 
   /* Visit counter for the owner's Studio panel: which page was opened, and clicks on email and profile links.
      No cookies and nothing saved on the visitor's device. The owner's own devices (marked by the panel) are never
@@ -132,88 +57,16 @@
   const fetched = new Set();
   const fetchAhead = (event) => {
     const link = event.target.closest?.('a[href*="/projects/"]');
-    const box = link && (link.closest('[data-opens]') || link.closest('.work-card, section')?.querySelector('[data-opens]'));
+    const box = link && link.querySelector('[data-opens]');
     if (!box || fetched.has(box)) return;
     fetched.add(box);
     const picture = new Image();
-    if (box.dataset.pictures) { picture.sizes = '(max-width: 960px) 100vw, 66vw'; picture.srcset = box.dataset.pictures; }
+    if (box.dataset.pictures) { picture.sizes = '(max-width: 700px) 100vw, 66vw'; picture.srcset = box.dataset.pictures; }
     picture.src = box.dataset.picture;
   };
   document.addEventListener('pointerover', fetchAhead, { passive: true });
   document.addEventListener('touchstart', fetchAhead, { passive: true });
 
-  /* Keep keyboard focus inside an open sheet or viewer. */
-  const trapTab = (box, event) => {
-    const focusable = [...box.querySelectorAll('a[href],button:not([disabled])')].filter((el) => el.offsetParent !== null);
-    if (!focusable.length) return;
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-  };
-
-  /* Phone menu: a full-screen sheet opened by the menu button. */
-  const siteMenu = document.getElementById('site-menu');
-  const menuToggle = document.querySelector('.menu-toggle');
-  const menuClose = siteMenu?.querySelector('[data-menu-close]');
-  const closeMenu = (restoreFocus = true) => {
-    if (!siteMenu || siteMenu.hidden) return;
-    siteMenu.hidden = true;
-    document.body.classList.remove('site-menu-active');
-    menuToggle?.setAttribute('aria-expanded', 'false');
-    if (restoreFocus) menuToggle?.focus();
-  };
-  menuToggle?.addEventListener('click', () => {
-    if (!siteMenu) return;
-    siteMenu.hidden = false;
-    document.body.classList.add('site-menu-active');
-    menuToggle.setAttribute('aria-expanded', 'true');
-    menuClose?.focus();
-  });
-  menuClose?.addEventListener('click', () => closeMenu());
-  siteMenu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => closeMenu(false)));
-  document.addEventListener('keydown', (event) => {
-    if (!siteMenu || siteMenu.hidden) return;
-    if (event.key === 'Escape') closeMenu();
-    if (event.key === 'Tab') trapTab(siteMenu, event);
-  });
-  window.matchMedia('(min-width: 821px)').addEventListener?.('change', (event) => { if (event.matches) closeMenu(false); });
-
-  /* Homepage: the wide picture goes through all project pictures, one every two seconds, and starts again after the last. It
-     rests while out of view, paused ("Pause motion") or with reduced motion. */
-  const slides = [...document.querySelectorAll('[data-slide]')];
-  if (slides.length > 1 && !reduceMotion && window === window.top) {
-    const stage = slides[0].closest('.stage');
-    let at = 0, inView = true, moving = false;
-    const nextImage = () => slides[(at + 1) % slides.length].querySelector('img');
-    /* Only the next picture is fetched ahead, so a long list of projects doesn't slow the page. */
-    const fetchNext = () => { const img = nextImage(); img.decoding = 'sync'; img.loading = 'eager'; };
-    if (document.readyState === 'complete') fetchNext(); else window.addEventListener('load', fetchNext, { once: true });
-    const move = () => {
-      const now = slides[at];
-      at = (at + 1) % slides.length;
-      slides[at].classList.remove('is-past');
-      slides[at].getBoundingClientRect();   /* back to its place at the right first, then in */
-      now.classList.replace('is-on', 'is-past');
-      slides[at].classList.add('is-on');
-      fetchNext();
-    };
-    if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { inView = e.isIntersecting; }).observe(stage);
-    window.setInterval(() => {
-      if (moving || !inView || document.hidden || document.body.classList.contains('is-paused') || stage.querySelector('.stage-picture:focus-visible')) return;
-      const img = nextImage();
-      /* Only once it is ready to be drawn, so no empty strip slides in. */
-      if (!img.complete || !img.naturalWidth) return;
-      moving = true;
-      img.decode().then(move, () => {}).finally(() => { moving = false; });
-    }, 2000);
-  }
-
-  /* The footer lies under the page on computers: reaching it with the keyboard brings it into view. */
-  const footer = document.getElementById('site-footer');
-  footer?.addEventListener('focusin', (event) => {
-    if (event.target.matches(':focus-visible') && getComputedStyle(footer).position === 'sticky') window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
-  });
   /* Project page: the full-screen photo viewer. A photo opens from its place on the page and closes back into it; arrows,
      swipe, and on a touch screen drag down to close. Without view transitions or with reduced motion it opens at once. */
   const viewer = document.querySelector('[data-lightbox]');
@@ -348,8 +201,6 @@
   const address = mail && mail.dataset.user && mail.dataset.domain ? `${mail.dataset.user}@${mail.dataset.domain}` : '';
   if (mail && address) {
     mail.href = `mailto:${address}?subject=${encodeURIComponent(pkg ? `Project enquiry: ${pkg}` : 'Project enquiry')}`;
-    /* The first click shows the address, the next one opens an email to it. */
-    mail.addEventListener('click', (event) => { if (mail.textContent === address) return; event.preventDefault(); mail.textContent = address; });
   }
   const form = document.querySelector('[data-enquiry]');
   if (form) {
@@ -366,7 +217,7 @@
     const say = (text, state) => { status.textContent = text; status.dataset.state = state || ''; };
     const label = form.querySelector('[data-send-label]');
     const sent = document.querySelector('[data-sent]');
-    const around = [form, document.querySelector('[data-form-lead]'), document.querySelector('[data-form-alt]')];
+    const around = [form, document.querySelector('[data-form-lead]')];
     const pause = (ms) => new Promise((done) => { window.setTimeout(done, ms); });
     let busy = false;
     /* One of the two is on the page: the form, or the panel that says it was sent. */
@@ -437,6 +288,5 @@
   /* Reduced motion: films hold still (with controls on project pages). */
   if (reduceMotion) {
     document.querySelectorAll('.gallery-media video[autoplay]').forEach((v) => { v.removeAttribute('autoplay'); v.pause(); v.controls = true; });
-    document.querySelectorAll('.card-media video[autoplay]').forEach((v) => { v.removeAttribute('autoplay'); v.pause(); });
   }
 })();
