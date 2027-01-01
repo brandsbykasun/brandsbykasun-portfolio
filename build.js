@@ -520,8 +520,6 @@ function renderWorkTile(project, index, heading = 'h2', first = 0) {
   const image = still ? imgTag(still.src, still.alt, '(max-width: 640px) 100vw, 50vw', index < first ? { lazy: false, high: index === 0 } : undefined) : '';
   return `<article class="work-card"><a class="card-media shot"${opensHTML(project)} href="/projects/${esc(project.slug)}/">${image}<${heading} class="tag">${esc(project.title)}<span class="visually-hidden">, ${esc([fieldFor(project), project.year].filter(Boolean).join(', '))}</span></${heading}></a></article>`;
 }
-// An odd number of projects leaves one place free. A plain yellow box holds it until the next project takes it.
-const nextTile = (count) => (count % 2 ? '<a class="card-media next-tile" href="/contact/"><p>Yours could be next.</p></a>' : '');
 // The price and the grey line under it, the same on project pages and on Services (owner's picture, 2026-12-23).
 const planPrice = (p) => `<p class="plan-price"><strong>${escapeHTML(usd(p.price))}</strong></p>
               <p class="plan-text">${['From, per project', p.time, p.featured && 'Recommended'].filter(Boolean).map(escapeHTML).join('. ')}</p>`;
@@ -757,7 +755,7 @@ function buildWorkPage(site, personLD, projects) {
   const fill = {
     TITLE: esc(title), DESCRIPTION: esc(description), OG_IMAGE: SHARE_IMAGE, JSON_LD: ldJSON(jsonLD),
     WORK_TOP: letterTop('work-title', 'Work', 'Brand identity and art direction projects, newest first.'),
-    PROJECT_GRID: projects.map((p, i) => renderWorkTile(p, i, 'h2', 2)).join('\n        ') + nextTile(projects.length)
+    PROJECT_GRID: projects.map((p, i) => renderWorkTile(p, i, 'h2', 2)).join('\n        ')
   };
   for (const [key, value] of Object.entries(fill)) html = html.replaceAll(`{{${key}}}`, () => value);
   assertNoPlaceholders(html, 'work');
@@ -879,7 +877,7 @@ async function main() {
     .replace('{{PERSON_SCHEMA}}', () => ldJSON(homeLD))
     .replace('{{STAGE}}', () => renderStage(orderedProjects))
     .replace('{{REACH}}', () => reachHTML('Your first message', `Final files, ${mainPackage(services).time || 'on the agreed date'}`))
-    .replace('{{PROJECTS}}', () => orderedProjects.slice(0, 4).map((p, i) => renderWorkTile(p, i, 'h3')).join('\n          ') + nextTile(Math.min(4, orderedProjects.length)))
+    .replace('{{PROJECTS}}', () => orderedProjects.slice(0, 4).map((p, i) => renderWorkTile(p, i, 'h3')).join('\n          '))
     .replace('{{ALL_WORK}}', () => (orderedProjects.length > 4 ? '<p class="board-note"><a class="link" href="/work/">All projects</a></p>' : ''))
     .replace('{{STAIRS}}', () => renderStairs(services))
     .replace('{{WHO}}', () => esc((site.profile || {}).intro || 'You talk to the person doing the design.'))
