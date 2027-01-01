@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#FFFFFF">
+  <meta name="theme-color" content="#111110">
   <link rel="expect" href="#work" blocking="render">
   <meta name="author" content="Kasun Ranawake">
   <meta name="robots" content="index, follow">
@@ -26,17 +26,19 @@
 <body class="page-home">
   {{HEADER}}
   <main id="main">
-    <section class="intro grid" aria-labelledby="home-title">
-      <div class="side">
-        <h1 id="home-title">Brand identity for growing businesses that have outgrown their logo.</h1>
-        <p class="grey">{{WHO}}</p>
-      </div>
+    <section class="sheet home-top" aria-labelledby="home-title">
+      <h1 class="hero" id="home-title">I'm Kasun Ranawake, a brand identity designer. I design <a href="/services/">logos, type, color and the rules that hold them together</a>, for growing businesses that have outgrown their logo.</h1>
+      {{FACTS}}
+      {{STAGE}}
     </section>
-    <section class="section section--wide" id="work" aria-labelledby="work-title">
-      <h2 class="visually-hidden" id="work-title">Work</h2>
+    <section class="inner before" id="work" aria-labelledby="work-title">
+      <h2 class="hero" id="work-title">Your business has grown. Make your brand look like it.</h2>
+      <p class="grey">I design logos and brand identities, from first message to final files.</p>
+    </section>
+    <section class="inner home-work" aria-label="Projects">
       {{PROJECTS}}
     </section>
-    {{PACKAGES}}
+    {{WHO}}
     {{QUOTES}}
   </main>
   {{FOOTER}}

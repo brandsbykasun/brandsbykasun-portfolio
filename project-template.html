@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#FFFFFF">
+  <meta name="theme-color" content="#111110">
   <link rel="expect" href="#opening" blocking="render">
   <meta name="description" content="{{SEO_DESCRIPTION}}">
   <title>{{SEO_TITLE}}</title>
@@ -24,16 +24,20 @@
 <body class="page-project">
   {{HEADER}}
   <main id="main">
-    <section class="section grid" aria-labelledby="project-title">
-      <div class="side project-text">
-          <h1 class="title" id="project-title">{{PROJECT_TITLE}}</h1>
+    <article class="sheet project" aria-labelledby="project-title" data-photos="{{PHOTOS_JSON}}">
+      <div class="project-side">
+        {{BACK}}
+        <h1 class="say" id="project-title">{{PROJECT_TITLE}}</h1>
+        <p class="lead">{{PROJECT_LEAD}}</p>
+        <div class="grey">
           {{PROJECT_TEXT}}
-          {{FACTS}}
+        </div>
+        {{FACTS}}
       </div>
-      <div class="main gallery" data-photos="{{PHOTOS_JSON}}">
+      <div class="gallery">
 {{GALLERY}}
       </div>
-    </section>
+    </article>
     {{MORE_WORK}}
   </main>
   {{FOOTER}}

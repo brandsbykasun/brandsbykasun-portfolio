@@ -1,33 +1,123 @@
-/* Kasun Ranawake: site script. No dependencies. The block in the menu, the visit counter, a project's first picture fetched
-   ahead, the photo viewer, the enquiry form, the year and the time, calm videos for reduced motion. */
+/* Kasun Ranawake: site script. No dependencies. The menu, what comes into view, what moves by itself, the visit
+   counter, a project's first picture fetched ahead, the photo viewer, the enquiry form, the year and the time, calm videos for reduced motion. */
 (() => {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* The orange block in the menu (styles: .site-nav::before): on the current page, and on the word pointed at or reached by keyboard. */
-  const nav = document.querySelector('.site-nav');
-  if (nav) {
-    const home = nav.querySelector('[aria-current]');
-    const wide = (link) => (link ? `${link.offsetWidth + 12}px` : '0px');
-    const place = (link, still) => {
-      const jump = still || (link && !parseFloat(nav.style.getPropertyValue('--wide')));
-      if (jump) nav.classList.add('is-placing');
-      if (link) nav.style.setProperty('--at', `${link.offsetTop}px`);
-      if (still) nav.style.setProperty('--wide', wide(link));
-      if (jump) window.getComputedStyle(nav, '::before').width;   // the block takes its place before it may move
-      nav.classList.remove('is-placing');
-      nav.style.setProperty('--wide', wide(link));
+  /* The menu is a sheet on phones. */
+  const bar = document.querySelector('[data-bar]');
+  const menuButton = document.querySelector('[data-menu]');
+  if (bar && menuButton) {
+    const setMenu = (open) => {
+      bar.classList.toggle('is-open', open);
+      menuButton.setAttribute('aria-expanded', String(open));
+      menuButton.querySelector('[data-menu-word]').textContent = open ? 'Close' : 'Menu';
     };
-    nav.classList.add('is-live');
-    place(home, true);
-    document.fonts?.ready.then(() => place(home, true));
-    window.addEventListener('resize', () => place(home, true));
-    window.addEventListener('pageshow', (event) => { if (event.persisted) place(home, true); });
-    nav.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('pointerenter', () => place(link));
-      link.addEventListener('focus', () => { if (link.matches(':focus-visible')) place(link); });
+    menuButton.addEventListener('click', () => setMenu(!bar.classList.contains('is-open')));
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && bar.classList.contains('is-open')) { setMenu(false); menuButton.focus(); } });
+    document.addEventListener('click', (event) => { if (!bar.contains(event.target)) setMenu(false); });
+    bar.addEventListener('focusout', (event) => { if (event.relatedTarget && !bar.contains(event.relatedTarget)) setMenu(false); });
+    window.addEventListener('pageshow', (event) => { if (event.persisted) setMenu(false); });
+  }
+
+  /* What is still under the window moves into place when it comes into view (styles: .is-below). What is on screen stays as it is. */
+  if (!reduceMotion && 'IntersectionObserver' in window) {
+    const seen = new IntersectionObserver((entries) => entries.forEach((entry) => {
+      if (!entry.isIntersecting && entry.boundingClientRect.top > 0) return;
+      entry.target.classList.remove('is-below');
+      seen.unobserve(entry.target);
+    }), { rootMargin: '0px 0px -15% 0px' });
+    document.querySelectorAll('.tile').forEach((el) => {
+      if (window !== window.top || el.getBoundingClientRect().top < window.innerHeight) return;
+      el.classList.add('is-below');
+      seen.observe(el);
     });
-    nav.addEventListener('pointerleave', () => place(home));
-    nav.addEventListener('focusout', (event) => { if (!nav.contains(event.relatedTarget) && !nav.matches(':hover')) place(home); });
+  }
+
+  /* A thin ring follows the pointer a moment later. On the wide picture it grows into a dark circle that says
+     Open, and the arrow goes. Only with a mouse (measured on manner.framer.website, owner). */
+  if (!reduceMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const ring = document.createElement('div');
+    ring.className = 'ring';
+    ring.hidden = true;
+    ring.setAttribute('aria-hidden', 'true');
+    ring.append(Object.assign(document.createElement('span'), { textContent: '(Open)' }));
+    document.body.append(ring);
+    document.documentElement.classList.add('has-ring');
+    let x = 0, y = 0, toX = 0, toY = 0, last = 0, moving = false;
+    const look = (el) => ring.classList.toggle('is-open', Boolean(el && el.closest('.stage')));
+    const follow = (now) => {
+      const part = 1 - Math.exp(-Math.min(now - last, 100) / 100);   /* the same speed on every screen */
+      last = now;
+      x += (toX - x) * part; y += (toY - y) * part;
+      moving = Math.abs(toX - x) + Math.abs(toY - y) > 0.2;
+      ring.style.transform = `translate(${x}px,${y}px)`;
+      if (moving) window.requestAnimationFrame(follow);
+    };
+    document.addEventListener('pointermove', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      toX = event.clientX; toY = event.clientY;
+      if (ring.hidden) { x = toX; y = toY; ring.hidden = false; }
+      look(event.target);
+      if (!moving) { moving = true; last = performance.now(); window.requestAnimationFrame(follow); }
+    }, { passive: true });
+    window.addEventListener('scroll', () => { if (!ring.hidden) look(document.elementFromPoint(toX, toY)); }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', () => { ring.hidden = true; });
+  }
+  /* The strip and the reviews move at the same speed whatever its length. */
+  document.querySelectorAll('[data-drift]').forEach((el) => {
+    const track = el.firstElementChild;
+    const pace = () => { track.style.animationDuration = `${Math.round(track.scrollWidth / 2 / Number(el.dataset.drift))}s`; };
+    pace();
+    document.fonts?.ready.then(pace);
+  });
+
+  /* The small drawings beside a section: all of them move one place on, without a fade, as on primary.studio. Each time
+     every drawing is yellow or white by chance, and both colours are always there (owner). */
+  document.querySelectorAll('.dot-box').forEach((box) => {
+    if (reduceMotion || window !== window.top || !('IntersectionObserver' in window)) return;
+    const drawings = [...box.children];
+    const shapes = drawings.map((el) => [...el.children].map((r) => r.classList.contains('on')));
+    let first = 0, inView = false;
+    const tint = () => {
+      const plain = drawings.map(() => Math.random() < .5);
+      if (plain.every((x) => x === plain[0])) plain[Math.floor(Math.random() * plain.length)] = !plain[0];
+      drawings.forEach((el, i) => el.classList.toggle('is-plain', plain[i]));
+    };
+    tint();
+    new IntersectionObserver(([e]) => { inView = e.isIntersecting; }).observe(box);
+    window.setInterval(() => {
+      if (!inView || document.hidden) return;
+      first = (first + 1) % shapes.length;
+      drawings.forEach((el, i) => { const shape = shapes[(first + i) % shapes.length]; [...el.children].forEach((r, n) => r.classList.toggle('on', shape[n])); });
+      tint();
+    }, 220);
+  });
+  /* Homepage: the wide picture goes through all project pictures, one every two seconds, and starts again after the last. It rests while
+     out of view, pointed at, or reached by keyboard. */
+  const slides = [...document.querySelectorAll('[data-slide]')];
+  if (slides.length > 1) {
+    const stage = slides[0].closest('.stage');
+    let at = 0, inView = true, moving = false, last = 0;
+    const ahead = (i) => { const img = slides[i].querySelector('img'); img.decoding = 'sync'; img.loading = 'eager'; return img; };
+    const go = async (to) => {
+      if (moving || to === at) return;
+      moving = true;
+      try {
+        await ahead(to).decode();
+        slides[to].classList.remove('is-past');
+        slides[to].getBoundingClientRect();   /* back to its place at the right first, then in */
+        slides[at].classList.replace('is-on', 'is-past');
+        slides[to].classList.add('is-on');
+        at = to;
+        last = Date.now();
+        if (!reduceMotion) ahead((at + 1) % slides.length);
+      } catch (e) { /* a picture that can't be loaded is tried again next time */ } finally { moving = false; }
+    };
+    if (!reduceMotion && window === window.top) {
+      if (document.readyState === 'complete') ahead(1); else window.addEventListener('load', () => ahead(1), { once: true });
+      if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { inView = e.isIntersecting; }).observe(stage);
+      window.setInterval(() => { if (inView && !document.hidden && !stage.matches(':hover') && Date.now() - last > 1900 && !stage.querySelector('.stage-picture:focus-visible')) go((at + 1) % slides.length); }, 2000);
+    }
   }
 
   /* Visit counter for the owner's Studio panel: which page was opened, and clicks on email and profile links.
@@ -61,7 +151,7 @@
     if (!box || fetched.has(box)) return;
     fetched.add(box);
     const picture = new Image();
-    if (box.dataset.pictures) { picture.sizes = '(max-width: 700px) 100vw, (max-width: 1248px) 66vw, 797px'; picture.srcset = box.dataset.pictures; }
+    if (box.dataset.pictures) { picture.sizes = '(max-width: 900px) 100vw, 920px'; picture.srcset = box.dataset.pictures; }
     picture.src = box.dataset.picture;
   };
   document.addEventListener('pointerover', fetchAhead, { passive: true });
@@ -209,8 +299,7 @@
     const button = form.querySelector('button[type="submit"]');
     const note = form.querySelector('[data-package-note]');
     if (pkg) {
-      const pick = [...form.elements.package].find((el) => el.value === pkg);
-      if (pick) pick.checked = true;
+      if ([...form.elements.package.options].some((el) => el.value === pkg)) form.elements.package.value = pkg;
       if (note && fromProject) { note.textContent = `About a project like ${fromProject}.`; note.hidden = false; }
     }
     if (fromProject) form.elements.project.value = fromProject;

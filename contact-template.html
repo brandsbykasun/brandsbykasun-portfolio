@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#FFFFFF">
+  <meta name="theme-color" content="#111110">
   <meta name="author" content="Kasun Ranawake">
   <meta name="robots" content="index, follow">
   <title>{{TITLE}}</title>
@@ -25,44 +25,44 @@
 <body class="page-contact">
   {{HEADER}}
   <main id="main">
-    <section class="section grid grid--tall" aria-labelledby="contact-title">
-      <div class="side">
-        <p class="title">Contact</p>
-        <p><a class="link" href="mailto:{{EMAIL}}" data-mail data-user="{{EMAIL_USER}}" data-domain="{{EMAIL_DOMAIN}}">{{EMAIL}}</a></p>
+    {{CONTACT_TOP}}
+    <section class="inner contact" aria-labelledby="form-title">
+      <h2 class="visually-hidden" id="form-title">Send a message</h2>
+      <div class="contact-side">
+        <p>Or write to <a class="link" href="mailto:{{EMAIL}}" data-mail data-user="{{EMAIL_USER}}" data-domain="{{EMAIL_DOMAIN}}">{{EMAIL}}</a></p>
+        <div class="steps">
+          <h3>What happens next</h3>
+          <ol>
+            <li>1. I read your message and reply with questions or a first price.</li>
+            <li>2. We agree on the work, dates and price, by email or on a short call.</li>
+            <li>3. You pay 50% and I start.</li>
+          </ol>
+        </div>
       </div>
-      <div class="main">
-        {{CONTACT_TOP}}
+      <div>
         <form class="form" data-enquiry action="https://admin.brandsbykasun.com/api/enquiry" method="post" novalidate>
-          <p class="form-note" data-package-note hidden></p>
-          <fieldset class="field"><legend>What do you need?</legend><div class="picks">{{PACKAGE_PICKS}}</div></fieldset>
-          <fieldset class="field"><legend>Your budget</legend><div class="picks">{{BUDGET_PICKS}}</div></fieldset>
-          <fieldset class="field"><legend>When would you like to start?</legend><div class="picks">{{START_PICKS}}</div></fieldset>
-          <label class="typed"><textarea name="message" rows="1" maxlength="3000" placeholder=" " required></textarea><span>About your project</span></label>
-          <label class="typed"><input name="name" type="text" autocomplete="name" maxlength="80" placeholder=" " required><span>Your name</span></label>
-          <label class="typed"><input name="email" type="email" autocomplete="email" maxlength="120" placeholder=" " required><span>Email</span></label>
+          <p class="wide" data-package-note hidden></p>
+          <label class="field"><span>Your name</span><input name="name" type="text" autocomplete="name" maxlength="80" placeholder="First and last name" required></label>
+          <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" maxlength="120" placeholder="Where I can reply" required></label>
+          <label class="field"><span>What do you need?</span><select name="package">{{PACKAGE_OPTIONS}}</select></label>
+          <label class="field"><span>Your budget</span><select name="budget">{{BUDGET_OPTIONS}}</select></label>
+          <label class="field"><span>When would you like to start?</span><select name="timeline">{{START_OPTIONS}}</select></label>
+          <label class="field wide"><span>About your project</span><textarea name="message" maxlength="3000" placeholder="What your business does, and what you need" required></textarea></label>
           <div class="visually-hidden" aria-hidden="true"><label>Leave this empty <input name="leave_blank" type="text" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true"></label></div>
           <input type="hidden" name="project">
-          <div class="form-end">
+          <div class="form-end wide">
             <button class="btn" type="submit"><span data-send-label>Send</span></button>
             <p class="form-status" data-form-status role="status" aria-live="polite"></p>
-            <p class="small grey">I only use your details to reply to you.</p>
+            <p class="grey">I only use your details to reply to you.</p>
           </div>
         </form>
         <section class="sent" data-sent aria-labelledby="sent-title" hidden>
-          <h2 class="title" id="sent-title" data-sent-title tabindex="-1">Your message is sent</h2>
+          <h2 class="say" id="sent-title" data-sent-title tabindex="-1">Your message is sent</h2>
           <p>Thank you, <span data-sent-name></span>. I'll read it and reply to <strong data-sent-email></strong>, usually within a day.</p>
           <p>Is that address wrong? <button class="link" type="button" data-sent-fix>Correct it and send again</button></p>
           <dl class="sent-copy" data-sent-copy></dl>
           <p class="links"><a class="link" href="/">See my work</a> <button class="link" type="button" data-sent-again>Send another message</button></p>
         </section>
-      </div>
-      <div class="side side--under">
-        <h2>What happens next</h2>
-        <ol class="next">
-          <li>1. I read your message and reply with questions or a first price.</li>
-          <li>2. We agree on the work, dates and price, by email or on a short call.</li>
-          <li>3. You pay 50% and I start.</li>
-        </ol>
       </div>
     </section>
   </main>

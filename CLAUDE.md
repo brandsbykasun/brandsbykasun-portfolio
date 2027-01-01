@@ -12,9 +12,9 @@ This file is the permanent project memory for Claude on this repository. It hold
    - **To change something:** find the component's section and edit the rule there, with the tokens. Never add an overriding rule elsewhere.
 2. **One component for each repeated thing.** Every repeated block is rendered by one function in `build.js`, and pages call it rather than copying markup:
    - header and menu: `headerHTML`; footer: `footerHTML`; address: `mailLink`
-   - a section: `sectionHTML`; large words: `sayHTML`; a line in a list: `rowHTML`
+   - a section: `sectionHTML`; opening words: `sayHTML`, `leadHTML`; a line in a list: `rowHTML`; a link on its own line: `goHTML`
    - project grid: `gridPictures` and `tilesHTML` (homepage, More work); pictures of a project: `orderedProjectMedia`, `renderProjectMedia`; its words: `projectText`, `renderFacts`
-   - packages: `renderPackageRows`, `renderPackages`; reviews: `renderReviews`; About: `renderPrinciples`, `renderExperience`
+   - packages: `renderPackages`; small drawings: `dotIcon`, `dotBox`; reviews: `renderReviews`; facts side by side: `factsHTML`; homepage picture: `renderStage`; About: `renderFigures`, `renderExperience`; approach: `renderPrinciples`
    A new repeated element gets its own function, and its CSS is one block named after it.
 3. **Keep a short log of decisions in this file, always.** Every decision gets one dated line in **Decision log** below, in the same commit as the change. The long Change log keeps the detail.
 
@@ -362,6 +362,25 @@ This file is the permanent project memory for Claude on this repository. It hold
 - 2027-01-01 (owner: "swiss grid it is", idea 34 of 50, "Yes, build it", later "lets get back to our held swiss design"; he wants a portfolio for clients and full-time jobs that doesn't "look like a mini agency"): **the whole site stands on a Swiss grid.** The homepage is the Work page, the full name stands in the header instead of "kasun", and nothing moves by itself. Gone: the homepage slider and its steps, the strip, drifting reviews and "Pause motion", "Sound familiar?" with the email, the closing invitation, the board and wide pictures, the price box on project pages, "Who I work with", "What you receive", the portrait graphic and its icons, the menu button on phones. This replaces every earlier layout entry above. Words, prices, terms and reviews are unchanged.
 - 2027-01-01 (owner, with a picture of three pictures side by side: "make the project grid look like this please instead project by project scroll"): **three pictures in a row, 10px apart, with the name and a small plus under each.** The header and every section stand on the same three columns. White and photos in colour stay. Every project gives three pictures and projects take turns, so rows are always full. `/work/` goes to `/`, and the panel no longer checks it. `data/letter.json` now has `first`, `second`, `third` per project; `followLetter` keeps the names right. Both checked on the owner's computer, no branch (audit no issues at 13 sizes, picture movement 16 of 16 in Edge, form tested with sending faked). Published on "Yes, publish it".
 - 2027-01-01 (owner: "just keep it 2 projects as it is, no need fillers", "website is bit too full width"): **every project once in the grid, and the page 1200px wide** instead of edge to edge. Replaces "every project gives three pictures" above. `letter.json` keeps only `first`. Checked on the owner's computer, no branch (audit no issues at 13 sizes). Published on "Yes, publish it".
+- 2027-01-01 (owner, with https://manner.framer.website/: "Follow this website design as it is", "check all the animations, sizes, spacings, colors, fonts"): **the whole site follows that design**: the name as wide as the page, 64px opening words, full width, black and white, mono labels, About and Contact black, the scissors on arrival. This replaces the Swiss grid, the 1200px width, the orange, "nothing above 500", "no capitals", "nothing moves by itself", "no round corners" (4px now), "no menu button on phones" and "no huge picture on project pages". Words, prices, terms and reviews stay; the drawings, code and pictures are our own. Checked on the owner's computer, no branch (audit no issues at 13 sizes, movement and form tested in Edge with sending faked). Drawn only, never published; the next line replaced it.
+- 2027-01-01 (owner, with a draft picture, then "I want primary.studio look and feel but with mariogrunitz.com website colors and font sizes"): **the dark look**, see Design system. The homepage slider, its steps, the strip, small pixel drawings and "Pause motion" are back because the owner's draft has them; the draft's lime and light grey gave way to #111110 and #FF6A3D. Changed from the draft on purpose: no row of client logos (there are none to show), the THEM and YOU bar shows the real time each package takes, then the same day Geist and Geist Mono with mariogrunitz.com's exact sizes, and new pixel drawings (owner: "use same fonts and sizes", "similar pixel icons ... but different"). Checked on the owner's computer, no branch (audit no issues at 13 sizes, movement and form tested in Edge with sending faked).
+- 2027-01-01 (owner, with a picture: "the project grid should align the top navigator"): **the narrower width of the draft is gone**; the grid and every section on every page start and end with the header. Checked on the owner's computer, no branch.
+- 2027-01-01 (owner: "correct spacings using primary.studio website and id like whole vibe from mariogrunitz.com"): **spaces measured on primary.studio at 1440 and 390px, and the calm of mariogrunitz.com**: a thin line across the page and a numbered label above each section, facts with small labels, project names under the pictures. Orange is now only small dots: the orange package bar, strip and sheets and the light review band are gone. Checked on the owner's computer, no branch.
+- 2027-01-01 (owner, with a picture of light review cards: "look like this but not white just in black sliding slowly right to left"): **reviews are dark cards that drift to the left**, all of them on the homepage and Services. Rounded like the picture, the only rounded boxes on the site; initials instead of photos, because there are no photos of the clients. Checked on the owner's computer, no branch.
+- 2027-01-01 (owner, with pictures of "(01) What I do", "(04) About" and the details above the project names: "remove meta data labels"): **no numbered section labels and no details on the project cards.** Sections that only had a label (How it works, Good to know, Questions, Experience) have a large title instead. The facts with small labels and "5.0 on Upwork" stay. Checked on the owner's computer, no branch.
+- 2027-01-01 (owner, with a picture of the 01 and 02 buttons: "remove this as well"): **no buttons above the homepage's wide picture.** It still changes by itself and each picture leads to its project. Checked on the owner's computer, no branch.
+- 2027-01-01 (owner, with a new draft picture: "follow this draft as it is", "keep the grid 2x2", "there should be 4 projects always on the home", some ideas from primary.studio and some from mariogrunitz.com): **the homepage follows that draft**: who with an underlined link, three facts, wide picture with three light steps, one sentence with a grey line beside it, four pictures in a light frame, About with pixel icons, reviews, strip, a footer with columns and one large sentence. Packages left the homepage (link only).
+  - Four places always: with fewer than four projects the same ones come back with another picture (replaces "every project once, no fillers"). Never invented projects.
+  - Changed from the draft on purpose: the owner's words instead of the sample text, "About" and "Reviews" without numbers and no note details (the owner had removed those labels), no links to AI assistants in the footer.
+  - Footer sentence: the owner's own statement, "A logo is never the goal. Recognition is." The large footer is the owner's newer wish and replaces "keep the footer empty".
+  - A Mario-only version with a portrait was started the same day and dropped for this draft. Checked on the owner's computer, no branch.
+- 2027-01-01 (owner: "follow primary.studio animation as it is. same pixel animation, size"): **pixel icons with the size and movement measured on primary.studio**: six drawings of 20px, 20px apart, 3 x 3 squares of 4px; every 220ms all move one place on, without a fade or colour. The six shapes are our own. They stand straight on the dark page, never in a white box (owner, same day).
+- 2027-01-01 (owner: "use primary.studio yellow color as the accent color", "remove white background from the grid"): **the accent is #C8FF54**, read from primary.studio, instead of orange, also in the share picture; form errors stay orange-red so they read as errors. **The project grid stands straight on the dark page**, 20px apart, edges on the header; the names stay in the corners. Checked on the owner's computer, no branch.
+- 2027-01-01 (owner, with a picture of the steps on the wide picture: "same background color as the background and make the texts white"): **the steps and the names on the project pictures have the colour of the page with white words**, as if cut out of the picture. The names follow the steps so nothing white is left. Checked on the owner's computer, no branch.
+- 2027-01-01 (owner, with https://manner.framer.website/: "copy the same mouse pointer interaction", "same open dark slightly big circle"): **a thin ring follows the mouse, and on the slider and the project pictures it grows into a dark circle that says (Open)**, measured there; own code. Also "use same yellow on the pixel animations as well": all pixel icons are in the accent colour. Checked on the owner's computer, no branch.
+- 2027-01-01 (owner, with a picture of primary.studio's grid: "a yellow stripe horizontally bottom" when pointed at; "slightly reduce the spacing ... maybe tiny bit"; "make pixel animation both yellow and white randomly"): **a project's name grows into a yellow stripe as wide as the picture**, the grid's gaps go from 20 to 14px, and the six moving pixel icons are yellow or white by chance. Checked on the owner's computer, no branch.
+- 2027-01-01 (owner: "remove pause motion buttons. no need to remove motions"): **the "Pause motion" button is gone, every motion stays.** Known cost, told to the owner: WCAG 2.2.2 asks for a way to stop what moves by itself; what is left is the reduced-motion setting of a visitor's device, and the reviews, strip and homepage picture resting under the mouse. Checked on the owner's computer, no branch.
+- 2027-01-01 (owner: "dont blur and zoom the grid or main slider", "in the grid just keep yellow stripe when hovering, thats enough"): **pictures never blur or zoom when pointed at**, and the dark (Open) circle is on the wide picture only. Checked on the owner's computer, no branch. Audit no issues at 13 sizes. **Published on "Yes, publish it", together with everything above from "the dark look" on.**
 
 ## Working agreement (from the owner)
 
@@ -388,78 +407,70 @@ This file is the permanent project memory for Claude on this repository. It hold
 2. **Test on the preview before publishing:** phone (320 to 412px), tablet (768) and desktop, plus the audit.
 3. **No `!important`** in `site.css` (the build rejects it). Change a rule at its source; use the tokens.
 4. **Header and footer live only in `build.js`** (`headerHTML`, `footerHTML`, the `NAV` list). Never add page-specific copies.
-5. **Font: Inter for everything, 400 and 500** (see Design system → Type). Don't add fonts.
-6. **The website is white with black surfaces and one orange** (owner 2027-01-01): one set of colour tokens in `:root`, no theme switch, no `data-theme`. Use the tokens, never hard-coded colours.
+5. **Fonts: Geist 400 and 500, Geist Mono for small capitals** (see Design system → Type). Don't add fonts.
+6. **The website is dark with one yellow-green** (owner 2027-01-01): colour tokens in `:root`; no light version, no theme switch, no `data-theme`. Use the tokens, never hard-coded colours.
 7. **Keep CSS braces balanced** (`assertStylesheetHealthy` fails the build otherwise). Keep `data/*.json` valid JSON.
 8. Don't rename or delete media based only on the file name: `data/projects.json` points at the files.
 
 ## Design system (current truth)
 
-This section is the authority on how the site looks and is built. Change logs below explain history; this section says what is true NOW. Update it in the same commit whenever any of it changes. **Swiss grid, 2027-01-01** (owner: "swiss grid it is", then a picture for the project grid): `site.css`, the templates and the page parts of `build.js` were written new; nothing of the look before it is layered underneath.
+This section is the authority on how the site looks and is built. Change logs below explain history; this section says what is true NOW. Update it in the same commit whenever any of it changes. **Dark look, 2027-01-01** (owner: "primary.studio look and feel but with mariogrunitz.com website colors and font sizes", after the owner's own draft picture): layout and spaces follow the draft and primary.studio, the calm, lines, labels, colours and text sizes follow mariogrunitz.com, all measured at 1440 and 390px. **Their words, pictures, logos, drawings and code are never copied.**
 
 ### Never change (without the owner explicitly asking)
-- **The aim (owner, 2027-01-01): a personal portfolio, never something that looks like a small agency.** It has to work for clients and for full-time jobs. The work first, one person, few words, a Swiss grid.
+- **The aim (owner, 2027-01-01): a personal portfolio, never something that looks like a small agency.** It has to work for clients and for full-time jobs. "I", one person. No partners, client names, client logos, team or news sections.
 - **No CV** to download: the About page does that (owner).
 - **A rule for everything, no one-off styles.** If a new part needs a size, colour or space that isn't a token, use the nearest token.
-- **Three equal columns carry everything**, 1200px wide in the middle of the window (only the black of the footer runs from edge to edge): header, pictures, titles, lists, packages, reviews, footer. A title stands in the first column and its content on the second and third. Nothing is indented, nothing is centred except the word inside a button.
-- **Everything is square (owner):** no round corners anywhere, also not the photo.
-- **The project grid follows the owner's picture of 2027-01-01:** three pictures side by side, very close together, the name and a small plus under each. Not one project after another.
-- **Turned down by the owner, don't suggest again:** pixel icons, a large button or a large "kasun" in the footer, a box that grows, a picture that grows while scrolling, a text above the homepage projects, a giant photo or hero on the homepage, pills round menu names, another font.
-- **Honesty:** the projects (Formwork Architects, Aterra) are **self-initiated** ("I made for myself" in the first sentence of each project page and "Self-initiated" in its facts; not on the grid, owner 2026-12-19, so it must stay on the project pages). Never imply client work. Never claim more than the CV supports ("12 years in design", confirmed by the owner 2026-12-20; the Experience list starts at 2017, the earlier roles are still to be added).
+- **Always four pictures in the homepage grid, two to a row (owner, 2027-01-01).** Real projects only; repeats show another picture.
+- **Turned down by the owner, don't suggest again:** a large button or a large "kasun" in the footer, numbered labels such as "(04) About", a box that grows, a picture that grows while scrolling, a text above the homepage projects, pills round menu names, another font.
+- **Honesty:** the projects (Formwork Architects, Aterra) are **self-initiated** ("I made for myself" in the first sentence of each project page and "Self-initiated" in its facts). Never imply client work. Never claim more than the CV supports ("12 years in design", confirmed by the owner 2026-12-20; the Experience list starts at 2017, the earlier roles are still to be added).
 - **Privacy:** never publish the phone number or the street address. Location is shown as "Colombo" only, with the time, in the footer.
 - **"Sri Lanka" appears nowhere on the site**, also not in structured data.
 - **Ogilvy: exactly one line, on About** (owner 2027-01-01): "Before going independent, I spent 5 years as an Art Director at Ogilvy." Never on the homepage, in titles, descriptions, share texts or structured data.
 - **No client or brand names from past agency work** (owner, 2026-12-14), anywhere (copy, alt text, meta, JSON-LD, file names).
-- **Reviews are real only**, from `site.json` `testimonials`, in black boxes (owner). A shortened one (`short`) is a whole sentence copied word for word, never reworded. "5.0 on Upwork" is plain text, never a link (owner).
+- **Reviews are real only**, from `site.json` `testimonials`. A shortened one (`short`) is a whole sentence copied word for word, never reworded. "5.0 on Upwork" is plain text, never a link (owner).
 - **Project images keep their colours**, also when pointed at.
 
-### Colour (black, white, one orange)
-- `--paper` #FFFFFF the page, `--ink` #0F0F0F text, the button, reviews and the footer, `--accent` #FF6B00 **the only accent**, `--panel` #F5F5F5 choices in the form and behind pictures while they load, `--line` #D9D9D6 lines in lists, `--grey` #6B6B68 quiet text on white, `--grey-large` #8A8A87 the second sentence in large words (large words only) and the line under a form field, `--on-dark` #A9A9A5 quiet text on black, `--error` form errors only.
-- **Orange marks what is chosen or pointed at:** the page you are on in the menu, the name under a picture, a link, the button, the chosen answer in the form, and "Recommended" on one package. Never text on white, never a page background, never decoration.
-- White on every page, no dark version.
+### Colour (every page is dark; no light version)
+- `--paper` #111110 page, `--ink` #EDEDEA words, `--grey` and `--line-strong` #95958F, `--line` #2A2A28 thin lines and behind pictures, `--card` #1D1D1B review cards, `--accent` #C8FF54 (owner), `--error` #FF6A3D for form errors only.
+- **The accent is a surface in one place only: the stripe under a project that is pointed at** (words on it `--paper`). Otherwise only: the pixel icons (the six that move switch between it and `--ink` by chance, both always there), small dots (menu, header note, recommended package, strip), a link pointed at, the button pointed at, focus.
+- Words on a picture (project names, the steps) stand on `--paper` in `--ink`, as if cut out of it. No white boxes, no light sections.
+### Type (Geist 400 and 500, Geist Mono 400)
+- **The fonts and sizes of mariogrunitz.com** (owner 2027-01-01: "use same fonts and sizes"; replaces Inter on the website, not in the panel). Both free, from Google Fonts, one request in `headAssets`.
+- `--size-hero` 52px, 30 on phones (line 1.05, -.03em) opens a page and stands before the projects; `--size-foot` 64px, 36: the footer sentence; `--size-say` 40px, 28 (1.05, -.03em) large sentences, prices, project names; `--size-lead` 24px, 20: names and questions 500 (1.2, -.015em), introductions and reviews 400 (1.35, -.01em); `--size-text` 14px, 13 on phones (1.45); `--size-label` 10px Geist Mono, 12px up to 1024px wide. Form fields are 16px on phones, or iPhones zoom in.
+- **Capitals only at label size:** small labels of facts, header note, steps, strip, footer columns, "Recommended"; project labels are Geist 12px capitals. Tap targets at least 24px.
 
-### Type (1 family, 2 weights, 4 sizes)
-- **Inter only**, with its optical sizes (400 and 500, one Google Fonts request in `headAssets`). Nothing above 500.
-- `--size-title` 36 to 44px (section titles, large words, prices), `--size-large` 20 to 24px (package names on the homepage, steps, reviews, form fields), `--size-text` 17px (nearly everything: header, menu, lists), `--size-small` 15px (names under pictures, what is in a package, footer).
-- Titles, names and labels are 500; large words (`.say`) are 400, **first sentence black, second grey**.
-- No capitals, no labels above titles, no arrows. The only sign is the plus under a picture.
-- Tap targets at least 24px.
+### Space
+- **One width: everything starts and ends with the header** (owner, several times): `--page` 1400px, `--edge` 40px beside it, 20 on phones. Only the strip runs to the edges of the window. `--side` 22.2% is the left column. **Measured on the owner's draft as 1440px wide (computer/phone):** `--top` 112/64px above the opening sentence, `--section` 112/80px between sections, `--part` 72/40px between a large sentence and what belongs to it, `--gap` 20px, `--grid` 14px between project pictures, `--row` 24/20px in lists. Space separates sections; no lines across the page. Square corners; only the initials and the review cards are round.
+- Layout changes at 700px (one column), packages at 820px, project pages at 900px.
 
-### Space and lines
-- `--edge` 24px beside the page (16px on phones), `--gap` 10px between columns and pictures, `--page` 1248px (1200px of content; owner found the full width too wide), `--air` 24px that text keeps free before the next column and inside black boxes, `--between` 22px between paragraphs, `--section` 140/96px between sections, `--top` 112/64px under the header (56/40px on the homepage, so the pictures come early).
-- One breakpoint, 700px: one column.
-- Lines are thin and only stand above the entries of a list (`--line`) or a package (`--ink`).
-
-### Feedback and movement
-- **Nothing moves by itself.** No slider, no strip, no drifting, nothing that appears on scrolling. So there is no pause button.
-- **Menu:** one orange block (`.site-nav::before`; `site.js` sets `--at` and `--wide`) stands on the current page, moves to the word pointed at or reached by keyboard, and goes back. Without JavaScript the current page is simply orange.
-- **Pictures in the grid:** orange runs in from the left behind the name and the plus turns a quarter. Form choices do the same.
-- Pages fade into each other. **A picture opens into its project and goes back** (`data-opens`, `OPENING` in the head: don't move it). A photo opens into the viewer (`morph` in `site.js`).
-- Focus: 2px outline. With reduced motion nothing moves. Nothing is ever hidden without JavaScript.
+### Movement
+- **By itself:** the homepage picture (every 2 seconds), the strip (60px a second), the reviews (30px a second), the pixel icons (one place on every 220ms, only in view). **No pause button (owner).** With reduced motion none of them moves, and anything new that moves by itself must obey that too. The strip and the reviews rest under the mouse. The picture also rests out of view and under keyboard focus.
+- **Coming into view** (`.is-below`, set by `site.js` only on `.tile` under the window): a light sheet leaves a project picture upwards. Without JavaScript everything is simply there.
+- **Pointer** (`.ring`, mouse only, not with reduced motion): a 32px ring trails the arrow by about a tenth of a second. On `.stage` only, the arrow goes and the ring grows to a 96px `--paper` circle with "(Open)" in 400ms. **Pictures never blur or zoom, and a project in the grid only gets its stripe (owner).** The homepage picture waits while pointed at.
+- **Pages:** a picture opens into its project and goes back (`data-opens`, `OPENING`: don't move it). A photo opens into the viewer (`morph` in `site.js`). With reduced motion nothing moves.
 
 ### Brand mark
-- **The full name, "Kasun Ranawake"**, in text size in the header, with "Brand identity designer and art director" under it (`logoHTML`, `headerHTML`), or the owner's uploaded SVG (`logo` in `site.json`).
-- **Tab icon and phone icon:** a white "k" on a black square (`favicon.svg`, `favicon.ico`, `apple-touch-icon.png`). **Share picture** `assets/og/og-image.png`, 1200 x 630: white, role and services in columns, the name large, one orange block. Redrawn 2027-01-01.
+- "Kasun Ranawake" in the header, or an uploaded SVG (`logo` in `site.json`, `logoHTML`). Tab icon and phone icon: a white "k" on a black square. **Share picture** `assets/og/og-image.png`, 1200 x 630: the headline on the dark page, a thin line and the address with a dot in the accent colour.
 
 ### Shared components (one source each, in `build.js`)
-- **Grid:** `.grid` (three columns), `.three` (three boxes), `.tiles` (pictures). A section is `sectionHTML(id, title, content, extra)`: title and extra in the first column (`.side`), content on two columns (`.main`). `.section--wide`: the title above three boxes. `.grid--tall`: something more under the title (the photo on About, "What happens next" on Contact).
-- **Header** (`headerHTML`, `NAV`): name and role, menu under each other in the second column, email at the right edge. On phones name and menu side by side, no email (the footer has it). **No menu button and no sheet on phones.** It scrolls away with the page.
-- **Footer** (`footerHTML`): one black bar: email, profiles, and the year, name and Colombo time. **Keep it this empty (owner).**
-- **Project grid** (`gridPictures`, `tilesHTML`): **every project once, newest first, three places in a row, no fillers (owner).** A place without a project stays empty and white until the next one; never repeat a project or put a box there. The picture is `first` in `data/letter.json`, else the first picture of the project. New work joins by itself. Under it: the project, its field and discipline, and a plus. Under each other on phones.
-- **List row** (`rowHTML`): two parts on the second and third column; `number` for steps, `whole` for one part.
-- **Large words** (`sayHTML`): first sentence black, second grey, and optionally a paragraph.
-- **Packages** (`renderPackageRows` on the homepage, `renderPackages` on Services). **Reviews** (`renderReviews`): three black boxes, `short` when it is word for word in `quote`.
-- `.link` for everything that can be pressed inside text; `.btn` only for Send; `mailLink` for the address. Icons (Lucide, `tools/lucide-LICENSE.txt`) only in the photo viewer.
+- **Header** (`headerHTML`, `NAV`): name left, menu in the middle, on the right (from 901px) "Usually replies within a day" from `replyTime`, which leads to Contact; stays at the top. On phones "Menu" opens a sheet over the whole window; without JavaScript the links stand in the bar.
+- **Wide picture** (`renderStage`, `PROMISES`): every picture of every project, newest first, each leading to its project, 2.25 wide to 1 high. Three steps in the colour of the page in the lower left corner with the owner's words; they don't move and can't be pressed. New work joins by itself.
+- **Section** (`sectionHTML`): left a small name and the six pixel icons (`dotBox`, no background), or nothing; right a large title and the content. At most one group of icons on a page. **Facts** (`factsHTML`): three side by side with a small label.
+- **Small drawings** (`DOTS`, `dotIcon`): 3 x 3 places of 4px, 4px apart, 20px. Our own six shapes: never use Primary's. Decoration only.
+- **Project grid** (`gridPictures(projects, places)`, `tilesHTML`): no frame or background, `--grid` 14px apart, two to a row, the name in the lower left corner of each picture; pointed at or reached by keyboard it grows into a stripe over the whole width in the accent colour. Four places on the homepage, two under "More work", always full: newest project first, repeats with another picture. Pictures: `first`, `second` in `data/letter.json`, else the project's order. **From the fifth project on the homepage shows the newest four: then a page with all work is needed.**
+- **Packages** (`renderPackages`). **Reviews** (`renderReviews`, `reviewCard`): dark cards (`--card`, 16px corners, initials) that move left at 30px a second between the edges of the header, never wider. They rest under the pointer; with reduced motion each card stands still once. New reviews join by themselves. Test: `steps/reviews-movement.ps1` on the owner's computer. `pairsHTML`, `rowHTML`, `goHTML` (`.link`), `renderFigures`, `renderExperience`, `renderPrinciples`.
+- **Strip and footer** (`STRIP`, `footerHTML`): every line of the strip must also be true on Services. Under it five columns (who, Contact with the time, Elsewhere, Index, Not sure yet? from `servicesCta`), the large sentence, and a last line with the year.
+- `.btn` for "Start a project" on packages and Send. Icons (Lucide, `tools/lucide-LICENSE.txt`) only in the photo viewer.
 
 ### Pages
-- **Home `/` is the Work page** (owner's wish: the gallery as the home). The sentence "Brand identity for growing businesses that have outgrown their logo." (h1) with `profile.intro` in grey, in the first column and in text size; the project grid; Services, one line per package with time and price; Reviews.
-- **Project pages:** in the first column the name, the sentence, the idea and the facts in grey (stays in view on computers); every picture the same size on two columns with its caption under it; then "More work", up to three other projects. No price on project pages.
-- **Services `/services/`:** opening words; Packages (`packagesNote`, three columns: for whom, price, time, what is in it, "Start a project" which opens Contact with the package chosen); How it works; Good to know; Questions with "Ask me something else"; Reviews. Data from `site.json`. The build fails on purpose with no package.
-- **About `/about/`:** opening words with the Ogilvy line, the photo under the title; How I work (`principles`, with `aboutApproach` in grey under the title); What I do (`capabilities`); Experience. JSON-LD: ProfilePage.
-- **Contact `/contact/`:** `servicesCta` joined with `replyTime` as the large words; left the address and "What happens next"; right the form: package, budget and start as choices (`.pick`, real radio buttons; "Not sure yet" sends nothing), then message, name and email on a line. `?package=` and `?project=` prefill it; posted by `site.js` to `https://admin.brandsbykasun.com/api/enquiry`; errors next to the field. JSON-LD: ContactPage. **Sending:** the button says "Sending" with a turning ring; after 5 seconds "Still sending"; a failure keeps every word and the button says "Try again". **Sent:** the form and its large words give way to `.sent`: "Your message is sent", the address the reply goes to, "Correct it and send again", a copy of what was sent, "See my work" and "Send another message". Focus moves to its title.
+- **Home `/` is the Work page** (`#work` is the sentence above the grid): who, facts, wide picture, one sentence, four pictures, About, reviews. No prices, only a link to Services.
+- **Project pages:** name, sentence, idea and facts stay on the left; every picture has the same size on the right (owner, 2026-12-28); More work. No price.
+- **Services `/services/`:** opening words (second sentence of `servicesIntro`; the homepage has the first), the rest with `packagesNote`; packages; How it works; Good to know; all reviews; Questions. The build fails on purpose with no package.
+- **About `/about/`:** opening words, photo with the Ogilvy line and four figures, principles, Experience. JSON-LD: ProfilePage.
+- **Contact `/contact/`:** `servicesCta` joined with `replyTime`; address and "What happens next" on the left; the form on the right: name, email, package, budget, start (lists; "Not sure yet" sends nothing), message. Names and values are the same as before, so the panel needs nothing. `?package=` and `?project=` prefill it; posted by `site.js` to `https://admin.brandsbykasun.com/api/enquiry`; errors next to the field. JSON-LD: ContactPage. **Sending:** the button says "Sending"; after 5 seconds "Still sending"; a failure keeps every word and the button says "Try again". **Sent:** the form and the opening words give way to `.sent` with the reply address, "Correct it and send again", a copy of what was sent, "See my work" and "Send another message". Focus moves to its title.
 - **404:** "This page doesn't exist." and a link to the work. `noindex`, no canonical.
 - **Redirects** (`_redirects`): `/work/` and `/projects/` → `/`, `/approach/` → `/about/`, `/brand-check/` → `/services/`. **The panel must not check `/work/`** (Health and the daily Google check): a redirect would count as an error.
-- **In `site.json` but not shown since the Swiss grid:** `goodFit`, `handover`. Kept, so they can come back.
+- **In `site.json` but not shown:** `goodFit`, `handover`. Kept, so they can come back.
 
 ### Project images (the owner makes these; agreed rules for new artwork)
 - 4:3 everywhere. Same order for every project: cover, the logo alone, main use, close-up, second use, on screen, colours. Cover: one strong photo to all four edges with the name once and nothing else. Flat panels: the item centred, 60–70% of the height, one panel colour per project. The same palette page for every project. Full colour, soft daylight.
@@ -484,7 +495,7 @@ This section is the authority on how the site looks and is built. Change logs be
 ### CSS conventions
 - One stylesheet, `assets/css/site.css`: tokens, then base, then one `/* ===== Name ===== */` section per component in page order. No `@layer`, no `!important`, no page-specific overrides of shared components; a page-only element gets its own class.
 - Use the tokens for every colour, size, space and radius.
-- `site.js` holds only live behaviour: the block in the menu, the visit counter, fetching a project's first picture, the photo viewer, the contact form, year, the footer clock, reduced-motion videos.
+- `site.js` holds only live behaviour: the menu, what comes into view, the speed of the strip and reviews, the ring round the pointer, the pixel icons, the homepage picture, the visit counter, fetching a project's first picture, the photo viewer, the contact form, year, the footer clock, reduced-motion videos.
 
 ### Content and build conventions
 - Content comes only from `data/site.json` and `data/projects.json` (edited in the Studio panel). Templates hold structure; `build.js` renders: `index.html` (home), `project-template.html`, `services-template.html`, `about-template.html`, `contact-template.html`, `layout.html` (404).
@@ -512,7 +523,7 @@ To commit without git, use the GitHub Git Data API via `gh api`:
 - header and footer overlaps
 - tap targets under 24px
 - off-colour backgrounds
-- sections that don't start on the header's left edge, and a project that stands twice in the grid
+- sections that don't start on the header's left edge, and a homepage grid without exactly four places
 It takes about 75s. In the built-in browser, start it with `window.siteAudit().then(r => window.__r = r)` and read `__r` later, because one call times out at 45s. `/tools` is not deployed.
 
 Because there is no local Node.js, `build.js` can't be run locally; the Cloudflare build is the check. If that build fails, Cloudflare keeps serving the previous deployment.
@@ -815,10 +826,10 @@ Newest last. Every dashboard or API change that affects the site, with old value
 - **2026-12-28 (Brand check removed):** Pages project `brandsbykasun-portfolio`: the Pages Function `/api/brand-check` removed through the repo, and a 301 from `/brand-check/` to `/services/` added in `_redirects`. Old value: one function, no such redirect. No dashboard setting changed. Undo: restore the files from commit 604647d.
 ## Site map
 
-- `/`: the work: one sentence, the project grid, Services in one line per package, Reviews.
+- `/`: who and what, the project grid, what I do, packages, approach, reviews.
 - `/projects/<slug>/`: Formwork and Aterra.
 - `/services/`: packages, how it works, good to know, questions, reviews.
-- `/about/`: photo and introduction, how I work, what I do, experience.
+- `/about/`: introduction, figures, photo, experience.
 - `/contact/`: the form, the address, what happens next.
 - `/work/` and `/projects/` redirect to `/`; `/approach/` to `/about/`; `/brand-check/` to `/services/`.
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#FFFFFF">
+  <meta name="theme-color" content="#111110">
   <meta name="author" content="Kasun Ranawake">
   <meta name="robots" content="index, follow">
   <title>{{TITLE}}</title>
@@ -25,21 +25,12 @@
 <body class="page-services">
   {{HEADER}}
   <main id="main">
-    <section class="section grid" aria-labelledby="services-title">
-      <p class="title">Services</p>
-      <div class="main">
-        {{SERVICES_TOP}}
-      </div>
-    </section>
-    <section class="section section--wide" aria-labelledby="packages-title">
-      <div class="side"><h2 class="title" id="packages-title">Packages</h2><p class="grey">{{PACKAGES_NOTE}}</p></div>
-      <div class="three">{{PACKAGES}}
-      </div>
-    </section>
+    {{SERVICES_TOP}}
+    {{PACKAGES}}
     {{PROCESS}}
     {{TERMS}}
-    {{FAQ}}
     {{QUOTES}}
+    {{FAQ}}
   </main>
   {{FOOTER}}
   <script src="/assets/js/site.js?v={{ASSET_VERSION}}" defer></script>

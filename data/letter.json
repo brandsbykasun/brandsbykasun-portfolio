@@ -1,8 +1,10 @@
 {
   "formwork": {
-    "first": "/assets/Formwork-05.webp"
+    "first": "/assets/Formwork-05.webp",
+    "second": "/assets/Formwork-06.webp"
   },
   "aterra": {
-    "first": "/assets/Aterra-01.webp"
+    "first": "/assets/Aterra-01.webp",
+    "second": "/assets/Aterra-05.webp"
   }
 }
