@@ -345,7 +345,7 @@ This file is the permanent project memory for Claude on this repository. It hold
   - Kept from the owner's drafts: menu on the right, black reviews that drift slowly, the yellow, "kasun", the black footer with columns. Kept from the site: the four steps as buttons, Inter (Primary's font is paid), white, reduced motion, "Pause motion".
   - Their words, pictures, logo and code are not used.
 - 2027-01-01 (owner, on the preview: "no need pills outline shape on navigation buttons", "no need fullwidth images on the header or the review areas", "everything should be same width as the navigation panel except the footer", "make this grid in services page center"): **one width for everything.** The wide pictures, both review areas and the board now start and end with the header; the inset of a fifth (`.inset`) is gone; menu names are plain words. The yellow strip counts as the top of the footer. This replaces Primary's full width, inset and pills from the entry above. The whole new look (this entry and the two above) was published on "Yes, publish it"; the branch `page-check` was deleted.
-- 2027-01-01 (owner, with a picture of the yellow tile on Work: "remove this white box", "just leave the yellow box, new work will fill the gaps"): **no white label on the yellow tile**, on Work and the homepage. White labels are for projects only. Previewed on `page-check`.
+- 2027-01-01 (owner, with a picture of the yellow tile on Work: "remove this white box", "just leave the yellow box, new work will fill the gaps"): **no white label on the yellow tile**, on Work and the homepage. White labels are for projects only. Previewed on `page-check` (audit no issues). Published on "Yes, publish it"; the branch was deleted.
 
 ## Working agreement (from the owner)
 
