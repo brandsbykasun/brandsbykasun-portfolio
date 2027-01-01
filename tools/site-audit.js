@@ -35,7 +35,7 @@ async function siteAudit(opts = {}) {
     const tag = `${theme} ${w}x${h} ${u}`;
     const vis = (e) => { const cs = win.getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
     const skip = (e) => e.closest('[hidden]');
-    const allowedBg = (e) => e.closest('.btn,.skip-link,.tile,.gallery-media,.lightbox,option,.visually-hidden,.stage,.ring,.review,.review-mark,.strip');
+    const allowedBg = (e) => e.closest('.btn,.skip-link,.tile,.gallery-media,.lightbox,option,.visually-hidden,.stage,.ring,.review,.review-mark,.strip,.plan');
     if (d.documentElement.scrollWidth > w + 1) issues.push(`${tag}: horizontal overflow (${d.documentElement.scrollWidth}px)`);
     const paper = win.getComputedStyle(d.body).backgroundColor;
     for (const e of d.querySelectorAll('body, body *')) {
@@ -54,7 +54,10 @@ async function siteAudit(opts = {}) {
     }
     // Every part starts on the left edge of the header.
     const edge = (max) => Math.max(w <= 700 ? 20 : 40, (d.documentElement.clientWidth - max) / 2);
-    for (const e of d.querySelectorAll('.sheet,.inner,.section,.hero.page-top,.bar-name,.foot-cols,.page-lead,.section:not(.section--side) :is(.say,.dot-box),.section:not(.section--side) .row')) if (vis(e) && ![edge(1400)].some((x) => Math.abs(e.getBoundingClientRect().left - x) <= 1)) issues.push(`${tag}: not on a left edge: ${e.className}`);
+    for (const e of d.querySelectorAll('.sheet,.inner,.section,.hero.page-top,.bar-name,.foot-cols,.page-lead,.section-side')) if (vis(e) && ![edge(1400)].some((x) => Math.abs(e.getBoundingClientRect().left - x) <= 1)) issues.push(`${tag}: not on a left edge: ${e.className}`);
+    // The text stands on the right of its title, where the second package starts.
+    const two = edge(1400) + (Math.min(d.documentElement.clientWidth - 2 * edge(1400), 1400) + 20) / 3;
+    for (const e of d.querySelectorAll('.page-lead.lead > p,.section:not(.section--side) > .section-main')) if (w > 1000 && vis(e) && Math.abs(e.getBoundingClientRect().left - two) > 1) issues.push(`${tag}: text not right of its title: ${e.className || e.parentElement.className}`);
     if (u === '/' && d.querySelectorAll('.tile').length !== 4) issues.push(tag + ': not four places in the grid');
     const apart = (list, what) => { const all = [...d.querySelectorAll(list)].filter(vis).map((e) => e.getBoundingClientRect()); for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) { const a = all[i], b = all[j]; if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) issues.push(`${tag}: ${what} overlap`); } };
     apart(w <= 700 ? '.bar-name,.bar-menu' : '.bar-name,.site-nav a', 'menu words');

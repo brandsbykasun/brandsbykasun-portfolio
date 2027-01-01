@@ -1,5 +1,5 @@
 /* Kasun Ranawake: site script. No dependencies. The menu, what comes into view, what moves by itself, the visit
-   counter, a project's first picture fetched ahead, the photo viewer, the enquiry form, the year and the time, calm videos for reduced motion. */
+   counter, a project's first picture fetched ahead, the photo viewer, the enquiry form, the time, calm videos for reduced motion. */
 (() => {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -33,7 +33,7 @@
     });
   }
 
-  /* A thin ring follows the pointer a moment later. On the wide picture it grows into a dark circle that says
+  /* A thin ring follows the pointer a moment later. On the wide picture and the project pictures it grows into a dark circle that says
      Open, and the arrow goes. Only with a mouse (measured on manner.framer.website, owner). */
   if (!reduceMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     const ring = document.createElement('div');
@@ -44,7 +44,7 @@
     document.body.append(ring);
     document.documentElement.classList.add('has-ring');
     let x = 0, y = 0, toX = 0, toY = 0, last = 0, moving = false;
-    const look = (el) => ring.classList.toggle('is-open', Boolean(el && el.closest('.stage')));
+    const look = (el) => ring.classList.toggle('is-open', Boolean(el && el.closest('.stage,.tile')));
     const follow = (now) => {
       const part = 1 - Math.exp(-Math.min(now - last, 100) / 100);   /* the same speed on every screen */
       last = now;
@@ -366,8 +366,6 @@
     sent.querySelector('[data-sent-again]').addEventListener('click', () => { form.elements.message.value = ''; showSent(false); bringIn(form.elements.message); });
   }
 
-  /* Copyright year. */
-  document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = String(new Date().getFullYear()); });
   // The time in Colombo in the footer, changed on the minute and when the page is shown again. Without JavaScript it says GMT+5:30.
   const clocks = document.querySelectorAll('[data-clock]');
   const showTime = () => { const now = new Date().toLocaleTimeString('en-US', { timeZone: 'Asia/Colombo', hour: 'numeric', minute: '2-digit' }); clocks.forEach((el) => { el.textContent = now; }); };

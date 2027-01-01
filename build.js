@@ -296,7 +296,13 @@ addEventListener('pagereveal',(e)=>{if(!e.viewTransition)return;const n=window.n
 })();`;
 // Pages of this site are fetched when someone points at a link, so they open at once. Only fetched, not run: no visit is counted.
 const AHEAD = JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/assets/*' } }] }, eagerness: 'moderate' }] });
+const ENTERING = `(()=>{const n=performance.getEntriesByType('navigation')[0],t=n?n.type:'';if(window!==top||t==='back_forward'||(t!=='reload'&&document.referrer.startsWith(location.origin+'/')))return;document.documentElement.classList.add('is-entering')})()`;
+// KASUN in the letters of the footer. Two wavy edges flow through it from left to right; the wave repeats every 438 units. A mask, not a clipPath: until the font is there a mask hides everything, a clipPath shows a box.
+const NAME_FONT = `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;text=KASUN%C2%A9&amp;display=block">`;
+const INTRO = `<div class="intro" aria-hidden="true"><svg viewBox="50 -863 2347 875"><mask id="intro-name" maskUnits="userSpaceOnUse" x="50" y="-863" width="2347" height="875"><text>KASUN</text></mask><g mask="url(#intro-name)"><rect x="50" y="-863" width="2347" height="875"/><g class="intro-flow intro-flow--ahead"><path d="M-2600-1305H0q130 109 0 219t0 219t0 219t0 219t0 219t0 219t0 219H-2600z"/></g><g class="intro-flow"><path d="M-2600-1305H0q130 109 0 219t0 219t0 219t0 219t0 219t0 219t0 219H-2600z"/></g></g></svg></div>`;
 const headAssets = () => `<script>${OPENING}</script>
+  <script>${ENTERING}</script>
+  ${NAME_FONT}
   <script type="speculationrules">${AHEAD}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -333,7 +339,9 @@ const headerHTML = (site) => `<a class="skip-link" href="#main">Skip to content<
 // half of it is wider than any screen; only the first copy is read by screen readers.
 const STRIP = ['One designer, start to finish', 'A fixed quote before we start', 'Two rounds of changes', '50% to start', 'You own the final files', 'Working worldwide', '12 years in design'];
 const stripHTML = () => `<div class="strip" data-drift="60"><div class="strip-track">${Array.from({ length: 6 }, (_, i) => `<ul${i ? ' aria-hidden="true"' : ''}>${STRIP.map((x) => `<li>${escapeHTML(x)}</li>`).join('')}</ul>`).join('')}</div></div>`;
-// The only footer (owner's draft): the strip, five short columns, one large sentence (the owner's own statement) and a last line.
+// The only footer (owner's draft): the strip, five short columns and the name as wide as the page.
+// The viewBox is the edge of the drawn letters (Bebas Neue, 1000px),
+// so they start and end exactly with the header: measure it again after a change of font or word. The font file (NAME_FONT) holds only these six signs.
 const footerHTML = (site) => {
   const cta = splitIntro(site.servicesCta);
   return `${stripHTML()}
@@ -345,33 +353,35 @@ const footerHTML = (site) => {
       <div><p class="label grey">Index</p><ul>${NAV.map(([href, , label]) => `<li><a href="${href}">${label}</a></li>`).join('')}</ul></div>
       <div><p class="label grey">Not sure yet?</p><p>${escapeHTML(cta.first)}</p><p class="grey">${escapeHTML(cta.rest)}</p><p>${goHTML('/contact/', 'Send a message')}</p></div>
     </div>
-    <p class="foot-say">A logo is never the goal. Recognition is.</p>
-    <div class="foot-end label grey"><p>&copy; <span data-year>${new Date().getFullYear()}</span> Kasun Ranawake</p></div>
+    <svg class="foot-mark" viewBox="41 -710 2657 720" role="img" aria-label="Kasun, copyright"><text>KASUN<tspan x="1981">&copy;</tspan></text></svg>
   </footer>`;
 };
 // The opening of every page but the homepage and projects: a large sentence and the rest of its introduction.
 const splitIntro = (text) => { const m = String(text || '').trim().match(/^(.+?[.!?])\s+(.+)$/s); return m ? { first: m[1], rest: m[2] } : { first: String(text || '').trim(), rest: '' }; };
 const sayHTML = (id, words, attr = '') => `<h1 class="hero page-top" id="${id}"${attr}>${escapeHTML(words.filter(Boolean).join(' '))}</h1>`;
-const leadHTML = (text) => (text ? `<p class="lead page-lead">${escapeHTML(text).replace(/\n/g, '<br>')}</p>` : '');
-// A section: a large title and the content on the left edge, with six small drawings above it or nothing. `name` puts a small name
-// and the drawings in a left column instead, so the left edge is never empty.
+const leadHTML = (text) => (text ? `<div class="lead page-lead"><p>${escapeHTML(text).replace(/\n/g, '<br>')}</p></div>` : '');
+// A section: the large title on the left, with six small drawings under it or nothing, and what belongs to it on the right.
+// `name` puts a small name and the drawings on the left instead, and the title above the content.
 const dotBox = () => `<div class="dot-box">${Object.keys(DOTS).map(dotIcon).join('')}</div>`;
-const sectionHTML = (id, title, body, side = '', name = '') => `<section class="section${name ? ' section--side' : ''}" aria-labelledby="${id}">${side ? `
-      <div class="section-side">${name ? `<p class="section-name">${escapeHTML(name)}</p>` : ''}${side}</div>` : ''}
-      <div class="section-main">
-        <h2 class="say" id="${id}">${escapeHTML(title)}</h2>
+const sectionHTML = (id, title, body, side = '', name = '') => {
+  const h2 = `<h2 class="say" id="${id}">${escapeHTML(title)}</h2>`;
+  return `<section class="section${name ? ' section--side' : ''}" aria-labelledby="${id}">
+      <div class="section-side">${name ? `<p class="section-name">${escapeHTML(name)}</p>` : h2}${side}</div>
+      <div class="section-main">${name ? `
+        ${h2}` : ''}
         ${body}
       </div>
     </section>`;
+};
 // Facts side by side, each with a small label above it.
 const factsHTML = (list) => `<dl class="triple">${list.map(([label, text]) => `<div><dt class="label grey">${escapeHTML(label)}</dt><dd>${escapeHTML(text)}</dd></div>`).join('')}</dl>`;
 // The one list row: a number or years, then words, then grey text. Without `title` only a number and words.
 const rowHTML = (first, text, title = '') => `<li class="row${title ? '' : ' row--text'}"><p class="grey">${escapeHTML(first)}</p>${title ? `<h3 class="lead">${escapeHTML(title)}</h3>` : ''}<p${title ? ' class="grey"' : ''}>${escapeHTML(text)}</p></li>`;
-const pairsHTML = (list) => `<ul class="pairs">${list.map((x) => `<li>${escapeHTML(x)}</li>`).join('')}</ul>`;
+const pairsHTML = (list, label = '', last = '') => `<ul class="pairs"${label ? ` aria-label="${escapeHTML(label)}"` : ''}>${list.map((x) => `<li>${escapeHTML(x)}</li>`).join('')}${last ? `<li>${last}</li>` : ''}</ul>`;
 // Every page is dark; there is no light version.
 const shell = (html, site) => html
   .replaceAll('{{HEAD_ASSETS}}', () => headAssets())
-  .replaceAll('{{HEADER}}', () => headerHTML(site))
+  .replaceAll('{{HEADER}}', () => INTRO + headerHTML(site))
   .replaceAll('{{FOOTER}}', () => footerHTML(site))
   .replaceAll('{{ASSET_VERSION}}', ASSET_VERSION);
 
@@ -499,7 +509,7 @@ const renderReviews = (site, list) => {
       <div class="reviews-window" data-drift="30"><div class="reviews-track">${Array.from({ length: half * 2 }, (_, i) => `<ul${i ? ' aria-hidden="true"' : ''}>${list.map(reviewCard).join('')}</ul>`).join('')}</div></div>
     </section>`;
 };
-// The packages side by side: price, name, for whom, what is in it. The recommended one has a line in the accent colour.
+// The packages side by side: price, name, for whom, what is in it. Each panel is higher than the one before; the recommended one has a stripe in the accent colour on top.
 const renderPackages = (data) => `<div class="plans">${data.packages.map((p) => `
         <article class="plan${p.featured ? ' plan--main' : ''}" id="${slugOf(p.name)}">
           <p class="label">${p.featured ? 'Recommended' : 'From'}</p>
@@ -540,7 +550,7 @@ function buildServicesPage(site, personLD, projects) {
     // The homepage already opens with the headline and the first sentence, so this page opens with the second.
     SERVICES_TOP: sayHTML('services-title', [more.first || site.servicesHeadline]) + leadHTML([more.rest, site.packagesNote].filter(Boolean).join(' ')),
     PACKAGES: `<section class="inner" aria-labelledby="packages-title"><h2 class="visually-hidden" id="packages-title">Packages</h2>${renderPackages(data)}</section>`,
-    PROCESS: data.process.length ? sectionHTML('process-title', 'How it works', `<ol>${data.process.map((s, i) => rowHTML(String(i + 1), s)).join('')}</ol>`, dotBox()) : '',
+    PROCESS: data.process.length ? sectionHTML('process-title', 'How it works', `<ol>${data.process.map((s, i) => rowHTML(String(i + 1), s)).join('')}</ol>`) : '',
     TERMS: data.terms.length ? sectionHTML('terms-title', 'Good to know', pairsHTML(data.terms)) : '',
     FAQ: data.faq.length ? sectionHTML('faq-title', 'Questions', `<div>${data.faq.map((f) => `<details class="question" name="questions"><summary><h3>${esc(f.q)}</h3><span class="plus" aria-hidden="true"></span></summary><p>${esc(f.a)}</p></details>`).join('')}</div><p>${goHTML('/contact/', 'Ask me something else')}</p>`) : '',
     QUOTES: renderReviews(site, data.testimonials)
@@ -696,7 +706,6 @@ async function main() {
   // Homepage, in the order of the owner's draft (2027-01-01): who, facts, wide picture, one sentence, four pictures, about, reviews.
   const homeLD = { '@context': 'https://schema.org', '@graph': [personNode(site), websiteNode(),
     projectList(orderedProjects, `${BASE_URL}/#work`, 'Work')] };
-  const capabilityIcons = ['diamond', 'cup', 'zig', 'up', 'heart'];
   const home = shell(read('index.html'), site)
     .replaceAll('{{HOMEPAGE_DESCRIPTION}}', () => esc(site.metaDescription || 'Brand identity projects by Kasun Ranawake, a brand identity designer with 12 years in design.'))
     .replaceAll('{{HOMEPAGE_IMAGE}}', SHARE_IMAGE)
@@ -706,8 +715,7 @@ async function main() {
     .replace('{{PROJECTS}}', () => tilesHTML(gridPictures(orderedProjects, 4)))
     .replace('{{QUOTES}}', () => renderReviews(site, services.testimonials))
     .replace('{{WHO}}', () => sectionHTML('who-title', 'You talk to the person doing the design.', `<p class="grey who-text">${esc((site.profile || {}).intro || '')}</p>
-        <ul class="skills" aria-label="What I do">${cleanList(site.capabilities).map((x, i) => `<li>${dotIcon(capabilityIcons[i % capabilityIcons.length])}${esc(noStop(x))}</li>`).join('')}</ul>
-        <p>${goHTML('/services/', 'See all packages and prices')}</p>`, dotBox(), 'About'));
+        ${pairsHTML(cleanList(site.capabilities).map(noStop), 'What I do', goHTML('/services/', 'See all packages and prices'))}`, dotBox(), 'About'));
   out('index.html', home);
 
   const photo = (site.profile || {}).photo;
