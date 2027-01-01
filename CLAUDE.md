@@ -347,6 +347,8 @@ This file is the permanent project memory for Claude on this repository. It hold
 - 2027-01-01 (owner, on the preview: "no need pills outline shape on navigation buttons", "no need fullwidth images on the header or the review areas", "everything should be same width as the navigation panel except the footer", "make this grid in services page center"): **one width for everything.** The wide pictures, both review areas and the board now start and end with the header; the inset of a fifth (`.inset`) is gone; menu names are plain words. The yellow strip counts as the top of the footer. This replaces Primary's full width, inset and pills from the entry above. The whole new look (this entry and the two above) was published on "Yes, publish it"; the branch `page-check` was deleted.
 - 2027-01-01 (owner, with a picture of the yellow tile on Work: "remove this white box", "just leave the yellow box, new work will fill the gaps"): **no white label on the yellow tile**, on Work and the homepage. White labels are for projects only. Previewed on `page-check` (audit no issues). Published on "Yes, publish it"; the branch was deleted.
 - 2027-01-01 (owner: "the yellow box is still here"): **the yellow tile is gone completely** from Work and the homepage; only projects stand in the grid and an empty last place stays white. Claude had misread the request above and removed only its label. Previewed on `page-check` (audit no issues). Published on "Yes, publish it"; the branch was deleted.
+- 2027-01-01 (owner: "delete gudfellas project entirely on admin panel and the works even from the google drive", then "Yes, delete it"): **Gudfellas Studio is gone**: page, cards, pictures, film, share picture and panel entry (Trash, then Delete forever); its Drive folder is in the Drive bin. Two projects are left: Formwork Architects (2026) and Aterra (2025). Older entries that name it are history; never name or suggest it again. `data/letter.json` has no `rules` picture now, so the site picks one by itself.
+  - After Delete forever in the panel, remove `assets/og/<slug>.jpg`, the page in `tools/site-audit.js` and the Drive project folder by hand: the panel doesn't.
 
 ## Working agreement (from the owner)
 
@@ -389,7 +391,7 @@ This section is the authority on how the site looks and is built. Change logs be
 - **Header:** full-width bar, "kasun" on the left, no pill around it (owner).
 - **Everything is left-aligned (owner, 2026-12-23; replaces the four centred places):** every page. Nothing is centred except the words inside a button and, up to 640px, the portrait graphic on About (owner 2026-12-28).
 - **Icons** (`SYMBOLS` and `symbol()` in `build.js`; owner 2026-12-23, instead of the pixel icons): one family of thin round lines from **Lucide** (ISC, `tools/lucide-LICENSE.txt`). Take any new one from the same set. Always `--ink`, never coloured or animated. Letter, pencil, cup and browser window (28px) sit on four small `--panel` tiles (52px, 12px corners) on the ring round the portrait; folders and files (22px) in About's "What you receive"; an envelope in the contact thank-you; a compass on the 404 page (48px). Nowhere else. The arrows beside links and on questions are drawn by CSS from `--chevron`.
-- **Honesty:** the three projects are **self-initiated** ("I made for myself" in the first sentence of each project page since 2026-12-20, "concept" before; "Self-initiated" in each project page's Details; **not on cards or lists**, owner 2026-12-19, so it must stay on the project pages). Never imply client work. Never claim more than the CV supports ("12 years in design", confirmed by the owner 2026-12-20; the Experience list starts at 2017, the earlier roles are still to be added).
+- **Honesty:** the projects (Formwork Architects, Aterra) are **self-initiated** ("I made for myself" in the first sentence of each project page since 2026-12-20, "concept" before; "Self-initiated" in each project page's Details; **not on cards or lists**, owner 2026-12-19, so it must stay on the project pages). Never imply client work. Never claim more than the CV supports ("12 years in design", confirmed by the owner 2026-12-20; the Experience list starts at 2017, the earlier roles are still to be added).
 - **Privacy:** never publish the phone number or the street address (Padukka). Location is shown as "Colombo, Sri Lanka".
 - **"Sri Lanka" appears only in the experience entry "Ogilvy Sri Lanka"** (the Contact page line went on 2026-12-23). Not in headlines, intros, meta/OG descriptions or JSON-LD.
 - **No client or brand names from past agency work** (owner, 2026-12-14), anywhere (copy, alt text, meta, JSON-LD, file names).
@@ -455,7 +457,7 @@ This section is the authority on how the site looks and is built. Change logs be
 
 ### Project images (the owner makes these; agreed rules for new artwork)
 - 4:3 everywhere. Same order for every project: cover, the logo alone, main use, close-up, second use, on screen, colours. Cover: one strong photo to all four edges with the name once and nothing else. Flat panels: the item centred, 60–70% of the height, one panel colour per project. The same palette page for every project. Full colour, soft daylight.
-- Still to redo by the owner (audit change 10): the Formwork cover, the palette pages, and the Gudfellas label that says "Netherland" instead of "Netherlands".
+- Still to redo by the owner (audit change 10): the Formwork cover and the palette pages.
 
 ### Copy
 - Short, flat, plain sentences. Say each thing once, on the page where it matters. No groups of three matching lines, no slogans. First person. American spelling (US dollars). **Don't use** (owner's copy brief, 2026-12-20): point of view, considered, quiet, room to breathe, "independent practice", concept, fictional, packaging, long dashes. Say "12 years". Work is by email, with a call if the client wants one: every page must say the same.
@@ -811,7 +813,7 @@ Newest last. Every dashboard or API change that affects the site, with old value
 - `/services/`: packages and prices, how it works, good to know, questions.
 - `/about/` (labelled "Studio"): statement, Disciplines, Approach + principles, Experience.
 - `/contact/`: email, what to include, packages, socials and location.
-- `/projects/<slug>/`: Aterra, Formwork and Gudfellas.
+- `/projects/<slug>/`: Aterra and Formwork.
 - `/work/` and `/projects/` redirect to `/`; `/approach/` to `/about/`.
 ## Change log
 
