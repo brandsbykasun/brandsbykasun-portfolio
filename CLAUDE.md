@@ -345,6 +345,7 @@ This file is the permanent project memory for Claude on this repository. It hold
 - 2027-01-01 (owner: design system check, "check any issues", then "Yes, preview it"): **tab icon, phone icon and share picture redrawn** to match "kasun"; one line thickness for every icon; menu, mark and header sizes are tokens now; unused tokens and a price card hover that did nothing are gone; this file's old rules corrected (`@layer`, old token names, old components, light and dark, page titles, "Colombo, Sri Lanka"). Previewed on `page-check` (audit no issues; sizes, spaces and colors the same as before on 40 page views). Published on "Yes, publish it"; the branch was deleted.
 - 2027-01-01 (owner asked for a font that fits the work better, then "Yes, preview it"): **Host Grotesk instead of Inter for the website's words**; the mark stays in Inter. Same sizes, weights and spaces. Already tried and left: Space Grotesk, Instrument Sans, Schibsted Grotesk. Previewed on `page-check` (audit no issues). Published on "Yes, publish it"; the branch was deleted.
 - 2027-01-01 (owner, with a picture of two underlined menu names: "any better idea anything that underline when hover?", "intaractive? nicer?"): **a yellow block that slides along the menu** instead of underlines, which showed two names as chosen at once. Same yellow and movement as the project labels. Previewed on `page-check`.
+- 2027-01-01 (owner: "lets go back to inter font"): **Inter for everything again**, on the same day as the change to Host Grotesk above. Don't suggest another font unless the owner asks. Previewed on `page-check` with the menu block.
 
 ## Working agreement (from the owner)
 
@@ -371,7 +372,7 @@ This file is the permanent project memory for Claude on this repository. It hold
 2. **Test on the preview before publishing:** phone (320 to 412px), tablet (768) and desktop, plus the audit.
 3. **No `!important`** in `site.css` (the build rejects it). Change a rule at its source; use the tokens.
 4. **Header, phone menu and footer live only in `build.js`** (`headerHTML`, `footerHTML`, the `NAV` list). Never add page-specific copies.
-5. **Font: Host Grotesk for everything, 400 and 500; Inter only for the mark "kasun"** (see Design system → Type). Don't add fonts.
+5. **Font: Inter for everything, 400 and 500** (see Design system → Type). Don't add fonts.
 6. **The website is white with black surfaces and one yellow** (owner 2027-01-01): one set of colour tokens in `:root`, no theme switch, no `data-theme`. Use the tokens, never hard-coded colours.
 7. **Keep CSS braces balanced** (`assertStylesheetHealthy` fails the build otherwise). Keep `data/*.json` valid JSON.
 8. Don't rename or delete media based only on the file name: `data/projects.json` points at the files.
@@ -400,7 +401,7 @@ This section is the authority on how the site looks and is built. Change logs be
 - Dark links turn `--hover`, grey links turn `--ink`; on black, links turn white. Every page is white. No dark version. Printing is black on white.
 
 ### Type (1 family, 2 weights)
-- **Host Grotesk** (`--font`, weights 400 to 500, free, Google Fonts in `headAssets`) for every word. **Inter** (`--font-mark`) only for "kasun": a second request loads just those five letters, so the mark, the icons and the share picture stay as drawn. Inter was the font for everything before (from 2027-01-01, to match the owner's drafts). Primary's own font (Suisse Int'l) is paid.
+- **Inter only**, with its optical sizes (`opsz` 14 to 32, weights 400 to 500, one Google Fonts request in `headAssets`). It replaced Schibsted Grotesk on 2027-01-01, to match the owner's drafts. Host Grotesk was live for a short time the same day; the owner went back to Inter. Primary's own font (Suisse Int'l) is paid.
 - **Measured on primary.studio (2027-01-02), as computers from 1200px / tablets / phones up to 820px:** `--size-hero` 110/80/50px (homepage headline), `--size-1` 70/60/40px (opening of every other page), `--size-say` 60/52/30px (statements), `--size-quote` 44/35/28px (review band), `--size-read` 24/24/20px (text and lists beside a statement), `--size-name` 20/20/16px, `--size-label` 14px and `--size-label-small` 12px (capitals), `--size-end` 10px (only the two ends of a line).
 - The site's own, for everything else: `--size-2` 26 to 40px, `--size-3` 20 to 24px, `--size-4` 17px, `--size-5` 15px, `--size-6` 13px; menu names `--size-menu` 16px (`--size-menu-phone` 40px); "kasun" `--size-logo` 28px in the header, `--size-foot` 72 to 156px in the footer.
 - Titles, large words and prices are 400 and tight (-.035em to -.05em). 500 for buttons, names and labels. Nothing above 500.

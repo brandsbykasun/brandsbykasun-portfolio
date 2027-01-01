@@ -18,9 +18,8 @@
   --error:#C4271C;        /* form errors only */
   --on-photo:#FFFFFF;     /* controls over photos */
   --photo-dark:#0F0F0F;   /* the photo viewer and arrows over photos */
-  /* Type: Host Grotesk for every word, Inter only for the mark "kasun". Titles are 400, nothing is above 500. */
-  --font-mark:"Inter",Arial,sans-serif;   /* only these five letters are loaded */
-  --font:"Host Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  /* Type: Inter only (its large sizes switch to the display shapes by themselves). Titles are 400, nothing is above 500. */
+  --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   /* Large sizes, line heights and spaces were measured on primary.studio (owner 2027-01-02): computers from 1200px, tablets, and
      phones up to 820px (the two blocks under :root). */
   --size-hero:110px;               /* the homepage headline */
@@ -150,7 +149,7 @@ input,select,textarea{background-color:transparent}
 .site-header{position:sticky;top:0;z-index:50;background:var(--paper)}
 .site-header-in{display:flex;align-items:center;gap:var(--space-4);max-width:calc(var(--page) + 2 * var(--edge));height:var(--header);margin:0 auto;padding:0 var(--edge)}
 /* The brand mark: "kasun" in Inter 500, small letters, here and large in the footer (owner's draft, 2027-01-01). */
-.site-logo{display:inline-block;padding:2px 0;font-family:var(--font-mark);font-size:var(--size-logo);line-height:1.2;font-weight:var(--strong);letter-spacing:-.045em;text-decoration:none;white-space:nowrap}
+.site-logo{display:inline-block;padding:2px 0;font-size:var(--size-logo);line-height:1.2;font-weight:var(--strong);letter-spacing:-.045em;text-decoration:none;white-space:nowrap}
 /* Or the owner's own SVG (Studio panel, Site text): its own size up to 200 x 32px, 160px wide on phones. The
    version for dark backgrounds shows; without one, a dark one-color logo turns light (.logo-flip). */
 .site-logo img{max-height:32px;object-fit:contain;object-position:left center}
@@ -200,7 +199,7 @@ main > .page-top:has(+ section:not([hidden])):not(:has(.studio-top)){padding-bot
 }
 
 /* ===== Large words ===== */
-/* The opening of every page (letterTop in build.js) and the statements between sections: 400, tight. */
+/* The opening of every page (letterTop in build.js) and the statements between sections: Inter 400, tight. */
 .letter-text{font-size:var(--size-1);font-weight:var(--title);line-height:1.05;letter-spacing:var(--track-large);text-wrap:balance}
 .letter-text :is(h1,p){display:inline;font:inherit;letter-spacing:inherit}
 .letter-text--lines p{display:block}
@@ -609,7 +608,7 @@ body.lightbox-open{overflow:hidden}
 /* The yellow strip, then black: the name large, where to go, and the button (owner's draft, 2027-01-01). */
 .site-footer{padding:var(--space-5) 0 var(--space-4);background:var(--ink);color:var(--paper);font-size:var(--size-5)}
 .foot{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.7fr) minmax(0,1fr) minmax(0,1.3fr) auto;gap:var(--unit) var(--space-4);align-items:start}
-.foot-name{margin-top:-.16em;font-family:var(--font-mark);font-size:var(--size-foot);font-weight:var(--strong);line-height:1;letter-spacing:-.07em}
+.foot-name{margin-top:-.16em;font-size:var(--size-foot);font-weight:var(--strong);line-height:1;letter-spacing:-.07em}
 .foot-title{display:flex;align-items:center;gap:var(--space-2);margin-bottom:var(--space-2);font-size:var(--size-4);font-weight:var(--strong)}
 .foot-title::before{content:"";width:9px;height:9px;background:var(--accent)}
 .site-footer li a{display:inline-block;padding:3px 0;color:var(--on-dark);text-decoration:none;overflow-wrap:anywhere}
