@@ -62,7 +62,7 @@ async function siteAudit(opts = {}) {
         if (r.left < lr.right + 8 && r.right > lr.left && r.top < lr.bottom && r.bottom > lr.top) issues.push(`${tag}: header overlap ${e.className || e.textContent.trim()}`);
       }
     }
-    const cols = [...d.querySelectorAll('.foot > *, .foot-end')].filter(vis).map((e) => e.getBoundingClientRect());
+    const cols = [...d.querySelectorAll('.foot > *')].filter(vis).map((e) => e.getBoundingClientRect());
     for (let i = 0; i < cols.length; i++) for (let j = i + 1; j < cols.length; j++) { const a = cols[i], b = cols[j]; if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) issues.push(`${tag}: footer columns overlap`); }
     if (w <= 1024) for (const a of d.querySelectorAll('a[href],button,summary')) {
       if (skip(a) || !vis(a) || a.getAttribute('aria-hidden') === 'true' || a.classList.contains('skip-link')) continue;

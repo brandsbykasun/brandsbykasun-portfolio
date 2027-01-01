@@ -369,15 +369,13 @@ const footerHTML = (site) => {
   const email = String(site.email || '').trim();
   return `${driftHTML(STRIP.map(escapeHTML), { cls: 'strip', width: 270, speed: 80 })}
     <footer class="site-footer" id="site-footer">
-        <div class="foot-go wrap"><a class="go" href="/contact/"><span class="go-mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>Start a project</a></div>
         <div class="wrap">
           <div class="foot">
-            <p class="foot-name" aria-hidden="true">kasun</p>
             <ul class="foot-links">${[...(email ? [link(`mailto:${email}`, email)] : []), ...(site.socials || []).filter((s) => s.url).map((s) => link(s.url, s.label, true))].join('')}</ul>
-          </div>
-          <div class="foot-end">
-            <p>&copy; <span data-year>${new Date().getFullYear()}</span> Kasun Ranawake, Colombo, <span data-clock>GMT+5:30</span></p>
-            ${PAUSE}
+            <div class="foot-end">
+              <p>&copy; <span data-year>${new Date().getFullYear()}</span> Kasun Ranawake, Colombo, <span data-clock>GMT+5:30</span></p>
+              ${PAUSE}
+            </div>
           </div>
         </div>
     </footer>`;

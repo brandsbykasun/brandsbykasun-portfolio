@@ -37,7 +37,6 @@
   --size-5:15px;                   /* buttons, menus, notes */
   --size-6:13px;                   /* the last line of the footer, the price bar on phones */
   --size-logo:28px;                /* "kasun" in the header */
-  --size-foot:clamp(72px,8.2vw,156px);   /* "kasun" in the footer */
   --size-menu:16px;                /* menu names; --size-menu-phone in the phone menu */
   --size-menu-phone:40px;
   --regular:400;
@@ -623,24 +622,16 @@ body.lightbox-open{overflow:hidden}
 }
 
 /* ===== Footer ===== */
-/* The yellow strip, then black: one large button, then the name and where to find me. Nothing the menu already has (owner). */
-.site-footer{padding-bottom:var(--space-4);background:var(--ink);color:var(--paper);font-size:var(--size-5)}
-.foot{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--space-4) var(--unit);margin-bottom:var(--space-4)}
-.foot-name{margin-left:-.05em;font-size:var(--size-foot);font-weight:var(--strong);line-height:1;letter-spacing:-.07em}
-.foot-links{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-4);padding-bottom:var(--space-3)}
+/* The yellow strip, then one black line: where to find me, the year and the time. Nothing the menu already has, no large name
+   and no button (owner). */
+.site-footer{padding-block:var(--space-5);background:var(--ink);color:var(--paper);font-size:var(--size-5)}
+.foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-4) var(--unit)}
+.foot-links{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-4)}
 /* A small title with a yellow square: "What happens next" on Contact. */
 .foot-title{display:flex;align-items:center;gap:var(--space-2);margin-bottom:var(--space-2);font-size:var(--size-4);font-weight:var(--strong)}
 .foot-title::before{content:"";width:9px;height:9px;background:var(--accent)}
 .site-footer li a{display:inline-block;padding:3px 0;color:var(--on-dark);text-decoration:none;overflow-wrap:anywhere}
 .site-footer a:hover,.site-footer li a:hover{color:var(--paper)}
-/* The last invitation: as wide as the page. Pointed at, it turns yellow; nothing moves (owner). */
-.foot-go{padding-block:clamp(48px,6.6vw,96px)}
-.go{--go:clamp(84px,9.7vw,140px);--square:calc(var(--go) - 24px);display:flex;align-items:center;gap:24px;width:100%;height:var(--go);padding-left:10px;border:2px solid var(--paper);border-radius:var(--corner-button);background:var(--ink);color:var(--paper);font-size:var(--size-say);line-height:1;letter-spacing:-.03em;text-decoration:none;white-space:nowrap;transition:background-color var(--time) var(--ease),border-color var(--time) var(--ease),color var(--time) var(--ease)}
-.go-mark{display:grid;place-items:center;flex:none;width:var(--square);height:var(--square);border-radius:var(--corner-button);background:var(--accent);color:var(--ink);transition:inherit}
-.go-mark .icon{width:44%;height:44%}
-.go:is(:hover,:focus-visible){background:var(--accent);border-color:var(--accent)}
-.site-footer .go:is(:hover,:focus-visible){color:var(--ink)}
-.go:is(:hover,:focus-visible) .go-mark{background:var(--ink);color:var(--accent)}
 .foot-end{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2) var(--space-4);color:var(--on-dark);font-size:var(--size-6)}
 .foot-end button{min-height:32px;font-size:var(--size-6);color:var(--paper)}
 /* On computers the page and the strip slide up and off the black footer, which stays where it is. Only where all of it fits. */
