@@ -155,10 +155,14 @@ input,select,textarea{background-color:transparent}
    version for dark backgrounds shows; without one, a dark one-color logo turns light (.logo-flip). */
 .site-logo img{max-height:32px;object-fit:contain;object-position:left center}
 .site-logo .logo-flip{filter:none}
-.site-nav{display:flex;gap:var(--pad);margin-left:auto}
-/* Plain words, no outline (owner 2027-01-01). The last one ends on the right edge; a thin line under the page you are on. */
-.site-nav a{display:flex;align-items:center;min-height:48px;font-size:var(--size-menu);font-weight:var(--strong);line-height:1;color:var(--ink);text-decoration:underline 1px transparent;text-underline-offset:7px;transition:text-decoration-color var(--time) var(--ease)}
-.site-nav a:hover,.site-nav a[aria-current="page"]{text-decoration-color:currentColor}
+.site-nav{position:relative;isolation:isolate;display:flex;gap:var(--pad);margin-left:auto}
+/* One yellow block behind the menu: it stands on the page you are on, slides to the word you point at and goes back (site.js sets
+   --at and --wide). On a page that isn't in the menu it grows from the left and leaves to the right, like the yellow on pictures. */
+.site-nav::before{content:"";position:absolute;z-index:-1;left:0;top:calc(50% - 16px);width:var(--wide,0px);height:32px;background:var(--accent);transform:translateX(var(--at,0px));transition:transform var(--quick-time) var(--quick),width var(--quick-time) var(--quick);pointer-events:none}
+.site-nav.is-placing::before{transition:none}
+/* Plain words, no outline (owner 2027-01-01). The last one ends on the right edge. */
+.site-nav a{display:flex;align-items:center;min-height:48px;font-size:var(--size-menu);font-weight:var(--strong);line-height:1;color:var(--ink);text-decoration:none}
+.site-nav:not(.is-live) a[aria-current="page"]{text-decoration:underline;text-underline-offset:7px}   /* without JavaScript */
 .header-actions{display:none}   /* the menu button, small screens only */
 .header-actions .icon-btn,.site-menu-top .icon-btn{width:var(--button-small);height:var(--button-small)}
 .menu-toggle{display:none}

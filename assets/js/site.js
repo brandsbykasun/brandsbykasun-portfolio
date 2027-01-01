@@ -34,6 +34,37 @@
       watch.observe(box);
     });
   }
+  /* The yellow block in the menu (styles: .site-nav::before): on the current page, and on the word pointed at or reached by keyboard. */
+  const nav = document.querySelector('.site-nav');
+  if (nav) {
+    const room = 8; // on each side of the word
+    const home = nav.querySelector('[aria-current="page"]');
+    let on = null;
+    const place = (link, still) => {
+      if (still || (!on && link)) nav.classList.add('is-placing');
+      if (link) {
+        nav.style.setProperty('--at', `${link.offsetLeft - room}px`);
+        if (still) nav.style.setProperty('--wide', `${link.offsetWidth + 2 * room}px`);
+      } else if (on) nav.style.setProperty('--at', `${on.offsetLeft + on.offsetWidth + room}px`);
+      nav.getBoundingClientRect();
+      window.getComputedStyle(nav, '::before').width;
+      nav.classList.remove('is-placing');
+      nav.style.setProperty('--wide', link ? `${link.offsetWidth + 2 * room}px` : '0px');
+      on = link;
+    };
+    const settle = () => place(on || home, true);
+    nav.classList.add('is-live');
+    settle();
+    document.fonts?.ready.then(settle);
+    window.addEventListener('resize', settle);
+    window.addEventListener('pageshow', (event) => { if (event.persisted) place(home, true); });
+    nav.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('pointerenter', () => place(link));
+      link.addEventListener('focus', () => { if (link.matches(':focus-visible')) place(link); });
+    });
+    nav.addEventListener('pointerleave', () => place(home));
+    nav.addEventListener('focusout', (event) => { if (!nav.contains(event.relatedTarget) && !nav.matches(':hover')) place(home); });
+  }
   /* Reviews and the strip drift at their own speed whatever their length, and any "Pause motion" button stops them all. */
   document.querySelectorAll('[data-drift]').forEach((el) => {
     const track = el.firstElementChild;

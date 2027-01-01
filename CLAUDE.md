@@ -344,6 +344,7 @@ This file is the permanent project memory for Claude on this repository. It hold
 - 2027-01-01 (owner, with a picture of the four steps: "follow the concept, structure of the header slider in primary.studio", "shouldnt have same wordings", "the images should rely on the services i offere"): **three promises instead of four topics** on the homepage picture, one for each package, each with a picture that shows that service. Own words, never Primary's. Kept: the yellow step says which one is shown, because it joins the picture to the service. Previewed on `page-check` (audit no issues). Published on "Yes, publish it"; the branch was deleted.
 - 2027-01-01 (owner: design system check, "check any issues", then "Yes, preview it"): **tab icon, phone icon and share picture redrawn** to match "kasun"; one line thickness for every icon; menu, mark and header sizes are tokens now; unused tokens and a price card hover that did nothing are gone; this file's old rules corrected (`@layer`, old token names, old components, light and dark, page titles, "Colombo, Sri Lanka"). Previewed on `page-check` (audit no issues; sizes, spaces and colors the same as before on 40 page views). Published on "Yes, publish it"; the branch was deleted.
 - 2027-01-01 (owner asked for a font that fits the work better, then "Yes, preview it"): **Host Grotesk instead of Inter for the website's words**; the mark stays in Inter. Same sizes, weights and spaces. Already tried and left: Space Grotesk, Instrument Sans, Schibsted Grotesk. Previewed on `page-check` (audit no issues). Published on "Yes, publish it"; the branch was deleted.
+- 2027-01-01 (owner, with a picture of two underlined menu names: "any better idea anything that underline when hover?", "intaractive? nicer?"): **a yellow block that slides along the menu** instead of underlines, which showed two names as chosen at once. Same yellow and movement as the project labels. Previewed on `page-check`.
 
 ## Working agreement (from the owner)
 
@@ -395,7 +396,7 @@ This section is the authority on how the site looks and is built. Change logs be
 
 ### Colour (black, white, one yellow; owner 2027-01-01)
 - `--paper` #FFFFFF the page, `--ink` #0F0F0F text, main button and every dark surface (reviews, the quote band, footer), `--accent` #FFD52E **the only accent**, `--panel` #F4F4F3 grey tiles, `--line` #D9D9D6 lines in lists, `--text-2` #6B6B68 the grey for small text on white, `--on-dark` #A9A9A5 the same on black, `--hover` #6B6B68, `--field` #8A8A87 form field edges and the recommended package, `--error` form errors only.
-- **Yellow is for:** the chosen step on the homepage picture, the timeline steps, the strip, the squares and the button in the footer, initials on reviews, the label of a picture that is pointed at, and the cover that leaves a picture as you scroll. Never text on white, never a page background, never on form fields.
+- **Yellow is for:** the block in the menu, the chosen step on the homepage picture, the timeline steps, the strip, the squares and the button in the footer, initials on reviews, the label of a picture that is pointed at, and the cover that leaves a picture as you scroll. Never text on white, never a page background, never on form fields.
 - Dark links turn `--hover`, grey links turn `--ink`; on black, links turn white. Every page is white. No dark version. Printing is black on white.
 
 ### Type (1 family, 2 weights)
@@ -413,7 +414,7 @@ This section is the authority on how the site looks and is built. Change logs be
 - Pictures and boxes are square; buttons and fields have 3px. No shadows, no gradients, no outlines except the recommended package and form fields.
 
 ### Feedback
-- Menu names are plain words, 32px apart, no outline (owner); a thin line under the one pointed at and the current page. A project label turns yellow and grows to the full width of its picture. Buttons press to 0.96, photos on project pages to 0.985. Focus: 2px outline.
+- Menu names are plain words, 32px apart, no outline and no underline (owner). **One yellow block, 32px high, stands behind the current page's name, slides to the name pointed at or reached by keyboard, and goes back** (`.site-nav::before`; `site.js` sets `--at` and `--wide`). Never two at once. On pages outside the menu it grows from the left and leaves to the right. Without JavaScript the current page is underlined. A project label turns yellow and grows to the full width of its picture. Buttons press to 0.96, photos on project pages to 0.985. Focus: 2px outline.
 
 ### Motion
 - **Drifting** (`driftHTML`, `.drift`): the reviews (28px a second) and the strip (80px a second) move from right to left without an end. The list is repeated until half of it is wider than any screen; `site.js` sets the time from the length, so new reviews join by themselves and the speed stays the same. They rest when pointed at. **"Pause motion" (`data-pause`) stops both; keep it (WCAG 2.2.2).** Copies are hidden from screen readers.
