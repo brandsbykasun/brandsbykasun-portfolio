@@ -287,8 +287,7 @@ main > .home-reviews{padding:0}
 .gets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--gap);margin-top:var(--space-3);font-size:var(--size-read);line-height:1.4;letter-spacing:0}
 .gets li{padding:24px 0;border-top:1px solid var(--field)}
 .gets li:nth-last-child(-n+2){border-bottom:1px solid var(--field)}
-.gets--one{grid-template-columns:minmax(0,1fr);margin-top:0}
-.gets--one li:nth-last-child(2){border-bottom:0}
+
 @media(max-width:820px){
   .stairs,.gets-title,.say + .work-grid{margin-top:30px}
   .gets li{padding:20px 0}
@@ -615,38 +614,50 @@ body.lightbox-open{overflow:hidden}
   .field-row{grid-template-columns:minmax(0,1fr)}
 }
 
+/* ===== Pixel icons ===== */
+/* Sizes and stacking measured on primary.studio: 20px icons of 4px squares, three across and two down, 20px apart, at every screen
+   size. Drawn by site.js (data-stack). Beside them the three sentences of "Sound familiar?". */
+.signs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:var(--part-in) var(--gap);align-items:start;margin-top:var(--part)}
+.pix-stack{width:100px;height:60px;margin-top:10px}
+.signs ul{display:grid;gap:var(--space-5)}
+.signs li{max-width:24em;font-size:var(--size-quote);line-height:1.2;letter-spacing:-.025em;text-wrap:balance}
+@media(max-width:820px){
+  .signs{grid-template-columns:minmax(0,1fr);margin-top:var(--space-5)}
+  .pix-stack{margin-top:0}
+}
 /* ===== Footer ===== */
-/* The yellow strip, then black: the name large, where to go, and the button (owner's draft, 2027-01-01). */
-.site-footer{padding:var(--space-5) 0 var(--space-4);background:var(--ink);color:var(--paper);font-size:var(--size-5)}
-.foot{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.7fr) minmax(0,1fr) minmax(0,1.3fr) auto;gap:var(--unit) var(--space-4);align-items:start}
-.foot-name{margin-top:-.16em;font-size:var(--size-foot);font-weight:var(--strong);line-height:1;letter-spacing:-.07em}
+/* The yellow strip, then black: one large button, then the name and where to find me. Nothing the menu already has (owner). */
+.site-footer{padding-bottom:var(--space-4);background:var(--ink);color:var(--paper);font-size:var(--size-5)}
+.foot{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--space-4) var(--unit);margin-bottom:var(--space-4)}
+.foot-name{margin-left:-.05em;font-size:var(--size-foot);font-weight:var(--strong);line-height:1;letter-spacing:-.07em}
+.foot-links{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-4);padding-bottom:var(--space-3)}
+/* A small title with a yellow square: "What happens next" on Contact. */
 .foot-title{display:flex;align-items:center;gap:var(--space-2);margin-bottom:var(--space-2);font-size:var(--size-4);font-weight:var(--strong)}
 .foot-title::before{content:"";width:9px;height:9px;background:var(--accent)}
 .site-footer li a{display:inline-block;padding:3px 0;color:var(--on-dark);text-decoration:none;overflow-wrap:anywhere}
 .site-footer a:hover,.site-footer li a:hover{color:var(--paper)}
-.site-footer .btn-accent:hover{color:var(--ink)}
-.foot-end{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2) var(--space-4);margin-top:clamp(72px,13vw,220px);color:var(--on-dark);font-size:var(--size-6)}
-.foot-end :is(a,button){display:inline-flex;align-items:center;min-height:32px;font-size:var(--size-6);color:var(--paper)}
-.foot-end a{text-decoration:none}
-.foot-end a::before{content:"\2191" / "";margin-right:6px}
+/* The last invitation: as wide as the page. Pointed at, the yellow square runs to the other end, the button fills and the field
+   of pixel shapes behind it lights up (site.js, .is-lit). */
+.foot-go{position:relative;padding:clamp(72px,10.4vw,150px) 0}
+.foot-go canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity var(--release) var(--ease)}
+.foot-go.is-lit canvas{opacity:1}
+.go{--go:clamp(84px,9.7vw,140px);--square:calc(var(--go) - 24px);position:relative;display:flex;align-items:center;width:100%;height:var(--go);border:2px solid var(--paper);border-radius:var(--corner-button);background:var(--ink);color:var(--paper);font-size:var(--size-say);line-height:1;letter-spacing:-.03em;text-decoration:none;white-space:nowrap;container-type:inline-size;transition:background-color var(--quick-time) var(--quick),border-color var(--quick-time) var(--quick),color var(--time) var(--ease)}
+.go-mark{position:absolute;z-index:1;top:10px;left:10px;display:grid;place-items:center;width:var(--square);height:var(--square);border-radius:var(--corner-button);background:var(--accent);color:var(--ink);transition:transform var(--quick-time) var(--quick),background-color var(--quick-time) var(--quick),color var(--time) var(--ease)}
+.pix{width:44%;height:44%;fill:currentColor}
+.pix path:not(:first-child){visibility:hidden}
+.go-text{padding-left:calc(var(--square) + 34px);transition:transform var(--quick-time) var(--quick)}
+.go:is(:hover,:focus-visible){background:var(--accent);border-color:var(--accent)}
+.site-footer .go:is(:hover,:focus-visible){color:var(--ink)}
+.go:is(:hover,:focus-visible) .go-mark{transform:translateX(calc(100cqw - var(--square) - 20px));background:var(--ink);color:var(--accent)}
+.go:is(:hover,:focus-visible) .go-text{transform:translateX(calc(-1 * var(--square) - 6px))}
+.foot-end{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2) var(--space-4);color:var(--on-dark);font-size:var(--size-6)}
+.foot-end button{min-height:32px;font-size:var(--size-6);color:var(--paper)}
 /* On computers the page and the strip slide up and off the black footer, which stays where it is. Only where all of it fits. */
 @media(min-width:961px) and (min-height:700px){
   main,.strip{position:relative;z-index:1}
   main{background:var(--paper)}
   .site-footer{position:sticky;bottom:0}
 }
-@media(max-width:960px){
-  .foot{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .foot-name{grid-column:1/3}
-  .foot > .btn{justify-self:end}
-}
-@media(max-width:640px){
-  .foot{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .foot-name{grid-column:1/-1}
-  .foot > .btn{grid-column:1/-1;grid-row:2;justify-self:stretch}
-  .foot > :nth-child(4){grid-column:1/-1}   /* the email address needs the room */
-}
-
 /* ===== Motion ===== */
 /* site.js adds .is-waiting only to things below the first screen, so nothing is ever hidden without JavaScript, in print or
    with reduced motion. */
@@ -661,6 +672,7 @@ body.lightbox-open{overflow:hidden}
 @keyframes rise{from{opacity:.001;transform:translateY(50px)}}
 @keyframes drop{from{opacity:.001;transform:translateY(-80px)}}
 @keyframes drift{to{transform:translateX(-50%)}}
+@keyframes pix{0%{visibility:visible}12.5%,100%{visibility:hidden}}
 @media(prefers-reduced-motion:no-preference){
   /* Opening a page: the headline rises, the wide picture follows 0.3 seconds later. The header drops in once, for people who
      arrive from somewhere else (ARRIVING in build.js). */
@@ -669,6 +681,17 @@ body.lightbox-open{overflow:hidden}
   .is-arriving .site-header{animation:drop var(--arrive-time) var(--arrive) both}
   .drift-track{animation:drift 90s linear infinite}
   .drift:hover .drift-track,.is-paused .drift-track{animation-play-state:paused}
+  /* The pixel arrow: a new picture every fifth of a second, only while its button is pointed at. */
+  .pix path{animation-duration:1.6s;animation-timing-function:step-end;animation-iteration-count:infinite}
+  .go:is(:hover,:focus-visible) .pix path{animation-name:pix}
+  .pix path:nth-child(2){animation-delay:.2s}
+  .pix path:nth-child(3){animation-delay:.4s}
+  .pix path:nth-child(4){animation-delay:.6s}
+  .pix path:nth-child(5){animation-delay:.8s}
+  .pix path:nth-child(6){animation-delay:1s}
+  .pix path:nth-child(7){animation-delay:1.2s}
+  .pix path:nth-child(8){animation-delay:1.4s}
+  .is-paused .pix path{animation-play-state:paused}
   .form .btn[aria-disabled="true"]::before{animation:turn .8s linear infinite}
   .sent{animation:appear var(--open) var(--ease)}
   html{scroll-behavior:smooth;interpolate-size:allow-keywords}

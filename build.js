@@ -360,28 +360,34 @@ const headerHTML = (site) => `<a class="skip-link" href="#main">Skip to content<
       <div class="site-menu-top"><a class="site-logo" href="/" aria-label="Kasun Ranawake, home">${logoHTML(site)}</a><button class="icon-btn" type="button" data-menu-close aria-label="Close menu">${ICONS.close}</button></div>
       <nav class="site-menu-nav" aria-label="Menu links">${NAV.map(([href, key, label]) => `<a href="${href}" data-nav="${key}">${label}</a>`).join('')}</nav>
     </div>`;
+// The pixel arrow on the large footer button: eight pictures of 7 by 7 squares, one shown at a time (.pix in site.css). It leaves
+// on the right and comes back on the left. The other pixel icons are drawn by site.js.
+const ARROW = (() => {
+  const rows = ['...#...', '....#..', '.....#.', '#######', '.....#.', '....#..', '...#...'].map((row) => `${row}.`);
+  return `<svg class="pix" viewBox="0 0 70 70" aria-hidden="true" focusable="false">${Array.from({ length: 8 }, (_, n) =>
+    `<path d="${rows.map((r, y) => [...(r.slice(8 - n) + r.slice(0, 8 - n)).slice(0, 7)].map((c, x) => (c === '#' ? `M${x * 10 + 1} ${y * 10 + 1}h8v8h-8z` : '')).join('')).join('')}"/>`).join('')}</svg>`;
+})();
 // SITE-WIDE FOOTER RULE: this is the only footer markup for the whole site (every template uses {{FOOTER}}).
 // The yellow strip with what a client can count on, then the black footer (owner's draft, 2027-01-01). Every line of the strip
 // must be true on Services too: change both together.
 const STRIP = ['One designer, start to finish', 'A fixed quote before we start', 'Two rounds of changes', '50% to start', 'You own the final files', 'Working worldwide', '12 years in design'];
 const footerHTML = (site) => {
   const link = (href, text, out) => `<li><a href="${escapeHTML(href)}"${out ? ' target="_blank" rel="noopener noreferrer"' : ''}>${escapeHTML(text)}</a></li>`;
-  const list = (title, links) => `<div><p class="foot-title">${title}</p><ul>${links.join('')}</ul></div>`;
   const email = String(site.email || '').trim();
   return `${driftHTML(STRIP.map(escapeHTML), { cls: 'strip', width: 270, speed: 80 })}
     <footer class="site-footer" id="site-footer">
+        <div class="foot-go" data-field>
+          <canvas aria-hidden="true"></canvas>
+          <div class="wrap"><a class="go" href="/contact/"><span class="go-mark">${ARROW}</span><span class="go-text">Start a project</span></a></div>
+        </div>
         <div class="wrap">
           <div class="foot">
             <p class="foot-name" aria-hidden="true">kasun</p>
-            ${list('Pages', NAV.map(([href, , label]) => link(href, label)))}
-            ${list('Services', servicesData(site).packages.map((p) => link(`/services/#${slugOf(p.name)}`, p.name)))}
-            ${list('Connect', [...(email ? [link(`mailto:${email}`, email)] : []), ...(site.socials || []).filter((s) => s.url).map((s) => link(s.url, s.label, true))])}
-            <a class="btn btn-accent" href="/contact/">Start a project</a>
+            <ul class="foot-links">${[...(email ? [link(`mailto:${email}`, email)] : []), ...(site.socials || []).filter((s) => s.url).map((s) => link(s.url, s.label, true))].join('')}</ul>
           </div>
           <div class="foot-end">
             <p>&copy; <span data-year>${new Date().getFullYear()}</span> Kasun Ranawake, Colombo, <span data-clock>GMT+5:30</span></p>
             ${PAUSE}
-            <a href="#top">Back to top</a>
           </div>
         </div>
     </footer>`;

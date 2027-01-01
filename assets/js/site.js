@@ -78,6 +78,91 @@
     pauses.forEach((el) => { el.textContent = still ? 'Play motion' : 'Pause motion'; });
   }));
 
+  /* Pixel icons: 20px, 5 by 5 squares, drawn for this site. Used by the small stack and by the field in the footer. */
+  const pixels = ['#..../##.../.##../..##./...##', '##.##/#...#/...../#...#/##.##', '..#../.#.#./#...#/.#.#./..#..', '....#/..#.#/..#.#/#.#.#/#.#.#', '.#.../..#../...#./..#../.#...', '##.../##.../...../...##/...##']
+    .map((s) => s.split('/').flatMap((row, y) => [...row].flatMap((c, x) => (c === '#' ? [[x * 4, y * 4]] : []))));
+  const inks = getComputedStyle(document.documentElement), black = inks.getPropertyValue('--ink').trim(), yellow = inks.getPropertyValue('--accent').trim(), white = inks.getPropertyValue('--paper').trim();
+  const pixel = (pen, n, left, top, color) => { pen.fillStyle = color; pixels[n % pixels.length].forEach(([x, y]) => pen.fillRect(left + x, top + y, 4, 4)); };
+  /* A canvas as sharp as the screen. */
+  const sharpen = (canvas, pen, width, height) => {
+    const dots = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * dots);
+    canvas.height = Math.round(height * dots);
+    pen.setTransform(dots, 0, 0, dots, 0, 0);
+  };
+  /* The stack beside "Sound familiar?": five times a second every icon moves one place on, and one place, picked at random,
+     turns from black to yellow or back. Never more than three yellow. It rests out of view and with "Pause motion". */
+  document.querySelectorAll('[data-stack]').forEach((canvas) => {
+    const pen = canvas.getContext('2d');
+    if (!pen) return;
+    const lit = [false, true, false, false, false, false];
+    let turn = 0, inView = true;
+    sharpen(canvas, pen, 100, 60);
+    const draw = () => {
+      pen.clearRect(0, 0, 100, 60);
+      lit.forEach((on, i) => pixel(pen, i + turn, (i % 3) * 40, Math.floor(i / 3) * 40, on ? yellow : black));
+    };
+    draw();
+    if (reduceMotion) return;
+    if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { inView = e.isIntersecting; }).observe(canvas);
+    window.setInterval(() => {
+      if (!inView || document.hidden || document.body.classList.contains('is-paused')) return;
+      turn += 1;
+      const i = Math.floor(Math.random() * lit.length);
+      lit[i] = !lit[i] && lit.filter(Boolean).length < 3;
+      draw();
+    }, 200);
+  });
+  /* The field of pixel icons behind the large button in the footer. It lights up while the button is pointed at or reached by
+     keyboard; on touch screens while it is in view. A few icons are white or yellow and keep changing, the rest are faint and still. */
+  document.querySelectorAll('[data-field]').forEach((field) => {
+    const canvas = field.querySelector('canvas'), button = field.querySelector('a'), pen = canvas.getContext('2d');
+    if (!pen) return;
+    const across = 82, down = 75, size = 20; // about as far apart as on primary.studio
+    let cells = [], lit = [], timer = 0, turn = 0;
+    const any = () => Math.floor(Math.random() * cells.length);
+    const lay = () => {
+      const box = field.getBoundingClientRect(), b = button.getBoundingClientRect(), high = b.top - box.top, low = b.bottom - box.top;
+      sharpen(canvas, pen, box.width, box.height);
+      const many = Math.round((b.width - size) / across) + 1, wide = (b.width - size) / (many - 1), left = b.left - box.left, rows = [];
+      /* The first and last icon stand on the edges of the button; whole rows above and below it. */
+      for (let d = ((high - size) % down) / 2; d + size <= high; d += down) rows.push(d, low + d);
+      cells = rows.flatMap((y, r) => Array.from({ length: many }, (_, c) => ({ x: Math.round(left + c * wide), y: Math.round(y), shape: c + r * 2 })));
+      lit = reduceMotion ? [] : Array.from({ length: Math.ceil(cells.length / 9) }, any);
+    };
+    const draw = () => {
+      pen.clearRect(0, 0, canvas.width, canvas.height);
+      cells.forEach((cell, i) => {
+        const at = lit.indexOf(i);
+        pixel(pen, cell.shape + (at < 0 ? 0 : turn), cell.x, cell.y, at < 0 ? 'rgba(255,255,255,.12)' : at % 2 ? yellow : white);
+      });
+    };
+    const tick = () => {
+      if (document.hidden || document.body.classList.contains('is-paused')) return;
+      turn += 1;
+      if (cells.length) lit[turn % lit.length] = any();
+      draw();
+    };
+    const light = (on) => {
+      if (on === field.classList.contains('is-lit')) return;
+      field.classList.toggle('is-lit', on);
+      window.clearInterval(timer);
+      if (!on) return;
+      lay();
+      draw();
+      if (!reduceMotion) timer = window.setInterval(tick, 150);
+    };
+    if (window.matchMedia('(hover: none)').matches && 'IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => light(e.isIntersecting), { threshold: 0.3 }).observe(field);
+    } else {
+      button.addEventListener('pointerenter', () => light(true));
+      button.addEventListener('pointerleave', () => light(button.matches(':focus-visible')));
+      button.addEventListener('focus', () => light(button.matches(':focus-visible')));
+      button.addEventListener('blur', () => light(button.matches(':hover')));
+    }
+    window.addEventListener('resize', () => { if (field.classList.contains('is-lit')) { lay(); draw(); } });
+  });
+
   /* Visit counter for the owner's Studio panel: which page was opened, and clicks on email and profile links.
      No cookies and nothing saved on the visitor's device. The owner's own devices (marked by the panel) are never
      counted, nor are pages inside a frame (the site audit). A page opened in a background tab counts when it is first looked at. */
