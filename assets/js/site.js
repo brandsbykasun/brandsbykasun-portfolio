@@ -23,7 +23,7 @@
     reveal('.shot', 0.4, '0px');
     reveal('.reach', 0.01, '0px 0px -10% 0px');
     reveal('.stairs', 0.01, '0px 0px -20% 0px');
-    document.querySelectorAll('.notches').forEach((box) => {
+    document.querySelectorAll('.notches:not(.notches--still)').forEach((box) => {
       const steps = [...box.children];
       steps.forEach((el) => el.classList.add('is-waiting'));
       const watch = new IntersectionObserver(([e]) => {
@@ -152,38 +152,34 @@
   });
   window.matchMedia('(min-width: 821px)').addEventListener?.('change', (event) => { if (event.matches) closeMenu(false); });
 
-  /* Homepage: the wide picture moves on every two seconds and the yellow step says what it shows. Pressing a step shows its
-     picture and stops there. It rests while out of view, paused ("Pause motion") or with reduced motion. */
-  const words = [...document.querySelectorAll('[data-show]')];
-  const pictures = [...document.querySelectorAll('[data-word]')];
-  const stage = pictures[0]?.closest('.stage');
-  if (stage) {
-    let held = false, inView = true;
-    const choose = (word) => {
-      const now = pictures.find((el) => el.classList.contains('is-on'));
-      const next = pictures.find((el) => el.dataset.word === word.dataset.show);
-      words.forEach((el) => el.setAttribute('aria-pressed', String(el === word)));
-      if (!next || next === now) return;
-      next.classList.remove('is-past');
-      next.getBoundingClientRect();   /* back to its place at the right first, then in */
-      now?.classList.replace('is-on', 'is-past');
-      next.classList.add('is-on');
+  /* Homepage: the wide picture goes through all project pictures, one every two seconds, and starts again after the last. It
+     rests while out of view, paused ("Pause motion") or with reduced motion. */
+  const slides = [...document.querySelectorAll('[data-slide]')];
+  if (slides.length > 1 && !reduceMotion && window === window.top) {
+    const stage = slides[0].closest('.stage');
+    let at = 0, inView = true, moving = false;
+    const nextImage = () => slides[(at + 1) % slides.length].querySelector('img');
+    /* Only the next picture is fetched ahead, so a long list of projects doesn't slow the page. */
+    const fetchNext = () => { const img = nextImage(); img.decoding = 'sync'; img.loading = 'eager'; };
+    if (document.readyState === 'complete') fetchNext(); else window.addEventListener('load', fetchNext, { once: true });
+    const move = () => {
+      const now = slides[at];
+      at = (at + 1) % slides.length;
+      slides[at].classList.remove('is-past');
+      slides[at].getBoundingClientRect();   /* back to its place at the right first, then in */
+      now.classList.replace('is-on', 'is-past');
+      slides[at].classList.add('is-on');
+      fetchNext();
     };
-    words.forEach((word) => word.addEventListener('click', () => { held = true; choose(word); }));
-    /* The other pictures are fetched once the page itself is here. */
-    const fetchRest = () => pictures.forEach((el) => { const img = el.querySelector('img'); img.decoding = 'sync'; img.loading = 'eager'; });
-    if (document.readyState === 'complete') fetchRest(); else window.addEventListener('load', fetchRest, { once: true });
-    if (!reduceMotion && window === window.top) {
-      if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { inView = e.isIntersecting; }).observe(stage);
-      window.setInterval(() => {
-        if (held || !inView || document.hidden || document.body.classList.contains('is-paused') || stage.querySelector('.stage-picture:focus-visible')) return;
-        const at = words.findIndex((el) => el.getAttribute('aria-pressed') === 'true');
-        const word = words[(at + 1) % words.length];
-        const img = pictures.find((el) => el.dataset.word === word.dataset.show)?.querySelector('img');
-        /* Only once it is ready to be drawn, so no empty strip slides in. */
-        if (img?.complete && img.naturalWidth) img.decode().then(() => { if (!held) choose(word); }, () => {});
-      }, 2000);
-    }
+    if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { inView = e.isIntersecting; }).observe(stage);
+    window.setInterval(() => {
+      if (moving || !inView || document.hidden || document.body.classList.contains('is-paused') || stage.querySelector('.stage-picture:focus-visible')) return;
+      const img = nextImage();
+      /* Only once it is ready to be drawn, so no empty strip slides in. */
+      if (!img.complete || !img.naturalWidth) return;
+      moving = true;
+      img.decode().then(move, () => {}).finally(() => { moving = false; });
+    }, 2000);
   }
 
   /* The footer lies under the page on computers: reaching it with the keyboard brings it into view. */

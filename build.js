@@ -394,45 +394,26 @@ const letterTop = (id, headline, text = '', { whole = false, attr = '', lines = 
   return `<div class="letter-text${lines ? ' letter-text--lines' : ''}"><h1 id="${id}">${escapeHTML(/[.!?]$/.test(head) ? head : `${head}.`)}</h1>${first ? ` <p class="soft"${attr}>${escapeHTML(first)}</p>` : ''}</div>${rest ? `
         <p class="lead">${escapeHTML(rest).replace(/\n/g, '<br>')}</p>` : ''}`;
 };
-// The wide pictures always show the newest project (owner, 2027-01-01), so new work appears in them by itself: one for each
-// step on the homepage, "services" on Services. A picture chosen for that project in data/letter.json comes first, then one
-// whose description fits the step, then the next one not used yet. Older projects only help out when the newest has too few.
+// The wide pictures follow the work by themselves (owner, 2027-01-01). Services shows one picture of the newest project: the one
+// chosen in data/letter.json, else its second.
 const LETTER = JSON.parse(read('data/letter.json'));
-// Three promises, one for each package on Services, in the same order: logo, full identity, identity with digital.
-const LETTER_WORDS = [['logo', 'Be recognized'], ['use', 'Look the same everywhere'], ['screen', 'Work well on every screen']];
-const LETTER_FITS = {
-  logo: [/\b(signs?|signage|billboard|storefront|facade)\b/i, /\b(logo|wordmark|monogram|emblem)/i],
-  use: [/\b(brochure|stationery|business card|letterhead|poster|bag|label|uniform|menu)/i, /\b(brand book|guideline|book|catalog|magazine|editorial|print)/i],
-  screen: [/\b(website|web page|homepage|app|phone|laptop|screen)\b/i, /\b(digital|social media|interface|motion)\b/i]
-};
-const widePictures = (projects) => {
-  const pool = projects.flatMap((project) => projectStills(project).map((still) => ({ project, still })));
-  const newest = pool.filter((x) => x.project === projects[0]);
-  const keys = [...LETTER_WORDS.map(([key]) => key), 'services'], used = new Set(), out = {};
-  const take = (key, found) => { if (found && !out[key]) { out[key] = found; used.add(found); } };
-  const free = (list, test = () => true) => list.find((x) => !used.has(x) && test(x.still));
-  for (const key of keys) {
-    const wanted = cleanPath((LETTER[projects[0].slug] || {})[key]);
-    if (wanted) take(key, free(newest, (s) => cleanPath(s.src) === wanted));
-  }
-  for (const key of keys) for (const fits of LETTER_FITS[key] || []) if (!out[key]) take(key, free(newest, (s) => fits.test(s.alt)));
-  for (const key of keys) if (!out[key]) take(key, free(pool) || pool[0]);
-  return out;
+const servicesPicture = (projects) => {
+  const stills = projectStills(projects[0]), wanted = cleanPath((LETTER[projects[0].slug] || {}).services);
+  return (wanted && stills.find((s) => cleanPath(s.src) === wanted)) || stills[1] || stills[0];
 };
 const WIDE_SIZES = '(max-width: 820px) 150vw, (max-width: 1440px) 100vw, 1400px';
+// Homepage: every picture of every project, newest project first, one after the other (site.js). The three promises on the steps
+// don't move; the first is yellow.
+const PROMISES = ['Be recognized', 'Look the same everywhere', 'Work well on every screen'];
 const renderStage = (projects) => {
-  const wide = widePictures(projects);
-  return `<div class="stage">${LETTER_WORDS.map(([key], i) => {
-  const { project, still } = wide[key];
-  const first = i === 0;
-  return `<a class="stage-picture${first ? ' is-on' : ''}" data-word="${key}" href="/projects/${escapeHTML(project.slug)}/" aria-label="${escapeHTML(`${project.title}, view project`)}">${imgTag(still.src, still.alt, WIDE_SIZES, first ? { lazy: false, high: true } : undefined)}</a>`;
-}).join('')}
-          <div class="notches" role="group" aria-label="Choose what to see">${LETTER_WORDS.map(([key, word], i) => `<button class="notch" type="button" data-show="${key}" aria-pressed="${i === 0}">${word}</button>`).join('')}</div>
+  const slides = projects.flatMap((project) => projectStills(project).map((still) => ({ project, still })));
+  return `<div class="stage">${slides.map(({ project, still }, i) => `<a class="stage-picture${i ? '' : ' is-on'}" data-slide href="/projects/${escapeHTML(project.slug)}/" aria-label="${escapeHTML(`${project.title}, view project`)}">${imgTag(still.src, still.alt, WIDE_SIZES, i ? undefined : { lazy: false, high: true })}</a>`).join('')}
+          <div class="notches notches--still">${PROMISES.map((x) => `<span class="notch">${escapeHTML(x)}</span>`).join('')}</div>
         </div>`;
 };
 // Services: one wide picture, with three facts on its steps.
 const renderServicesStage = (projects, lowest) => {
-  const { still } = widePictures(projects).services;
+  const still = servicesPicture(projects);
   return `<div class="stage">${imgTag(still.src, still.alt, WIDE_SIZES, { lazy: false, high: true })}
         <div class="notches">${[`From ${usd(lowest)}`, 'Two rounds of changes', 'One designer, start to finish'].map((x) => `<span class="notch">${escapeHTML(x)}</span>`).join('')}</div>
       </div>`;
@@ -442,7 +423,7 @@ const renderServicesStage = (projects, lowest) => {
 const renderBoard = (projects) => {
   const enough = projects.filter((p) => projectStills(p).length >= 7);
   if (!enough.length) return '';
-  const project = enough[0], wide = widePictures(projects).services.still.src, all = projectStills(project), others = all.filter((s) => s.src !== wide);
+  const project = enough[0], wide = servicesPicture(projects).src, all = projectStills(project), others = all.filter((s) => s.src !== wide);
   const stills = (others.length >= 7 ? others : all).slice(0, 7);
   return `<section aria-labelledby="board-title">
       <div class="wrap">
@@ -454,17 +435,18 @@ const renderBoard = (projects) => {
 };
 // A line with two ends: from here to there.
 const reachHTML = (from, to) => `<div class="reach"><p><span>${escapeHTML(from)}</span><span>${escapeHTML(to)}</span></p><span class="reach-line" aria-hidden="true"></span></div>`;
-// How long each package takes, as steps on one scale: the longest is the full width. Times and prices come from site.json.
+// The packages as steps, each as long as it takes, on one scale: the longest is the full width. Times and prices come from site.json.
+// What each one is for (owner's copy, 2027-01-01); a package with another name shows its time instead.
+const NEEDS = { 'logo-and-wordmark': 'For getting started properly', 'brand-identity': 'For looking consistent everywhere', 'brand-identity-digital': 'For launching or relaunching' };
 const weeksOf = (p) => Math.max(0, ...(String(p.time).match(/\d+/g) || []).map(Number));
 const mainPackage = (data) => data.packages.find((p) => p.featured) || data.packages[Math.min(1, data.packages.length - 1)];
 const renderStairs = (data) => {
   const most = Math.max(...data.packages.map(weeksOf)) || 1;
-  const main = mainPackage(data), first = data.packages[0];
-  const title = weeksOf(first) && weeksOf(main) && main !== first ? `A logo takes about ${weeksOf(first)} weeks. A full identity, about ${weeksOf(main)}.` : 'You know the time and the price before we start.';
+  const main = mainPackage(data);
   const part = (p) => Math.min(12, Math.max(2, Math.round((12 * (weeksOf(p) || most)) / most)));
-  return `<h2 class="say" id="services-title">${escapeHTML(title)}</h2>
-          <ol class="stairs">${data.packages.map((p) => `<li><a${part(p) < 12 ? ` class="part-${part(p)}"` : ''} href="/services/#${slugOf(p.name)}"><strong>${escapeHTML(p.name)}</strong><span>${escapeHTML(p.time)}</span></a></li>`).join('')}</ol>
-          <p class="gets-title">${escapeHTML(main.name)}, from ${escapeHTML(usd(main.price))}, includes:</p>
+  return `<h2 class="say" id="services-title">Pick what your business needs now</h2>
+          <ol class="stairs">${data.packages.map((p) => `<li><a${part(p) < 12 ? ` class="part-${part(p)}"` : ''} href="/services/#${slugOf(p.name)}"><strong>${escapeHTML(p.name)}</strong><span>${escapeHTML(NEEDS[slugOf(p.name)] || p.time)}</span></a></li>`).join('')}</ol>
+          <p class="gets-title">${escapeHTML(main.name)}, from ${escapeHTML(usd(main.price))}${main.time ? `, ${escapeHTML(main.time)}` : ''}, includes:</p>
           <ul class="gets">${main.includes.map((x) => `<li>${escapeHTML(x)}</li>`).join('')}</ul>`;
 };
 // A list that drifts from right to left without an end. It is repeated until half of it is wider than any screen; only the
@@ -680,7 +662,7 @@ function buildServicesPage(site, personLD, projects) {
   const pageURL = `${BASE_URL}/services/`;
   const lowest = Math.min(...data.packages.map((p) => p.price));
   const title = 'Brand Identity & Logo Design Services | Kasun Ranawake';
-  const description = `Brand identity and logo design packages for businesses worldwide, from ${usd(lowest)}. Clear scope, two rounds of changes, by ex-Ogilvy Art Director Kasun Ranawake.`;
+  const description = `Brand identity and logo design packages for businesses worldwide, from ${usd(lowest)}. Clear scope, two rounds of changes, by Kasun Ranawake.`;
   // Pricing cards (owner's picture, 2026-12-23): name, one grey text (summary and who it is best for), price, list,
   // button. The package marked "featured" in site.json has the white outline and the word "Recommended". The button
   // takes the package name to the Contact page.
@@ -894,8 +876,8 @@ async function main() {
     .replaceAll('{{HOMEPAGE_DESCRIPTION}}', () => esc(site.metaDescription || 'Selected brand identity, art direction and visual design projects by Kasun Ranawake, a brand identity designer with 12 years in design.'))
     .replaceAll('{{HOMEPAGE_IMAGE}}', SHARE_IMAGE)
     .replace('{{PERSON_SCHEMA}}', () => ldJSON(homeLD))
+    .replace('{{FROM_PRICE}}', () => usd(Math.min(...services.packages.map((p) => p.price))))
     .replace('{{STAGE}}', () => renderStage(orderedProjects))
-    .replace('{{REACH}}', () => reachHTML('Your first message', `Final files, ${mainPackage(services).time || 'on the agreed date'}`))
     .replace('{{PROJECTS}}', () => orderedProjects.slice(0, 4).map((p, i) => renderWorkTile(p, i, 'h3')).join('\n          '))
     .replace('{{ALL_WORK}}', () => (orderedProjects.length > 4 ? '<p class="board-note"><a class="link" href="/work/">All projects</a></p>' : ''))
     .replace('{{STAIRS}}', () => renderStairs(services))

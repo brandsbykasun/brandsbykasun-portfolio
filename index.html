@@ -28,21 +28,27 @@
   <main id="main">
     <section class="home-top" aria-labelledby="home-title">
       <div class="wrap">
-        <h1 class="home-title" id="home-title"><span>I design logos, type,</span> <span>color &amp; the rules that</span> <span>hold them together.</span></h1>
+        <h1 class="home-title" id="home-title"><span>Your business has grown.</span> <span>Make your brand look like it.</span></h1>
+        <p class="say-more">Logos and brand identities for growing businesses, designed by me from first message to final files. From {{FROM_PRICE}}.</p>
+        <div class="actions"><a class="btn btn-primary" href="/contact/">Start a project</a></div>
       </div>
     </section>
     <section class="home-picture" aria-label="What I design">
       <div class="wrap">{{STAGE}}</div>
     </section>
-    <section class="home-how" aria-label="How I work">
-      <div class="wrap">
-        <p class="say">A logo is never the goal. Recognition is. So I start with one idea about your business and build everything on it.</p>
-        {{REACH}}
+    <section class="home-how" aria-labelledby="problem-title">
+      <div class="wrap split">
+        <h2 class="say" id="problem-title">Sound familiar?</h2>
+        <ul class="gets gets--one">
+          <li>Your logo looks fine in one place and falls apart in another.</li>
+          <li>Your website, social posts and documents look like three different companies.</li>
+          <li>You hesitate before sending people to your website.</li>
+        </ul>
       </div>
     </section>
     <section class="home-work" id="work" aria-labelledby="work-title">
       <div class="wrap">
-        <h2 class="visually-hidden" id="work-title">Selected work</h2>
+        <h2 class="say" id="work-title">See it on real things</h2>
         <div class="work-grid">
           {{PROJECTS}}
         </div>
@@ -57,10 +63,16 @@
 {{QUOTES}}
     <section class="home-who" aria-labelledby="who-title">
       <div class="wrap">
-        <h2 class="say" id="who-title">12 years in design, 5 of them at Ogilvy.</h2>
+        <h2 class="say" id="who-title">You talk to the person doing the design.</h2>
         <p class="say-more">{{WHO}}</p>
         <a class="link" href="/about/">More about me</a>
         {{CAREER}}
+      </div>
+    </section>
+    <section class="home-close" aria-label="Start a project">
+      <div class="wrap">
+        <p class="say">Tell me where your brand is letting you down. I'll tell you which package fits, or if you don't need one yet.</p>
+        <div class="actions"><a class="btn btn-primary" href="/contact/">Start a project</a></div>
       </div>
     </section>
   </main>

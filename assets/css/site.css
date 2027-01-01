@@ -214,7 +214,8 @@ main > .home-picture{padding:0}
 main > .home-how{padding:var(--before) 0 var(--after)}
 main > .home-work{padding:var(--gap) 0}
 main > .home-time{padding:var(--before) 0}
-main > .home-who{padding:var(--before) 0 220px}
+main > .home-who{padding:var(--before) 0 0}
+main > .home-close{padding:var(--before) 0 220px}
 main > .home-reviews{padding:0}
 @media(min-width:821px){
   .home-title span{display:block}
@@ -223,13 +224,13 @@ main > .home-reviews{padding:0}
   .home-title{line-height:1.1;letter-spacing:-.03em}
   .say{line-height:1.2;letter-spacing:-.02em}
   main > .home-time{padding-top:30px}
-  main > .home-who{padding-bottom:100px}
+  main > .home-close{padding-bottom:100px}
 }
 
 /* ===== The picture with steps ===== */
 /* As wide as the header, its lower left corner cut in steps, each with a label (owner's draft; sizes from primary.studio). On the
-   homepage three pictures slide by, one every two seconds, and the steps are buttons: the yellow one is what you see, and pressing
-   one stops there (site.js). On Services there is one picture and three facts. */
+   homepage all project pictures slide by, one every two seconds (site.js), while the steps stay still and the first is yellow. On
+   Services there is one picture and three facts. */
 .stage{position:relative;overflow:hidden;height:90svh;background:var(--panel)}
 .stage img{width:100%;height:100%;object-fit:cover}
 /* Waiting at the right, in the middle (.is-on), or gone to the left (.is-past). */
@@ -238,18 +239,16 @@ main > .home-reviews{padding:0}
 .stage-picture.is-past{visibility:hidden;transform:translateX(-100%);transition:transform var(--slide-time) var(--slide),visibility 0s var(--slide-time)}
 .stage-picture:focus-visible{outline-offset:-4px}
 .notches{position:absolute;inset:auto 0 -1px 0;z-index:2;display:grid;justify-items:start;pointer-events:none}
-.notch{display:flex;align-items:center;justify-content:flex-end;width:60%;min-width:max-content;min-height:40px;padding:0 12px;border:0;border-radius:0;background:var(--paper);text-align:left;transition:transform var(--arrive-time) var(--arrive),background-color var(--time) var(--ease)}
+.notch{display:flex;align-items:center;justify-content:flex-end;width:60%;min-width:max-content;min-height:40px;padding:0 12px;border:0;border-radius:0;background:var(--paper);text-align:left;transition:transform var(--arrive-time) var(--arrive)}
 .notch + .notch{margin-top:-1px}   /* no hairline between two white steps */
 .notch:nth-child(1){width:15%}
 .notch:nth-child(2){width:30%}
 /* A step comes in from the left as soon as its place is on the screen. */
 .notch.is-waiting{transform:translateX(-101%);transition:none}
-button.notch{cursor:pointer;pointer-events:auto}
-button.notch[aria-pressed="true"]{background:var(--accent)}
-button.notch:focus-visible{outline-offset:-3px}
+.notches--still .notch:first-child{background:var(--accent)}
 /* Labels: small capitals with an arrow (owner's draft). */
 .notch,.tag,.stairs a,.strip li{font-size:var(--size-label);font-weight:var(--strong);line-height:1.1;letter-spacing:.05em;text-transform:uppercase}
-button.notch{font-size:var(--size-label-small)}
+.notches--still .notch{font-size:var(--size-label-small)}
 .notch::before,.tag::before{content:"\2192" / "";margin-right:8px;font-weight:var(--regular)}
 @media(max-width:1199px){
   .stage{height:65svh}
@@ -272,7 +271,7 @@ button.notch{font-size:var(--size-label-small)}
 .reach.is-waiting{width:200px;transition:none}
 /* ===== Timeline steps ===== */
 /* Each package as a yellow step as long as it takes, on one scale of twelve parts (renderStairs in build.js). */
-.stairs{margin-top:var(--part)}
+.stairs,.say + .work-grid{margin-top:var(--part)}
 .stairs li{display:grid;grid-template-columns:repeat(12,minmax(0,1fr))}
 .stairs a{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);min-width:max-content;min-height:40px;padding:0 var(--space-3);grid-column:1/-1;background:var(--accent);clip-path:inset(0);text-decoration:none;transition:clip-path var(--quick-time) var(--quick)}
 /* They start 100px long and grow to their own length, together. */
@@ -288,14 +287,16 @@ button.notch{font-size:var(--size-label-small)}
 .gets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--gap);margin-top:var(--space-3);font-size:var(--size-read);line-height:1.4;letter-spacing:0}
 .gets li{padding:24px 0;border-top:1px solid var(--field)}
 .gets li:nth-last-child(-n+2){border-bottom:1px solid var(--field)}
+.gets--one{grid-template-columns:minmax(0,1fr);margin-top:0}
+.gets--one li:nth-last-child(2){border-bottom:0}
 @media(max-width:820px){
-  .stairs,.gets-title{margin-top:30px}
+  .stairs,.gets-title,.say + .work-grid{margin-top:30px}
   .gets li{padding:20px 0}
 }
 @media(max-width:640px){
-  /* No room for the true scale: the steps keep their order. */
+  /* No room for the true scale: the steps keep their order, with what each is for under its name. */
   .stairs li{display:block}
-  .stairs li a{gap:var(--space-3);width:100%;padding:0 12px;font-size:var(--size-6);letter-spacing:0;text-transform:none}
+  .stairs li a{flex-direction:column;align-items:flex-start;gap:var(--space-1);width:100%;min-width:0;padding:10px 12px;font-size:var(--size-6);letter-spacing:0;text-transform:none}
   .stairs li:nth-child(1) a{width:82%}
   .stairs li:nth-child(2) a{width:91%}
   .gets{grid-template-columns:minmax(0,1fr)}
