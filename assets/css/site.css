@@ -22,13 +22,13 @@
   --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   /* Large sizes, line heights and spaces were measured on primary.studio (owner 2027-01-02): computers from 1200px, tablets, and
      phones up to 820px (the two blocks under :root). */
-  --size-hero:110px;               /* the homepage headline */
+  --size-hero:clamp(46px,8vw,110px);   /* the homepage headline and "Start a project" in the footer: each sentence fits one line from 600px */
   --size-1:70px;                   /* the opening of every other page */
   --size-say:60px;                 /* the large statements between sections */
   --size-quote:44px;               /* the review on the black band */
   --size-read:24px;                /* text and lists beside a statement */
   --size-name:20px;                /* the name under that review */
-  --size-label:14px;               /* capitals: project labels, time steps, the strip */
+  --size-label:14px;               /* capitals: project labels, time steps */
   --size-label-small:12px;         /* capitals: the steps on the homepage picture */
   --size-end:10px;                 /* the two ends of a line, nothing else */
   --size-2:clamp(26px,2.8vw,40px);       /* section titles, the price on a pricing card */
@@ -91,10 +91,10 @@
 }
 
 @media(max-width:1199px){
-  :root{--size-hero:80px;--size-1:60px;--size-say:52px;--size-quote:35px}
+  :root{--size-1:60px;--size-say:52px;--size-quote:35px}
 }
 @media(max-width:820px){
-  :root{--size-hero:50px;--size-1:40px;--size-say:30px;--size-quote:28px;--size-read:20px;--size-name:16px;--section:96px;--top:100px;--top-end:50px;--before:60px;--after:60px}
+  :root{--size-1:40px;--size-say:30px;--size-quote:28px;--size-read:20px;--size-name:16px;--section:96px;--top:100px;--top-end:50px;--before:60px;--after:60px}
 }
 
 /* ===== Base ===== */
@@ -204,12 +204,15 @@ main > .page-top:has(+ section:not([hidden])):not(:has(.studio-top)){padding-bot
 .letter-text{font-size:var(--size-1);font-weight:var(--title);line-height:1.05;letter-spacing:var(--track-large);text-wrap:balance}
 .letter-text :is(h1,p){display:inline;font:inherit;letter-spacing:inherit}
 .letter-text--lines p{display:block}
-.home-title{font-size:var(--size-hero);line-height:1;letter-spacing:-.04em;text-wrap:wrap}
+.home-title{padding:var(--space-4) var(--space-4) 34px;font-size:var(--size-hero);line-height:1.04;letter-spacing:-.045em;text-wrap:balance}
+.home-title span{display:block}
 .say{max-width:17em;font-size:var(--size-say);line-height:1.15;letter-spacing:-.03em;text-wrap:balance}
 .say-more{max-width:755px;margin-top:var(--part-in);font-size:var(--size-read);line-height:1.4;letter-spacing:0;color:var(--text-2);text-wrap:pretty}
 .say-more + .link{margin-top:var(--space-3)}
 /* The homepage, section by section. */
-main > .home-top{padding:var(--top) 0 var(--top-end)}
+main > .home-top{padding:var(--space-6) 0}
+.home-top .say-more{margin-top:var(--space-5)}
+.home-top .actions{margin-top:var(--space-4)}
 main > .home-picture{padding:0}
 main > .home-how{padding:var(--before) 0 var(--after)}
 main > .home-work{padding:var(--gap) 0}
@@ -217,14 +220,31 @@ main > .home-time{padding:var(--before) 0}
 main > .home-who{padding:var(--before) 0 0}
 main > .home-close{padding:var(--before) 0 220px}
 main > .home-reviews{padding:0}
-@media(min-width:821px){
-  .home-title span{display:block}
-}
 @media(max-width:820px){
-  .home-title{line-height:1.1;letter-spacing:-.03em}
+  main > .home-top{padding:var(--gap) 0 var(--space-5)}
+  .home-top .say-more{margin-top:var(--space-4)}
+  .home-title{padding:var(--space-3) 14px var(--space-4)}
   .say{line-height:1.2;letter-spacing:-.02em}
   main > .home-time{padding-top:30px}
   main > .home-close{padding-bottom:100px}
+}
+
+/* ===== The box that grows ===== */
+/* The homepage opening: the first sentence is too big for its yellow box, then the box grows until both fit. The yellow
+   is as large as --wide-box and --high-box say; .grow-box is a window of that size in a white cover (its shadow) that lies over the second sentence and under the first. Without
+   JavaScript or with reduced motion the box is simply large. */
+@property --wide-box{syntax:"<length-percentage>";inherits:true;initial-value:100%}
+@property --high-box{syntax:"<length-percentage>";inherits:true;initial-value:100%}
+.grow{--small-wide:36%;--small-high:.87em;position:relative;overflow:hidden;background:linear-gradient(var(--accent),var(--accent)) no-repeat 0 0/var(--wide-box) var(--high-box);font-size:var(--size-hero)}
+.grow .home-title span:first-child{position:relative;z-index:2}
+.grow-box{position:absolute;top:0;left:0;z-index:1;width:var(--wide-box);height:var(--high-box);box-shadow:0 0 0 100vmax var(--paper);pointer-events:none}
+.grow-box i{display:none;position:absolute;right:0;bottom:0;width:16px;height:16px;background:var(--ink);cursor:nwse-resize;touch-action:none;user-select:none;pointer-events:auto}
+.grow-box i::after{content:"";position:absolute;inset:-28px 0 0 -28px}
+.grow.is-live i{display:block}
+.grow:is(.is-held,.is-back),.grow:is(.is-held,.is-back) i{animation:none}
+.grow.is-back{transition:--wide-box var(--slide-time) var(--slide),--high-box var(--slide-time) var(--slide)}
+@media(max-width:640px){
+  .grow{--small-wide:58%;--small-high:1.43em}
 }
 
 /* ===== The picture with steps ===== */
@@ -247,7 +267,7 @@ main > .home-reviews{padding:0}
 .notch.is-waiting{transform:translateX(-101%);transition:none}
 .notches--still .notch:first-child{background:var(--accent)}
 /* Labels: small capitals with an arrow (owner's draft). */
-.notch,.tag,.stairs a,.strip li{font-size:var(--size-label);font-weight:var(--strong);line-height:1.1;letter-spacing:.05em;text-transform:uppercase}
+.notch,.tag,.stairs a{font-size:var(--size-label);font-weight:var(--strong);line-height:1.1;letter-spacing:.05em;text-transform:uppercase}
 .notches--still .notch{font-size:var(--size-label-small)}
 .notch::before,.tag::before{content:"\2192" / "";margin-right:8px;font-weight:var(--regular)}
 @media(max-width:1199px){
@@ -413,7 +433,7 @@ button.gallery-media:active{transform:scale(.985);transition-duration:var(--pres
 }
 
 /* ===== Things that drift ===== */
-/* Reviews and the strip above the footer: the same list repeated, moving left for ever and starting over unseen (driftHTML in
+/* The reviews: the same list repeated, moving left for ever and starting over unseen (driftHTML in
    build.js; site.js sets the time so the speed is the same whatever the length). They rest when pointed at, and one button
    stops them all. With reduced motion there is one list that scrolls by hand. */
 .drift{overflow:hidden}
@@ -422,9 +442,6 @@ button.gallery-media:active{transform:scale(.985);transition-duration:var(--pres
 .pause{display:inline-flex;align-items:center;min-height:32px;padding:0;border:0;background:none;font-size:var(--size-5);text-decoration:underline;text-decoration-color:var(--field);text-underline-offset:4px;cursor:pointer}
 .pause:hover{text-decoration-color:currentColor}
 .drift--reviews .drift-group{gap:var(--space-3);padding-right:var(--space-3)}
-.strip{background:var(--accent)}
-.strip li{display:flex;align-items:center;height:50px;white-space:nowrap}
-.strip li::after{content:"\2192" / "";margin:0 40px;font-weight:var(--regular)}
 
 /* ===== The board ===== */
 /* Services: seven pictures of one project, set like a pinboard (owner's draft, 2027-01-01). */
@@ -626,36 +643,34 @@ body.lightbox-open{overflow:hidden}
   .pix-stack{margin-top:0}
 }
 /* ===== Footer ===== */
-/* The yellow strip, then black: one large button, then the name and where to find me. Nothing the menu already has (owner). */
-.site-footer{padding-bottom:var(--space-4);background:var(--ink);color:var(--paper);font-size:var(--size-5)}
-.foot{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--space-4) var(--unit);margin-bottom:var(--space-4)}
+/* Black: "Start a project" in a yellow box, the name and where to find me. Nothing the menu already has (owner). Pointed at or
+   reached by keyboard, the box grows until the whole footer is yellow; on touch screens when the footer is in view (.is-full,
+   site.js). The box is .start::before, which lies behind all the words. */
+.site-footer{--foot-top:var(--space-6);--on:var(--paper);--on-soft:var(--on-dark);position:relative;isolation:isolate;overflow:clip;container-type:inline-size;padding:var(--foot-top) 0 var(--space-4);background:var(--ink);color:var(--on);font-size:var(--size-5)}
+.site-footer:is(.is-full,:has(.start:is(:hover,:focus-visible))){--on:var(--ink);--on-soft:var(--ink)}
+.start{--side:max(var(--edge),(100cqw - var(--page)) / 2);position:relative;display:inline-block;padding:18px 40px 26px var(--space-4);font-size:var(--size-hero);line-height:1.04;letter-spacing:-.045em;text-decoration:none;white-space:nowrap}
+.site-footer .start{color:var(--ink);outline-color:var(--ink)}
+.start::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--accent);pointer-events:none;transition:inset var(--slide-time) var(--slide)}
+.start::after{content:"";position:absolute;right:0;bottom:0;width:16px;height:16px;background:var(--ink);transition:opacity var(--time) var(--ease)}
+.start:is(:hover,:focus-visible)::before,.is-full .start::before{inset:calc(-1 * var(--foot-top)) calc(100% + var(--side) - 100cqw) -480px calc(-1 * var(--side))}
+.start:is(:hover,:focus-visible)::after,.is-full .start::after{opacity:0}
+.foot{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--space-4) var(--unit);margin:clamp(72px,11vw,170px) 0 var(--space-4)}
 .foot-name{margin-left:-.05em;font-size:var(--size-foot);font-weight:var(--strong);line-height:1;letter-spacing:-.07em}
 .foot-links{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-4);padding-bottom:var(--space-3)}
 /* A small title with a yellow square: "What happens next" on Contact. */
 .foot-title{display:flex;align-items:center;gap:var(--space-2);margin-bottom:var(--space-2);font-size:var(--size-4);font-weight:var(--strong)}
 .foot-title::before{content:"";width:9px;height:9px;background:var(--accent)}
-.site-footer li a{display:inline-block;padding:3px 0;color:var(--on-dark);text-decoration:none;overflow-wrap:anywhere}
-.site-footer a:hover,.site-footer li a:hover{color:var(--paper)}
-/* The last invitation: as wide as the page. Pointed at, the yellow square runs to the other end, the button fills and the field
-   of pixel shapes behind it lights up (site.js, .is-lit). */
-.foot-go{position:relative;padding:clamp(72px,10.4vw,150px) 0}
-.foot-go canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity var(--release) var(--ease)}
-.foot-go.is-lit canvas{opacity:1}
-.go{--go:clamp(84px,9.7vw,140px);--square:calc(var(--go) - 24px);position:relative;display:flex;align-items:center;width:100%;height:var(--go);border:2px solid var(--paper);border-radius:var(--corner-button);background:var(--ink);color:var(--paper);font-size:var(--size-say);line-height:1;letter-spacing:-.03em;text-decoration:none;white-space:nowrap;container-type:inline-size;transition:background-color var(--quick-time) var(--quick),border-color var(--quick-time) var(--quick),color var(--time) var(--ease)}
-.go-mark{position:absolute;z-index:1;top:10px;left:10px;display:grid;place-items:center;width:var(--square);height:var(--square);border-radius:var(--corner-button);background:var(--accent);color:var(--ink);transition:transform var(--quick-time) var(--quick),background-color var(--quick-time) var(--quick),color var(--time) var(--ease)}
-.pix{width:44%;height:44%;fill:currentColor}
-.pix path:not(:first-child){visibility:hidden}
-.go-text{padding-left:calc(var(--square) + 34px);transition:transform var(--quick-time) var(--quick)}
-.go:is(:hover,:focus-visible){background:var(--accent);border-color:var(--accent)}
-.site-footer .go:is(:hover,:focus-visible){color:var(--ink)}
-.go:is(:hover,:focus-visible) .go-mark{transform:translateX(calc(100cqw - var(--square) - 20px));background:var(--ink);color:var(--accent)}
-.go:is(:hover,:focus-visible) .go-text{transform:translateX(calc(-1 * var(--square) - 6px))}
-.foot-end{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2) var(--space-4);color:var(--on-dark);font-size:var(--size-6)}
-.foot-end button{min-height:32px;font-size:var(--size-6);color:var(--paper)}
-/* On computers the page and the strip slide up and off the black footer, which stays where it is. Only where all of it fits. */
+.site-footer li a{display:inline-block;padding:3px 0;color:var(--on-soft);text-decoration:none;overflow-wrap:anywhere}
+.site-footer li a:hover{color:var(--on)}
+.foot-end{color:var(--on-soft);font-size:var(--size-6)}
+.foot-name,.site-footer li a,.foot-end{transition:color var(--time) var(--ease)}
+@media(max-width:820px){
+  .site-footer{--foot-top:var(--space-5)}
+  .start{padding:12px 30px 18px 14px}
+}
+/* On computers the page slides up and off the black footer, which stays where it is. Only where all of it fits. */
 @media(min-width:961px) and (min-height:700px){
-  main,.strip{position:relative;z-index:1}
-  main{background:var(--paper)}
+  main{position:relative;z-index:1;background:var(--paper)}
   .site-footer{position:sticky;bottom:0}
 }
 /* ===== Motion ===== */
@@ -672,26 +687,18 @@ body.lightbox-open{overflow:hidden}
 @keyframes rise{from{opacity:.001;transform:translateY(50px)}}
 @keyframes drop{from{opacity:.001;transform:translateY(-80px)}}
 @keyframes drift{to{transform:translateX(-50%)}}
-@keyframes pix{0%{visibility:visible}12.5%,100%{visibility:hidden}}
+@keyframes grow{from{--wide-box:var(--small-wide);--high-box:var(--small-high)}}
+@keyframes show{from{opacity:0}}
 @media(prefers-reduced-motion:no-preference){
-  /* Opening a page: the headline rises, the wide picture follows 0.3 seconds later. The header drops in once, for people who
+  /* Opening a page: the headline rises (on the homepage its box grows), the wide picture follows 0.3 seconds later. The header drops in once, for people who
      arrive from somewhere else (ARRIVING in build.js). */
-  .home-title,.page-top .letter-text{animation:rise var(--arrive-time) var(--arrive) both}
+  .grow{animation:grow var(--slide-time) var(--slide) .9s both}
+  .grow-box i{animation:show var(--time) var(--ease) 2s both}
+  .page-top .letter-text{animation:rise var(--arrive-time) var(--arrive) both}
   .stage{animation:rise var(--arrive-time) var(--arrive) .3s both}
   .is-arriving .site-header{animation:drop var(--arrive-time) var(--arrive) both}
   .drift-track{animation:drift 90s linear infinite}
   .drift:hover .drift-track,.is-paused .drift-track{animation-play-state:paused}
-  /* The pixel arrow: a new picture every fifth of a second, only while its button is pointed at. */
-  .pix path{animation-duration:1.6s;animation-timing-function:step-end;animation-iteration-count:infinite}
-  .go:is(:hover,:focus-visible) .pix path{animation-name:pix}
-  .pix path:nth-child(2){animation-delay:.2s}
-  .pix path:nth-child(3){animation-delay:.4s}
-  .pix path:nth-child(4){animation-delay:.6s}
-  .pix path:nth-child(5){animation-delay:.8s}
-  .pix path:nth-child(6){animation-delay:1s}
-  .pix path:nth-child(7){animation-delay:1.2s}
-  .pix path:nth-child(8){animation-delay:1.4s}
-  .is-paused .pix path{animation-play-state:paused}
   .form .btn[aria-disabled="true"]::before{animation:turn .8s linear infinite}
   .sent{animation:appear var(--open) var(--ease)}
   html{scroll-behavior:smooth;interpolate-size:allow-keywords}
