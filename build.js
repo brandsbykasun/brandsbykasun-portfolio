@@ -353,10 +353,11 @@ const footerHTML = (site) => {
 const splitIntro = (text) => { const m = String(text || '').trim().match(/^(.+?[.!?])\s+(.+)$/s); return m ? { first: m[1], rest: m[2] } : { first: String(text || '').trim(), rest: '' }; };
 const sayHTML = (id, words, attr = '') => `<h1 class="hero page-top" id="${id}"${attr}>${escapeHTML(words.filter(Boolean).join(' '))}</h1>`;
 const leadHTML = (text) => (text ? `<p class="lead page-lead">${escapeHTML(text).replace(/\n/g, '<br>')}</p>` : '');
-// A section: on the left a small name and six small drawings, or nothing, on the right a large title and the content.
+// A section: a large title and the content on the left edge, with six small drawings above it or nothing. `name` puts a small name
+// and the drawings in a left column instead, so the left edge is never empty.
 const dotBox = () => `<div class="dot-box">${Object.keys(DOTS).map(dotIcon).join('')}</div>`;
-const sectionHTML = (id, title, body, side = '') => `<section class="section" aria-labelledby="${id}">
-      <div class="section-side">${side}</div>
+const sectionHTML = (id, title, body, side = '', name = '') => `<section class="section${name ? ' section--side' : ''}" aria-labelledby="${id}">${side ? `
+      <div class="section-side">${name ? `<p class="section-name">${escapeHTML(name)}</p>` : ''}${side}</div>` : ''}
       <div class="section-main">
         <h2 class="say" id="${id}">${escapeHTML(title)}</h2>
         ${body}
@@ -706,7 +707,7 @@ async function main() {
     .replace('{{QUOTES}}', () => renderReviews(site, services.testimonials))
     .replace('{{WHO}}', () => sectionHTML('who-title', 'You talk to the person doing the design.', `<p class="grey who-text">${esc((site.profile || {}).intro || '')}</p>
         <ul class="skills" aria-label="What I do">${cleanList(site.capabilities).map((x, i) => `<li>${dotIcon(capabilityIcons[i % capabilityIcons.length])}${esc(noStop(x))}</li>`).join('')}</ul>
-        <p>${goHTML('/services/', 'See all packages and prices')}</p>`, `<p class="section-name">About</p>${dotBox()}`));
+        <p>${goHTML('/services/', 'See all packages and prices')}</p>`, dotBox(), 'About'));
   out('index.html', home);
 
   const photo = (site.profile || {}).photo;

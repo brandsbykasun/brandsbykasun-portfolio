@@ -54,7 +54,7 @@ async function siteAudit(opts = {}) {
     }
     // Every part starts on the left edge of the header.
     const edge = (max) => Math.max(w <= 700 ? 20 : 40, (d.documentElement.clientWidth - max) / 2);
-    for (const e of d.querySelectorAll('.sheet,.inner,.section,.hero.page-top,.bar-name,.foot-cols')) if (vis(e) && ![edge(1400)].some((x) => Math.abs(e.getBoundingClientRect().left - x) <= 1)) issues.push(`: not on a left edge: `);
+    for (const e of d.querySelectorAll('.sheet,.inner,.section,.hero.page-top,.bar-name,.foot-cols,.page-lead,.section:not(.section--side) :is(.say,.dot-box),.section:not(.section--side) .row')) if (vis(e) && ![edge(1400)].some((x) => Math.abs(e.getBoundingClientRect().left - x) <= 1)) issues.push(`${tag}: not on a left edge: ${e.className}`);
     if (u === '/' && d.querySelectorAll('.tile').length !== 4) issues.push(tag + ': not four places in the grid');
     const apart = (list, what) => { const all = [...d.querySelectorAll(list)].filter(vis).map((e) => e.getBoundingClientRect()); for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) { const a = all[i], b = all[j]; if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) issues.push(`${tag}: ${what} overlap`); } };
     apart(w <= 700 ? '.bar-name,.bar-menu' : '.bar-name,.site-nav a', 'menu words');
