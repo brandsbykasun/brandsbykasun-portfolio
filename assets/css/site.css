@@ -329,7 +329,7 @@ button.gallery-media{cursor:zoom-in}
 .strip ul{display:flex;flex:none}
 .strip li{display:flex;align-items:center;height:38px;white-space:nowrap}
 .strip li::after{content:"";width:5px;height:5px;margin:0 32px;border-radius:50%;background:var(--accent)}
-.site-footer{width:min(100% - 2 * var(--edge),var(--page));margin-inline:auto;padding-top:24px}   /* the name is cut by the end of the page */
+.site-footer{width:min(100% - 2 * var(--edge),var(--page));margin-inline:auto;padding-block:24px var(--part)}
 .foot-cols{display:grid;grid-template-columns:3.9fr 2.45fr 2.34fr 1.72fr 3fr;gap:40px var(--gap)}
 .foot-cols .label{margin-bottom:10px}
 .foot-cols p:not(.label) + p{margin-top:8px}
@@ -337,13 +337,11 @@ button.gallery-media{cursor:zoom-in}
 .foot-cols li a,.foot-mail a{display:inline-block;min-width:24px;line-height:26px;transition:color var(--time) var(--ease)}
 .foot-cols li a{color:var(--grey)}
 .foot-mail a{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:1px;text-underline-offset:4px}
-.foot-mark{display:block;width:100%;height:auto;margin-top:88px;overflow:hidden;fill:var(--ink);transition:fill var(--move) var(--ease)}
-@media(hover:hover){.foot-mark:hover{fill:var(--accent)}}
-:is(.foot-mark,.intro) text{font:400 1000px "Bebas Neue",Impact,sans-serif;letter-spacing:0}
+.intro text{font:400 1000px "Bebas Neue",Impact,sans-serif;letter-spacing:0}
 .intro text{font-size:1215px;fill:#FFFFFF}
 @media(hover:hover){:is(.foot-cols li a,.foot-mail a):hover{color:var(--accent)}}
 @media(max-width:1000px){.foot-cols{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:700px){.foot-cols{grid-template-columns:repeat(2,minmax(0,1fr))}.foot-cols > :is(:first-child,:last-child){grid-column:1/-1}.foot-mark{margin-top:64px}}
+@media(max-width:700px){.foot-cols{grid-template-columns:repeat(2,minmax(0,1fr))}.foot-cols > :is(:first-child,:last-child){grid-column:1/-1}}
 /* ===== Photo viewer ===== */
 .icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}   /* Lucide */
 .lightbox{width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border:0;--clear:0%;touch-action:pinch-zoom;background:color-mix(in srgb,#000000,transparent var(--clear));color:#FFFFFF}

@@ -297,8 +297,8 @@ addEventListener('pagereveal',(e)=>{if(!e.viewTransition)return;const n=window.n
 // Pages of this site are fetched when someone points at a link, so they open at once. Only fetched, not run: no visit is counted.
 const AHEAD = JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/assets/*' } }] }, eagerness: 'moderate' }] });
 const ENTERING = `(()=>{const n=performance.getEntriesByType('navigation')[0],t=n?n.type:'';if(window!==top||t==='back_forward'||(t!=='reload'&&document.referrer.startsWith(location.origin+'/')))return;document.documentElement.classList.add('is-entering')})()`;
-// KASUN in the letters of the footer. A straight edge fills it from left to right. A mask, not a clipPath: until the font is there a mask hides everything, a clipPath shows a box.
-const NAME_FONT = `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;text=KASUN%C2%A9&amp;display=block">`;
+// KASUN on arrival. A straight edge fills it from left to right. A mask, not a clipPath: until the font is there a mask hides everything, a clipPath shows a box.
+const NAME_FONT = `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;text=KASUN&amp;display=block">`;
 const INTRO = `<div class="intro" aria-hidden="true"><svg viewBox="50 -863 2347 875"><mask id="intro-name" maskUnits="userSpaceOnUse" x="50" y="-863" width="2347" height="875"><text>KASUN</text></mask><g mask="url(#intro-name)"><rect x="50" y="-863" width="2347" height="875"/><rect class="intro-fill" x="50" y="-863" width="2347" height="875"/></g></svg></div>`;
 const headAssets = () => `<script>${OPENING}</script>
   <script>${ENTERING}</script>
@@ -339,9 +339,7 @@ const headerHTML = (site) => `<a class="skip-link" href="#main">Skip to content<
 // half of it is wider than any screen; only the first copy is read by screen readers.
 const STRIP = ['One designer, start to finish', 'A fixed quote before we start', 'Two rounds of changes', '50% to start', 'You own the final files', 'Working worldwide', '10+ years in design'];
 const stripHTML = () => `<div class="strip" data-drift="60"><div class="strip-track">${Array.from({ length: 6 }, (_, i) => `<ul${i ? ' aria-hidden="true"' : ''}>${STRIP.map((x) => `<li>${escapeHTML(x)}</li>`).join('')}</ul>`).join('')}</div></div>`;
-// The only footer (owner's draft): the strip, five short columns and the name as wide as the page.
-// The viewBox is the edge of the drawn letters (Bebas Neue, 1000px),
-// so they start and end exactly with the header: measure it again after a change of font or word. The font file (NAME_FONT) holds only these six signs.
+// The only footer (owner's draft): the strip and five short columns, nothing under them.
 const footerHTML = (site) => {
   const cta = splitIntro(site.servicesCta);
   return `${stripHTML()}
@@ -353,7 +351,6 @@ const footerHTML = (site) => {
       <div><p class="label grey">Index</p><ul>${NAV.map(([href, , label]) => `<li><a href="${href}">${label}</a></li>`).join('')}</ul></div>
       <div><p class="label grey">Not sure yet?</p><p>${escapeHTML(cta.first)}</p><p class="grey">${escapeHTML(cta.rest)}</p><p>${goHTML('/contact/', 'Send a message')}</p></div>
     </div>
-    <svg class="foot-mark" viewBox="41 -710 2657 360" role="img" aria-label="Kasun, copyright"><text>KASUN<tspan x="1981">&copy;</tspan></text></svg>
   </footer>`;
 };
 // The opening of every page but the homepage and projects: a large sentence and the rest of its introduction.
