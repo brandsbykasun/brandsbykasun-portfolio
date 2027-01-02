@@ -490,11 +490,11 @@ function servicesData(site) {
 const praiseText = (t) => (t.short && t.quote.includes(t.short) ? t.short : t.quote);
 const initials = (name) => String(name).trim().split(/\s+/).map((w) => w[0]).filter((c, i, all) => i === 0 || i === all.length - 1).join('');
 const reviewCard = (t) => `<li><figure class="review"><blockquote class="lead"><p>&ldquo;${escapeHTML(praiseText(t))}&rdquo;</p></blockquote><figcaption><span class="review-mark" aria-hidden="true">${escapeHTML(initials(t.name))}</span><span>${escapeHTML(t.name)}${t.detail ? `<br><span class="grey">${escapeHTML(t.detail)}</span>` : ''}</span></figcaption></figure></li>`;
-const renderReviews = (site, list) => {
+const renderReviews = (site, list, large) => {
   if (!list.length) return '';
   const half = Math.max(1, Math.ceil(6 / list.length));   // half of the row is always wider than the page
   return `<section class="section reviews" aria-labelledby="reviews-title">
-      <div class="reviews-top"><h2 id="reviews-title">Reviews</h2>${(site.socials || []).some((s) => /upwork/i.test(String(s.label))) ? '<p class="label grey">5.0 on Upwork</p>' : ''}</div>
+      <div class="reviews-top"><h2${large ? ' class="say"' : ''} id="reviews-title">Reviews</h2>${(site.socials || []).some((s) => /upwork/i.test(String(s.label))) ? '<p class="label grey">5.0 on Upwork</p>' : ''}</div>
       <div class="reviews-window" data-drift="30"><div class="reviews-track">${Array.from({ length: half * 2 }, (_, i) => `<ul${i ? ' aria-hidden="true"' : ''}>${list.map(reviewCard).join('')}</ul>`).join('')}</div></div>
     </section>`;
 };
@@ -542,7 +542,7 @@ function buildServicesPage(site, personLD, projects) {
     PROCESS: data.process.length ? sectionHTML('process-title', 'How it works', `<ol>${data.process.map((s, i) => rowHTML(String(i + 1), s)).join('')}</ol>`) : '',
     TERMS: data.terms.length ? sectionHTML('terms-title', 'Good to know', pairsHTML(data.terms)) : '',
     FAQ: data.faq.length ? sectionHTML('faq-title', 'Questions', `<div>${data.faq.map((f) => `<details class="question" name="questions"><summary><h3>${esc(f.q)}</h3><span class="plus" aria-hidden="true"></span></summary><p>${esc(f.a)}</p></details>`).join('')}</div><p>${goHTML('/contact/', 'Ask me something else')}</p>`) : '',
-    QUOTES: renderReviews(site, data.testimonials)
+    QUOTES: renderReviews(site, data.testimonials, true)
   };
   for (const [key, value] of Object.entries(fill)) html = html.replaceAll(`{{${key}}}`, () => value);
   assertNoPlaceholders(html, 'services');

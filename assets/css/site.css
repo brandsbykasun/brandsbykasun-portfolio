@@ -142,7 +142,7 @@ main{font-size:var(--size-read);line-height:1.5}
 .before{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px var(--gap);padding-top:var(--section)}
 .before .hero{grid-column:span 2;max-width:16em}
 .before .grey{max-width:26em;padding-top:6px}
-@media(max-width:700px){.before{grid-template-columns:minmax(0,1fr)}.before .hero{grid-column:auto}}
+@media(max-width:700px){.before{grid-template-columns:minmax(0,1fr)}.before .hero{grid-column:auto;text-wrap:balance}}
 
 /* ===== Wide picture ===== */
 .stage{position:relative;margin-top:calc(var(--part) * 1.2);overflow:hidden;aspect-ratio:16/9;background:var(--line)}
@@ -202,7 +202,7 @@ main{font-size:var(--size-read);line-height:1.5}
 
 /* ===== Project grid ===== */
 /* Two to a row, straight on the page; the name of each in its corner. */
-.home-work{padding-top:calc(var(--section) + 8px)}
+.home-work{padding-top:var(--part)}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--grid)}
 .tile{position:relative;display:block}
 .tile-picture{position:relative;display:block;aspect-ratio:10/7;overflow:hidden;background:var(--line)}
@@ -238,10 +238,13 @@ main{font-size:var(--size-read);line-height:1.5}
 /* Dark cards that move slowly to the left, between the edges of the header (owner's picture, 2027-01-01). */
 .reviews-top{display:flex;align-items:baseline;gap:20px}
 .reviews-window{overflow:hidden;margin-top:20px}
+/* On Services its title is as large as the others there. */
+.reviews-top .say{font-size:var(--size-say);font-weight:400}
+.reviews-top:has(.say) + .reviews-window{margin-top:32px}
 .reviews-track{display:flex;width:max-content}
 .reviews-track ul{display:flex;flex:none;gap:var(--gap);padding-right:var(--gap)}
 .review{display:flex;flex-direction:column;justify-content:space-between;gap:32px;width:clamp(290px,28.6vw,400px);height:100%;min-height:clamp(290px,28.6vw,400px);padding:clamp(24px,2.5vw,36px);border-radius:16px;background:var(--card)}
-.review figcaption{display:flex;align-items:center;gap:14px}
+.review figcaption{display:flex;align-items:flex-start;gap:14px;min-height:4.35em}   /* three lines, so every name stands on one line */
 .review-mark{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--paper);font-weight:var(--medium)}
 /* ===== Who ===== */
 .who-text{max-width:36em}
@@ -265,8 +268,9 @@ main{font-size:var(--size-read);line-height:1.5}
 /* Three steps: every panel is higher than the one before, because there is more in it. They stand on one line. */
 .plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:var(--gap)}
 .plan{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-height:590px;padding:24px;background:var(--card);scroll-margin-top:96px}
-.plan:nth-child(2){min-height:670px}
-.plan:nth-child(3){min-height:750px}
+.plan:nth-child(2){min-height:620px}
+.plan:nth-child(3){min-height:650px}
+@media(max-width:1080px){.plan:nth-child(3){min-height:752px}}   /* longer lines break here, which makes the second one higher */
 .plan--main{border-top:6px solid var(--accent)}
 .plan > .lead{margin-top:8px}
 .plan > .grey{text-wrap:balance}
@@ -280,6 +284,7 @@ main{font-size:var(--size-read);line-height:1.5}
 .row > :nth-child(3){grid-column:span 2}
 /* A job: the company, then what was done, one line each. */
 .job ul{display:grid;gap:8px;max-width:34em;margin-top:12px}
+@media(min-width:701px){.row:has(> .job){grid-template-columns:130px minmax(0,1fr) calc(50% - var(--gap) / 2)}.row > .job:nth-child(3){grid-column:auto}}   /* more room for the role; the company stays on the third package */
 .row--text{grid-template-columns:32px minmax(0,1fr)}
 .row--pair{grid-template-columns:repeat(2,minmax(0,1fr))}
 .facts > div{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:baseline;gap:var(--gap);padding:12px 0;border-top:1px solid var(--line)}
@@ -325,16 +330,18 @@ button.gallery-media{cursor:zoom-in}
 .strip li{display:flex;align-items:center;height:38px;white-space:nowrap}
 .strip li::after{content:"";width:5px;height:5px;margin:0 32px;border-radius:50%;background:var(--accent)}
 .site-footer{width:min(100% - 2 * var(--edge),var(--page));margin-inline:auto;padding-block:24px var(--part)}
-.foot-cols{display:grid;grid-template-columns:3.9fr 2.45fr 2.34fr 1.72fr 3fr;gap:40px var(--gap)}
+/* On the columns of the page: who takes the first third, the other four share the rest. */
+.foot-cols{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:40px var(--gap)}
 .foot-cols .label{margin-bottom:10px}
+.foot-cols .label:has(+ :is(ul,.foot-mail)){margin-bottom:7px}   /* links are 26px high: this puts the first lines on one line */
 .foot-cols p:not(.label) + p{margin-top:8px}
-.foot-cols > :first-child{max-width:24em;padding-right:var(--gap)}
+.foot-cols > :first-child{grid-column:span 2;max-width:24em;padding-right:var(--gap)}
 .foot-cols li a,.foot-mail a{display:inline-block;min-width:24px;line-height:26px;transition:color var(--time) var(--ease)}
 .foot-cols li a{color:var(--grey)}
 .foot-mail a{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:1px;text-underline-offset:4px}
 @media(hover:hover){:is(.foot-cols li a,.foot-mail a):hover{color:var(--accent)}}
-@media(max-width:1000px){.foot-cols{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:700px){.foot-cols{grid-template-columns:repeat(2,minmax(0,1fr))}.foot-cols > :is(:first-child,:last-child){grid-column:1/-1}}
+@media(max-width:1240px){.foot-cols{grid-template-columns:repeat(3,minmax(0,1fr))}.foot-cols > :first-child{grid-column:auto}}
+@media(max-width:700px){.foot-cols{grid-template-columns:repeat(2,minmax(min-content,1fr))}.foot-cols > :first-child{grid-column:1/-1}}
 /* ===== Photo viewer ===== */
 .icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}   /* Lucide */
 .lightbox{width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border:0;--clear:0%;touch-action:pinch-zoom;background:color-mix(in srgb,#000000,transparent var(--clear));color:#FFFFFF}
@@ -359,19 +366,21 @@ body.lightbox-open{overflow:hidden}
 /* ===== Contact ===== */
 .steps{display:grid;gap:12px;max-width:22em;color:var(--grey-small)}
 .steps h3{color:var(--ink)}
-.contact{display:grid;grid-template-columns:var(--side) minmax(0,1fr);align-items:baseline;padding-top:var(--part)}
+/* On the same three columns as Services and About. */
+.contact{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:56px var(--gap);align-items:baseline;padding-top:var(--part)}
+.contact > :last-child{grid-column:span 2}
 .steps li + li{margin-top:8px}
 .contact > *{min-width:0}
-.contact-side{padding-right:24px}
 /* The address and the arrows of the lists are in the accent colour (owner). */
 .contact-side .link{color:var(--accent);text-decoration-color:var(--accent)}
 @media(hover:hover){.contact-side .link:hover{color:var(--ink)}}
 .contact-side{display:grid;gap:40px;align-content:start}
+@media(max-width:1000px){.contact{grid-template-columns:minmax(0,1fr)}.contact > :last-child{grid-column:auto}.contact-side{order:2}}
 .form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 24px;font-size:var(--size-text);line-height:1.2}
 .form > .wide{grid-column:1/-1}
 .field{display:grid;gap:10px;align-content:start}
-.field :is(input,select,textarea){display:block;width:100%;min-height:40px;padding:0 0 19px;border:0;border-bottom:1px solid var(--line-strong);border-radius:0;background:none;outline-offset:6px}
-.field select{appearance:none;padding-right:24px;background:linear-gradient(45deg,transparent 50%,var(--accent) 50%) right 6px top 8px/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,var(--accent) 50%) right 0 top 8px/6px 6px no-repeat;cursor:pointer}
+.field :is(input,select,textarea){display:block;font-size:var(--size-read);width:100%;min-height:40px;padding:0 0 19px;border:0;border-bottom:1px solid var(--line-strong);border-radius:0;background:none;outline-offset:6px}
+.field select{appearance:none;padding-right:24px;background:linear-gradient(45deg,transparent 50%,var(--accent) 50%) right 6px top 10px/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,var(--accent) 50%) right 0 top 10px/6px 6px no-repeat;cursor:pointer}
 .field option{background:var(--paper);color:var(--ink)}
 .field option:checked{background:var(--accent);color:var(--paper)}
 /* The open list in our own colours instead of the blue of the browser. Phones, and browsers that can't do this yet, show their own list. */
@@ -413,9 +422,6 @@ body.lightbox-open{overflow:hidden}
 @media(max-width:700px){
   .form{grid-template-columns:minmax(0,1fr)}
   .btn{width:100%}
-  .field :is(input,select,textarea){font-size:16px}
-  .contact{grid-template-columns:minmax(0,1fr);gap:56px}
-  .contact-side{order:2}
 }
 
 /* ===== Movement ===== */
