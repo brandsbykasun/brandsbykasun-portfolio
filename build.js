@@ -296,13 +296,7 @@ addEventListener('pagereveal',(e)=>{if(!e.viewTransition)return;const n=window.n
 })();`;
 // Pages of this site are fetched when someone points at a link, so they open at once. Only fetched, not run: no visit is counted.
 const AHEAD = JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/assets/*' } }] }, eagerness: 'moderate' }] });
-const ENTERING = `(()=>{const n=performance.getEntriesByType('navigation')[0],t=n?n.type:'';if(window!==top||t==='back_forward'||(t!=='reload'&&document.referrer.startsWith(location.origin+'/')))return;document.documentElement.classList.add('is-entering')})()`;
-// KASUN on arrival. A straight edge fills it from left to right. A mask, not a clipPath: until the font is there a mask hides everything, a clipPath shows a box.
-const NAME_FONT = `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;text=KASUN&amp;display=block">`;
-const INTRO = `<div class="intro" aria-hidden="true"><svg viewBox="50 -863 2347 875"><mask id="intro-name" maskUnits="userSpaceOnUse" x="50" y="-863" width="2347" height="875"><text>KASUN</text></mask><g mask="url(#intro-name)"><rect x="50" y="-863" width="2347" height="875"/><rect class="intro-fill" x="50" y="-863" width="2347" height="875"/></g></svg></div>`;
 const headAssets = () => `<script>${OPENING}</script>
-  <script>${ENTERING}</script>
-  ${NAME_FONT}
   <script type="speculationrules">${AHEAD}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -379,7 +373,7 @@ const pairsHTML = (list, label = '', last = '') => `<ul class="pairs"${label ? `
 // Every page is dark; there is no light version.
 const shell = (html, site) => html
   .replaceAll('{{HEAD_ASSETS}}', () => headAssets())
-  .replaceAll('{{HEADER}}', () => INTRO + headerHTML(site))
+  .replaceAll('{{HEADER}}', () => headerHTML(site))
   .replaceAll('{{FOOTER}}', () => footerHTML(site))
   .replaceAll('{{ASSET_VERSION}}', ASSET_VERSION);
 
