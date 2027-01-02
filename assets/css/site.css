@@ -188,8 +188,10 @@ p,li{text-wrap:pretty}
 .dot-box{display:grid;grid-template-columns:repeat(3,20px);gap:20px;justify-self:start}
 .section--side .dot-box{padding-top:8px}
 /* Facts side by side under one thin line. */
-.triple{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);padding-top:12px;border-top:1px solid var(--line)}
+/* Placed like the header: left edge, middle of the page, right edge (owner). */
+.triple{display:grid;grid-template-columns:1fr auto 1fr;gap:var(--gap);padding-top:12px;border-top:1px solid var(--line)}
 .triple dt{margin-bottom:6px}
+@media(min-width:701px){.triple > :last-child{justify-self:end}}
 .dots{flex:none;width:20px;height:20px;fill:var(--accent);shape-rendering:crispEdges}
 .dots.is-plain{fill:var(--ink)}
 .dots rect{opacity:0}
