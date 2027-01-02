@@ -137,9 +137,9 @@ p,li{text-wrap:pretty}
 /* ===== Opening ===== */
 .home-top{padding-top:var(--top)}
 .home-top .hero{max-width:18.9em}
-.hero a{text-decoration:underline transparent 1px;text-underline-offset:.14em;transition:color var(--time) var(--ease),text-decoration-color var(--time) var(--ease)}
-.hero a:focus-visible{color:var(--accent);text-decoration-color:currentColor}
-@media(hover:hover){.hero a:hover{color:var(--accent);text-decoration-color:currentColor}}
+/* Words that light up when pointed at. Not a link (owner). */
+.lit{text-decoration:underline transparent 1px;text-underline-offset:.14em;transition:color var(--time) var(--ease),text-decoration-color var(--time) var(--ease)}
+@media(hover:hover){.lit:hover{color:var(--accent);text-decoration-color:currentColor}}
 .home-top .triple{margin-top:calc(var(--part) * 1.8)}
 .page-top{padding-top:var(--top)}
 .page-top.hero{text-wrap:balance}
