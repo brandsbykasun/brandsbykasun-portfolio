@@ -411,6 +411,7 @@ This file is the permanent project memory for Claude on this repository. It hold
 - 2027-01-02 (owner: "keep it 10+ everywhere"): **"10+ years in design" instead of "12 years"** in every place: facts, strip, figures, introductions, descriptions. The same as on the CV. **Published on "publish, noneed my approval".**
 - 2027-01-02 (owner, with a picture of the circle: "bit smaller, its way too big", "show word click on links as well"): **the (Open) circle is 64px** (was 96), **and at links and buttons it says (Click)**, next to the words so it never covers them or another link. **Published on "Yes, publish it".**
 - 2027-01-02 (owner, with a picture of it: "remove bottom big name please"): **the large KASUN in the footer is gone**; every page ends with the five columns. KASUN on arrival stays. **Published on "Yes, publish it".**
+- 2027-01-02 (owner, with a picture of the opening sentence: "1 step weight reverse", "maybe regular"): **all large titles, prices and the phone menu are regular (400)** instead of medium (500). Names and questions at 24px and smaller stay medium. **Published on "Yes, publish it".**
 
 ## Working agreement (from the owner)
 
@@ -466,7 +467,7 @@ This section is the authority on how the site looks and is built. Change logs be
 - Words on a picture (project names, the steps) stand on `--paper` in `--ink`, as if cut out of it. No white boxes, no light sections.
 ### Type (Geist 400 and 500, Geist Mono 400)
 - **The fonts and sizes of mariogrunitz.com** (owner 2027-01-01: "use same fonts and sizes"; replaces Inter on the website, not in the panel). Both free, from Google Fonts, one request in `headAssets`.
-- `--size-hero` 52px, 30 on phones (line 1.05, -.03em) opens a page and stands before the projects; `--size-say` 40px, 28 (1.05, -.03em) large sentences, prices, project names; `--size-lead` 24px, 20: names and questions 500 (1.2, -.015em), introductions and reviews 400 (1.35, -.01em); `--size-text` 14px, 13 on phones (1.45); `--size-label` 10px Geist Mono, 12px up to 1024px wide. Form fields are 16px on phones, or iPhones zoom in.
+- **Everything at `--size-hero` and `--size-say` is 400, never 500 (owner: 500 is "bit too bold")**, the phone menu too. `--size-hero` 52px, 30 on phones (line 1.05, -.03em) opens a page and stands before the projects; `--size-say` 40px, 28 (1.05, -.03em) large sentences, prices, project names; `--size-lead` 24px, 20: names and questions 500 (1.2, -.015em), introductions and reviews 400 (1.35, -.01em); `--size-text` 14px, 13 on phones (1.45); `--size-label` 10px Geist Mono, 12px up to 1024px wide. Form fields are 16px on phones, or iPhones zoom in.
 - **Capitals only at label size:** small labels of facts, header note, steps, strip, footer columns, "Recommended"; project labels are Geist 12px capitals. Tap targets at least 24px.
 
 ### Space

@@ -80,8 +80,8 @@ p,li{text-wrap:pretty}
 .skip-link:focus{top:var(--edge)}
 .sheet,.inner,.section,.page-lead,.hero.page-top{width:min(100% - 2 * var(--edge),var(--page));margin-inline:auto}
 /* The text sizes. */
-.hero{font-size:var(--size-hero);font-weight:var(--medium);line-height:1.05;letter-spacing:var(--track-hero)}
-.say{font-size:var(--size-say);font-weight:var(--medium);line-height:1.05;letter-spacing:var(--track-say)}
+.hero{font-size:var(--size-hero);font-weight:400;line-height:1.05;letter-spacing:var(--track-hero)}
+.say{font-size:var(--size-say);font-weight:400;line-height:1.05;letter-spacing:var(--track-say)}
 .lead{font-size:var(--size-lead);font-weight:var(--medium);line-height:1.2;letter-spacing:var(--track-lead)}
 :is(.page-head .lead,.page-lead,.project-side .lead,.review .lead){font-weight:400;line-height:1.35;letter-spacing:-.01em}
 .label,.bar-note,.strip,.promises{font-family:var(--mono);font-size:var(--size-label);font-weight:400;line-height:1.4;letter-spacing:.02em;text-transform:uppercase}
@@ -128,7 +128,7 @@ p,li{text-wrap:pretty}
   .bar{grid-template-columns:1fr auto}
   .site-nav{gap:14px}
   .js .bar-menu{display:flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:none;cursor:pointer}
-  .js .site-nav{position:absolute;inset:var(--bar) 0 auto;height:calc(100dvh - var(--bar));overflow-y:auto;display:grid;align-content:start;gap:0;padding:8px var(--edge) 32px;background:var(--paper);font-size:var(--size-hero);font-weight:var(--medium);letter-spacing:var(--track-hero);visibility:hidden;clip-path:inset(0 0 100%);transition:clip-path var(--move) var(--glide),visibility 0s var(--move)}
+  .js .site-nav{position:absolute;inset:var(--bar) 0 auto;height:calc(100dvh - var(--bar));overflow-y:auto;display:grid;align-content:start;gap:0;padding:8px var(--edge) 32px;background:var(--paper);font-size:var(--size-hero);font-weight:400;letter-spacing:var(--track-hero);visibility:hidden;clip-path:inset(0 0 100%);transition:clip-path var(--move) var(--glide),visibility 0s var(--move)}
   .js .site-nav a{padding:10px 0;line-height:1.1;border-bottom:1px solid var(--line)}
   .js .site-nav a::after{content:none}
   .js .bar.is-open .site-nav{visibility:visible;clip-path:inset(0);transition-delay:0s}
