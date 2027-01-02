@@ -236,10 +236,11 @@ p,li{text-wrap:pretty}
 @media(max-width:700px){.tiles{grid-template-columns:minmax(0,1fr)}.tiles-nav button{min-height:44px}}
 
 /* ===== Pointer ===== */
-/* A ring that follows the mouse (site.js), and the dark circle it becomes on the wide picture and the project pictures. */
+/* A ring that follows the mouse (site.js), and the dark circle it becomes: on the wide picture and the project pictures, and under links and buttons (.is-click). */
 .ring{position:fixed;left:0;top:0;z-index:90;pointer-events:none}
 .ring span{position:absolute;display:grid;place-items:center;width:32px;height:32px;border:1px solid var(--grey);border-radius:50%;transform:translate(-50%,-50%);color:transparent;font-size:12px;font-weight:var(--medium);line-height:1;text-transform:uppercase;transition:width var(--hover) var(--even),height var(--hover) var(--even),background-color var(--hover) var(--even),border-color var(--hover) var(--even),color var(--hover) var(--even)}
-.ring.is-open span{width:96px;height:96px;border-color:var(--paper);background:var(--paper);color:var(--ink)}
+.ring.is-open span{width:64px;height:64px;border-color:var(--paper);background:var(--paper);color:var(--ink)}
+.ring.is-click span{border-color:var(--grey)}
 .has-ring :is(.stage-picture,.tile){cursor:none}
 
 /* ===== Reviews ===== */

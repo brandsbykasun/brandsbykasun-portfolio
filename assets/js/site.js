@@ -60,17 +60,18 @@
   }
 
   /* A thin ring follows the pointer a moment later. On the wide picture and the project pictures it grows into a dark circle that says
-     Open, and the arrow goes. Only with a mouse (measured on manner.framer.website, owner). */
+     Open, and the arrow goes. At links and buttons the circle says Click and stands beside the words, never on them. Only with a mouse. */
   if (!reduceMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     const ring = document.createElement('div');
+    const word = document.createElement('span');
+    const half = 32, space = 8;   /* half the circle, and its distance from a link */
     ring.className = 'ring';
     ring.hidden = true;
     ring.setAttribute('aria-hidden', 'true');
-    ring.append(Object.assign(document.createElement('span'), { textContent: '(Open)' }));
+    ring.append(word);
     document.body.append(ring);
     document.documentElement.classList.add('has-ring');
-    let x = 0, y = 0, toX = 0, toY = 0, last = 0, moving = false;
-    const look = (el) => ring.classList.toggle('is-open', Boolean(el && el.closest('.stage,.tile')));
+    let x = 0, y = 0, toX = 0, toY = 0, mouseX = 0, mouseY = 0, last = 0, moving = false;
     const follow = (now) => {
       const part = 1 - Math.exp(-Math.min(now - last, 100) / 100);   /* the same speed on every screen */
       last = now;
@@ -79,14 +80,31 @@
       ring.style.transform = `translate(${x}px,${y}px)`;
       if (moving) window.requestAnimationFrame(follow);
     };
+    const look = (el) => {
+      const picture = el && el.closest('.stage,.tile');
+      const link = !picture && el && el.closest('a[href],button:not(.gallery-media,:disabled,[aria-disabled="true"])');
+      toX = mouseX; toY = mouseY;
+      if (link) {
+        /* Under the link; beside or above it when another link or the end of the window is in the way. */
+        const box = link.getBoundingClientRect(), far = half + space;
+        const across = Math.min(Math.max(mouseX, far), document.documentElement.clientWidth - far);
+        const spots = [[across, box.bottom + far], [box.right + far, (box.top + box.bottom) / 2], [across, box.top - far], [box.left - far, (box.top + box.bottom) / 2]];
+        const inside = ([a, b]) => a >= half && b >= half && a <= document.documentElement.clientWidth - half && b <= window.innerHeight - half;
+        const free = ([a, b]) => [-half, 0, half].every((i) => [-half, 0, half].every((k) => { const under = document.elementFromPoint(a + i, b + k); return !under || !under.closest('a[href],button'); }));
+        [toX, toY] = spots.find((s) => inside(s) && free(s)) || spots.find(inside) || spots[0];
+      }
+      if (picture || link) word.textContent = picture ? '(Open)' : '(Click)';
+      ring.classList.toggle('is-open', Boolean(picture || link));
+      ring.classList.toggle('is-click', Boolean(link));
+      if (!moving) { moving = true; last = performance.now(); window.requestAnimationFrame(follow); }
+    };
     document.addEventListener('pointermove', (event) => {
       if (event.pointerType !== 'mouse') return;
-      toX = event.clientX; toY = event.clientY;
-      if (ring.hidden) { x = toX; y = toY; ring.hidden = false; }
+      mouseX = event.clientX; mouseY = event.clientY;
+      if (ring.hidden) { x = mouseX; y = mouseY; ring.hidden = false; }
       look(event.target);
-      if (!moving) { moving = true; last = performance.now(); window.requestAnimationFrame(follow); }
     }, { passive: true });
-    window.addEventListener('scroll', () => { if (!ring.hidden) look(document.elementFromPoint(toX, toY)); }, { passive: true });
+    window.addEventListener('scroll', () => { if (!ring.hidden) look(document.elementFromPoint(mouseX, mouseY)); }, { passive: true });
     document.documentElement.addEventListener('pointerleave', () => { ring.hidden = true; });
   }
   /* The strip and the reviews move at the same speed whatever its length. */
