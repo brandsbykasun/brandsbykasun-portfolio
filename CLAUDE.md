@@ -408,6 +408,7 @@ This file is the permanent project memory for Claude on this repository. It hold
 - 2027-01-02 (owner: "give more space between my photograph and the left side description section", "my photograph looks cropped"): **the whole photo shows, never cropped**, still as high as the text beside it, with at least 60px free next to it. **Published on "Yes, publish it".**
 - 2027-01-02 (owner, with a red box round the title of Services: "can you break into 2 lines of this title?"): **the titles of Services and About stand on two even lines** (16em wide at most, as the sentence before the projects). **Published on "Yes, publish it".**
 - 2027-01-02 (owner, with the CV and a picture of Experience: "elaborate this more for employers", "like in linkedin", "way too compact"): **Experience lists every job from the CV**, eight rows from 2015 to now: years, role, company, and what was done, one line each. The lines for the two latest come from the CV; the lines for the six earlier jobs were drafted by Claude from the job titles and **confirmed by the owner ("All true, publish it")**; no client names, no illustration. Ogilvy is named in the Art Director row too (owner: "Add Ogilvy first"); this replaces "exactly one line". Still About only, never the homepage, and without "Sri Lanka". **Published on "Yes, publish it".**
+- 2027-01-02 (owner: "keep it 10+ everywhere"): **"10+ years in design" instead of "12 years"** in every place: facts, strip, figures, introductions, descriptions. The same as on the CV. **Published on "publish, noneed my approval".**
 
 ## Working agreement (from the owner)
 
@@ -449,7 +450,7 @@ This section is the authority on how the site looks and is built. Change logs be
 - **A rule for everything, no one-off styles.** If a new part needs a size, colour or space that isn't a token, use the nearest token.
 - **Every project once in the grid, two to a row, newest first (owner, 2027-01-02).** Never a repeat or a filler; an empty place stays blank.
 - **Turned down by the owner, don't suggest again:** a large button in the footer, numbered labels such as "(04) About", a box that grows, a picture that grows while scrolling, a text above the homepage projects, pills round menu names, another font.
-- **Honesty:** the projects (Formwork Architects, Aterra) are **self-initiated** ("I made for myself" in the first sentence of each project page and "Self-initiated" in its facts). Never imply client work. Never claim more than the CV supports ("12 years in design", confirmed by the owner 2026-12-20; the Experience list starts in 2015, as the CV does).
+- **Honesty:** the projects (Formwork Architects, Aterra) are **self-initiated** ("I made for myself" in the first sentence of each project page and "Self-initiated" in its facts). Never imply client work. Never claim more than the CV supports ("10+ years in design", owner 2027-01-02; the Experience list starts in 2015, as the CV does).
 - **Privacy:** never publish the phone number or the street address. Location is shown as "Colombo" only, with the time, in the footer.
 - **"Sri Lanka" appears nowhere on the site**, also not in structured data.
 - **Ogilvy: on About only, in two places** (owner 2027-01-01 and 2027-01-02): the sentence "Before going independent, I spent 5 years as an Art Director at Ogilvy." and the company in the Art Director row of Experience. Never on the homepage, in titles, descriptions, share texts or structured data.
@@ -506,7 +507,7 @@ This section is the authority on how the site looks and is built. Change logs be
 
 ### Copy
 - **Position (owner, 2027-01-01): brand identity for growing businesses that have outgrown their logo.** For founders and small teams who have customers but look inconsistent across website, social and print. Write about their business first, the owner second. Never write about removing things.
-- Short, flat, plain sentences. Say each thing once, on the page where it matters. No groups of three matching lines, no slogans. First person. American spelling (US dollars). **Don't use** (owner's copy brief, 2026-12-20): point of view, considered, quiet, room to breathe, "independent practice", concept, fictional, packaging, long dashes. Say "12 years". Work is by email, with a call if the client wants one: every page must say the same.
+- Short, flat, plain sentences. Say each thing once, on the page where it matters. No groups of three matching lines, no slogans. First person. American spelling (US dollars). **Don't use** (owner's copy brief, 2026-12-20): point of view, considered, quiet, room to breathe, "independent practice", concept, fictional, packaging, long dashes. Say "10+ years" (owner, 2027-01-02). Work is by email, with a call if the client wants one: every page must say the same.
 
 ### SEO
 - JSON-LD as listed per page; one Person (`/#person`) and WebSite (`/#website`) referenced by `@id`. Never the street address, phone or "Sri Lanka" in structured data.

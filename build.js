@@ -337,7 +337,7 @@ const headerHTML = (site) => `<a class="skip-link" href="#main">Skip to content<
   </header>`;
 // The moving strip above the footer: what a client can count on. Every line must also be true on Services. The list is repeated until
 // half of it is wider than any screen; only the first copy is read by screen readers.
-const STRIP = ['One designer, start to finish', 'A fixed quote before we start', 'Two rounds of changes', '50% to start', 'You own the final files', 'Working worldwide', '12 years in design'];
+const STRIP = ['One designer, start to finish', 'A fixed quote before we start', 'Two rounds of changes', '50% to start', 'You own the final files', 'Working worldwide', '10+ years in design'];
 const stripHTML = () => `<div class="strip" data-drift="60"><div class="strip-track">${Array.from({ length: 6 }, (_, i) => `<ul${i ? ' aria-hidden="true"' : ''}>${STRIP.map((x) => `<li>${escapeHTML(x)}</li>`).join('')}</ul>`).join('')}</div></div>`;
 // The only footer (owner's draft): the strip, five short columns and the name as wide as the page.
 // The viewBox is the edge of the drawn letters (Bebas Neue, 1000px),
@@ -475,7 +475,7 @@ const renderExperience = (site) => (site.experience || []).map((e) => {
   return `<li class="row"><p class="grey">${escapeHTML(String(e.period || '').trim())}</p><h3 class="lead">${escapeHTML(noStop(role || company))}</h3><div class="job">${role && company ? `<p>${escapeHTML(company)}</p>` : ''}${details.length ? `<ul class="grey">${details.map((d) => `<li>${escapeHTML(d)}</li>`).join('')}</ul>` : ''}</div></li>`;
 }).join('');
 // Four figures on About. Each is said elsewhere on the site or can be checked on Upwork.
-const FIGURES = [['12', 'Years in design'], ['1', 'Designer, start to finish'], ['2', 'Rounds of changes in every package'], ['5.0', 'On Upwork']];
+const FIGURES = [['10+', 'Years in design'], ['1', 'Designer, start to finish'], ['2', 'Rounds of changes in every package'], ['5.0', 'On Upwork']];
 const renderFigures = () => `<ul class="figures">${FIGURES.map(([n, text]) => `<li><p class="say">${n}</p><p class="grey">${text}</p></li>`).join('')}</ul>`;
 
 // ---------- Services page (/services/, owner 2026-12-18) ----------
@@ -705,11 +705,11 @@ async function main() {
   const homeLD = { '@context': 'https://schema.org', '@graph': [personNode(site), websiteNode(),
     projectList(orderedProjects, `${BASE_URL}/#work`, 'Work')] };
   const home = shell(read('index.html'), site)
-    .replaceAll('{{HOMEPAGE_DESCRIPTION}}', () => esc(site.metaDescription || 'Brand identity projects by Kasun Ranawake, a brand identity designer with 12 years in design.'))
+    .replaceAll('{{HOMEPAGE_DESCRIPTION}}', () => esc(site.metaDescription || 'Brand identity projects by Kasun Ranawake, a brand identity designer with 10+ years in design.'))
     .replaceAll('{{HOMEPAGE_IMAGE}}', SHARE_IMAGE)
     .replace('{{PERSON_SCHEMA}}', () => ldJSON(homeLD))
     .replace('{{STAGE}}', () => renderStage(orderedProjects))
-    .replace('{{FACTS}}', () => factsHTML([['Experience', '12 years in design'], ['Focus', 'Logos and brand identities'], ['Work', 'Remote, worldwide']]))
+    .replace('{{FACTS}}', () => factsHTML([['Experience', '10+ years in design'], ['Focus', 'Logos and brand identities'], ['Work', 'Remote, worldwide']]))
     .replace('{{PROJECTS}}', () => workHTML(gridPictures(orderedProjects, Infinity)))
     .replace('{{QUOTES}}', () => renderReviews(site, services.testimonials))
     .replace('{{WHO}}', () => sectionHTML('who-title', 'You talk to the person doing the design.', `<p class="grey who-text">${esc((site.profile || {}).intro || '')}</p>
