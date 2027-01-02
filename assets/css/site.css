@@ -8,10 +8,10 @@
   /* Colour: one dark page, warm white words, one grey, one yellow-green. */
   --paper:#111110;
   --ink:#EDEDEA;
-  --grey:#95958F;
-  --grey-small:#95958F;
+  --grey:#A6A6A0;
+  --grey-small:#A6A6A0;
   --card:#1D1D1B;          /* review cards, packages */
-  --line:#2A2A28;
+  --line:rgb(237 237 234/.12);   /* light on whatever is under it, so it shows on panels too */
   --line-strong:#95958F;   /* lines you write on */
   --accent:#C8FF54;        /* small dots, what is pointed at, focus. Never a surface. */
   --error:#FF6A3D;         /* only messages and lines of a field that needs attention */
@@ -40,20 +40,23 @@
   --part:72px;             /* between a large sentence and what belongs to it */
   --row:24px;              /* above and below the words of a list row */
   --bar:64px;
-  /* Movement: springs written as curves. */
+  --fade:40px;             /* where moving cards and words dissolve at the edges */
+  /* Movement: everything eases out long and softly, nothing jumps off. */
   --ease:cubic-bezier(.25,.1,.25,1);
   --glide:cubic-bezier(.16,1,.3,1);
-  --spring:linear(0 0%,0.009 0.8%,0.062 2.5%,0.17 4.8%,0.308 7.6%,0.452 10.9%,0.582 14.6%,0.691 18.6%,0.779 23.1%,0.845 27.9%,0.895 33%,0.93 38.4%,0.954 44.2%,0.971 50.2%,0.982 56.5%,0.989 63.1%,0.993 70%,0.996 77.1%,0.998 84.5%,0.999 92.1%,1 100%);
-  --even:cubic-bezier(.44,0,.56,1);
-  --hover:400ms;           /* the ring */
-  --time:200ms;
-  --move:500ms;
+  --flow:cubic-bezier(.6,0,.2,1);     /* starts and stops softly: what travels across a picture */
+  --time:300ms;
+  --move:600ms;
   --arrive:900ms;          /* what comes into view */
-  --slide:1200ms;          /* the wide picture */
+  --slide:1000ms;          /* the wide picture */
   --open:320ms;            /* between pages */
   --picture:520ms;         /* a picture that opens or closes */
   color-scheme:dark;accent-color:var(--accent);
+  --arrow:url(/assets/cursors/arrow.png) 2 2,auto;
+  --hand:url(/assets/cursors/hand.png) 10 2,pointer;
 }
+/* Sharp on screens with more pixels. */
+@supports(cursor:image-set(url(/x.png) 1x) 3 3,auto){:root{--arrow:image-set(url(/assets/cursors/arrow.png) 1x,url(/assets/cursors/arrow-2x.png) 2x) 2 2,auto;--hand:image-set(url(/assets/cursors/hand.png) 1x,url(/assets/cursors/hand-2x.png) 2x) 10 2,pointer}}
 @media(max-width:1024px){:root{--size-label:12px}}
 @media(max-width:700px){
   :root{--size-read:16px;--size-text:13px;--edge:20px;--top:64px;--section:80px;--part:40px;--row:20px}
@@ -89,7 +92,11 @@ main{font-size:var(--size-read);line-height:1.5}
 :is(.page-head .lead,.page-lead,.project-side .lead,.review .lead){font-weight:400;line-height:1.35;letter-spacing:-.01em}
 .label,.bar-note,.strip,.promises{font-family:var(--mono);font-size:var(--size-label);font-weight:400;line-height:1.4;letter-spacing:.02em;text-transform:uppercase}
 .grey{color:var(--grey)}
-.link{display:inline-block;padding:4px 0;border:0;background:none;text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:1px;text-underline-offset:5px;cursor:pointer;transition:color var(--time) var(--ease)}
+/* The mouse pointer: a black arrow with a white edge, and a hand on everything that can be pressed. The edge keeps both visible on the page,
+   the accent and on light pictures. Drawings: assets/cursors. Text fields keep the usual line. */
+html,label{cursor:var(--arrow)}
+a[href],button,summary,select,option{cursor:var(--hand)}
+.link{display:inline-block;padding:4px 0;border:0;background:none;text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:1px;text-underline-offset:5px;transition:color var(--time) var(--ease)}
 /* The accent colour marks the small things people can press: the line under a link, plus signs, the arrow before a project's name. */
 .plus{position:relative;flex:none;width:12px;height:12px;color:var(--accent)}
 .plus::before,.plus::after{content:"";position:absolute;inset:50% 0 auto;height:1px;background:currentColor;transition:transform var(--move) var(--glide)}
@@ -99,6 +106,9 @@ main{font-size:var(--size-read);line-height:1.5}
 
 /* ===== Header ===== */
 .bar{position:sticky;top:0;z-index:50;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:var(--bar);margin-top:16px;padding-inline:max(var(--edge),calc((100% - var(--page)) / 2));background:var(--paper)}
+/* Glass: what passes under the header shimmers through, dark enough for grey words over a white picture. */
+@supports(backdrop-filter:blur(1px)){.bar{background:color-mix(in srgb,var(--paper) 86%,transparent);backdrop-filter:saturate(1.8) blur(20px)}}
+.bar.is-open{background:var(--paper)}
 .bar-name{justify-self:start;font-weight:var(--medium);line-height:32px}
 .bar-name img{height:24px;width:auto;filter:invert(1)}
 /* Peek, the logo: a square face whose eyes follow the pointer (site.js). The name opens beside it (.is-hello: once on arrival). */
@@ -106,7 +116,7 @@ main{font-size:var(--size-read);line-height:1.5}
 .peek svg{flex:none;width:26px;height:26px;fill:var(--paper)}
 .peek-face{fill:var(--ink);transition:fill var(--time) var(--ease)}
 .peek g path{transform-box:fill-box;transform-origin:center}
-.peek-name{display:grid;grid-template-columns:0fr;transition:grid-template-columns var(--move) var(--spring)}
+.peek-name{display:grid;grid-template-columns:0fr;transition:grid-template-columns var(--move) var(--glide)}
 .peek-name > span{min-width:0;overflow:hidden;text-indent:12px}
 :is(.is-hello,.bar-name:focus-visible) .peek-name{grid-template-columns:1fr}
 :is(.is-hello,.bar-name:focus-visible) .peek-face{fill:var(--accent)}
@@ -118,7 +128,7 @@ main{font-size:var(--size-read);line-height:1.5}
 .site-nav a{position:relative;line-height:32px;color:var(--grey);transition:color var(--time) var(--ease)}
 .site-nav a[aria-current]{color:var(--ink)}
 /* The page you are on has a small dot under its name. */
-.site-nav a::after{content:"";position:absolute;left:50%;bottom:0;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--accent);transform:scale(0);transition:transform var(--move) var(--spring)}
+.site-nav a::after{content:"";position:absolute;left:50%;bottom:0;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--accent);transform:scale(0);transition:transform var(--move) var(--glide)}
 .site-nav a[aria-current]::after{transform:none}
 /* When to expect an answer; it leads to Contact. */
 .bar-note{justify-self:end;display:flex;align-items:center;gap:8px;line-height:32px;transition:color var(--time) var(--ease)}
@@ -128,7 +138,7 @@ main{font-size:var(--size-read);line-height:1.5}
 @media(max-width:700px){
   .bar{grid-template-columns:1fr auto}
   .site-nav{gap:14px}
-  .js .bar-menu{display:flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:none;cursor:pointer}
+  .js .bar-menu{display:flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:none}
   .js .site-nav{position:absolute;inset:var(--bar) 0 auto;height:calc(100dvh - var(--bar));overflow-y:auto;display:grid;align-content:start;gap:0;padding:8px var(--edge) 32px;background:var(--paper);font-size:var(--size-hero);font-weight:400;letter-spacing:var(--track-hero);visibility:hidden;clip-path:inset(0 0 100%);transition:clip-path var(--move) var(--glide),visibility 0s var(--move)}
   .js .site-nav a{padding:10px 0;line-height:1.1;border-bottom:1px solid var(--line)}
   .js .site-nav a::after{content:none}
@@ -160,8 +170,8 @@ main{font-size:var(--size-read);line-height:1.5}
 .stage{position:relative;margin-top:calc(var(--part) * 1.2);overflow:hidden;aspect-ratio:16/9;background:var(--line)}
 .stage img{width:100%;height:100%;object-fit:cover}
 .stage-picture{position:absolute;inset:0;visibility:hidden;transform:translateX(100%)}
-.stage-picture.is-on{visibility:visible;transform:none;transition:transform var(--slide) var(--spring)}
-.stage-picture.is-past{visibility:hidden;transform:translateX(-100%);transition:transform var(--slide) var(--spring),visibility 0s var(--slide)}
+.stage-picture.is-on{visibility:visible;transform:none;transition:transform var(--slide) var(--flow)}
+.stage-picture.is-past{visibility:hidden;transform:translateX(-100%);transition:transform var(--slide) var(--flow),visibility 0s var(--slide)}
 .stage-picture:focus-visible{outline-offset:-4px}
 /* Three steps in the corner, each longer than the one above, in the colour of the page as if cut out of the picture. */
 .promises{position:absolute;left:0;bottom:0;width:60%;pointer-events:none}
@@ -185,18 +195,11 @@ main{font-size:var(--size-read);line-height:1.5}
 .section-main{display:grid;gap:var(--part)}
 .section-main > .say{max-width:18em}
 .section-main > p{margin-top:calc(var(--part) / -3)}
-/* Six small drawings, straight on the page; they move on one place at a time. */
-.dot-box{display:grid;grid-template-columns:repeat(3,20px);gap:20px;justify-self:start}
-.section--side .dot-box{padding-top:8px}
 /* Facts side by side under one thin line. */
 /* Placed like the header: left edge, middle of the page, right edge (owner). */
 .triple{display:grid;grid-template-columns:1fr auto 1fr;gap:var(--gap);padding-top:12px;border-top:1px solid var(--line)}
 .triple dt{margin-bottom:6px}
 @media(min-width:701px){.triple > :last-child{justify-self:end}}
-.dots{flex:none;width:20px;height:20px;fill:var(--accent);shape-rendering:crispEdges}
-.dots.is-plain{fill:var(--ink)}
-.dots rect{opacity:0}
-.dots .on{opacity:1}
 @media(max-width:1000px){.section:not(.section--side){grid-template-columns:minmax(0,1fr)}.section:not(.section--side) .section-main{grid-column:auto}.section-side .say{max-width:none}}
 @media(max-width:700px){
   .section:not(.section--side) .pairs{grid-template-columns:minmax(0,1fr)}
@@ -231,25 +234,19 @@ main{font-size:var(--size-read);line-height:1.5}
 .js .tiles--pages:not(.is-ready) > :nth-child(n+5){display:none}
 .tiles-nav{display:none;justify-content:space-between;margin-top:12px}
 .js .tiles-nav{display:flex}
-.tiles-nav button{min-height:32px;padding:0;border:0;background:none;color:var(--ink);cursor:pointer;transition:color var(--time) var(--ease)}
+.tiles-nav button{min-height:32px;padding:0;border:0;background:none;color:var(--ink);transition:color var(--time) var(--ease)}
 .tiles-nav span{color:var(--accent)}
-.tiles-nav [aria-disabled="true"]{color:var(--grey);opacity:.5;cursor:default}
+.tiles-nav [aria-disabled="true"]{color:var(--grey);opacity:.5;cursor:var(--arrow)}
 .tiles-nav [aria-disabled="true"] span{color:inherit}
 @media(hover:hover){.tiles-nav button:not([aria-disabled="true"]):hover{color:var(--accent)}}
 @media(max-width:700px){.tiles{grid-template-columns:minmax(0,1fr)}.tiles-nav button{min-height:44px}}
 
-/* ===== Pointer ===== */
-/* A ring that follows the mouse (site.js), and the dark circle it becomes: on the wide picture and the project pictures, and under links and buttons (.is-click). */
-.ring{position:fixed;left:0;top:0;z-index:90;pointer-events:none}
-.ring span{position:absolute;display:grid;place-items:center;width:32px;height:32px;border:1px solid var(--grey);border-radius:50%;transform:translate(-50%,-50%);color:transparent;font-size:12px;font-weight:var(--medium);line-height:1;text-transform:uppercase;transition:width var(--hover) var(--even),height var(--hover) var(--even),background-color var(--hover) var(--even),border-color var(--hover) var(--even),color var(--hover) var(--even)}
-.ring.is-open span{width:64px;height:64px;border-color:var(--paper);background:var(--paper);color:var(--ink)}
-.ring.is-click span{border-color:var(--grey)}
-.has-ring :is(.stage-picture,.tile){cursor:none}
 
 /* ===== Reviews ===== */
 /* Dark cards that move slowly to the left, between the edges of the header (owner's picture, 2027-01-01). */
 .reviews-top{display:flex;align-items:baseline;gap:20px}
 .reviews-window{overflow:hidden;margin-top:20px}
+@media(prefers-reduced-motion:no-preference){.reviews-window,.strip{mask-image:linear-gradient(90deg,transparent,#000000 var(--fade),#000000 calc(100% - var(--fade)),transparent)}}
 /* On Services its title is as large as the others there. */
 .reviews-top .say{font-size:var(--size-say);font-weight:400}
 .reviews-top:has(.say) + .reviews-window{margin-top:32px}
@@ -306,7 +303,7 @@ main{font-size:var(--size-read);line-height:1.5}
 
 /* ===== Questions ===== */
 .question{border-top:1px solid var(--line)}
-.question summary{display:flex;align-items:center;justify-content:space-between;gap:var(--gap);padding:var(--row) 0;font-size:var(--size-lead);line-height:1.2;letter-spacing:var(--track-lead);list-style:none;cursor:pointer}
+.question summary{display:flex;align-items:center;justify-content:space-between;gap:var(--gap);padding:var(--row) 0;font-size:var(--size-lead);line-height:1.2;letter-spacing:var(--track-lead);list-style:none}
 .question summary::-webkit-details-marker{display:none}
 .question p{max-width:42em;padding-bottom:24px;color:var(--grey)}
 .question::details-content{height:0;overflow:clip;opacity:0;transition:height var(--move) var(--glide),opacity var(--move) var(--ease),content-visibility var(--move) allow-discrete}
@@ -325,7 +322,7 @@ main{font-size:var(--size-read);line-height:1.5}
 .gallery{display:grid;gap:var(--gap)}
 .gallery-media{display:block;width:100%;aspect-ratio:4/3;overflow:hidden;padding:0;border:0;background:var(--line)}
 .gallery-media :is(img,video){width:100%;height:100%;object-fit:cover}
-button.gallery-media{cursor:zoom-in}
+
 .gallery-item.tall img{object-fit:contain}
 .caption{padding:8px 0 16px;color:var(--grey)}
 .more{display:grid;gap:20px}
@@ -368,7 +365,7 @@ button.gallery-media{cursor:zoom-in}
 .lightbox-top,.lightbox-cap{transition:opacity var(--time) var(--ease)}
 .is-dragged .lightbox-top,.is-dragged .lightbox-cap,.is-dragged .lightbox-btn{opacity:0}
 .lightbox-cap{align-self:start;margin-top:16px;font-size:var(--size-text);line-height:1.3}
-.lightbox-btn{display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;background:#FFFFFF;color:#000000;cursor:pointer;transition:opacity var(--time) var(--ease),background-color var(--time) var(--ease)}
+.lightbox-btn{display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;background:#FFFFFF;color:#000000;transition:opacity var(--time) var(--ease),background-color var(--time) var(--ease)}
 .lightbox-prev,.lightbox-next{position:absolute;top:50%;margin-top:-24px}
 .lightbox-prev{left:var(--edge)}
 .lightbox-next{right:var(--edge)}
@@ -392,7 +389,7 @@ body.lightbox-open{overflow:hidden}
 .form > .wide{grid-column:1/-1}
 .field{display:grid;gap:10px;align-content:start}
 .field :is(input,select,textarea){display:block;font-size:var(--size-read);width:100%;min-height:40px;padding:0 0 19px;border:0;border-bottom:1px solid var(--line-strong);border-radius:0;background:none;outline-offset:6px}
-.field select{appearance:none;padding-right:24px;background:linear-gradient(45deg,transparent 50%,var(--accent) 50%) right 6px top 10px/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,var(--accent) 50%) right 0 top 10px/6px 6px no-repeat;cursor:pointer}
+.field select{appearance:none;padding-right:24px;background:linear-gradient(45deg,transparent 50%,var(--accent) 50%) right 6px top 10px/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,var(--accent) 50%) right 0 top 10px/6px 6px no-repeat}
 .field option{background:var(--paper);color:var(--ink)}
 .field option:checked{background:var(--accent);color:var(--paper)}
 /* The open list in our own colours instead of the blue of the browser. Phones, and browsers that can't do this yet, show their own list. */
@@ -401,7 +398,7 @@ body.lightbox-open{overflow:hidden}
   .field select::picker-icon,.field option::checkmark{display:none}
   .field select::picker(select){border:1px solid var(--line-strong);border-radius:0;padding:0;background:var(--paper);color:var(--ink);position-try-order:normal}
   .field select:open{border-color:var(--accent)}
-  .field option{min-height:0;padding:10px 12px;outline:none;cursor:pointer}
+  .field option{min-height:0;padding:10px 12px;outline:none}
   .field option:checked{background:none;color:var(--accent)}
   .field option:is(:hover,:focus){background:var(--accent);color:var(--paper)}
   .field select:has(option:hover) option:focus:not(:hover){background:none;color:var(--ink)}
@@ -413,7 +410,8 @@ body.lightbox-open{overflow:hidden}
 .field ::placeholder{color:var(--grey-small);opacity:1}
 .field :is(input,select,textarea):focus{outline:none;border-color:var(--accent);box-shadow:0 1px 0 var(--accent)}
 .field [aria-invalid="true"],.field [aria-invalid="true"]:focus{border-color:var(--error);box-shadow:0 1px 0 var(--error)}
-.btn{display:flex;align-items:center;justify-content:center;width:240px;min-height:44px;border:0;background:var(--ink);color:var(--paper);cursor:pointer;transition:background-color var(--time) var(--ease)}
+.btn{display:flex;align-items:center;justify-content:center;width:240px;min-height:44px;border:0;background:var(--ink);color:var(--paper);transition:background-color var(--time) var(--ease),color var(--time) var(--ease),transform var(--time) var(--glide)}
+.btn:active{transform:scale(.97)}
 .btn--line{border:1px solid var(--grey);background:none;color:var(--ink)}
 .form-end{display:grid;gap:12px}
 .form-end .grey{font-size:var(--size-text)}
@@ -440,6 +438,7 @@ body.lightbox-open{overflow:hidden}
 /* .is-below is set by site.js on what is still under the window, and taken off when it comes into view. */
 .tile.is-below .tile-picture::after{transform:none}
 .tile.is-below .tile-words{opacity:0}
+@media screen and (prefers-reduced-motion:no-preference){:is(.section,.before){transition:opacity var(--arrive) var(--ease),transform var(--arrive) var(--glide)}:is(.section,.before).is-below{opacity:0;transform:translateY(24px)}}
 @keyframes drift{to{transform:translateX(-50%)}}
 @keyframes rise{from{opacity:0;transform:translateY(24px)}}
 @keyframes turn{to{transform:rotate(360deg)}}
@@ -447,8 +446,8 @@ body.lightbox-open{overflow:hidden}
   html{scroll-behavior:smooth}
   .strip-track,.reviews-track{animation:drift 60s linear infinite}
   [data-drift]:hover > *{animation-play-state:paused}
-  .home-top .hero{animation:rise var(--arrive) var(--spring) both}
-  .home-top .stage{animation:rise var(--arrive) var(--spring) .2s both}
+  .home-top .hero{animation:rise var(--arrive) var(--glide) both}
+  .home-top .stage{animation:rise var(--arrive) var(--glide) .2s both}
   .btn[aria-disabled="true"]::before{animation:turn .8s linear infinite}
   @view-transition{navigation:auto}
   ::view-transition-group(*){animation-duration:var(--open);animation-timing-function:var(--ease)}

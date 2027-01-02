@@ -317,10 +317,6 @@ function logoHTML(site, words) {
 const mailLink = (email) => `<a href="mailto:${escapeHTML(email)}">${escapeHTML(email)}</a>`;
 // A link on its own line. `back` is for the way back from a project.
 const goHTML = (href, text, back = false, attr = '') => `<a class="link${back ? ' link--back' : ''}" href="${href}"${attr}>${escapeHTML(text)}</a>`;
-// Small drawings: 3 x 3 places of 4px with 4px between, 20px in all (size and movement after primary.studio, the shapes are our own).
-// On the left of a section all six move one place on, about four times a second (site.js). Decoration only.
-const DOTS = { heart: '101111010', diamond: '010101010', zig: '110010011', tee: '111010010', up: '010111101', cup: '111100111' };
-const dotIcon = (name) => `<svg class="dots" viewBox="0 0 20 20" aria-hidden="true">${[...DOTS[name]].map((on, i) => `<rect${on === '1' ? ' class="on"' : ''} x="${(i % 3) * 8}" y="${Math.floor(i / 3) * 8}" width="4" height="4"/>`).join('')}</svg>`;
 // The logo: Peek, a small square face. Its eyes follow the pointer (site.js). Pointed at, and once on arrival, the name comes out
 // beside it. The link around it carries the name for screen readers.
 const peekHTML = () => '<span class="peek" aria-hidden="true"><svg viewBox="0 0 40 40"><path class="peek-face" d="M0 0h40v40H0z"/><g data-eyes><path d="M10 14h6v12h-6z"/><path d="M24 14h6v12h-6z"/></g></svg><span class="peek-name"><span>Kasun Ranawake</span></span></span>';
@@ -356,12 +352,11 @@ const sayHTML = (id, words, attr = '') => `<h1 class="hero page-top" id="${id}"$
 // The same with its introduction beside it, on one line with the first words of the title.
 const headHTML = (id, title, text) => `<div class="inner page-head"><h1 class="hero" id="${id}">${escapeHTML(title)}</h1>${text ? `<p class="lead">${escapeHTML(text).replace(/\n/g, '<br>')}</p>` : ''}</div>`;
 // A section: the large title on the left, with six small drawings under it or nothing, and what belongs to it on the right.
-// `name` puts a small name and the drawings on the left instead, and the title above the content.
-const dotBox = () => `<div class="dot-box">${Object.keys(DOTS).map(dotIcon).join('')}</div>`;
-const sectionHTML = (id, title, body, side = '', name = '') => {
+// `name` puts a small name on the left instead, and the title above the content.
+const sectionHTML = (id, title, body, name = '') => {
   const h2 = `<h2 class="say" id="${id}">${escapeHTML(title)}</h2>`;
   return `<section class="section${name ? ' section--side' : ''}" aria-labelledby="${id}">
-      <div class="section-side">${name ? `<p class="section-name">${escapeHTML(name)}</p>` : h2}${side}</div>
+      <div class="section-side">${name ? `<p class="section-name">${escapeHTML(name)}</p>` : h2}</div>
       <div class="section-main">${name ? `
         ${h2}` : ''}
         ${body}
@@ -707,7 +702,7 @@ async function main() {
     .replace('{{PROJECTS}}', () => workHTML(gridPictures(orderedProjects, Infinity)))
     .replace('{{QUOTES}}', () => renderReviews(site, services.testimonials))
     .replace('{{WHO}}', () => sectionHTML('who-title', 'You talk to the person doing the design.', `<p class="grey who-text">${esc((site.profile || {}).intro || '')}</p>
-        ${pairsHTML(cleanList(site.capabilities).map(noStop), 'What I do', goHTML('/services/', 'See all packages and prices'))}`, dotBox(), 'About'));
+        ${pairsHTML(cleanList(site.capabilities).map(noStop), 'What I do', goHTML('/services/', 'See all packages and prices'))}`, 'About'));
   out('index.html', home);
 
   const photo = (site.profile || {}).photo;
@@ -715,7 +710,7 @@ async function main() {
   const aboutPage = shell(read('about-template.html'), site)
     .replace('{{ABOUT_TOP}}', () => headHTML('about-title', site.aboutHeadline || 'I\'m Kasun, a brand identity designer.', aboutIntro.first))
     .replace('{{WHO}}', () => `<section class="inner who" aria-label="Kasun Ranawake">${photo ? `<img src="${esc(photo)}" width="${imageSize(photo).w}" height="${imageSize(photo).h}" alt="Kasun Ranawake" decoding="async">` : ''}<div><p class="say">${esc(aboutIntro.rest)}</p>${renderFigures()}</div></section>`)
-    .replace('{{PRINCIPLES}}', () => sectionHTML('approach-title', site.aboutApproach || 'How I work', renderPrinciples(site), dotBox()))
+    .replace('{{PRINCIPLES}}', () => sectionHTML('approach-title', site.aboutApproach || 'How I work', renderPrinciples(site)))
     .replace('{{EXPERIENCE}}', () => sectionHTML('experience-title', 'Experience', `<ol>${renderExperience(site)}</ol>`))
     .replaceAll('{{OG_IMAGE}}', SHARE_IMAGE)
     .replace('{{JSON_LD}}', () => ldJSON({ '@context': 'https://schema.org', '@graph': [

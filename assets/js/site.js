@@ -65,7 +65,7 @@
       entry.target.classList.remove('is-below');
       seen.unobserve(entry.target);
     }), { rootMargin: '0px 0px -15% 0px' });
-    document.querySelectorAll('.tile').forEach((el) => {
+    document.querySelectorAll('.tile,.section,.before').forEach((el) => {
       if (window !== window.top || el.getBoundingClientRect().top < window.innerHeight) return;
       el.classList.add('is-below');
       seen.observe(el);
@@ -98,54 +98,6 @@
     });
   }
 
-  /* A thin ring follows the pointer a moment later. On the wide picture and the project pictures it grows into a dark circle that says
-     Open, and the arrow goes. At links and buttons the circle says Click and stands beside the words, never on them. Only with a mouse. */
-  if (!reduceMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    const ring = document.createElement('div');
-    const word = document.createElement('span');
-    const half = 32, space = 8;   /* half the circle, and its distance from a link */
-    ring.className = 'ring';
-    ring.hidden = true;
-    ring.setAttribute('aria-hidden', 'true');
-    ring.append(word);
-    document.body.append(ring);
-    document.documentElement.classList.add('has-ring');
-    let x = 0, y = 0, toX = 0, toY = 0, mouseX = 0, mouseY = 0, last = 0, moving = false;
-    const follow = (now) => {
-      const part = 1 - Math.exp(-Math.min(now - last, 100) / 100);   /* the same speed on every screen */
-      last = now;
-      x += (toX - x) * part; y += (toY - y) * part;
-      moving = Math.abs(toX - x) + Math.abs(toY - y) > 0.2;
-      ring.style.transform = `translate(${x}px,${y}px)`;
-      if (moving) window.requestAnimationFrame(follow);
-    };
-    const look = (el) => {
-      const picture = el && el.closest('.stage,.tile');
-      const link = !picture && el && el.closest('a[href],button:not(.gallery-media,:disabled,[aria-disabled="true"])');
-      toX = mouseX; toY = mouseY;
-      if (link) {
-        /* Under the link; beside or above it when another link or the end of the window is in the way. */
-        const box = link.getBoundingClientRect(), far = half + space;
-        const across = Math.min(Math.max(mouseX, far), document.documentElement.clientWidth - far);
-        const spots = [[across, box.bottom + far], [box.right + far, (box.top + box.bottom) / 2], [across, box.top - far], [box.left - far, (box.top + box.bottom) / 2]];
-        const inside = ([a, b]) => a >= half && b >= half && a <= document.documentElement.clientWidth - half && b <= window.innerHeight - half;
-        const free = ([a, b]) => [-half, 0, half].every((i) => [-half, 0, half].every((k) => { const under = document.elementFromPoint(a + i, b + k); return !under || !under.closest('a[href],button'); }));
-        [toX, toY] = spots.find((s) => inside(s) && free(s)) || spots.find(inside) || spots[0];
-      }
-      if (picture || link) word.textContent = picture ? '(Open)' : '(Click)';
-      ring.classList.toggle('is-open', Boolean(picture || link));
-      ring.classList.toggle('is-click', Boolean(link));
-      if (!moving) { moving = true; last = performance.now(); window.requestAnimationFrame(follow); }
-    };
-    document.addEventListener('pointermove', (event) => {
-      if (event.pointerType !== 'mouse') return;
-      mouseX = event.clientX; mouseY = event.clientY;
-      if (ring.hidden) { x = mouseX; y = mouseY; ring.hidden = false; }
-      look(event.target);
-    }, { passive: true });
-    window.addEventListener('scroll', () => { if (!ring.hidden) look(document.elementFromPoint(mouseX, mouseY)); }, { passive: true });
-    document.documentElement.addEventListener('pointerleave', () => { ring.hidden = true; });
-  }
   /* The strip and the reviews move at the same speed whatever its length. */
   document.querySelectorAll('[data-drift]').forEach((el) => {
     const track = el.firstElementChild;
@@ -154,27 +106,6 @@
     document.fonts?.ready.then(pace);
   });
 
-  /* The small drawings beside a section: all of them move one place on, without a fade, as on primary.studio. Each time
-     every drawing is yellow or white by chance, and both colours are always there (owner). */
-  document.querySelectorAll('.dot-box').forEach((box) => {
-    if (reduceMotion || window !== window.top || !('IntersectionObserver' in window)) return;
-    const drawings = [...box.children];
-    const shapes = drawings.map((el) => [...el.children].map((r) => r.classList.contains('on')));
-    let first = 0, inView = false;
-    const tint = () => {
-      const plain = drawings.map(() => Math.random() < .5);
-      if (plain.every((x) => x === plain[0])) plain[Math.floor(Math.random() * plain.length)] = !plain[0];
-      drawings.forEach((el, i) => el.classList.toggle('is-plain', plain[i]));
-    };
-    tint();
-    new IntersectionObserver(([e]) => { inView = e.isIntersecting; }).observe(box);
-    window.setInterval(() => {
-      if (!inView || document.hidden) return;
-      first = (first + 1) % shapes.length;
-      drawings.forEach((el, i) => { const shape = shapes[(first + i) % shapes.length]; [...el.children].forEach((r, n) => r.classList.toggle('on', shape[n])); });
-      tint();
-    }, 220);
-  });
   /* Homepage: the wide picture goes through all project pictures, one every two seconds, and starts again after the last. It rests while
      out of view, pointed at, or reached by keyboard. */
   const slides = [...document.querySelectorAll('[data-slide]')];
