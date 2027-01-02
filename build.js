@@ -339,7 +339,7 @@ const footerHTML = (site) => {
   return `${stripHTML()}
   <footer class="site-footer" id="site-footer">
     <div class="foot-cols">
-      <div><p class="label grey">Kasun Ranawake</p><p>Brand identity designer.</p><p>Logos and brand identities for growing businesses.</p></div>
+      <div><p class="label grey">Kasun</p><p>Brand identity designer.</p><p>Logos and brand identities for growing businesses.</p></div>
       <div><p class="label grey">Contact</p><p class="foot-mail">${mailLink(String(site.email || '').trim())}</p><p class="grey">Colombo, <span data-clock>GMT+5:30</span></p></div>
       <div><p class="label grey">Elsewhere</p><ul>${(site.socials || []).filter((s) => s.url).map((s) => `<li><a href="${escapeHTML(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(s.label)}</a></li>`).join('')}</ul></div>
       <div><p class="label grey">Index</p><ul>${NAV.map(([href, , label]) => `<li><a href="${href}">${label}</a></li>`).join('')}</ul></div>
@@ -710,7 +710,7 @@ async function main() {
   const photo = (site.profile || {}).photo;
   const aboutIntro = splitIntro(site.aboutIntro);
   const aboutPage = shell(read('about-template.html'), site)
-    .replace('{{ABOUT_TOP}}', () => headHTML('about-title', site.aboutHeadline || 'I\'m Kasun Ranawake, a brand identity designer.', aboutIntro.first))
+    .replace('{{ABOUT_TOP}}', () => headHTML('about-title', site.aboutHeadline || 'I\'m Kasun, a brand identity designer.', aboutIntro.first))
     .replace('{{WHO}}', () => `<section class="inner who" aria-label="Kasun Ranawake">${photo ? `<img src="${esc(photo)}" width="${imageSize(photo).w}" height="${imageSize(photo).h}" alt="Kasun Ranawake" decoding="async">` : ''}<div><p class="say">${esc(aboutIntro.rest)}</p>${renderFigures()}</div></section>`)
     .replace('{{PRINCIPLES}}', () => sectionHTML('approach-title', site.aboutApproach || 'How I work', renderPrinciples(site), dotBox()))
     .replace('{{EXPERIENCE}}', () => sectionHTML('experience-title', 'Experience', `<ol>${renderExperience(site)}</ol>`))
