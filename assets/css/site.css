@@ -101,6 +101,18 @@ main{font-size:var(--size-read);line-height:1.5}
 .bar{position:sticky;top:0;z-index:50;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:var(--bar);margin-top:16px;padding-inline:max(var(--edge),calc((100% - var(--page)) / 2));background:var(--paper)}
 .bar-name{justify-self:start;font-weight:var(--medium);line-height:32px}
 .bar-name img{height:24px;width:auto;filter:invert(1)}
+/* Peek, the logo: a square face whose eyes follow the pointer (site.js). The name opens beside it (.is-hello: once on arrival). */
+.peek{display:flex;align-items:center;height:32px;white-space:nowrap}
+.peek svg{flex:none;width:26px;height:26px;fill:var(--paper)}
+.peek-face{fill:var(--ink);transition:fill var(--time) var(--ease)}
+.peek g path{transform-box:fill-box;transform-origin:center}
+.peek-name{display:grid;grid-template-columns:0fr;transition:grid-template-columns var(--move) var(--spring)}
+.peek-name > span{min-width:0;overflow:hidden;text-indent:12px}
+:is(.is-hello,.bar-name:focus-visible) .peek-name{grid-template-columns:1fr}
+:is(.is-hello,.bar-name:focus-visible) .peek-face{fill:var(--accent)}
+@media(hover:hover){.bar-name:hover .peek-name{grid-template-columns:1fr}.bar-name:hover .peek-face{fill:var(--accent)}}
+@keyframes blink{0%,96%,100%{transform:none}98%{transform:scaleY(.1)}}
+@media(prefers-reduced-motion:no-preference){.peek g path{animation:blink 5s linear infinite}}
 .bar-menu{display:none}
 .site-nav{display:flex;gap:28px}
 .site-nav a{position:relative;line-height:32px;color:var(--grey);transition:color var(--time) var(--ease)}

@@ -321,10 +321,13 @@ const goHTML = (href, text, back = false, attr = '') => `<a class="link${back ? 
 // On the left of a section all six move one place on, about four times a second (site.js). Decoration only.
 const DOTS = { heart: '101111010', diamond: '010101010', zig: '110010011', tee: '111010010', up: '010111101', cup: '111100111' };
 const dotIcon = (name) => `<svg class="dots" viewBox="0 0 20 20" aria-hidden="true">${[...DOTS[name]].map((on, i) => `<rect${on === '1' ? ' class="on"' : ''} x="${(i % 3) * 8}" y="${Math.floor(i / 3) * 8}" width="4" height="4"/>`).join('')}</svg>`;
-// The only header: the name, the menu in the middle, when to expect an answer, and on phones a button.
+// The logo: Peek, a small square face. Its eyes follow the pointer (site.js). Pointed at, and once on arrival, the name comes out
+// beside it. The link around it carries the name for screen readers.
+const peekHTML = () => '<span class="peek" aria-hidden="true"><svg viewBox="0 0 40 40"><path class="peek-face" d="M0 0h40v40H0z"/><g data-eyes><path d="M10 14h6v12h-6z"/><path d="M24 14h6v12h-6z"/></g></svg><span class="peek-name"><span>Kasun Ranawake</span></span></span>';
+// The only header: the logo, the menu in the middle, when to expect an answer, and on phones a button.
 const headerHTML = (site) => `<a class="skip-link" href="#main">Skip to content</a>
   <header class="bar" data-bar>
-    <a class="bar-name" href="/" aria-label="Kasun Ranawake, home">${logoHTML(site, 'Kasun Ranawake')}</a>
+    <a class="bar-name" href="/" aria-label="Kasun Ranawake, home">${logoHTML(site, peekHTML())}</a>
     <button class="bar-menu" type="button" aria-expanded="false" aria-controls="menu" data-menu><span data-menu-word>Menu</span><span class="plus" aria-hidden="true"></span></button>
     <nav class="site-nav" id="menu" aria-label="Main navigation">${NAV.map(([href, key, label]) => `<a href="${href}" data-nav="${key}">${label}</a>`).join('')}</nav>
     <a class="bar-note label" href="/contact/">${escapeHTML(String(site.replyTime || '').trim().replace(/\.$/, '').replace(/^usually/i, 'Usually replies'))}</a>

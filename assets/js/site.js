@@ -19,6 +19,45 @@
     window.addEventListener('pageshow', (event) => { if (event.persisted) setMenu(false); });
   }
 
+  /* The logo. Its eyes follow the mouse, or a finger on a touch screen, a moment later: in the corner of the window they are all the way
+     to that side. When a visitor arrives (also after a reload) it looks at the name, which comes out once. Not between pages of this site. */
+  const logo = document.querySelector('.bar-name');
+  const eyes = logo?.querySelector('[data-eyes]');
+  if (eyes && !reduceMotion && window === window.top) {
+    const far = [8, 11];   /* how far the eyes can go in the face, which is 40 wide */
+    let at = [0, 0], to = [0, 0], point = null, last = 0, moving = false, greeting = false;
+    const go = (now) => {
+      const part = 1 - Math.exp(-Math.min(now - last, 100) / 70);   /* the same speed on every screen */
+      last = now;
+      at = at.map((v, i) => v + (to[i] - v) * part);
+      moving = Math.abs(to[0] - at[0]) + Math.abs(to[1] - at[1]) > 0.05;
+      eyes.setAttribute('transform', `translate(${at[0].toFixed(2)} ${at[1].toFixed(2)})`);
+      if (moving) window.requestAnimationFrame(go);
+    };
+    const peek = () => {
+      if (greeting) to = [far[0], 0];
+      else if (!point) to = [0, 0];
+      else {
+        const face = eyes.ownerSVGElement.getBoundingClientRect();
+        to = [[point[0], face.left + face.width / 2, window.innerWidth], [point[1], face.top + face.height / 2, window.innerHeight]].map(([p, middle, end], i) => {
+          const way = p - middle, room = way > 0 ? end - middle : middle;
+          return Math.sign(way) * Math.min(Math.sqrt(Math.abs(way) / Math.max(room, 1)), 1) * far[i];   /* the root: close by, a small move already shows */
+        });
+      }
+      if (!moving) { moving = true; last = performance.now(); window.requestAnimationFrame(go); }
+    };
+    const follow = (event) => { point = [event.clientX, event.clientY]; peek(); };
+    document.addEventListener('pointermove', follow, { passive: true });
+    document.addEventListener('pointerdown', follow, { passive: true });
+    document.documentElement.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse') { point = null; peek(); } });
+    const way = performance.getEntriesByType('navigation')[0]?.type;
+    if (way !== 'back_forward' && (way === 'reload' || !document.referrer.startsWith(`${window.location.origin}/`))) {
+      const greet = (on) => { greeting = on; logo.classList.toggle('is-hello', on); peek(); };
+      const hello = () => { window.setTimeout(() => greet(true), 700); window.setTimeout(() => greet(false), 3200); };
+      if (document.hidden) document.addEventListener('visibilitychange', hello, { once: true }); else hello();
+    }
+  }
+
   /* What is still under the window moves into place when it comes into view (styles: .is-below). What is on screen stays as it is. */
   if (!reduceMotion && 'IntersectionObserver' in window) {
     const seen = new IntersectionObserver((entries) => entries.forEach((entry) => {
